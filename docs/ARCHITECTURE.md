@@ -119,6 +119,7 @@ proj21_hf ────┘
 | `size_class.py` | CPU 大小类别页池记账；持续增长或释放造成类别失衡时调整或回收 | P1–P2 |
 | `cpu_pool.py` | CPU 物理页池与有界 pinned staging 池；装了 torch 用 pinned tensor，没装时用 bytearray，分配器测试在任何机器上都能跑 | P1–P2 |
 | `ssd_file.py` | SSD 文件后端：预分配文件、按 extent 读写；Linux 用 `os.pread`/`os.pwrite`，Windows 开发机用 seek 后备实现；可注入短读写、I/O 错误、磁盘写满 | P1–P2 |
+| `errors.py` | 存储层共用异常与失败语义：容量不足返回 `None` 不抛异常；重复、过期或外来句柄的释放抛 `InvalidFreeError` 且不改状态；经失效句柄访问数据抛 `StaleHandleError` | P1 |
 | `aio.py` | 异步 I/O：提交立即返回任务号，完成通过队列轮询；按调用方给出的优先级与在途预算发出；已提交的 I/O 不保证可取消，关闭时等待完成或安全回收 | P2 |
 
 分配粒度与 I/O 粒度分开：映射保留层、token 范围和有效长度，聚合传输不把 padding 当作有效 KV（§3.1）。
