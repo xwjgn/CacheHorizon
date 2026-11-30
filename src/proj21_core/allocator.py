@@ -388,6 +388,12 @@ class Allocator:
             raise AllocatorError(f"completions for operations the allocator did not submit: {strays}")
         return ended
 
+    def backend(self, tier: Tier) -> TierBackend:
+        """The backend placing data in ``tier`` (``AllocatorError`` if none).
+        Adapters use it to reach memory their own backend owns; they never
+        reserve or release through it."""
+        return self._backend(tier)
+
     def placement(self, tid: int) -> Placement | None:
         """The backend operation running for transfer ``tid``, if submitted."""
         return self._placements.get(tid)

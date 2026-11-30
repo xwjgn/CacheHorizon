@@ -8,7 +8,7 @@
 
 ## 当前状态
 
-目前只有设计文档和 CPU 接口验证：HF 自定义 Cache 的 tiny 模型 CPU 探针 4/4 通过；vLLM 正式工厂与块池元数据探针通过；traceA 前 1000 条逻辑回放及 5 项语义测试通过。`proj21_storage` 的物理存储层已实现并有单元与随机压力测试：SSD extent 分配器、CPU 大小类别页池、有界 staging 池、SSD 文件后端（含故障注入），以及接到公共核心 `TierBackend` 协议上的 CPU 与 SSD 后端。`proj21_core.allocator` 的统一逻辑分配接口与迁移事务已实现，并在内存后端和真实 CPU/SSD 后端上通过单元测试与带数据逐字节校验的随机压力测试。完整 trace A/B 的逻辑回放（LRU/LFU/ARC）和恢复调度的离散事件仿真已完成，P1 评估结论见 `docs/P1_RECOVERY_SCHEDULING_EVAL.md`（仿真参数均为假设值，不是实测）。A/B 适配器尚未完成，也还没有任何 GPU 或 SSD 性能实验结果。
+目前只有设计文档和 CPU 接口验证：HF 自定义 Cache 的 tiny 模型 CPU 探针 4/4 通过；vLLM 正式工厂与块池元数据探针通过；traceA 前 1000 条逻辑回放及 5 项语义测试通过。`proj21_storage` 的物理存储层已实现并有单元与随机压力测试：SSD extent 分配器、CPU 大小类别页池、有界 staging 池、SSD 文件后端（含故障注入），以及接到公共核心 `TierBackend` 协议上的 CPU 与 SSD 后端。`proj21_core.allocator` 的统一逻辑分配接口与迁移事务已实现，并在内存后端和真实 CPU/SSD 后端上通过单元测试与带数据逐字节校验的随机压力测试。模式 B 的 `proj21_hf` 已实现 B0（同步按层加载、整层回写）与 B1（增量回写），在环境 B 版本（Transformers 5.24.1、torch 2.9.1）下用 tiny Llama/Qwen3 在 CPU fp32 上与原生 HF 逐位一致，尚未在 GPU 上运行。完整 trace A/B 的逻辑回放（LRU/LFU/ARC）和恢复调度的离散事件仿真已完成，P1 评估结论见 `docs/P1_RECOVERY_SCHEDULING_EVAL.md`（仿真参数均为假设值，不是实测）。模式 A 适配器尚未开始，也还没有任何 GPU 或 SSD 性能实验结果。
 
 ## 先读
 
