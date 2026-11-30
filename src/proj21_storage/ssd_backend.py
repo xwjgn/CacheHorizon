@@ -50,6 +50,7 @@ from proj21_core.tiers import (
     Tier,
     TierError,
     TierUsage,
+    default_clock,
 )
 
 from ._buffers import as_bytes
@@ -77,7 +78,7 @@ class SsdBackend:
         self,
         store: SsdExtentStore,
         *,
-        clock: Callable[[], float] = time.monotonic,
+        clock: Callable[[], float] = default_clock,
         close_store: bool = True,
     ) -> None:
         self.store = store
@@ -98,7 +99,7 @@ class SsdBackend:
         path: str | os.PathLike[str],
         capacity: int,
         *,
-        clock: Callable[[], float] = time.monotonic,
+        clock: Callable[[], float] = default_clock,
         **store_options: Any,
     ) -> SsdBackend:
         """Build the backend and its store (``store_options`` go to ``SsdExtentStore``)."""

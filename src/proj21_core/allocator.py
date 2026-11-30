@@ -48,14 +48,13 @@ from __future__ import annotations
 from collections import deque
 from collections.abc import Callable, Hashable, Iterable, Mapping
 from dataclasses import dataclass
-import time
 from typing import Any
 
 from .identity import BlockHandle, CoreError, Namespace
 from .lifecycle import (BlockTable, BusyError, LifecycleError, OwnershipError, ReadLease, TierAccount,
                         Transfer, TransferState)
 from .metadata import BlockInfo, ReplicaInfo, ReplicaState
-from .tiers import AddressableTier, Completion, Owner, Reservation, Tier, TierBackend
+from .tiers import AddressableTier, Completion, Owner, Reservation, Tier, TierBackend, default_clock
 
 __all__ = ["Allocator", "AllocatorError", "Placement"]
 
@@ -81,7 +80,7 @@ class Allocator:
     """
 
     def __init__(self, backends: Mapping[Tier, TierBackend], *,
-                 clock: Callable[[], float] = time.monotonic) -> None:
+                 clock: Callable[[], float] = default_clock) -> None:
         for tier, backend in backends.items():
             if not isinstance(backend, TierBackend):
                 raise TypeError(f"{backend!r} does not implement TierBackend")
@@ -91,6 +90,7 @@ class Allocator:
                 raise ValueError(f"{backend.owner.value} space is framework-owned; core only observes it")
             if tier not in backend.owner.tiers:
                 raise ValueError(f"{backend.owner.value} holds no {tier.name} resources")
+        self.clock = clock  # the table's clock: transfer times and adapters' demand times
         self.table = BlockTable(clock=clock)
         self._backends: dict[Tier, TierBackend] = dict(backends)
         self._ops: dict[Placement, int] = {}   # submitted operation -> transfer id
@@ -507,13 +507,14 @@ class Allocator:
         """Step 2: submit the I/O of a recorded transfer. If the backend refuses,
         the transfer is cancelled and its target space released before the
         error propagates."""
+        started = self.clock()
         try:
             placement = self._submit(self.table.transfer(tid), source_buffer)
         except BaseException:
             self.table.cancel(tid, "submit_refused")
             self._settle()
             raise
-        self.table.submitted(tid, placement.op_id)
+        self.table.submitted(tid, placement.op_id, at=started)
         self._ops[placement] = tid
         self._placements[tid] = placement
 

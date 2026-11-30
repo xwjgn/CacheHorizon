@@ -24,7 +24,6 @@ from __future__ import annotations
 from collections import deque
 import itertools
 import threading
-import time
 from typing import Any, Callable
 
 from proj21_core.tiers import (
@@ -37,6 +36,7 @@ from proj21_core.tiers import (
     Tier,
     TierError,
     TierUsage,
+    default_clock,
 )
 
 from ._buffers import as_bytes
@@ -50,7 +50,7 @@ class CpuPoolBackend:
     tier = Tier.CPU
     owner = Owner.STORAGE_CPU_POOL
 
-    def __init__(self, pool: CpuPagePool, *, clock: Callable[[], float] = time.monotonic) -> None:
+    def __init__(self, pool: CpuPagePool, *, clock: Callable[[], float] = default_clock) -> None:
         self.pool = pool
         self._clock = clock
         self._lock = threading.Lock()
@@ -61,7 +61,7 @@ class CpuPoolBackend:
 
     @classmethod
     def create(
-        cls, capacity_bytes: int, *, clock: Callable[[], float] = time.monotonic, **pool_options: Any
+        cls, capacity_bytes: int, *, clock: Callable[[], float] = default_clock, **pool_options: Any
     ) -> CpuPoolBackend:
         """Build the backend and its pool (``pool_options`` go to ``CpuPagePool``).
 

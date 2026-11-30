@@ -42,7 +42,8 @@ Rules enforced here:
 * A completion that arrives after the data changed (stale version), after
   its block was destroyed, or after the framework reused the framework-owned
   source it was reading is discarded; it only cleans up its own target.
-* Times: ``done`` is the backend's completion time (``complete_from`` /
+* Times: ``submit`` is when the submission started (``submitted(at=...)``),
+  ``done`` the backend's completion time (``complete_from`` /
   ``done_time``), not the moment core polled it; ``ready`` is when core
   published (ARCHITECTURE section 5).
 
@@ -56,13 +57,12 @@ from collections.abc import Callable, Hashable, Iterable, Iterator
 from dataclasses import dataclass, replace
 from enum import Enum
 import itertools
-import time
 
 from .identity import BlockHandle, CoreError, HandleTable, Namespace
 from .metadata import (
     RECLAIMABLE_STATES, BlockInfo, BlockMeta, InvariantError, Replica, ReplicaState,
 )
-from .tiers import Completion, IoStatus, Owner, Reservation, Tier
+from .tiers import Completion, IoStatus, Owner, Reservation, Tier, default_clock
 
 __all__ = [
     "TRANSITIONS", "LifecycleError", "InvalidTransitionError", "BusyError", "SharedBlockError",
@@ -216,7 +216,7 @@ class TierAccount:
 class BlockTable:
     """Authoritative table of logical blocks, replicas, references and transfers."""
 
-    def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
+    def __init__(self, clock: Callable[[], float] = default_clock) -> None:
         self._clock = clock
         self._blocks: HandleTable[BlockMeta] = HandleTable()
         self._index: dict[str, BlockHandle] = {}
@@ -604,8 +604,10 @@ class BlockTable:
         dst.writer = tid
         return tid
 
-    def submitted(self, tid: int, op_id: int | None = None) -> None:
-        """Step 2: the backend accepted the I/O."""
+    def submitted(self, tid: int, op_id: int | None = None, *, at: float | None = None) -> None:
+        """Step 2: the backend accepted the I/O. ``at`` is when the submission
+        started (default: now); a synchronous backend may finish before the
+        call returns, so callers pass the time taken before submitting."""
         transfer = self._transfer(tid)
         if transfer.state is not TransferState.RESERVED:
             raise InvalidTransitionError(f"transfer {tid} is {transfer.state.name}, not RESERVED")
@@ -613,7 +615,7 @@ class BlockTable:
             meta = self._blocks.get(transfer.block)
             self._set_state(meta.replicas[transfer.target], S.INFLIGHT)
         self._transfers[tid] = replace(transfer, state=TransferState.SUBMITTED, op_id=op_id,
-                                       submitted_at=self._clock())
+                                       submitted_at=self._clock() if at is None else at)
 
     def complete(self, tid: int, ok: bool = True, *, error: str | None = None,
                  publish: bool = True, done_time: float | None = None,

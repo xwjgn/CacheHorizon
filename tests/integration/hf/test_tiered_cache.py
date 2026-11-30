@@ -7,9 +7,10 @@ eager attention, fixed seeds, no downloads.
 
 DEVELOPMENT.md section 5.2, first tier: against stock ``DynamicCache`` with
 the same chunking, logits of every step, generated tokens and the final KV
-(read back from the CPU master copy) must be bit-identical; B1 must be
-bit-identical to B0. Second tier: whole prefill vs chunked within the
-probe's fp32 tolerance.
+(read back from the CPU master copy) must be bit-identical; B1 and B2 must be
+bit-identical to B0 (B2 on the CPU emulation of asynchronous slots, where a
+copy runs only when waited for, or at the next poll). Second tier: whole
+prefill vs chunked within the probe's fp32 tolerance.
 """
 
 import importlib.util
@@ -69,15 +70,17 @@ class TieredCacheNumerics(unittest.TestCase):
     def tearDownClass(cls):
         torch.set_num_threads(cls.threads)
 
-    def run_generate(self, model, kind, chunk, prefix, level="B0", block=BLOCK):
+    def run_generate(self, model, kind, chunk, prefix, level="B0", block=BLOCK, run_on_poll=False):
         """One generation; returns (output, cache, allocator or None, forward input lengths)."""
         layers = model.config.num_hidden_layers
         allocator = None
         if kind == "native":
             cache = DynamicCache(config=model.config)
         else:
-            allocator = build_allocator(cpu_bytes=MIB, slot_bytes=64 * 1024, device="cpu",
-                                        slab_bytes=64 * 1024)
+            b2 = level == "B2"
+            allocator = build_allocator(cpu_bytes=MIB, slot_bytes=(128 if b2 else 64) * 1024, device="cpu",
+                                        slab_bytes=64 * 1024, slots=2 if b2 else 1, asynchronous=b2,
+                                        run_on_poll=run_on_poll)
             cache = TieredCache(layers, allocator, level=level, block_tokens=block, model="tiny")
         calls = []
 
@@ -123,8 +126,12 @@ class TieredCacheNumerics(unittest.TestCase):
             self.assertTrue(torch.equal(va, vb))
 
     def finish(self, run):
-        """Every layer slot is empty between forwards; releasing frees everything."""
+        """After ``flush`` every layer slot is empty (B0/B1: already between
+        forwards); releasing frees everything."""
         _, cache, allocator, _ = run
+        if cache.level != "B2":
+            self.assertEqual(allocator.backend(Tier.GPU).usage().allocated_bytes, 0)
+        cache.flush()
         allocator.check_invariants()
         self.assertEqual(allocator.backend(Tier.GPU).usage().allocated_bytes, 0)
         expected = PROMPT + NEW - 1
@@ -161,6 +168,33 @@ class TieredCacheNumerics(unittest.TestCase):
                     self.finish(b0)
                     self.finish(b1)
 
+    def test_b2_matches_b0_bit_for_bit(self):
+        for name, model in self.models.items():
+            for prefix in (0, PREFIX):
+                for chunk in (None, CHUNK):
+                    for run_on_poll in (False, True):
+                        with self.subTest(model=name, prefix=prefix, chunk=chunk, run_on_poll=run_on_poll):
+                            b0 = self.run_generate(model, "tiered", chunk, prefix, "B0")
+                            b2 = self.run_generate(model, "tiered", chunk, prefix, "B2",
+                                                   run_on_poll=run_on_poll)
+                            self.assertEqual(b2[3], b0[3])
+                            self.assert_identical(b0, b2)
+                            self.finish(b0)
+                            self.finish(b2)
+
+    def test_b2_moves_what_b1_moves_and_prefetches(self):
+        model = self.models["qwen3"]
+        b1 = self.run_generate(model, "tiered", CHUNK, PREFIX, "B1")
+        b2 = self.run_generate(model, "tiered", CHUNK, PREFIX, "B2")
+        b2[1].flush()
+        one, two = b1[1].stats(), b2[1].stats()
+        self.assertEqual((two.load_bytes, two.writeback_bytes), (one.load_bytes, one.writeback_bytes))
+        self.assertEqual(two.prefetch_bytes, two.load_bytes)  # every load was prefetched
+        layer = b2[1].layers[0]
+        self.assertEqual(two.wasted_prefetch_bytes, (PROMPT + NEW - 1) * layer.bytes_per_token)
+        self.finish(b1)
+        self.finish(b2)
+
     def test_whole_prefill_vs_chunked_within_tolerance(self):
         for name, model in self.models.items():
             with self.subTest(model=name):
@@ -174,11 +208,12 @@ class TieredCacheNumerics(unittest.TestCase):
     def test_block_size_does_not_change_results(self):
         model = self.models["llama"]
         reference = self.run_generate(model, "tiered", CHUNK, 0, "B1", block=1)
-        for block in (3, 7, 64):
-            with self.subTest(block=block):
-                other = self.run_generate(model, "tiered", CHUNK, 0, "B1", block=block)
-                self.assert_identical(reference, other)
-                self.finish(other)
+        for level in ("B1", "B2"):
+            for block in (3, 7, 64):
+                with self.subTest(level=level, block=block):
+                    other = self.run_generate(model, "tiered", CHUNK, 0, level, block=block)
+                    self.assert_identical(reference, other)
+                    self.finish(other)
         self.finish(reference)
 
     def test_slot_too_small_is_reported(self):
