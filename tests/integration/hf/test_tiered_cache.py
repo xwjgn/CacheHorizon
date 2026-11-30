@@ -52,7 +52,10 @@ def model_factory(name):
     return cls(config).eval().to(device="cpu", dtype=torch.float32)
 
 
-@unittest.skipUnless(HAS_HF, "environment B (torch, transformers) is not installed")
+ENV_B = HAS_HF and transformers.__version__ == "5.24.1"
+
+
+@unittest.skipUnless(ENV_B, "needs environment B: torch and Transformers 5.24.1 (the audited version)")
 class TieredCacheNumerics(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -65,9 +68,6 @@ class TieredCacheNumerics(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         torch.set_num_threads(cls.threads)
-
-    def setUp(self):
-        self.assertEqual(transformers.__version__, "5.24.1")
 
     def run_generate(self, model, kind, chunk, prefix, level="B0", block=BLOCK):
         """One generation; returns (output, cache, allocator or None, forward input lengths)."""
@@ -192,6 +192,23 @@ class TieredCacheNumerics(unittest.TestCase):
         allocator.check_invariants()
         self.assertEqual(len(allocator.table), 0)
         self.assertEqual(allocator.backend(Tier.GPU).usage().allocated_bytes, 0)
+
+    def test_full_cpu_tier_leaves_nothing_in_flight(self):
+        """The write-back runs out of CPU space after submitting some copies."""
+        for level in ("B0", "B1"):
+            with self.subTest(level=level):
+                allocator = build_allocator(cpu_bytes=64 * 1024, slot_bytes=128 * 1024, device="cpu",
+                                            slab_bytes=64 * 1024)
+                cache = TieredCache(1, allocator, level=level, block_tokens=4)
+                keys = torch.randn(1, 2, 520, 8)  # 130 blocks of 512 bytes; the CPU holds 128
+                with self.assertRaises(TieredCacheError):
+                    cache.layers[0].update(keys, keys.clone())
+                self.assertEqual(allocator.table.transfers(), [])
+                cache.release()
+                allocator.check_invariants()
+                self.assertEqual(len(allocator.table), 0)
+                for tier in (Tier.CPU, Tier.GPU):
+                    self.assertEqual(allocator.backend(tier).usage().allocated_bytes, 0)
 
 
 if __name__ == "__main__":

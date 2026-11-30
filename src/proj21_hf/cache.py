@@ -29,6 +29,12 @@ The slot holds a layer only during its ``update``: B0 is synchronous, so the
 returned tensors never alias slot memory and the slot can be reused by the
 next layer at once.
 
+Errors. A ``TieredCacheError`` (a tier ran out of space, a transfer failed)
+leaves the cache unusable: every transfer already submitted is waited for, so
+nothing is in flight, but a layer may be half updated (in B0 a block whose
+CPU copy was dropped for the rewrite may exist only in the slot). The only
+valid next call is ``release()``, which frees everything.
+
 Scope (first version, DEVELOPMENT.md section 2): one request, full-attention
 dense GQA layers, greedy or sampling without beams. Sliding windows, beam
 reordering and cropping are refused rather than approximated.
@@ -122,6 +128,10 @@ class TieredLayer(CacheLayerMixin):
     def get_max_length(self) -> int:
         return -1
 
+    def get_max_cache_shape(self) -> int:
+        """Older Transformers (4.5x) declare this abstract; unbounded, like ``get_max_length``."""
+        return -1
+
     def reset(self) -> None:
         """Drop every block; the layer becomes empty (its geometry is kept)."""
         self.release()
@@ -205,6 +215,7 @@ class TieredLayer(CacheLayerMixin):
         for handle in self.blocks:
             tid = alloc.submit_migration(handle, to=Tier.GPU, source=Tier.CPU, move=False)
             if tid is None:
+                self.cache.wait(tids, strict=False)  # leave nothing in flight
                 raise TieredCacheError(f"layer {self.layer_index} does not fit in the GPU slot")
             tids.append(tid)
         for transfer in self.cache.wait(tids):
@@ -268,6 +279,7 @@ class TieredLayer(CacheLayerMixin):
             else:
                 tid = alloc.submit_migration(handle, to=Tier.CPU, source=Tier.GPU, move=True)
             if tid is None:
+                self.cache.wait(tids, strict=False)  # leave nothing in flight
                 raise TieredCacheError("the CPU master tier is full")
             tids.append(tid)
         for transfer in self.cache.wait(tids):
@@ -313,26 +325,33 @@ class TieredCache(Cache):
                          f"token-major:b{batch}:h{heads}:d{head_dim}", self.block_tokens,
                          layer=layer)
 
-    def wait(self, tids: Iterable[int]) -> list[Transfer]:
-        """Poll until the given transfers end; all of them must publish."""
+    def wait(self, tids: Iterable[int], *, strict: bool = True) -> list[Transfer]:
+        """Poll until every given transfer has ended. With ``strict`` each one
+        must have published; otherwise ``TieredCacheError`` is raised, but only
+        after all of them ended, so none is left in flight."""
         pending = set(tids)
         ended: list[Transfer] = []
         for _ in range(1000):
             if not pending:
-                return ended
+                break
             for transfer in self.allocator.poll_completions():
                 if transfer.tid in pending:
                     pending.discard(transfer.tid)
-                    if transfer.state is not TransferState.PUBLISHED:
-                        raise TieredCacheError(f"transfer {transfer.tid} ended {transfer.state.name}: "
-                                               f"{transfer.reason}")
                     ended.append(transfer)
-        raise TieredCacheError(f"transfers {sorted(pending)} did not complete")
+        if pending:
+            raise TieredCacheError(f"transfers {sorted(pending)} did not complete")
+        failed = [t for t in ended if t.state is not TransferState.PUBLISHED]
+        if strict and failed:
+            raise TieredCacheError("; ".join(f"transfer {t.tid} ended {t.state.name}: {t.reason}"
+                                             for t in failed))
+        return ended
 
     def release(self) -> None:
-        """Drop every block reference held by the cache."""
+        """Drop every block reference held by the cache; also the way out after
+        a ``TieredCacheError``. Space comes back once nothing reads it."""
         for layer in self.tiered_layers:
             layer.release()
+        self.allocator.poll_completions()  # settle anything still finishing
 
     def stats(self) -> LayerStats:
         total = LayerStats()
