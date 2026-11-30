@@ -8,8 +8,10 @@ reference and pin counts.
 These records are core's own state ("logical identity, replica table and
 reference records" in the ownership table): only ``lifecycle.BlockTable``
 mutates them, and it hands out frozen ``BlockInfo`` / ``ReplicaInfo``
-snapshots. The allowed state transitions live in ``lifecycle``; this module
-defines the states and the invariants that must hold between operations.
+snapshots. The allowed state transitions live in ``lifecycle`` (which also
+re-exports ``ReplicaState``); the states are defined here, next to the
+invariants that use them, so that neither module imports the other in a
+cycle.
 
 Data versions. ``BlockMeta.version`` grows on every in-place modification;
 appending tokens does not change it. A replica holds tokens

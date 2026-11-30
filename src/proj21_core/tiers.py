@@ -15,7 +15,8 @@ logical block live in core.
 
 Contract shared by every backend:
 
-* ``reserve`` returns ``None`` with no side effect when space is short.
+* ``reserve`` returns ``None`` with no side effect when space is short; a
+  size that is not a positive int raises ``ValueError``.
 * ``submit_read`` / ``submit_write`` return an operation id immediately. The
   caller keeps the buffer alive and unchanged until that operation completes.
 * Every submitted operation yields exactly one ``Completion`` from
@@ -165,7 +166,7 @@ class TierBackend(Protocol):
     owner: Owner
 
     def reserve(self, nbytes: int) -> Reservation | None:
-        """Reserve at least ``nbytes``; ``None`` without side effects if short."""
+        """Reserve at least ``nbytes`` (> 0); ``None`` without side effects if short."""
         ...
 
     def release(self, reservation: Reservation) -> None:

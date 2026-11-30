@@ -25,6 +25,14 @@ Rules enforced here:
 * Core never reclaims what it does not own: framework-owned replicas (vLLM
   BlockPool, vLLM CPU manager) are only observed (``observe_replica`` /
   ``observe_dropped``) and never pinned, leased, moved or listed reclaimable.
+  They are never the target of a core transfer either, since a failed or
+  cancelled target would have to be freed by core. A load into framework
+  memory (mode A: SSD -> vLLM CPU primary) holds a read lease on the source
+  while the I/O runs and is recorded with ``observe_replica`` once the
+  framework reports it finished.
+* A pin belongs to a holder of a logical reference: pinning needs ``refs >
+  0`` and the last reference cannot be released while a replica is pinned,
+  so no unreferenced block can stay pinned (section 4.2: no long-lived pins).
 * Nothing in use is overwritten or reclaimed early: read leases, pins and
   in-flight transfers keep a replica; ``modify`` refuses a replica that is
   read or transferred; shared or sealed blocks are written via ``cow``.
