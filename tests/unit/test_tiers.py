@@ -115,6 +115,8 @@ class BackendProtocol(unittest.TestCase):
     def test_records_and_errors(self):
         with self.assertRaises(ValueError):
             Reservation(location=0, nbytes=-1, serial=0)
+        usage = TierUsage(capacity_bytes=10, allocated_bytes=4, free_bytes=6)
+        self.assertIsNone(usage.largest_free)
         failed = Completion(1, IoKind.READ, IoStatus.FAILED, 3, 0.0, 1.0, "short read")
         self.assertFalse(failed.ok)
         self.assertTrue(issubclass(StaleReservationError, TierError))

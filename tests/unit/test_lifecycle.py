@@ -8,7 +8,7 @@ from proj21_core.lifecycle import (
     UnknownTransferError,
 )
 from proj21_core.metadata import RECLAIMABLE_STATES, ReplicaState
-from proj21_core.tiers import Owner, Reservation, Tier
+from proj21_core.tiers import Completion, IoKind, IoStatus, Owner, Reservation, Tier
 
 NS = Namespace("Qwen/Qwen3-0.6B", "rev", "qwen3@rev", "bfloat16", "test.layout", 16)
 BPT = 4  # bytes per token
@@ -540,8 +540,6 @@ class FrameworkOwned(LifecycleTest):
         # Offload to SSD reads vLLM memory (protected by vLLM's own references).
         tid = self.table.begin_copy(handle, gpu, **self.place(Tier.SSD))
         self.table.submitted(tid)
-        with self.assertRaises(BusyError):
-            self.table.observe_dropped(handle, gpu)
         ssd = self.table.complete(tid).target
         self.table.seal(handle, "k")
         self.table.release(handle)
@@ -551,6 +549,27 @@ class FrameworkOwned(LifecycleTest):
         self.table.retire(handle, ssd)
         self.assertIsNone(self.table.lookup("k"))
         self.drain_reclaimable()
+        self.assertFalse(self.table.is_live(handle))
+
+    def test_framework_drop_during_a_read_is_never_published(self):
+        handle = self.table.create(NS, capacity_tokens=16, bytes_per_token=BPT)
+        cpu = self.table.observe_replica(handle, tier=Tier.CPU, owner=Owner.VLLM_CPU_MANAGER,
+                                         location=("slot", 7, 0), allocated_bytes=FULL)
+        self.table.append(handle, cpu, 16)
+        tid = self.table.begin_copy(handle, cpu, **self.place(Tier.SSD))
+        self.table.submitted(tid)
+        # vLLM reuses the slot while the SSD store still reads it: a fact, not refusable.
+        self.table.observe_dropped(handle, cpu)
+        (dropped,) = [r for r in self.table.info(handle).replicas if r.rid == cpu]
+        self.assertEqual((dropped.state, dropped.reason), (S.RETIRING, "dropped_by_owner"))
+        self.assertEqual(self.table.reclaimable(), [])  # never core's to free
+        with self.assertRaises(LifecycleError):
+            self.table.observe_dropped(handle, cpu)
+        result = self.table.complete(tid)
+        self.assertEqual((result.state, result.reason), (TS.DISCARDED, "source_dropped"))
+        self.assertNotIn(cpu, [r.rid for r in self.table.info(handle).replicas])
+        self.assertEqual({i.rid for i in self.drain_reclaimable()}, {result.target})
+        self.table.release(handle)
         self.assertFalse(self.table.is_live(handle))
 
     def test_dropping_the_only_framework_copy_unindexes(self):
@@ -566,6 +585,61 @@ class FrameworkOwned(LifecycleTest):
         self.assertFalse(self.table.is_live(handle))
         with self.assertRaises(OwnershipError):
             self.table.observe_refs(*self.filled(), 1)
+
+
+class BackendCompletions(LifecycleTest):
+    def submitted_copy(self, op_id=11):
+        handle, gpu = self.filled()
+        tid = self.table.begin_copy(handle, gpu, **self.place(Tier.CPU))
+        self.table.submitted(tid, op_id=op_id)
+        return handle, tid
+
+    def test_done_time_is_the_backend_time(self):
+        handle, tid = self.submitted_copy()
+        polled_at = self.table._clock.now  # the poll happens later than the I/O finished
+        done = Completion(11, IoKind.WRITE, IoStatus.DONE, FULL, submit_time=0.5, done_time=0.75)
+        result = self.table.complete_from(tid, done)
+        self.assertEqual((result.state, result.done_at), (TS.PUBLISHED, 0.75))
+        self.assertGreater(result.ready_at, polled_at)  # table clock: when it became visible
+        handle, tid = self.submitted_copy()
+        self.assertEqual(self.table.complete(tid, done_time=7.25, publish=False).done_at, 7.25)
+        self.table.publish(tid)
+
+    def test_backend_failure_and_cancellation_are_kept_apart(self):
+        _, failed = self.submitted_copy()
+        bad = Completion(11, IoKind.WRITE, IoStatus.FAILED, FULL, 0.0, 1.0, "short write")
+        self.assertEqual((self.table.complete_from(failed, bad).state, ), (TS.FAILED,))
+        _, withdrawn = self.submitted_copy()
+        gone = Completion(11, IoKind.WRITE, IoStatus.CANCELLED, FULL, 0.0, 1.0)
+        result = self.table.complete_from(withdrawn, gone)
+        self.assertEqual((result.state, result.reason), (TS.CANCELLED, "cancelled_by_backend"))
+        reasons = sorted(i.reason for i in self.drain_reclaimable())
+        self.assertEqual(reasons, ["cancelled_by_backend", "short write"])
+
+    def test_internal_cancellations_are_reported_once(self):
+        handle, gpu = self.filled()
+        reserved = self.table.begin_copy(handle, gpu, **self.place(Tier.CPU))
+        inflight = self.table.begin_copy(handle, gpu, **self.place(Tier.SSD))
+        self.table.submitted(inflight, op_id=42)
+        self.assertEqual(self.table.take_cancel_requests(), [])
+        self.table.release(handle)  # destroys the block: cancels both transfers
+        (pending,) = self.table.take_cancel_requests()
+        self.assertEqual((pending.tid, pending.op_id, pending.reason), (inflight, 42, "block_destroyed"))
+        self.assertEqual(self.table.take_cancel_requests(), [])
+        with self.assertRaises(UnknownTransferError):
+            self.table.transfer(reserved)  # finished at once, nothing to tell a backend
+        self.table.complete(inflight)
+        self.drain_reclaimable()
+
+    def test_usage_by_owner_separates_observed_space(self):
+        handle, gpu = self.filled()
+        observed = self.table.observe_replica(handle, tier=Tier.GPU, owner=Owner.VLLM_BLOCK_POOL,
+                                              location=("block", 0, 0), allocated_bytes=FULL)
+        by_owner = self.table.usage_by_owner()
+        self.assertEqual(set(by_owner), {(Tier.GPU, Owner.HF_LAYER_SLOTS), (Tier.GPU, Owner.VLLM_BLOCK_POOL)})
+        self.assertEqual(by_owner[(Tier.GPU, Owner.VLLM_BLOCK_POOL)].allocated_bytes, FULL)
+        self.assertEqual(self.table.usage()[Tier.GPU].allocated_bytes, 2 * FULL)
+        self.table.observe_dropped(handle, observed)
 
 
 class Destruction(LifecycleTest):

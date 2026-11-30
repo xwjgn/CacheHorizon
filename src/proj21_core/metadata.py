@@ -266,7 +266,9 @@ class BlockMeta:
                 fail(f"{where}: has readers in state {r.state.name}")
             if r.reclaimable and not (r.drained and r.pins == 0 and r.writer is None and r.moving is None):
                 fail(f"{where}: reclaimable while still in use")
-            if r.framework_owned and r.state is not ReplicaState.READY:
+            if r.framework_owned and not (r.state is ReplicaState.READY or (
+                    r.state is ReplicaState.RETIRING and r.inflight)):
+                # A dropped framework replica stays only while core transfers read it.
                 fail(f"{where}: framework-owned replica in state {r.state.name}")
             if r.writer is not None and r.state not in (ReplicaState.READY, ReplicaState.RETIRING):
                 fail(f"{where}: extended while {r.state.name}")

@@ -150,12 +150,19 @@ class Completion:
 
 @dataclass(frozen=True, slots=True)
 class TierUsage:
-    """Byte accounting of one backend. ``free_bytes`` is what can still be
-    reserved, which fragmentation may keep below capacity minus allocated."""
+    """Byte accounting of one backend.
+
+    ``free_bytes`` is always ``capacity_bytes - allocated_bytes``.
+    Fragmentation (extent gaps, slots of another size class) can make a
+    single ``reserve`` fail below that; ``largest_free`` is the largest size
+    one ``reserve`` would get right now, or ``None`` if the backend cannot
+    tell cheaply.
+    """
 
     capacity_bytes: int
     allocated_bytes: int
     free_bytes: int
+    largest_free: int | None = None
 
 
 @runtime_checkable

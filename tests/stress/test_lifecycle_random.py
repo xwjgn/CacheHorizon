@@ -40,6 +40,7 @@ class Model:
         self.graveyard: list = []
         self.refused = Counter()
         self.done = Counter()
+        self.reasons = Counter()
 
     def tick(self):
         self.now += 1.0
@@ -190,11 +191,14 @@ class Model:
             result = self.table.complete(t.tid, ok=self.rng.random() < 0.85,
                                          publish=self.rng.random() < 0.7)
             self.done[result.state] += 1
+            self.reasons[result.reason] += 1
 
     def op_publish(self):
         t = self.pick_transfer({TransferState.COMPLETED})
         if t is not None:
-            self.done[self.table.publish(t.tid).state] += 1
+            result = self.table.publish(t.tid)
+            self.done[result.state] += 1
+            self.reasons[result.reason] += 1
 
     def op_cancel(self):
         t = self.pick_transfer({TransferState.RESERVED, TransferState.SUBMITTED, TransferState.COMPLETED})
@@ -247,7 +251,9 @@ class Model:
                                        token_end=info.token_end)
 
     def op_drop(self):
-        handle = self.pick_block()
+        # Prefer framework copies that core transfers are reading right now.
+        busy = [t.source_block for t in self.table.transfers()]
+        handle = self.rng.choice(busy) if busy and self.rng.random() < 0.6 else self.pick_block()
         if handle is not None:
             rid = self.pick_replica(handle, lambda r: r.framework_owned)
             if rid is not None:
@@ -274,7 +280,7 @@ class Model:
         "create": 8, "retain": 3, "lookup": 3, "release": 10, "append": 5, "modify": 4, "seal": 3,
         "copy": 6, "extend": 3, "add_empty": 2, "cow": 2, "submit": 6, "complete": 6, "publish": 2,
         "cancel": 2, "read": 4, "unread": 4, "pin": 2, "unpin": 3, "retire": 4, "observe": 2,
-        "drop": 2, "reclaim": 4, "stale": 1,
+        "drop": 3, "reclaim": 4, "stale": 1,
     }
 
     def step(self):
@@ -332,9 +338,13 @@ class RandomLifecycle(unittest.TestCase):
 
     def test_random_sequences_keep_invariants(self):
         totals = Counter()
+        reasons = Counter()
         for seed in range(5):
             model = self.run_seed(seed, 1200)
             totals.update(model.done)
+            reasons.update(model.reasons)
+        # Some completions arrive after the framework reused the source they read.
+        self.assertGreater(reasons["source_dropped"], 0)
         # The sequences really exercise every way a transfer can end.
         for state in (TransferState.PUBLISHED, TransferState.FAILED, TransferState.CANCELLED,
                       TransferState.DISCARDED):

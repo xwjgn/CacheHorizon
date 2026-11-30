@@ -39,8 +39,12 @@ Rules enforced here:
 * Submitted I/O is not assumed cancellable: ``cancel`` on a submitted
   transfer only records the request, and the target space stays unreclaimable
   until the backend reports the operation finished.
-* A completion that arrives after the data changed (stale version) or after
-  its block was destroyed is discarded; it only cleans up its own target.
+* A completion that arrives after the data changed (stale version), after
+  its block was destroyed, or after the framework reused the framework-owned
+  source it was reading is discarded; it only cleans up its own target.
+* Times: ``done`` is the backend's completion time (``complete_from`` /
+  ``done_time``), not the moment core polled it; ``ready`` is when core
+  published (ARCHITECTURE section 5).
 
 Not thread-safe: call it from one serial path (the scheduler callback or the
 main loop) and feed it completions obtained by polling.
@@ -58,7 +62,7 @@ from .identity import BlockHandle, CoreError, HandleTable, Namespace
 from .metadata import (
     RECLAIMABLE_STATES, BlockInfo, BlockMeta, InvariantError, Replica, ReplicaState,
 )
-from .tiers import Owner, Reservation, Tier
+from .tiers import Completion, IoStatus, Owner, Reservation, Tier
 
 __all__ = [
     "TRANSITIONS", "LifecycleError", "InvalidTransitionError", "BusyError", "SharedBlockError",
@@ -223,6 +227,7 @@ class BlockTable:
         self._rids = itertools.count(1)
         self._tids = itertools.count(1)
         self._lease_ids = itertools.count(1)
+        self._cancel_requests: list[int] = []
 
     # ------------------------------------------------------------------ blocks
 
@@ -527,14 +532,20 @@ class BlockTable:
         replica.observed_refs = refs
 
     def observe_dropped(self, handle: BlockHandle, rid: int) -> None:
-        """The framework freed or reassigned the physical space of ``rid``."""
+        """The framework freed or reassigned the physical space of ``rid``.
+
+        This is a fact core cannot refuse. If core transfers are still reading
+        the replica, it stays listed as RETIRING (reason ``dropped_by_owner``)
+        until they finish, and none of them publishes: what they read may come
+        from reused space (completion ends as DISCARDED, ``source_dropped``).
+        """
         meta = self._block(handle)
         replica = self._replica(meta, rid)
         if not replica.framework_owned:
             raise OwnershipError("core-managed replicas leave through retire and released")
-        if replica.inflight:
-            raise BusyError(f"framework dropped replica {rid} of {handle} while core reads it")
-        self._remove(meta, replica)
+        if replica.state is not S.READY:
+            raise LifecycleError(f"replica {rid} of {handle} was already dropped")
+        self._retire(meta, replica, "dropped_by_owner")
         self._after_current_lost(meta)
         self._maybe_retire_handle(meta)
 
@@ -605,20 +616,27 @@ class BlockTable:
                                        submitted_at=self._clock())
 
     def complete(self, tid: int, ok: bool = True, *, error: str | None = None,
-                 publish: bool = True) -> Transfer:
+                 publish: bool = True, done_time: float | None = None,
+                 cancelled: bool = False) -> Transfer:
         """Step 3: the backend reported the I/O finished (exactly once).
 
-        A cancelled, failed or stale transfer never publishes; its target space
-        becomes reclaimable. Otherwise the transfer is COMPLETED and, unless
-        ``publish`` is false, immediately published (step 4).
+        ``done_time`` is when the device or I/O actually finished (the backend's
+        ``Completion.done_time``, or a CUDA event read later); only when it is
+        not given does the table clock stand in for it. ``cancelled`` means the
+        backend withdrew the operation. A cancelled, failed or stale transfer
+        never publishes; its target space becomes reclaimable. Otherwise the
+        transfer is COMPLETED and, unless ``publish`` is false, immediately
+        published (step 4). ``complete_from`` takes a ``Completion`` directly.
         """
         transfer = self._transfer(tid)
         if transfer.state not in (TransferState.SUBMITTED, TransferState.CANCEL_REQUESTED):
             raise InvalidTransitionError(f"transfer {tid} is {transfer.state.name}; "
                                          "only submitted transfers complete")
-        transfer = replace(transfer, done_at=self._clock())
+        transfer = replace(transfer, done_at=self._clock() if done_time is None else done_time)
         if transfer.state is TransferState.CANCEL_REQUESTED:
             return self._finish(transfer, TransferState.CANCELLED, transfer.reason or "cancelled")
+        if cancelled:
+            return self._finish(transfer, TransferState.CANCELLED, "cancelled_by_backend")
         if not ok:
             return self._finish(transfer, TransferState.FAILED, error or "io_error")
         stale = self._staleness(transfer)
@@ -630,6 +648,13 @@ class BlockTable:
         transfer = replace(transfer, state=TransferState.COMPLETED)
         self._transfers[tid] = transfer
         return self.publish(tid) if publish else transfer
+
+    def complete_from(self, tid: int, completion: Completion, *, publish: bool = True) -> Transfer:
+        """``complete`` driven by a backend ``Completion``: dispatches on its
+        status and carries its ``done_time`` and ``error``."""
+        return self.complete(tid, completion.status is IoStatus.DONE, error=completion.error,
+                             publish=publish, done_time=completion.done_time,
+                             cancelled=completion.status is IoStatus.CANCELLED)
 
     def publish(self, tid: int) -> Transfer:
         """Step 4: make the completed copy readable; a move retires its source."""
@@ -656,7 +681,18 @@ class BlockTable:
             return True
         if transfer.state is TransferState.SUBMITTED:
             self._transfers[tid] = replace(transfer, state=TransferState.CANCEL_REQUESTED, reason=reason)
+            self._cancel_requests.append(tid)
         return False
+
+    def take_cancel_requests(self) -> list[Transfer]:
+        """Transfers that entered CANCEL_REQUESTED since the last call, each
+        reported once, including those cancelled internally when a block was
+        destroyed. The caller may try ``backend.cancel(op_id)`` for each; the
+        transfer still ends only through ``complete``."""
+        pending, self._cancel_requests = self._cancel_requests, []
+        return [self._transfers[tid] for tid in pending
+                if tid in self._transfers
+                and self._transfers[tid].state is TransferState.CANCEL_REQUESTED]
 
     def transfer(self, tid: int) -> Transfer:
         return self._transfer(tid)
@@ -689,17 +725,29 @@ class BlockTable:
     # ------------------------------------------------------------- accounting
 
     def usage(self) -> dict[Tier, TierAccount]:
-        allocated = {tier: 0 for tier in Tier}
-        valid = {tier: 0 for tier in Tier}
-        count = {tier: 0 for tier in Tier}
+        """Totals per tier over every owner, core-managed and framework-owned."""
+        totals = {tier: [0, 0, 0] for tier in Tier}
+        for (tier, _), account in self.usage_by_owner().items():
+            row = totals[tier]
+            row[0] += account.allocated_bytes
+            row[1] += account.valid_bytes
+            row[2] += account.replicas
+        return {tier: TierAccount(*row) for tier, row in totals.items()}
+
+    def usage_by_owner(self) -> dict[tuple[Tier, Owner], TierAccount]:
+        """Totals per (tier, owner), so that core-managed space can be checked
+        against its backend's ``usage()`` and kept apart from framework-owned
+        space core only observes. Only pairs with a replica are listed."""
+        rows: dict[tuple[Tier, Owner], list[int]] = {}
         for handle in self._blocks.handles():
             meta = self._blocks.get(handle)
             for r in meta.replicas.values():
-                allocated[r.tier] += r.allocated_bytes
-                count[r.tier] += 1
+                row = rows.setdefault((r.tier, r.owner), [0, 0, 0])
+                row[0] += r.allocated_bytes
+                row[2] += 1
                 if r.state is S.READY and r.version == meta.version:
-                    valid[r.tier] += meta.bytes_for(r.token_end)
-        return {tier: TierAccount(allocated[tier], valid[tier], count[tier]) for tier in Tier}
+                    row[1] += meta.bytes_for(r.token_end)
+        return {key: TierAccount(*row) for key, row in rows.items()}
 
     def check_invariants(self) -> None:
         """Cross-check every record; raises ``InvariantError`` on the first problem."""
@@ -857,6 +905,9 @@ class BlockTable:
         source_meta = self._blocks.get(transfer.source_block)
         if not self._alive(meta):
             return "block_destroyed"
+        src = source_meta.replicas[transfer.source]
+        if src.framework_owned and src.state is not S.READY:
+            return "source_dropped"
         if source_meta.version != transfer.source_version or meta.version != transfer.target_version:
             return "stale_version"
         if transfer.kind is TransferKind.EXTEND:
@@ -899,6 +950,10 @@ class BlockTable:
 
     def _drain(self, meta: BlockMeta, replica: Replica) -> None:
         if replica.state is S.RETIRING and replica.drained and replica.writer is None:
+            if replica.framework_owned:
+                # Its owner already freed the space; only the record remains.
+                self._remove(meta, replica)
+                return
             self._set_state(replica, S.RECLAIMABLE)
             self._reclaim[replica.rid] = meta.handle
 
