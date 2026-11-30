@@ -211,7 +211,7 @@ class TieredLayer(CacheLayerMixin):
     def _load(self) -> None:
         """Synchronous H2D of every block of the layer into the slot."""
         alloc = self.cache.allocator
-        tids = []
+        tids: list[int] = []
         for handle in self.blocks:
             tid = alloc.submit_migration(handle, to=Tier.GPU, source=Tier.CPU, move=False)
             if tid is None:
@@ -263,7 +263,7 @@ class TieredLayer(CacheLayerMixin):
         """GPU -> CPU, then the slot is free. B0 rewrites the whole layer; B1
         copies only what the CPU copy lacks."""
         alloc = self.cache.allocator
-        tids = []
+        tids: list[int] = []
         for handle in self.blocks:
             info = alloc.info(handle)
             cpu = [r for r in info.replicas if r.tier == Tier.CPU]
