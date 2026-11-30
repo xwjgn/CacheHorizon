@@ -12,7 +12,8 @@ a layer needs; the engine decides when copies run and records them.
 * B2: B1's write-back rules on two GPU slots. ``acquire`` gives the layer a
   slot and waits only for that layer's loads; write-backs are not waited for;
   ``prefetch`` loads the next layer into the other slot while this one is
-  computed. Waits happen only when data is about to be used or space is
+  computed. B3 adds resident layers, which never reach the engine except to
+  count their updates and to prefetch the next streaming layer. Waits happen only when data is about to be used or space is
   short. The slot backend orders the device side (layer_slots.py): a D2H
   waits for the compute stream, an H2D waits until the compute work that
   read the reused bytes is done.
@@ -212,7 +213,17 @@ class TransferEngine:
                 raise TieredCacheError(f"layer {layer} does not fit in the GPU slot")
         self._use_loads(layer, demand)
 
-    # --------------------------------------------------------------- B2 steps
+    # --------------------------------------------------------------- B2/B3 steps
+
+    def resident_demand(self, layer: int) -> None:
+        """A B3 resident layer's update: nothing to load or wait for."""
+        self.stats[layer].demands += 1
+
+    @property
+    def last_slot(self) -> int:
+        """The slot of the latest streaming update (the last slot if none):
+        a prefetch from a resident layer goes into another one."""
+        return self._slots.last if self._slots.last is not None else self.slots.slot_count - 1
 
     def acquire(self, layer: int, blocks: list[BlockHandle], demand: float) -> int:
         """Give the layer a slot, load what is missing, wait for all of its
@@ -261,7 +272,7 @@ class TransferEngine:
             handle = attempt()
         if handle is None:
             self.quiesce()
-            raise TieredCacheError(f"layer {layer} does not fit in the GPU slot")
+            raise TieredCacheError(f"layer {layer} does not fit in GPU slot {slot}")
         return handle
 
     def write_back(self, layer: int, blocks: list[BlockHandle], level: str, *, slot: int,

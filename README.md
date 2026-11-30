@@ -8,7 +8,7 @@
 
 ## 当前状态
 
-目前只有设计文档和 CPU 接口验证：HF 自定义 Cache 的 tiny 模型 CPU 探针 4/4 通过；vLLM 正式工厂与块池元数据探针通过；traceA 前 1000 条逻辑回放及 5 项语义测试通过。`proj21_storage` 的物理存储层已实现并有单元与随机压力测试：SSD extent 分配器、CPU 大小类别页池、有界 staging 池、SSD 文件后端（含故障注入），以及接到公共核心 `TierBackend` 协议上的 CPU 与 SSD 后端。`proj21_core.allocator` 的统一逻辑分配接口与迁移事务已实现，并在内存后端和真实 CPU/SSD 后端上通过单元测试与带数据逐字节校验的随机压力测试。模式 B 的 `proj21_hf` 已实现 B0（同步按层加载、整层回写）、B1（增量回写）与 B2（两个 GPU 层槽、预取下一层、异步回写，记录每次传输的 demand/submit/done/ready），在环境 B 版本（Transformers 5.24.1、torch 2.9.1）下用 tiny Llama/Qwen3 在 CPU fp32 上与原生 HF 逐位一致（B2 在异步层槽的 CPU 模拟上验证）；B2 的 CUDA 侧流与事件路径待 GPU 验收（`tests/gpu/`）。完整 trace A/B 的逻辑回放（LRU/LFU/ARC）和恢复调度的离散事件仿真已完成，P1 评估结论见 `docs/P1_RECOVERY_SCHEDULING_EVAL.md`（仿真参数均为假设值，不是实测）。模式 A 适配器尚未开始，也还没有任何 GPU 或 SSD 性能实验结果。
+目前只有设计文档和 CPU 接口验证：HF 自定义 Cache 的 tiny 模型 CPU 探针 4/4 通过；vLLM 正式工厂与块池元数据探针通过；traceA 前 1000 条逻辑回放及 5 项语义测试通过。`proj21_storage` 的物理存储层已实现并有单元与随机压力测试：SSD extent 分配器、CPU 大小类别页池、有界 staging 池、SSD 文件后端（含故障注入），以及接到公共核心 `TierBackend` 协议上的 CPU 与 SSD 后端。`proj21_core.allocator` 的统一逻辑分配接口与迁移事务已实现，并在内存后端和真实 CPU/SSD 后端上通过单元测试与带数据逐字节校验的随机压力测试。模式 B 的 `proj21_hf` 已实现 B0（同步按层加载、整层回写）、B1（增量回写）、B2（两个 GPU 层槽、预取下一层、异步回写，记录每次传输的 demand/submit/done/ready）与 B3（常驻层加 prefill chunk 大小按显存预算联合选择，字节预测与实测一致），在环境 B 版本（Transformers 5.24.1、torch 2.9.1）下用 tiny Llama/Qwen3 在 CPU fp32 上与原生 HF 逐位一致（B2/B3 在异步层槽的 CPU 模拟上验证，B3 换 chunk 时按第二档容差验收）；B2 的 CUDA 路径已在用户 RTX 5060 Ti 上用较旧的 transformers 4.57.1 验证，B3 的 CUDA 路径与环境 B 下的完整 GPU 验收待做（`tests/gpu/`）。完整 trace A/B 的逻辑回放（LRU/LFU/ARC）和恢复调度的离散事件仿真已完成，P1 评估结论见 `docs/P1_RECOVERY_SCHEDULING_EVAL.md`（仿真参数均为假设值，不是实测）。模式 A 适配器尚未开始，也还没有任何 GPU 或 SSD 性能实验结果。
 
 ## 先读
 

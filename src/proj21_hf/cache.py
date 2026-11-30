@@ -20,6 +20,14 @@ themselves are planned and accounted by ``transfer.TransferEngine``:
   write-backs run without being waited for. ``update`` waits only for the
   layer's own loads. Needs a ``LayerSlotBackend`` with two slots, each able
   to hold one layer, normally asynchronous. Must match B0 bit for bit.
+* B3: B2 plus a set of resident layers (``resident``) whose KV stays in the
+  slot backend's resident region and nowhere else, like ``DynamicCache``:
+  no loads, no write-backs, no CPU copy. The other layers stream as in B2,
+  and prefetch skips resident layers, so a resident layer's compute also
+  hides the next streaming layer's load. ``residency.choose`` picks the set
+  and the prefill chunk size for a GPU budget. With the same chunking B3 must
+  match B0 bit for bit; a different chunk size is checked with the second
+  tier of DEVELOPMENT.md section 5.2.
 
 Storage layout. A block holds ``block_tokens`` tokens of one layer, token
 major: each token's bytes are its keys then its values, each laid out
@@ -35,8 +43,9 @@ Ownership. Each block holds one allocator reference owned by its layer;
 ``release()`` (or ``reset()``) drops them and the allocator frees the space.
 In B0/B1 the slot holds a layer only during its ``update``. In B2 a slot may
 also hold the prefetched next layer and blocks still being written back;
-``flush()`` waits for every copy and empties the slots, and ``master()``
-waits for the layer's write-backs before reading the CPU copy.
+``flush()`` waits for every copy and empties the slots (B3's resident region
+keeps its layers), and ``master()`` waits for the layer's write-backs before
+reading the CPU copy (a resident layer's copy is read from the GPU).
 
 Errors. A ``TieredCacheError`` (a tier ran out of space, a transfer failed)
 leaves the cache unusable: every transfer already submitted is waited for, so
@@ -51,7 +60,7 @@ reordering and cropping are refused rather than approximated.
 
 from __future__ import annotations
 
-from typing import Any, Callable
+from typing import Any, Callable, Iterable
 
 import torch
 from transformers.cache_utils import Cache, CacheLayerMixin
@@ -66,7 +75,8 @@ from .transfer import LayerStats, TieredCacheError, TransferEngine, TransferReco
 __all__ = ["LEVELS", "LayerStats", "TieredCache", "TieredCacheError", "TieredLayer", "TransferRecord",
            "build_allocator"]
 
-LEVELS = ("B0", "B1", "B2")
+LEVELS = ("B0", "B1", "B2", "B3")
+ASYNC_LEVELS = ("B2", "B3")
 
 
 class TieredLayer(CacheLayerMixin):
@@ -111,17 +121,26 @@ class TieredLayer(CacheLayerMixin):
             raise ValueError(f"layer {self.layer_index}: KV on {key_states.device}, "
                              f"slots on {self.cache.slots.device}")
         engine, index, level = self.cache.engine, self.layer_index, self.cache.level
+        following = self.cache.next_layer(index)
+        if self.resident:  # B3: the KV lives in the resident region only
+            engine.resident_demand(index)
+            assert self.cache.slots.resident_slot is not None
+            self._append(key_states, value_states, self.cache.slots.resident_slot)
+            keys, values = self._gather()
+            if following is not None:  # normally already prefetched by the streaming layer before
+                engine.prefetch(following, self.cache.tiered_layers[following].blocks, engine.last_slot)
+            return keys, values
         demand = engine.now()
-        if level == "B2":
+        asynchronous = level in ASYNC_LEVELS
+        if asynchronous:
             slot = engine.acquire(index, self.blocks, demand)
         else:
             slot = 0
             engine.load(index, self.blocks, demand)
         self._append(key_states, value_states, slot)
         keys, values = self._gather()
-        engine.write_back(index, self.blocks, level, slot=slot, wait=level != "B2")
-        following = self.cache.next_layer(index)
-        if level == "B2" and following is not None:
+        engine.write_back(index, self.blocks, level, slot=slot, wait=not asynchronous)
+        if asynchronous and following is not None:
             engine.prefetch(following, self.cache.tiered_layers[following].blocks, slot)
         return keys, values
 
@@ -173,6 +192,11 @@ class TieredLayer(CacheLayerMixin):
         self.length = 0
 
     @property
+    def resident(self) -> bool:
+        """B3: the layer's KV stays in the resident region."""
+        return self.layer_index in self.cache.resident
+
+    @property
     def bytes_per_token(self) -> int:
         assert self.shape is not None and self.dtype is not None
         batch, heads, head_dim = self.shape
@@ -181,7 +205,14 @@ class TieredLayer(CacheLayerMixin):
     def master(self) -> tuple[torch.Tensor, torch.Tensor]:
         """The CPU master copy as ``[batch, kv_heads, seq, head_dim]`` keys and
         values (copies, for checks), read through each block's CPU replica
-        once the layer's write-backs have finished."""
+        once the layer's write-backs have finished. A resident layer's only
+        copy is in the resident region; it is read from there."""
+        if self.resident:
+            parts = []
+            for handle in self.blocks:
+                slot, start, end = self._slot_tokens(handle)
+                parts.append(slot[: end - start].clone().cpu())
+            return self._to_hf(parts, torch.device("cpu"))
         self.cache.engine.settle(self.layer_index)
         alloc = self.cache.allocator
         parts = []
@@ -248,6 +279,9 @@ class TieredLayer(CacheLayerMixin):
             bytes_per_token=self.bytes_per_token, token_start=self.length, parent=parent))
 
     def _gather(self) -> tuple[torch.Tensor, torch.Tensor]:
+        """The layer's whole KV as contiguous copies for attention. Transient
+        GPU memory up to twice the layer's KV (the concatenation, then the key
+        and value copies); ``residency.gather_bytes`` budgets it."""
         parts = []
         for handle in self.blocks:
             slot, start, end = self._slot_tokens(handle)
@@ -260,15 +294,17 @@ class TieredCache(Cache):
 
     ``allocator`` must place ``Tier.CPU`` in a core-managed CPU backend
     (``proj21_storage.cpu_backend.CpuPoolBackend``) and ``Tier.GPU`` in a
-    ``LayerSlotBackend`` on the compute device (two slots for B2);
-    ``build_allocator`` makes one. ``record=True`` keeps a ``TransferRecord``
-    per transfer in ``records``. The caller owns the cache and calls
-    ``release()`` when done with it.
+    ``LayerSlotBackend`` on the compute device (two slots for B2/B3, and a
+    resident region for B3's ``resident`` layers); ``build_allocator`` makes
+    one. ``record=True`` keeps a ``TransferRecord`` per transfer in
+    ``records``. The caller owns the cache and calls ``release()`` when done
+    with it.
     """
 
     def __init__(self, num_layers: int, allocator: Allocator, *, level: str = "B0",
-                 block_tokens: int = 16, record: bool = False, model: str = "unknown",
-                 weights_revision: str = "unknown", tokenizer: str = "unknown") -> None:
+                 block_tokens: int = 16, resident: Iterable[int] = (), record: bool = False,
+                 model: str = "unknown", weights_revision: str = "unknown",
+                 tokenizer: str = "unknown") -> None:
         if level not in LEVELS:
             raise ValueError(f"level must be one of {LEVELS}")
         if block_tokens <= 0:
@@ -276,8 +312,15 @@ class TieredCache(Cache):
         slots = allocator.backend(Tier.GPU)
         if not isinstance(slots, LayerSlotBackend):
             raise TypeError("the allocator's GPU tier must be a LayerSlotBackend")
-        if level == "B2" and slots.slot_count < 2:
-            raise ValueError("B2 needs a LayerSlotBackend with two slots")
+        if level in ASYNC_LEVELS and slots.slot_count < 2:
+            raise ValueError(f"{level} needs a LayerSlotBackend with two slots")
+        self.resident = frozenset(resident)
+        if self.resident and level != "B3":
+            raise ValueError("resident layers need level B3")
+        if not self.resident <= set(range(num_layers)):
+            raise ValueError(f"resident layers {sorted(self.resident)} outside [0, {num_layers})")
+        if self.resident and slots.resident_slot is None:
+            raise ValueError("resident layers need a LayerSlotBackend with resident_bytes")
         allocator.backend(Tier.CPU)  # a CPU master tier is required
         self.allocator = allocator
         self.slots = slots
@@ -297,9 +340,14 @@ class TieredCache(Cache):
                          layer=layer)
 
     def next_layer(self, layer: int) -> int | None:
-        """The layer whose ``update`` normally follows (B2 prefetches it)."""
+        """The streaming layer whose ``update`` normally comes next after
+        ``layer`` (B2/B3 prefetch it), wrapping to the next forward."""
         count = len(self.tiered_layers)
-        return (layer + 1) % count if count > 1 else None
+        for step in range(1, count):
+            candidate = (layer + step) % count
+            if candidate not in self.resident:
+                return candidate
+        return None
 
     @property
     def records(self) -> list[TransferRecord] | None:
@@ -327,14 +375,15 @@ class TieredCache(Cache):
 
 def build_allocator(*, cpu_bytes: int, slot_bytes: int, device: str | torch.device,
                     slab_bytes: int = 2 * 1024 * 1024, pinned: bool | None = None, slots: int = 1,
-                    asynchronous: bool = False, run_on_poll: bool = False,
-                    clock: Callable[[], float] = default_clock) -> Allocator:
+                    resident_bytes: int = 0, asynchronous: bool = False, run_on_poll: bool = False,
+                    alignment: int = 256, clock: Callable[[], float] = default_clock) -> Allocator:
     """An allocator with a CPU page pool (the master copy) and GPU layer slots.
 
     ``cpu_bytes`` must be a multiple of ``slab_bytes``. ``pinned`` picks the
     host arena: pinned memory when CUDA is used (default), plain memory else.
-    ``slot_bytes`` is split into ``slots`` slots (B2: two, asynchronous; see
-    ``LayerSlotBackend`` for ``run_on_poll``). All parts share ``clock``.
+    ``slot_bytes`` is split into ``slots`` slots (B2/B3: two, asynchronous;
+    see ``LayerSlotBackend`` for ``run_on_poll``); ``resident_bytes`` is B3's
+    resident region. All parts share ``clock``.
     """
     from proj21_storage.cpu_backend import CpuPoolBackend
 
@@ -343,6 +392,7 @@ def build_allocator(*, cpu_bytes: int, slot_bytes: int, device: str | torch.devi
         pinned = device.type == "cuda"
     cpu = CpuPoolBackend.create(cpu_bytes, backend="pinned" if pinned else "torch",
                                 slab_bytes=slab_bytes, min_class=256, clock=clock)
-    gpu = LayerSlotBackend(slot_bytes, device=device, slots=slots, asynchronous=asynchronous,
-                           run_on_poll=run_on_poll, clock=clock)
+    gpu = LayerSlotBackend(slot_bytes, device=device, slots=slots, resident_bytes=resident_bytes,
+                           asynchronous=asynchronous, run_on_poll=run_on_poll, alignment=alignment,
+                           clock=clock)
     return Allocator({Tier.CPU: cpu, Tier.GPU: gpu}, clock=clock)
