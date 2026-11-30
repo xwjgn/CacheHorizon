@@ -50,8 +50,9 @@ __all__ = [
 #: share one time base so a backend's ``done_time`` compares with the table's
 #: submit and ready times. ``perf_counter`` is CLOCK_MONOTONIC on Linux and
 #: QueryPerformanceCounter (100 ns) on Windows, where ``time.monotonic`` only
-#: advances in 15.6 ms ticks. Injected clocks (tests, simulation) replace it
-#: everywhere at once.
+#: advances in 15.6 ms ticks. Defaults bind when the functions are defined, so
+#: reassigning this name changes nothing: to use another clock (tests,
+#: simulation), pass the same one to the table and to every backend.
 default_clock: Callable[[], float] = time.perf_counter
 
 

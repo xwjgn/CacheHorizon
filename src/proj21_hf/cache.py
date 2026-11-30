@@ -207,8 +207,10 @@ class TieredLayer(CacheLayerMixin):
             tokens = torch.cat(parts, dim=0) if len(parts) > 1 else parts[0]
         else:
             tokens = torch.empty((0, 2, batch, heads, head_dim), dtype=self.dtype, device=device)
-        keys = tokens[:, 0].permute(1, 2, 0, 3).contiguous()
-        values = tokens[:, 1].permute(1, 2, 0, 3).contiguous()
+        # clone, not contiguous(): with one token the permuted view is already
+        # contiguous and contiguous() would hand attention slot memory
+        keys = tokens[:, 0].permute(1, 2, 0, 3).clone(memory_format=torch.contiguous_format)
+        values = tokens[:, 1].permute(1, 2, 0, 3).clone(memory_format=torch.contiguous_format)
         return keys, values
 
     def _slot_tokens(self, handle: BlockHandle) -> tuple[torch.Tensor, int, int]:

@@ -242,7 +242,7 @@ class LayerSlotBackend:
         return TierUsage(capacity_bytes=sum(s.capacity for s in stats),
                          allocated_bytes=sum(s.allocated_bytes for s in stats),
                          free_bytes=sum(s.free_bytes for s in stats),
-                         largest_free=max(s.largest_free for s in stats))
+                         largest_free=stats[self.active].largest_free)  # what reserve can give
 
     def close(self) -> None:
         """Refuse new work; copies already submitted finish and can be polled."""

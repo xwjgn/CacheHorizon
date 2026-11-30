@@ -92,8 +92,10 @@ class LayerSlotContract(unittest.TestCase):
         self.assertEqual(slots.active, 0)
         self.assertEqual((slots.slot_of(first), slots.slot_of(second)), (0, 1))
         self.assertEqual(second.location, 2048)
-        usage = slots.usage()
-        self.assertEqual((usage.allocated_bytes, usage.free_bytes, usage.largest_free), (3072, 1024, 1024))
+        usage = slots.usage()  # largest_free is what reserve can give: the active slot's
+        self.assertEqual((usage.allocated_bytes, usage.free_bytes, usage.largest_free), (3072, 1024, 0))
+        with slots.using(1):
+            self.assertEqual(slots.usage().largest_free, 1024)
         slots.submit_write(second, bytes(range(10)), offset=5)
         self.assertEqual(bytes(slots.tensor(second, 5, 10).tolist()), bytes(range(10)))
         with self.assertRaises(ValueError):

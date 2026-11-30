@@ -27,8 +27,12 @@ Times (ARCHITECTURE section 5). For each transfer the allocator records
 ``submit``, ``done`` (when the device finished: the slot backend's CUDA event,
 read after the fact) and ``ready`` (published); the engine adds ``demand``,
 the moment the layer's ``update`` needed the data. A prefetched load can be
-ready before its demand; its wait is then zero. With ``record=True`` every
-transfer becomes a ``TransferRecord``; ``LayerStats`` always sums them.
+ready before its demand; its wait is then zero. ``LayerStats.wait_seconds``
+sums ``ready - demand`` per update, the time until the host could hand the
+data to attention (including polling and publishing); ``device_wait_seconds``
+sums ``done - demand``, the part spent waiting for the device itself. With
+``record=True`` every transfer becomes a ``TransferRecord``; ``LayerStats``
+always sums them.
 
 Failure. A ``TieredCacheError`` is raised only after every submitted copy has
 ended, so nothing is left in flight; the cache is then unusable except for
@@ -69,6 +73,7 @@ class LayerStats:
     writeback_bytes: int = 0
     demands: int = 0                # updates
     wait_seconds: float = 0.0       # sum over updates of max(0, last ready - demand)
+    device_wait_seconds: float = 0.0  # sum over updates of max(0, last done - demand)
 
     def add(self, other: LayerStats) -> None:
         for name in self.__dataclass_fields__:
@@ -322,7 +327,7 @@ class TransferEngine:
         self.wait(loads)
         stats = self.stats[layer]
         stats.demands += 1
-        ready = demand
+        ready = done = demand
         for tid, pending in loads.items():
             transfer = self._ended.pop(tid)
             stats.loads += 1
@@ -331,8 +336,10 @@ class TransferEngine:
                 stats.prefetches += 1
                 stats.prefetch_bytes += transfer.nbytes
             ready = max(ready, transfer.ready_at if transfer.ready_at is not None else demand)
+            done = max(done, transfer.done_at if transfer.done_at is not None else demand)
             self._record(pending, transfer, demand)
         stats.wait_seconds += ready - demand
+        stats.device_wait_seconds += done - demand
 
     def _claim(self, slot: int, layer: int) -> None:
         owner = self._slots.owner[slot]

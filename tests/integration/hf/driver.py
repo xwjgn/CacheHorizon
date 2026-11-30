@@ -45,6 +45,10 @@ def drive(test, cache, schedule, *, heads=2, head_dim=8, dtype=torch.float32, de
             test.assertTrue(torch.equal(out_k, want_k), f"layer {layer} keys differ")
             test.assertTrue(torch.equal(out_v, want_v), f"layer {layer} values differ")
             test.assertTrue(out_k.is_contiguous() and out_v.is_contiguous())
+            buffer = cache.slots.buffer  # what attention gets never aliases a slot
+            start, end = buffer.data_ptr(), buffer.data_ptr() + buffer.numel()
+            for out in (out_k, out_v):
+                test.assertFalse(start <= out.data_ptr() < end, f"layer {layer} returned slot memory")
     return history
 
 

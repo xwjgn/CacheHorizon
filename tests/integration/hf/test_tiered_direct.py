@@ -168,6 +168,21 @@ class TieredDirect(unittest.TestCase):
                 check_master(self, cache, history)
                 check_released(self, cache)
 
+    def test_one_token_layer_does_not_alias_the_slot(self):
+        for level in ("B0", "B1", "B2"):
+            with self.subTest(level=level):
+                cache = make_cache(level)
+                drive(self, cache, [([0, 1, 2], 1), ([0, 1, 2], 1)])  # drive checks the pointers
+                check_released(self, cache)
+
+    def test_device_wait_is_part_of_the_wait(self):
+        cache = make_cache("B2")
+        drive(self, cache, REGULAR)
+        stats = cache.stats()
+        self.assertGreaterEqual(stats.device_wait_seconds, 0)
+        self.assertLessEqual(stats.device_wait_seconds, stats.wait_seconds)
+        check_released(self, cache)
+
     def test_single_layer_b2(self):
         cache = make_cache("B2", layers=1)
         history = drive(self, cache, [([0], 5), ([0], 1), ([0], 3)])
