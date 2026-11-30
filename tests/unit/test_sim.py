@@ -177,6 +177,11 @@ class Metrics(unittest.TestCase):
             HardwareProfile(prefetch_staging_fraction=1.5)
         with self.assertRaises(ValueError):
             SimRequest(0, 0.0, 16, 1, ((3, 1),))
+        with self.assertRaises(ValueError):
+            HardwareProfile(chunk_blocks=8.0)
+        self.assertEqual(HardwareProfile().with_overrides(chunk_blocks=8.0, staging_bytes=8e9).chunk_blocks, 8)
+        with self.assertRaises(ValueError):
+            HardwareProfile().with_overrides(chunk_blocks=8.5)
 
 
 class LinksSeeOnlyEligibleRequests(unittest.TestCase):

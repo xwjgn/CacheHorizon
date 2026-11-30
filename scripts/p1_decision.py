@@ -20,6 +20,7 @@ reported alongside.
 import argparse
 from collections import defaultdict
 import json
+import math
 from pathlib import Path
 import tomllib
 
@@ -47,12 +48,17 @@ def select(args):
     pressure = {wp: p99 for wp, p99 in base.items() if wp in gates}
     for wp, p99 in sorted(pressure.items()):
         flag = "OK" if p99 is not None and p99 >= 0.1 else "NO RECOVERY PRESSURE"
-        print(f"gate point {wp}: demand_first P99 recovery wait {p99:.4f} s  {flag}")
+        shown = "n/a" if p99 is None else f"{p99:.4f} s"
+        print(f"gate point {wp}: demand_first P99 recovery wait {shown}  {flag}")
     by_label = defaultdict(list)
     for r in rows:
-        if r["working_point"] in gates and not r["label"].startswith("bound:"):
-            rel = r["metrics"]["recovery_wait_s"]["p99"] / base[r["working_point"]]
-            by_label[r["label"]].append((rel, r["metrics"]["slo_attainment"], r["scheduler"]))
+        wp = r["working_point"]
+        if wp not in gates or r["label"].startswith("bound:"):
+            continue
+        p99 = r["metrics"]["recovery_wait_s"]["p99"]
+        if not base.get(wp) or p99 is None:
+            continue  # no recovery at this point: nothing to compare
+        by_label[r["label"]].append((p99 / base[wp], r["metrics"]["slo_attainment"] or 0.0, r["scheduler"]))
     families = defaultdict(list)
     for label, values in by_label.items():
         rel = sum(v[0] for v in values) / len(values)
@@ -90,7 +96,11 @@ def gate(args):
         baselines = [label for label, r in runs.items() if r["scheduler"]["name"] in BASELINES]
         entry = {"gate": wp in gates, "deadline_label": ours_label, "versus": {},
                  "metrics": {label: r["metrics"] for label, r in runs.items()}}
-        strongest = min(baselines, key=lambda b: runs[b]["metrics"]["recovery_wait_s"]["p99"])
+        def p99_of(label):
+            value = runs[label]["metrics"]["recovery_wait_s"]["p99"]
+            return math.inf if value is None else value
+
+        strongest = min(baselines, key=p99_of)
         for b in baselines:
             m = runs[b]["metrics"]
             entry["versus"][b] = {
@@ -101,16 +111,23 @@ def gate(args):
                 "ttft_p99_change_pct": pct(ours["ttft_s"]["p99"], m["ttft_s"]["p99"]),
             }
         v = entry["versus"][strongest]
-        ok = (v["recovery_wait_p99_change_pct"] <= -10.0
-              and v["slo_goodput_change_pct"] >= -5.0 and v["tpot_p95_change_pct"] <= 5.0)
+        # A comparison that cannot be computed (no recovering requests, zero
+        # goodput) is a failed point, never a pass.
+        ok = (v["recovery_wait_p99_change_pct"] is not None and v["recovery_wait_p99_change_pct"] <= -10.0
+              and v["slo_goodput_change_pct"] is not None and v["slo_goodput_change_pct"] >= -5.0
+              and v["tpot_p95_change_pct"] is not None and v["tpot_p95_change_pct"] <= 5.0)
         entry["strongest_baseline"] = strongest
         entry["passes"] = ok
         entry["bounds"] = bounds.get(wp, {})
         passed += ok and wp in gates
         report["points"][wp] = entry
+        def show(value, digits):
+            return "n/a" if value is None else f"{value:+.{digits}f}%"
+
         print(f"{wp:<9} gate={wp in gates!s:<5} strongest={strongest:<24} "
-              f"P99 rw {v['recovery_wait_p99_change_pct']:+.1f}%  goodput {v['slo_goodput_change_pct']:+.2f}%  "
-              f"TPOT95 {v['tpot_p95_change_pct']:+.2f}%  -> {'pass' if ok else 'fail'}")
+              f"P99 rw {show(v['recovery_wait_p99_change_pct'], 1)}  "
+              f"goodput {show(v['slo_goodput_change_pct'], 2)}  "
+              f"TPOT95 {show(v['tpot_p95_change_pct'], 2)}  -> {'pass' if ok else 'fail'}")
     report["gate_points_passed"] = passed
     report["decision_rule_met"] = passed >= 2
     print(f"gate points passed: {passed} (need >= 2) -> {'GO' if passed >= 2 else 'NO-GO'}")

@@ -6,8 +6,9 @@ that arrive inside the measurement window:
 * recovery wait -- ``ready - dispatch`` of requests with CPU/SSD-resident
   reused blocks; the P1 gate uses its P99.
 * TTFT -- ``first_token - arrival``.
-* active decode latency -- inter-token time of every decode token (each
-  sample weighted by the tokens that saw it); the gate uses its P95.
+* active decode latency -- inter-token time of every decode token produced
+  inside the window (each iteration weighted by the tokens that saw it); the
+  gate uses its P95.
 * SLO goodput -- requests per second meeting both the TTFT target and the
   mean TPOT target, and that count as a share of measured requests.
 * prefetch bytes -- SSD bytes read before the owning request was dispatched.
@@ -69,9 +70,9 @@ def summarize(result: SimResult, slo: SloSpec, measure_from: float, measure_to: 
               kv_capacity: int | None = None) -> dict:
     """Metrics over requests arriving in ``[measure_from, measure_to)``.
 
-    Inter-token samples are not tagged by request; all samples of the run
-    are used (the warm-up share is small and identical across schedulers
-    only if the window is the same, which the runner guarantees).
+    Inter-token samples are not tagged by request; those of decode
+    iterations that end inside the same window are used, so the lead-in and
+    the drain after the last arrival do not count.
     """
     if measure_to <= measure_from:
         raise ValueError("empty measurement window")
@@ -84,6 +85,8 @@ def summarize(result: SimResult, slo: SloSpec, measure_from: float, measure_to: 
         met += ttft_ok and tpot_ok
     span = measure_to - measure_from
     c = result.counters
+    tpot = [(duration, count) for end, duration, count in result.tpot_samples
+            if measure_from <= end < measure_to]
     makespan = result.end_time or 1.0
     tokens = sum(r.output_tokens for r in recs)
     return {
@@ -96,9 +99,9 @@ def summarize(result: SimResult, slo: SloSpec, measure_from: float, measure_to: 
         "recovery_wait_over_floor_s": _dist([r.recovery_wait - r.recovery_floor for r in recovering]),
         "queue_wait_s": _dist([r.dispatch - r.arrival for r in recs]),
         "ttft_s": _dist([r.ttft for r in recs]),
-        "tpot_token_p50_s": weighted_percentile(result.tpot_samples, 50),
-        "tpot_token_p95_s": weighted_percentile(result.tpot_samples, 95),
-        "tpot_token_p99_s": weighted_percentile(result.tpot_samples, 99),
+        "tpot_token_p50_s": weighted_percentile(tpot, 50),
+        "tpot_token_p95_s": weighted_percentile(tpot, 95),
+        "tpot_token_p99_s": weighted_percentile(tpot, 99),
         "slo_met": met,
         "slo_attainment": met / len(recs) if recs else None,
         "slo_goodput_rps": met / span,

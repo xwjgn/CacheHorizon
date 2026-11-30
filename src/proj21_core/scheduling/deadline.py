@@ -18,7 +18,8 @@ times), never output lengths or future arrivals.
 3. Queued requests (SSD prefetch only): their KV is consumed when they are
    dispatched, so the deadline that matters is the predicted dispatch time,
    ``now + queue_position / dispatch_rate``, with the dispatch rate an
-   exponentially weighted estimate of past dispatches. Least prefetch slack
+   exponentially weighted estimate of past dispatches (queue order until
+   there is an estimate). Least prefetch slack
    first (predicted dispatch minus remaining SSD time), so a large request
    further back can start before a small one in front. Requests whose
    predicted dispatch is more than ``horizon_s`` away are not prefetched yet
@@ -68,9 +69,10 @@ class DeadlineScheduler(RecoveryScheduler):
         prefill = view.prefill_tokens / self.estimates.prefill_tokens_per_s
         return view.due - now - self._recovery_s(view) - prefill
 
-    def predicted_dispatch(self, view: RecoveryView, now: float) -> float:
+    def predicted_dispatch(self, view: RecoveryView, now: float) -> float | None:
+        """``None`` until two dispatches have given a rate estimate."""
         if self._gap is None:
-            return now  # no history yet: treat as imminent
+            return None
         return now + view.queue_position * self._gap
 
     def pick(self, link: Link, candidates: Sequence[RecoveryView], now: float) -> RecoveryView | None:
@@ -84,6 +86,9 @@ class DeadlineScheduler(RecoveryScheduler):
             return min(demand, key=key)
         if link is not Link.SSD_READ:
             return None
+        if self._gap is None:
+            # No dispatch rate yet: prefetch in queue order.
+            return min(candidates, key=lambda v: (v.queue_position, v.rid))
         best, best_key = None, None
         ssd_bw = self.estimates.ssd_read_bytes_per_s
         for v in candidates:

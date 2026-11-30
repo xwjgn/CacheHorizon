@@ -9,7 +9,7 @@ each result manifest.
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, fields
+from dataclasses import asdict, dataclass, fields, replace
 
 __all__ = ["GiB", "HardwareProfile", "SloSpec", "SimRequest"]
 
@@ -70,15 +70,35 @@ class HardwareProfile:
         "kv_capacity_tokens": "derived from assumptions: about 11 GiB KV budget / 144 KiB (EXECUTION_PLAN 4)",
     }
 
+    INT_FIELDS = frozenset({
+        "kv_bytes_per_token", "block_tokens", "chunk_blocks", "staging_bytes",
+        "writeback_buffer_bytes", "max_batched_tokens", "max_running", "kv_capacity_tokens",
+    })
+
     def __post_init__(self) -> None:
         for f in fields(self):
             value = getattr(self, f.name)
             if isinstance(value, bool) or not isinstance(value, (int, float)) or value <= 0:
                 raise ValueError(f"HardwareProfile.{f.name} must be a positive number")
+            if f.name in self.INT_FIELDS and not isinstance(value, int):
+                raise ValueError(f"HardwareProfile.{f.name} must be an int")
         if self.prefetch_staging_fraction > 1:
             raise ValueError("prefetch_staging_fraction must be in (0, 1]")
         if self.chunk_blocks * self.block_bytes > self.staging_bytes * self.prefetch_staging_fraction:
             raise ValueError("one chunk must fit in the prefetch share of staging")
+
+    def with_overrides(self, **changes: float) -> "HardwareProfile":
+        """A copy with some fields changed, as read from TOML.
+
+        TOML writes large sizes as floats (``8e9``); integral floats are
+        accepted for integer fields, anything else is rejected.
+        """
+        for name, value in changes.items():
+            if name in self.INT_FIELDS and isinstance(value, float):
+                if not value.is_integer():
+                    raise ValueError(f"HardwareProfile.{name} must be an integer, got {value}")
+                changes[name] = int(value)
+        return replace(self, **changes)
 
     @property
     def block_bytes(self) -> int:

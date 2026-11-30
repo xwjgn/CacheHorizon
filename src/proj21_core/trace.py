@@ -288,6 +288,9 @@ class TieredCache:
         self.policy_names = policies
         self.tiers = [make_policy(name, cap) for name, cap in zip(policies, capacities)]
         self.moves: Counter[str] = Counter()
+        # Keys placed into the last tier (SSD write-back), however they got
+        # there: zero-capacity tiers in between are skipped by _put.
+        self.last_tier_writes = 0
 
     def locate(self, key: Hashable) -> int | None:
         for index, tier in enumerate(self.tiers):
@@ -313,6 +316,8 @@ class TieredCache:
         if self.capacities[tier] == 0:
             self._put(tier + 1, key)
             return
+        if tier == len(self.tiers) - 1:
+            self.last_tier_writes += 1
         for victim in self.tiers[tier].insert(key):
             self.moves[f"demote_from_{self.names[tier]}"] += 1
             self._put(tier + 1, victim)
@@ -321,9 +326,10 @@ class TieredCache:
         return {name: len(tier) for name, tier in zip(self.names, self.tiers)}
 
 
-# Called once per request, before its blocks are admitted: request index, the
-# request, the source tier of each reused prefix block (in prefix order), and
-# how many blocks its admission then wrote to the last tier (demotions into it).
+# Called once per request, after its blocks are admitted: request index, the
+# request, the source tier of each reused prefix block (in prefix order, as
+# seen before admission), and how many blocks its admission placed into the
+# last tier (SSD writes), including blocks that skipped an empty middle tier.
 RequestHook = Callable[[int, TraceRequest, list[int], int], None]
 
 
@@ -355,7 +361,6 @@ def replay_tiers(
     if keys is not None and len(keys) != len(requests):
         raise ValueError("keys must have one entry per request")
     cache = TieredCache(capacities, policy)
-    last_tier = f"demote_from_{TieredCache.names[1]}"
     demand = reused = partial_tokens = requests_with_reuse = 0
     sources: Counter[str] = Counter()
     by_category: dict[str, Counter[str]] = {}
@@ -389,12 +394,12 @@ def replay_tiers(
                 for t in hit_tiers:
                     row[cache.names[t]] += 1
 
-        before = cache.moves[last_tier]
+        before = cache.last_tier_writes
         order = request_keys if admit_order == "prefix" else reversed(request_keys)
         for key in order:
             cache.admit(key)
         if on_request is not None:
-            on_request(index, request, hit_tiers, cache.moves[last_tier] - before)
+            on_request(index, request, hit_tiers, cache.last_tier_writes - before)
 
     measured_requests = len(requests) - warmup
 

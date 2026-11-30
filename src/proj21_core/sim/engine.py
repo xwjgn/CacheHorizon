@@ -91,8 +91,9 @@ class RequestRecord:
 @dataclass
 class SimResult:
     records: list[RequestRecord]
-    # Inter-token latency samples as (seconds, how many decode tokens saw it).
-    tpot_samples: list[tuple[float, int]]
+    # Inter-token latency samples: (iteration end time, iteration seconds,
+    # how many decode tokens saw it).
+    tpot_samples: list[tuple[float, float, int]]
     end_time: float
     counters: dict = field(default_factory=dict)
 
@@ -186,7 +187,7 @@ class Simulator:
         self._batch: list = []
         self._batch_decode = 0
         self._batch_time = 0.0
-        self.tpot_samples: list[tuple[float, int]] = []
+        self.tpot_samples: list[tuple[float, float, int]] = []
         c = self.counters = {
             "ssd_read_bytes": 0, "ssd_prefetch_read_bytes": 0, "ssd_write_bytes": 0,
             "h2d_bytes": 0, "ssd_read_busy_s": 0.0, "ssd_write_busy_s": 0.0, "h2d_busy_s": 0.0,
@@ -399,7 +400,7 @@ class Simulator:
         self.cum_iter_time += self._batch_time
         participants = self._batch_decode
         if participants:
-            self.tpot_samples.append((self._batch_time, participants))
+            self.tpot_samples.append((self.now, self._batch_time, participants))
             self.decode_ctx += participants
             self.kv_used += participants
         heap = self.decode_heap

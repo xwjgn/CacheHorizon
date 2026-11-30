@@ -100,10 +100,13 @@ class Deadline(unittest.TestCase):
         self.assertIsNone(s.pick(Link.SSD_READ, [too_far], 3.0))
         self.assertIsNone(s.pick(Link.H2D, [near_small], 3.0))
 
-    def test_without_history_prefetch_treats_dispatch_as_imminent(self):
-        s = bound(DeadlineScheduler())
-        self.assertEqual(s.predicted_dispatch(view(1, queue_position=7), 4.0), 4.0)
-        self.assertTrue(math.isinf(s.horizon_s))
+    def test_without_history_prefetch_follows_queue_order(self):
+        s = bound(DeadlineScheduler(horizon_s=1.0))
+        self.assertIsNone(s.predicted_dispatch(view(1, queue_position=7), 4.0))
+        front_small = view(1, queue_position=0, ssd=10)
+        back_large = view(2, queue_position=5, ssd=5_000_000_000)
+        self.assertIs(s.pick(Link.SSD_READ, [back_large, front_small], 4.0), front_small)
+        self.assertTrue(math.isinf(DeadlineScheduler().horizon_s))
 
 
 if __name__ == "__main__":

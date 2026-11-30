@@ -138,6 +138,14 @@ class PolicyReplay(unittest.TestCase):
                          result["logical_cache_operations"]["demote_from_cpu_model"])
         self.assertEqual(result["by_turn"]["unknown"]["requests"], 3)
 
+    def test_ssd_writes_follow_zero_capacity_tiers(self):
+        request = TraceRequest("1", 0, 64, ("a", "b", "c", "d"), "text")
+        for capacities, expected in (((1, 0, 5), 3), ((1, 1, 0), 0), ((0, 0, 5), 4)):
+            writes = []
+            replay_tiers([request], capacities, "lru", "m",
+                         on_request=lambda i, r, tiers, w: writes.append(w))
+            self.assertEqual(writes, [expected], capacities)
+
     def test_suffix_first_keeps_ancestors(self):
         request = TraceRequest("1", 0, 48, ("a", "b", "c"), "text")
         prefix = replay_tiers([request, request], (2, 0, 0), "lru", "m", warmup=1)

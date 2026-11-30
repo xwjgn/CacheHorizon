@@ -54,7 +54,14 @@ def build_placement(trace: str, config: dict) -> tuple[list[dict], dict]:
     spec = tomllib.loads((ROOT / "configs" / "traces.toml").read_text(encoding="utf-8"))["traces"][trace]
     placement = config["placement"]
     namespace = placement["namespace"].format(trace=trace)
-    key = hashlib.sha256(json.dumps([spec["sha256"], placement], sort_keys=True).encode()).hexdigest()[:16]
+    # The key covers the data, the placement config and the replay code, so a
+    # change to trace.py, identity.py or a policy rebuilds the placement.
+    code = hashlib.sha256()
+    core = ROOT / "src" / "proj21_core"
+    for source in [core / "trace.py", core / "identity.py", *sorted((core / "policy").glob("*.py"))]:
+        code.update(source.read_bytes())
+    fingerprint = [spec["sha256"], spec["block_tokens"], placement, code.hexdigest()]
+    key = hashlib.sha256(json.dumps(fingerprint, sort_keys=True).encode()).hexdigest()[:16]
     cache = ROOT / "results" / "local" / f"placement_{trace}_{key}.json"
     if cache.exists():
         data = json.loads(cache.read_text(encoding="utf-8"))
@@ -74,6 +81,7 @@ def build_placement(trace: str, config: dict) -> tuple[list[dict], dict]:
     result = replay_tiers(requests, tuple(placement["capacities"]), placement["policy"], namespace,
                           keys=keys, admit_order=placement["admit_order"], on_request=hook)
     meta = {"trace": trace, "trace_sha256": spec["sha256"], "placement": placement,
+            "replay_code_sha256": code.hexdigest(),
             "replay_prefix_reuse_ratio": result["prefix_reuse_ratio"],
             "replay_hit_sources": result["prefix_hit_sources"]}
     cache.parent.mkdir(parents=True, exist_ok=True)
@@ -100,10 +108,7 @@ def window_requests(rows: list[dict], start: float, end: float, lead_in: float,
 def hardware_for(config: dict, point: dict) -> HardwareProfile:
     params = dict(config.get("hardware", {}))
     params.update(point.get("hardware", {}))
-    for name in ("staging_bytes", "writeback_buffer_bytes"):
-        if name in params:
-            params[name] = int(params[name])
-    return HardwareProfile(**params)
+    return HardwareProfile().with_overrides(**params)
 
 
 def run_point(rows, point, config, segment, schedulers, rate_factor=None, verbose=True):
@@ -118,7 +123,7 @@ def run_point(rows, point, config, segment, schedulers, rate_factor=None, verbos
         run_hw = hw
         if "hardware" in sched:
             # Bounds such as "instant I/O": the same point with links overridden.
-            run_hw = HardwareProfile(**{**hw.as_dict(), **sched["hardware"]})
+            run_hw = hw.with_overrides(**sched["hardware"])
         started = time.perf_counter()
         result = simulate(requests, scheduler, run_hw, slo)
         metrics = summarize(result, slo, m_from, m_to, run_hw.kv_capacity_tokens)
