@@ -42,6 +42,7 @@ import random
 import threading
 from typing import Any
 
+from ._buffers import as_bytes
 from .errors import ShortIOError, StaleAllocationError
 from .extent import Extent, ExtentAllocator, ExtentStats
 
@@ -86,11 +87,6 @@ class SsdFileStats:
     short_reads: int
     short_writes: int
     errors: int
-
-
-def _as_bytes(data: Any) -> memoryview:
-    view = memoryview(data)
-    return view if view.format == "B" and view.ndim == 1 else view.cast("B")
 
 
 class SsdFile:
@@ -164,7 +160,7 @@ class SsdFile:
 
     def write_at(self, offset: int, data: Any) -> None:
         """Write all of ``data`` at ``offset`` or raise."""
-        view = _as_bytes(data)
+        view = as_bytes(data)
         self._check_range(offset, view.nbytes)
         done = 0
         try:
@@ -183,7 +179,7 @@ class SsdFile:
 
     def readinto_at(self, offset: int, buffer: Any) -> None:
         """Fill all of ``buffer`` from ``offset`` or raise."""
-        view = _as_bytes(buffer)
+        view = as_bytes(buffer)
         if view.readonly:
             raise TypeError("readinto needs a writable buffer")
         self._check_range(offset, view.nbytes)
@@ -210,12 +206,12 @@ class SsdFile:
         return bytes(buffer)
 
     def write_extent(self, extent: Extent, data: Any, start: int = 0) -> None:
-        view = _as_bytes(data)
+        view = as_bytes(data)
         self._check_extent(extent, start, view.nbytes)
         self.write_at(extent.offset + start, view)
 
     def readinto_extent(self, extent: Extent, buffer: Any, start: int = 0) -> None:
-        view = _as_bytes(buffer)
+        view = as_bytes(buffer)
         self._check_extent(extent, start, view.nbytes)
         self.readinto_at(extent.offset + start, view)
 

@@ -304,6 +304,29 @@ class SizeClassAllocator:
         with self._lock:
             return self._reclaim_empty() * self.slab_bytes
 
+    def largest_free(self) -> int:
+        """Capacity of the largest single ``allocate`` that would succeed now.
+
+        It is the larger of a free slot in some class and the longest run of
+        slabs that are free or would be freed by reclaiming cached empty
+        slabs (which ``allocate`` does before giving up).
+        """
+        with self._lock:
+            runs = list(self._slab_pool.free_runs())
+            for cls in self._classes:
+                runs.extend((offset, self.slab_bytes) for offset in cls.empty)
+            runs.sort()
+            best = run_start = run_end = 0
+            for start, length in runs:
+                if start != run_end:
+                    run_start = start
+                run_end = start + length
+                best = max(best, run_end - run_start)
+            for cls in self._classes:
+                if cls.partial:
+                    best = max(best, cls.slot_bytes)
+            return best
+
     def compaction_candidates(self, max_occupancy: float = 0.5) -> list[tuple[int, int, int, int]]:
         """Partly used slabs at or below ``max_occupancy``, sparsest first.
 

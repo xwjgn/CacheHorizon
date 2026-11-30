@@ -131,6 +131,19 @@ class Rebalancing(unittest.TestCase):
         self.assertEqual(allocator.stats().free_slabs, 4)
         allocator.check_invariants()
 
+    def test_largest_free_counts_cached_empty_slabs_that_merge_with_free_runs(self):
+        allocator = make(slabs=4, keep_empty_slabs=1)
+        pair = [allocator.allocate(32 * KIB) for _ in range(2)]  # fills slab 0
+        small = allocator.allocate(4 * KIB)  # slab 1, partial
+        for handle in pair:
+            allocator.free(handle)  # slab 0 is cached empty, slab 1 still in use
+        self.assertEqual(allocator.largest_free(), 2 * SLAB)  # slabs 2-3
+        allocator.free(small)  # slab 1 cached too: slabs 0-3 become one run
+        self.assertEqual(allocator.largest_free(), 4 * SLAB)
+        self.assertIsNotNone(allocator.allocate(4 * SLAB))
+        self.assertEqual(allocator.largest_free(), 0)
+        allocator.check_invariants()
+
     def test_compaction_candidates_and_handles(self):
         allocator = make(slabs=4)
         handles = [allocator.allocate(16 * KIB) for _ in range(8)]  # 2 slabs of 4
