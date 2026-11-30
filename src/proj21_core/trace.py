@@ -70,7 +70,7 @@ class TieredLRU:
         if len(capacities) != 3 or any(n < 0 for n in capacities):
             raise ValueError("supply three nonnegative capacities")
         self.capacities = capacities
-        self.pools = [OrderedDict() for _ in capacities]
+        self.pools: list[OrderedDict[str, None]] = [OrderedDict() for _ in capacities]
         self.moves: Counter[str] = Counter()
 
     def locate(self, key: str) -> int | None:
