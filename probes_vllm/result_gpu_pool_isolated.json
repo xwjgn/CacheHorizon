@@ -1,0 +1,104 @@
+{
+  "status": "passed",
+  "kind": "source-isolated CPU metadata mechanism probe",
+  "tag": "v0.32.0",
+  "commit": "5df63a7203cdb9328d824a27b682e77c7b9928be",
+  "vllm_imported": false,
+  "gpu_executed": false,
+  "selected_source_sha256": {
+    "vllm/v1/core/kv_cache_utils.py": "af4164bca819f1cdc416077522a7019936fd38a523a482283eb91b08dae0e57a",
+    "vllm/v1/core/block_pool.py": "6d1e0d89b43e3b2ae396906b9c2f0551dbe192b60d05f8c1ca2d93a91bbbeea3"
+  },
+  "selected_definitions": {
+    "kv_cache_utils.py": [
+      {
+        "name": "make_block_hash_with_group_id",
+        "lines": [
+          74,
+          83
+        ]
+      },
+      {
+        "name": "get_block_hash",
+        "lines": [
+          86,
+          88
+        ]
+      },
+      {
+        "name": "get_group_id",
+        "lines": [
+          91,
+          93
+        ]
+      },
+      {
+        "name": "KVCacheBlock",
+        "lines": [
+          176,
+          238
+        ]
+      },
+      {
+        "name": "FreeKVCacheBlockQueue",
+        "lines": [
+          246,
+          507
+        ]
+      },
+      {
+        "name": "resolve_block_hashes",
+        "lines": [
+          2766,
+          2796
+        ]
+      }
+    ],
+    "block_pool.py": [
+      {
+        "name": "BlockHashToBlockMap",
+        "lines": [
+          35,
+          133
+        ]
+      },
+      {
+        "name": "BlockPool",
+        "lines": [
+          136,
+          901
+        ]
+      }
+    ]
+  },
+  "isolation": [
+    "stdlib/type bindings replace source imports",
+    "postponed annotations; class and method bodies unchanged",
+    "metrics and events disabled",
+    "SimpleNamespace request with synthetic hashes",
+    "no scheduler loop, admission, async DMA or CUDA graph exercised"
+  ],
+  "observations": {
+    "queue_before_refresh": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "queue_after_balanced_touch_free": [
+      2,
+      3,
+      4,
+      1
+    ],
+    "free_blocks_before_and_after_refresh": [
+      4,
+      4
+    ],
+    "next_allocation_victim": 2,
+    "hot_block_survived_next_allocation": true,
+    "refresh_leaked_references": false,
+    "invalidation_changed_free_count_or_queue_order": false
+  },
+  "conclusion": "Balanced touch/free can move a cached idle block to the free-queue tail without a lasting reference or capacity loss in this isolated mechanism; full engine correctness remains unverified."
+}

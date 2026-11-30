@@ -1,0 +1,282 @@
+{
+  "audit_date_utc": "2026-11-30",
+  "status": "CPU_RUNTIME_GATE_PASSED",
+  "executed": true,
+  "gpu_executed": false,
+  "exit_code": 0,
+  "transformers_version": "5.24.1",
+  "audited_transformers_commit": "e68083bdf4035ba6d75976a3b7ce15c98a61f278",
+  "installed_source_files_all_match": true,
+  "environment": {
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+    "executable": "/workspace/scratch/c57496290393/review_proj21_20261130/proj21_validation_v4/probes_hf/.venv/bin/python",
+    "venv_prefix": "/workspace/scratch/c57496290393/review_proj21_20261130/proj21_validation_v4/probes_hf/.venv",
+    "base_prefix": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python",
+    "isolated_venv": true,
+    "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+    "torch": "2.9.1+cpu",
+    "transformers": "5.24.1",
+    "torch_cuda_version": null,
+    "cuda_available": false,
+    "cuda_device_count": 0,
+    "nvidia_smi_path": null,
+    "nvidia_device_files": [],
+    "gpu_execution": "skipped; CPU-only wheel and no NVIDIA device exposure observed",
+    "dependencies": {
+      "annotated-doc": "0.0.7",
+      "annotated-types": "0.8.0",
+      "anyio": "4.16.0",
+      "click": "8.5.1",
+      "filelock": "4.3.2",
+      "fsspec": "2026.9.0",
+      "h11": "0.16.0",
+      "hf-xet": "1.8.0",
+      "httpcore2": "2.16.2",
+      "httpx2": "2.16.2",
+      "huggingface_hub": "2.5.0",
+      "idna": "3.20",
+      "Jinja2": "3.1.6",
+      "markdown-it-py": "4.3.0",
+      "MarkupSafe": "3.0.4",
+      "mdurl": "0.1.2",
+      "mpmath": "1.3.0",
+      "networkx": "3.7",
+      "numpy": "2.5.5",
+      "packaging": "26.4",
+      "pydantic": "2.14.4",
+      "pydantic_core": "2.50.5",
+      "Pygments": "2.21.0",
+      "PyYAML": "6.0.4",
+      "regex": "2026.11.30",
+      "rich": "15.0.0",
+      "safetensors": "0.8.0",
+      "setuptools": "84.2.1",
+      "shellingham": "1.5.4",
+      "sympy": "1.14.0",
+      "tokenizers": "0.23.3",
+      "torch": "2.9.1+cpu",
+      "tqdm": "4.70.1",
+      "transformers": "5.24.1",
+      "truststore": "0.10.5",
+      "typer": "0.29.3",
+      "typing-inspection": "0.4.5",
+      "typing_extensions": "4.16.0"
+    }
+  },
+  "settings": {
+    "device": "cpu",
+    "dtype": "float32",
+    "attention_implementation": "eager",
+    "threads": 1,
+    "seed": 314159,
+    "prompt_length": 19,
+    "prefix_length_in_resume_case": 6,
+    "chunk_size": 7,
+    "new_tokens": 6,
+    "atol": 1e-06,
+    "rtol": 1e-05,
+    "weights": "random initialization; no pretrained weights or tokenizer downloaded"
+  },
+  "cases_passed": 4,
+  "cases_total": 4,
+  "cases": [
+    {
+      "model": "llama",
+      "scenario": "fresh",
+      "passed": true,
+      "greedy_sequences_equal": true,
+      "native_full_vs_custom_chunked_max_logit_abs_difference": 5.960464477539063e-08,
+      "native_chunked_vs_custom_chunked_logits_exact_equal": true,
+      "native_full_vs_custom_chunked_max_kv_abs_difference": 5.960464477539063e-08,
+      "generate_input_chunks": [
+        7,
+        7,
+        5,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_cache_layer_lengths": [
+        24,
+        24,
+        24
+      ],
+      "custom_update_calls": 24,
+      "checks": {
+        "expected_model_call_shapes": true,
+        "same_cache_passed_to_every_forward": true,
+        "same_cache_returned": true,
+        "all_layer_lengths_correct": true,
+        "generation_length_correct": true,
+        "logits_count_correct": true,
+        "custom_layer_traces_correct": true
+      }
+    },
+    {
+      "model": "llama",
+      "scenario": "resume_existing_cache",
+      "passed": true,
+      "greedy_sequences_equal": true,
+      "native_full_vs_custom_chunked_max_logit_abs_difference": 8.940696716308594e-08,
+      "native_chunked_vs_custom_chunked_logits_exact_equal": true,
+      "native_full_vs_custom_chunked_max_kv_abs_difference": 3.725290298461914e-08,
+      "generate_input_chunks": [
+        7,
+        6,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_cache_layer_lengths": [
+        24,
+        24,
+        24
+      ],
+      "custom_update_calls": 24,
+      "checks": {
+        "expected_model_call_shapes": true,
+        "same_cache_passed_to_every_forward": true,
+        "same_cache_returned": true,
+        "all_layer_lengths_correct": true,
+        "generation_length_correct": true,
+        "logits_count_correct": true,
+        "custom_layer_traces_correct": true
+      }
+    },
+    {
+      "model": "qwen3",
+      "scenario": "fresh",
+      "passed": true,
+      "greedy_sequences_equal": true,
+      "native_full_vs_custom_chunked_max_logit_abs_difference": 5.960464477539063e-08,
+      "native_chunked_vs_custom_chunked_logits_exact_equal": true,
+      "native_full_vs_custom_chunked_max_kv_abs_difference": 5.960464477539062e-07,
+      "generate_input_chunks": [
+        7,
+        7,
+        5,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_cache_layer_lengths": [
+        24,
+        24,
+        24
+      ],
+      "custom_update_calls": 24,
+      "checks": {
+        "expected_model_call_shapes": true,
+        "same_cache_passed_to_every_forward": true,
+        "same_cache_returned": true,
+        "all_layer_lengths_correct": true,
+        "generation_length_correct": true,
+        "logits_count_correct": true,
+        "custom_layer_traces_correct": true
+      }
+    },
+    {
+      "model": "qwen3",
+      "scenario": "resume_existing_cache",
+      "passed": true,
+      "greedy_sequences_equal": true,
+      "native_full_vs_custom_chunked_max_logit_abs_difference": 7.450580596923828e-08,
+      "native_chunked_vs_custom_chunked_logits_exact_equal": true,
+      "native_full_vs_custom_chunked_max_kv_abs_difference": 4.76837158203125e-07,
+      "generate_input_chunks": [
+        7,
+        6,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_cache_layer_lengths": [
+        24,
+        24,
+        24
+      ],
+      "custom_update_calls": 24,
+      "checks": {
+        "expected_model_call_shapes": true,
+        "same_cache_passed_to_every_forward": true,
+        "same_cache_returned": true,
+        "all_layer_lengths_correct": true,
+        "generation_length_correct": true,
+        "logits_count_correct": true,
+        "custom_layer_traces_correct": true
+      }
+    }
+  ],
+  "executed_entrypoint": "model.generate(cache=ProbeCache(...), prefill_chunk_size=7, cache_implementation=None, disable_compile=True, num_beams=1, do_sample=False)",
+  "conclusion_zh": "固定 Transformers 5.24.1 中，自定义 Cache 与直接实现 CacheLayerMixin 的自定义层，已实际通过 generate + 内置 chunked prefill。tiny Llama/Qwen3 的空缓存和非空缓存恢复共 4 个 CPU 场景通过；原生分块与自定义分块的每步 logits 完全相同。该结论仅覆盖本次 CPU 接口路径，不代表 GPU 两槽卸载、完整分配器、SSD 三层或真实长上下文性能已实现。",
+  "limitations_zh": [
+    "仅 CPU、随机 tiny 配置、float32 eager attention、batch 1、greedy；输入 19 tokens，非真实长上下文。",
+    "自定义缓存保留完整 CPU tensor，是接口探针，不是 CPU 主副本+GPU 两槽分配器。",
+    "未验证 GPU 异步事件、槽位复用、pinned memory、H2D/D2H、SSD I/O 或任何加速/容量倍数。",
+    "未验证编译、CUDA Graph、beam/speculative decoding、滑窗、动态批次、多卡、真实权重。",
+    "最后选出的输出 token 未再次 forward，输出 25 tokens 对应缓存长度 24 是预期语义。",
+    "成功限于固定版本和已匹配的源码，不构成长期稳定第三方 ABI 保证。"
+  ],
+  "dependency_isolation": {
+    "hf_environment": "proj21_validation_v4/probes_hf/.venv",
+    "root_environment_modified": false,
+    "vllm_installed_here": false,
+    "policy": "HF 5.24.1 与依赖 Transformers <5.20 的 vLLM 环境分开，共享 core 不依赖 HF/vLLM；不通过降版合并。"
+  },
+  "source_directory": "/workspace/scratch/c57496290393/review_proj21_20261130/proj21_validation_v4/probes_hf",
+  "raw_results": "/workspace/scratch/c57496290393/review_proj21_20261130/proj21_validation_v4/probes_hf/runtime_results.json",
+  "readme": "/workspace/scratch/c57496290393/review_proj21_20261130/proj21_validation_v4/probes_hf/README.md",
+  "started_utc": "2026-11-30T12:20:24.290403+00:00",
+  "completed_utc": "2026-11-30T12:20:24.457525+00:00",
+  "deliverable_files": [
+    {
+      "file": "probe_cache.py",
+      "sha256": "7be29ffc9c3890cf02de2940bbf2d8d729aa76bcd01d4f47ad9218cf1605273e",
+      "bytes": 3374
+    },
+    {
+      "file": "run_probe.py",
+      "sha256": "75a208debd02c69b3a9c09c877601cad22a192496862ba5a7e47d8abe7c79d38",
+      "bytes": 14820
+    },
+    {
+      "file": "README.md",
+      "sha256": "cdbcc772210742c29cf7d14b5e1c8bd2b6df8794a94492e3e7d2f535523851c0",
+      "bytes": 7842
+    },
+    {
+      "file": "requirements.lock.txt",
+      "sha256": "92b98bfc1dfc8791f6451d4ab813c6cb59dc751d7f3b7e0c61d5722d7bb71d73",
+      "bytes": 806
+    },
+    {
+      "file": "requirements-hf.txt",
+      "sha256": "216d9d1132096b902d0d4a359de6da25ad1a388d91fa9f6a80a06713f9fa1da3",
+      "bytes": 21
+    },
+    {
+      "file": "requirements-cpu-linux-py312.txt",
+      "sha256": "3cfd861e1767ffbd5e827c2c365110405cbc9d536edb61fd99be83890e97849d",
+      "bytes": 345
+    },
+    {
+      "file": "audited_source_checksums.json",
+      "sha256": "2c1301dcbabb28749601ee25e5ea66e26158a808d19c1623c3557768543d0925",
+      "bytes": 2975
+    },
+    {
+      "file": "runtime_results.json",
+      "sha256": "c3e8e76b4f4ef6e1251175cfbc5017c938087cf4b24c62eab17c06dd1142d745",
+      "bytes": 184712
+    }
+  ],
+  "packaging_note": "交付上述 8 个文件即可；排除 .venv 与 __pycache__。"
+}

@@ -1,0 +1,933 @@
+{
+  "audit_date_utc": "2026-11-30",
+  "tag": "v0.32.0",
+  "commit": "5df63a7203cdb9328d824a27b682e77c7b9928be",
+  "purpose": "v4 dependency / secondary-tier extension / GPU-prefix-control audit",
+  "source_pin_verification": "复用前轮已核官方release+commit API 与 git ls-remote 结果；本轮均下载相同commit原始文件",
+  "local_source_dir": "/workspace/scratch/c57496290393/review_proj21_20261130/audit_vllm_v0.32.0",
+  "executed_gpu": false,
+  "installed_packages": true,
+  "modified_report": false,
+  "current_environment": {
+    "python": "3.12.14",
+    "vllm": null,
+    "transformers": null,
+    "torch": null,
+    "numpy": "2.3.5",
+    "packaging": "26.4",
+    "consequence": "这些是原始根环境包版本，保持不变；另建的CPU A接口验证环境已完成正常安装，见cpu_installation。"
+  },
+  "dependency_checks": {
+    "declared_requirement": "transformers >= 5.16.1, < 5.20.0",
+    "hf_5_24_1_satisfies": false,
+    "lower_bound_5_16_1_satisfies": true,
+    "upper_bound_5_20_0_satisfies": false
+  },
+  "findings": [
+    {
+      "id": "D1",
+      "claim": "该正式版本 requirements/common.txt 第10行声明 transformers >= 5.16.1, < 5.20.0。HF 5.24.1 在范围外；这是依赖解析/支持约束冲突，不是已实证每个运行路径都会崩溃。",
+      "evidence": [
+        {
+          "path": "requirements/common.txt",
+          "lines": [
+            6,
+            13
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/requirements/common.txt#L6-L13",
+          "note": "transformers 的实际范围"
+        },
+        {
+          "path": "requirements/cuda.txt",
+          "lines": [
+            1,
+            7
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/requirements/cuda.txt#L1-L7",
+          "note": "CUDA requirements 包含 common.txt"
+        },
+        {
+          "path": "setup.py",
+          "lines": [
+            1469,
+            1523
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/setup.py#L1469-L1523",
+          "note": "递归读取平台 requirements"
+        },
+        {
+          "path": "setup.py",
+          "lines": [
+            1684,
+            1688
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/setup.py#L1684-L1688",
+          "note": "install_requires=get_requirements()"
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "claim": "保持双环境：模式A vLLM v0.32.0，模式B保留HF5.24.1。本轮独立CPU接口验证环境已正常解析、安装并冻结vLLM0.32.0+cpu、torch2.13.0+cpu、Transformers5.19.0，152包pip-check通过；未用--no-deps、未修改HF环境。",
+      "evidence": [],
+      "qualification": "这份锁用于CPU接口探针，NVIDIA/ROCm实验还需各自正确平台依赖和GPU端到端验证。"
+    },
+    {
+      "id": "S1",
+      "claim": "官方 Out-of-Tree Secondary Tiers 的入口是 secondary_tiers 数组每项的 type + module_path；type 是模块中的自定义类名且需要继承 SecondaryTierManager。",
+      "evidence": [
+        {
+          "path": "docs/features/kv_offloading_usage.md",
+          "lines": [
+            332,
+            350
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/docs/features/kv_offloading_usage.md#L332-L350",
+          "note": "官方完整配置例"
+        },
+        {
+          "path": "vllm/v1/kv_offload/tiering/factory.py",
+          "lines": [
+            99,
+            143
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/kv_offload/tiering/factory.py#L99-L143",
+          "note": "import module、getattr type、issubclass"
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "claim": "SecondaryTierFactory 先查内置 registry，只有未注册的 type 才使用 module_path；所以 type=fs 加 module_path 不会替换内置 FileSystemTierManager。自定义 SSD tier 应使用新的类名，例如 Proj21SSDTier。",
+      "evidence": [
+        {
+          "path": "vllm/v1/kv_offload/tiering/factory.py",
+          "lines": [
+            118,
+            143
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/kv_offload/tiering/factory.py#L118-L143",
+          "note": "registry 优先"
+        },
+        {
+          "path": "vllm/v1/kv_offload/tiering/factory.py",
+          "lines": [
+            152,
+            156
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/kv_offload/tiering/factory.py#L152-L156",
+          "note": "fs 的内置注册"
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "claim": "该版正式 secondary-tier factory 不读取 fs_backend_module_path。正确的动态导入键是 module_path；factory 在构造前移除 module_path，然后将其余 tier 参数传给类。内置 FS constructor 也没有 fs_backend_module_path 参数。不能把 fs_backend_module_path 写成该版已经支持的官方配置。",
+      "evidence": [
+        {
+          "path": "vllm/v1/kv_offload/tiering/factory.py",
+          "lines": [
+            62,
+            97
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/kv_offload/tiering/factory.py#L62-L97",
+          "note": "构造路径的键处理"
+        },
+        {
+          "path": "vllm/v1/kv_offload/tiering/factory.py",
+          "lines": [
+            118,
+            143
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/kv_offload/tiering/factory.py#L118-L143",
+          "note": "唯一正式动态导入分支"
+        },
+        {
+          "path": "vllm/v1/kv_offload/tiering/fs/manager.py",
+          "lines": [
+            109,
+            120
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/kv_offload/tiering/fs/manager.py#L109-L120",
+          "note": "内置 FS constructor 参数"
+        }
+      ],
+      "qualification": "对已下载的固定版本官方 guide、原生 offload/connector/config 源码搜索该字符串无匹配；不据此声称整个仓库每个文件或第三方扩展绝不存在同名键。若把未知键放 extra_config 外层，可能被忽略，而非自动替换 FS backend。"
+    },
+    {
+      "id": "S4",
+      "claim": "SecondaryTierManager 在 scheduler 进程运行，不能直接访问 GPU；路径为 GPU→CPU primary→secondary 和相反方向。submit_load/store 必须快速返回、后台异步处理，get_finished_jobs 汇报完成；框架保证进行中的 store 所用 primary slots 被引用保护。",
+      "evidence": [
+        {
+          "path": "vllm/v1/kv_offload/tiering/base.py",
+          "lines": [
+            131,
+            180
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/kv_offload/tiering/base.py#L131-L180",
+          "note": "进程、CPU staging 与构造约定"
+        },
+        {
+          "path": "vllm/v1/kv_offload/tiering/base.py",
+          "lines": [
+            190,
+            257
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/kv_offload/tiering/base.py#L190-L257",
+          "note": "lookup/store/load 契约"
+        },
+        {
+          "path": "vllm/v1/kv_offload/tiering/base.py",
+          "lines": [
+            259,
+            279
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/kv_offload/tiering/base.py#L259-L279",
+          "note": "完成与 pending work"
+        },
+        {
+          "path": "vllm/v1/kv_offload/tiering/base.py",
+          "lines": [
+            342,
+            361
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/kv_offload/tiering/base.py#L342-L361",
+          "note": "drain/shutdown 生命周期"
+        }
+      ]
+    },
+    {
+      "id": "G1",
+      "claim": "CachePolicy 仍只管 CPU primary chunks；不能通过该类注入 GPU prefix 替换排序。CPU tier 的策略注册与加载均确实有 out-of-tree 接口。",
+      "evidence": [
+        {
+          "path": "vllm/v1/kv_offload/cpu/policies/base.py",
+          "lines": [
+            25,
+            56
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/kv_offload/cpu/policies/base.py#L25-L56",
+          "note": "CPU slot 与策略职责"
+        },
+        {
+          "path": "vllm/v1/kv_offload/cpu/manager.py",
+          "lines": [
+            65,
+            76
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/kv_offload/cpu/manager.py#L65-L76",
+          "note": "CPU manager 创建策略"
+        },
+        {
+          "path": "vllm/v1/kv_offload/cpu/policies/factory.py",
+          "lines": [
+            38,
+            82
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/kv_offload/cpu/policies/factory.py#L38-L82",
+          "note": "正式 out-of-tree 工厂接口"
+        }
+      ]
+    },
+    {
+      "id": "G2",
+      "claim": "GPU pool 的默认构造与淘汰规则不经 CachePolicyFactory：coordinator 直接构造 BlockPool；BlockPool 创建 FreeKVCacheBlockQueue；get_new_blocks 从队头取得可用块并清除其 prefix hash。释放已缓存块时放到队尾，未缓存块优先回收。",
+      "evidence": [
+        {
+          "path": "vllm/v1/core/kv_cache_coordinator.py",
+          "lines": [
+            119,
+            125
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/core/kv_cache_coordinator.py#L119-L125",
+          "note": "直接创建 BlockPool"
+        },
+        {
+          "path": "vllm/v1/core/block_pool.py",
+          "lines": [
+            157,
+            188
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/core/block_pool.py#L157-L188",
+          "note": "无 eviction-policy 参数，创建 free queue"
+        },
+        {
+          "path": "vllm/v1/core/block_pool.py",
+          "lines": [
+            666,
+            700
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/core/block_pool.py#L666-L700",
+          "note": "队头取块再淘汰"
+        },
+        {
+          "path": "vllm/v1/core/block_pool.py",
+          "lines": [
+            774,
+            805
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/core/block_pool.py#L774-L805",
+          "note": "cached FIFO/LRU、uncached 优先重用"
+        }
+      ]
+    },
+    {
+      "id": "G3",
+      "claim": "不能说公开接口完全接触不到 GPU 池：KVConnectorBase_V1 提供 bind_kv_cache_manager，并动态调用可覆写的 bind_gpu_block_pool；文档明确可用于 refcount 与遍历 prefix blocks。",
+      "evidence": [
+        {
+          "path": "vllm/distributed/kv_transfer/kv_connector/v1/base.py",
+          "lines": [
+            475,
+            488
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/distributed/kv_transfer/kv_connector/v1/base.py#L475-L488",
+          "note": "两个 bind 方法及用途"
+        }
+      ]
+    },
+    {
+      "id": "G4",
+      "claim": "该 hook 不是仅有声明未使用：scheduler 初始化以 SCHEDULER role 创建 connector，KVCacheManager 构造后实际调用 self.connector.bind_kv_cache_manager；因此 out-of-tree connector 可以取得同一 scheduler GPU block pool 的候选控制入口。",
+      "evidence": [
+        {
+          "path": "vllm/v1/core/sched/scheduler.py",
+          "lines": [
+            161,
+            180
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/core/sched/scheduler.py#L161-L180",
+          "note": "创建 scheduler-side connector"
+        },
+        {
+          "path": "vllm/v1/core/sched/scheduler.py",
+          "lines": [
+            358,
+            360
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/core/sched/scheduler.py#L358-L360",
+          "note": "真正调用 bind_kv_cache_manager"
+        },
+        {
+          "path": "vllm/distributed/kv_transfer/kv_connector/factory.py",
+          "lines": [
+            62,
+            75
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/distributed/kv_transfer/kv_connector/factory.py#L62-L75",
+          "note": "角色与构造"
+        },
+        {
+          "path": "vllm/distributed/kv_transfer/kv_connector/v1/base.py",
+          "lines": [
+            475,
+            488
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/distributed/kv_transfer/kv_connector/v1/base.py#L475-L488",
+          "note": "父 bind 调子 hook"
+        }
+      ]
+    },
+    {
+      "id": "G5",
+      "claim": "out-of-tree connector 本身可通过 kv_connector_module_path 指定；该 connector factory 与 secondary-tier factory 的优先规则不同：connector 的显式 module_path 优先于内置 registry。",
+      "evidence": [
+        {
+          "path": "vllm/config/kv_transfer.py",
+          "lines": [
+            77,
+            84
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/config/kv_transfer.py#L77-L84",
+          "note": "KVTransferConfig 字段"
+        },
+        {
+          "path": "vllm/distributed/kv_transfer/kv_connector/factory.py",
+          "lines": [
+            97,
+            128
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/distributed/kv_transfer/kv_connector/factory.py#L97-L128",
+          "note": "外部 connector module 优先，要求三参数构造"
+        }
+      ]
+    },
+    {
+      "id": "G6",
+      "claim": "对 ref_cnt=0、已缓存、非 null 的空闲块，BlockPool.touch 将其移出 free queue 并加引用；紧接着成对 free_blocks 恢复引用并把缓存块放到队尾。因此存在不长期 pin 的“软刷新”候选方法，可影响后续淘汰顺序，但不是已完成的全局热度 policy 插件。",
+      "evidence": [
+        {
+          "path": "vllm/v1/core/block_pool.py",
+          "lines": [
+            752,
+            768
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/core/block_pool.py#L752-L768",
+          "note": "touch 的引用和出队行为"
+        },
+        {
+          "path": "vllm/v1/core/block_pool.py",
+          "lines": [
+            774,
+            805
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/core/block_pool.py#L774-L805",
+          "note": "free 后入队尾"
+        }
+      ],
+      "qualification": "仅在 scheduler 所有权和生命周期成立时操作；成对操作不跨 await/线程，不碰活动或 null 块；热块身份须同时核 block hash/代次，不能只记可复用 physical ID；每步候选数需有界，避免热块长期占用使准入失败。完整并发、异步保存、抢占和多组场景尚未验证。"
+    },
+    {
+      "id": "G7",
+      "claim": "source-isolated probe与实际安装官方vLLM0.32.0+cpu后的CPU metadata probe均已通过：空闲队列[1,2,3,4]对块1成对touch/free后为[2,3,4,1]，free count4→4，引用恢复0，下一次分配选择块2。实际安装源码的5个关键文件SHA256与固定commit逐字节一致。",
+      "evidence": [
+        {
+          "path": "vllm/v1/core/block_pool.py",
+          "lines": [
+            666,
+            700
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/core/block_pool.py#L666-L700",
+          "note": "下一次分配行为"
+        },
+        {
+          "path": "vllm/v1/core/block_pool.py",
+          "lines": [
+            752,
+            805
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/core/block_pool.py#L752-L805",
+          "note": "局部刷新操作"
+        }
+      ],
+      "qualification": "先前隔离运行使用stdlib/type绑定与合成request；随后实装测试直接导入官方BlockPool，仍使用合成request且未构造完整scheduler、运行GPU、DMA或模型。不能提升为GPU引擎端到端证据。"
+    },
+    {
+      "id": "G8",
+      "claim": "evict_blocks 是 prefix hash 失效操作：它不释放 active block 引用，也不是给未来替换队列设置热度优先级的接口。unpin_blocks 有后台读取直到 reuse 的专门语义，不应滥用为无限期热块保留。",
+      "evidence": [
+        {
+          "path": "vllm/v1/core/block_pool.py",
+          "lines": [
+            807,
+            825
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/core/block_pool.py#L807-L825",
+          "note": "只删除 prefix lookup metadata"
+        },
+        {
+          "path": "vllm/v1/core/block_pool.py",
+          "lines": [
+            708,
+            727
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/core/block_pool.py#L708-L727",
+          "note": "unpin 与 reuse watcher 语义"
+        }
+      ]
+    },
+    {
+      "id": "G9",
+      "claim": "prefix_cache_retention_interval 也不是通用 dense GPU 热度优先级开关：它配置 sliding-window/Mamba prefix checkpoints 的保留间隔。",
+      "evidence": [
+        {
+          "path": "vllm/config/cache.py",
+          "lines": [
+            159,
+            165
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/config/cache.py#L159-L165",
+          "note": "字段语义"
+        },
+        {
+          "path": "vllm/v1/core/kv_cache_coordinator.py",
+          "lines": [
+            33,
+            54
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/core/kv_cache_coordinator.py#L33-L54",
+          "note": "full-attention 不用此间隔"
+        }
+      ]
+    },
+    {
+      "id": "G10",
+      "claim": "报告透明边界应写：CPU policy 与 secondary tier 为已核官方 out-of-tree 接口；GPU prefix 保留/排序为自定义 connector 可触达的候选入口，阶段0需完成真实引擎验证。即使 GPU 空闲块顺序可控，仍不改变上一轮核验的逐层物理分配、active dense 全历史 block 需求和 scheduler 准入。",
+      "evidence": [
+        {
+          "path": "vllm/v1/core/kv_cache_manager.py",
+          "lines": [
+            501,
+            579
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/core/kv_cache_manager.py#L501-L579",
+          "note": "active / external-prefix 的块需求仍按历史计算"
+        },
+        {
+          "path": "vllm/v1/worker/utils.py",
+          "lines": [
+            564,
+            627
+          ],
+          "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/worker/utils.py#L564-L627",
+          "note": "GPU backing 与层 views 的分配路径"
+        }
+      ],
+      "qualification": "不得将“候选入口”写成已实现统一三层替换；也不得写成“完全没有可影响 GPU pool 的公开入口”。"
+    },
+    {
+      "id": "V1",
+      "claim": "正式安装环境中的官方CachePolicyFactory成功加载并构造外部ProbeCachePolicy；SecondaryTierFactory成功加载并构造外部ProbeSecondaryTier；错误fs_backend_module_path键被拒绝；type=fs+module_path仍选择内置FileSystemTierManager。",
+      "evidence_artifacts": [
+        "proj21_validation_v4/probes_vllm/result_factories_installed.json",
+        "proj21_validation_v4/probes_vllm/result_uv_pip_check.log",
+        "proj21_validation_v4/probes_vllm/result_environment_cpu.json"
+      ],
+      "qualification": "policy类继承官方LRU；tier类继承官方内存示例，仅证明加载和构造入口可行，未实现自研算法或SSD后端。"
+    }
+  ],
+  "official_custom_ssd_config_template": {
+    "kv_connector": "OffloadingConnector",
+    "kv_role": "kv_both",
+    "kv_connector_extra_config": {
+      "spec_name": "TieringOffloadingSpec",
+      "cpu_bytes_to_use": 10737418240,
+      "eviction_policy": "Proj21CachePolicy",
+      "cache_policy_module_path": "proj21_vllm.cache_policy",
+      "secondary_tiers": [
+        {
+          "type": "Proj21SSDTier",
+          "module_path": "proj21_vllm.ssd_tier",
+          "root_dir": "/mnt/kv_cache"
+        }
+      ]
+    }
+  },
+  "config_template_status": "接口形状示例；Proj21CachePolicy/Proj21SSDTier 在本审计中未实现，不可直接当已可运行命令。",
+  "transparent_integration_boundary": {
+    "verified_source_interfaces": [
+      "CPU CachePolicy module loading",
+      "SecondaryTierManager type/module_path loading",
+      "scheduler-side connector bind_gpu_block_pool call chain",
+      "out-of-tree connector kv_connector_module_path"
+    ],
+    "candidate_not_completed": [
+      "针对空闲 cached GPU blocks 的有界、成对 touch/free 调整候选顺序；局部元数据机制已过隔离测试，未通过真实引擎验证"
+    ],
+    "not_provided_by_cache_policy": [
+      "GPU replacement plugin injection",
+      "active dense 两层槽",
+      "GPU/CPU/SSD 全层级统一 allocator/accounting"
+    ],
+    "no_global_impossibility_claim": true
+  },
+  "phase0_minimal_plan": [
+    {
+      "step": 1,
+      "name": "双环境锁定",
+      "action": "A环境固定vLLM 0.32.0并由正常resolver选满足>=5.16.1,<5.20.0的Transformers，然后pip check和冻结依赖；B环境保留HF 5.24.1。",
+      "here_status": "已建立独立CPU A环境、正常解析安装、152包pip-check通过并冻结；HF环境未改；GPU环境未验证。"
+    },
+    {
+      "step": 2,
+      "name": "官方工厂真实加载",
+      "action": "在A环境运行probe_factories_installed.py，确认CPU policy和secondary-tier类名实际被工厂加载；错误loader key被拒绝、内置fs的优先规则符合预期。",
+      "here_status": "正式安装包工厂加载/构造探针PASSED；错误key与内置优先规则也通过；示例tier是内存实现，未测SSD。"
+    },
+    {
+      "step": 3,
+      "name": "GPU池候选机制",
+      "action": "在A环境先运行probe_gpu_pool_installed.py；再用自定义connector覆盖bind_gpu_block_pool记录scheduler侧实际池对象，并在有界候选集上核对hash/refcount后同步成对touch/free。无候选则不操作，不做长pin。",
+      "here_status": "source-isolated与installed-vLLM CPU metadata两版均PASSED；真实scheduler connector挂载及GPU端到端NOT RUN。"
+    },
+    {
+      "step": 4,
+      "name": "最小端到端反例与约束",
+      "action": "单GPU/eager/单full-attention GQA模型，固定GPU缓存预算，构造热共享prefix与冷prefix交替、随后缓存压力请求；记录BlockRemoved、free count、refcount守恒、GPU命中与输出。确认热块保留确因候选入口改变，并确认不能将CPU或SSD命中误算GPU命中。",
+      "here_status": "未运行；这一项通过前只能标“GPU控制候选入口”"
+    },
+    {
+      "step": 5,
+      "name": "生命周期最小覆盖",
+      "action": "在同一最小配置补充请求完成/取消、异步保存进行中及一次抢占/恢复，确保不泄漏引用、不篡改活动块、无死锁且GPU准入不因保留崩溃；再谈多组、ROCm等扩展。",
+      "here_status": "未运行；不提前声称透明支持所有组合"
+    }
+  ],
+  "probe_artifacts": {
+    "directory": "/workspace/scratch/c57496290393/review_proj21_20261130/proj21_validation_v4/probes_vllm",
+    "executed": [
+      "probe_gpu_pool_isolated.py",
+      "packaging Requirement/Version checks",
+      "probe_factories_installed.py in official CPU vLLM environment",
+      "probe_gpu_pool_installed.py in official CPU vLLM environment",
+      "uv pip check",
+      "5 installed-source SHA256 comparisons"
+    ],
+    "not_run": [
+      "full scheduler connector integration",
+      "SSD I/O backend",
+      "GPU inference / DMA / CUDA graph",
+      "GPU capacity admission under customized retention"
+    ],
+    "support": [
+      "probe_plugins.py"
+    ],
+    "syntax_parsed": [
+      "probe_gpu_pool_installed.py",
+      "probe_factories_installed.py",
+      "probe_plugins.py",
+      "probe_gpu_pool_isolated.py"
+    ],
+    "result": {
+      "status": "passed",
+      "kind": "source-isolated CPU metadata mechanism probe",
+      "tag": "v0.32.0",
+      "commit": "5df63a7203cdb9328d824a27b682e77c7b9928be",
+      "vllm_imported": false,
+      "gpu_executed": false,
+      "selected_source_sha256": {
+        "vllm/v1/core/kv_cache_utils.py": "af4164bca819f1cdc416077522a7019936fd38a523a482283eb91b08dae0e57a",
+        "vllm/v1/core/block_pool.py": "6d1e0d89b43e3b2ae396906b9c2f0551dbe192b60d05f8c1ca2d93a91bbbeea3"
+      },
+      "selected_definitions": {
+        "kv_cache_utils.py": [
+          {
+            "name": "make_block_hash_with_group_id",
+            "lines": [
+              74,
+              83
+            ]
+          },
+          {
+            "name": "get_block_hash",
+            "lines": [
+              86,
+              88
+            ]
+          },
+          {
+            "name": "get_group_id",
+            "lines": [
+              91,
+              93
+            ]
+          },
+          {
+            "name": "KVCacheBlock",
+            "lines": [
+              176,
+              238
+            ]
+          },
+          {
+            "name": "FreeKVCacheBlockQueue",
+            "lines": [
+              246,
+              507
+            ]
+          },
+          {
+            "name": "resolve_block_hashes",
+            "lines": [
+              2766,
+              2796
+            ]
+          }
+        ],
+        "block_pool.py": [
+          {
+            "name": "BlockHashToBlockMap",
+            "lines": [
+              35,
+              133
+            ]
+          },
+          {
+            "name": "BlockPool",
+            "lines": [
+              136,
+              901
+            ]
+          }
+        ]
+      },
+      "isolation": [
+        "stdlib/type bindings replace source imports",
+        "postponed annotations; class and method bodies unchanged",
+        "metrics and events disabled",
+        "SimpleNamespace request with synthetic hashes",
+        "no scheduler loop, admission, async DMA or CUDA graph exercised"
+      ],
+      "observations": {
+        "queue_before_refresh": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "queue_after_balanced_touch_free": [
+          2,
+          3,
+          4,
+          1
+        ],
+        "free_blocks_before_and_after_refresh": [
+          4,
+          4
+        ],
+        "next_allocation_victim": 2,
+        "hot_block_survived_next_allocation": true,
+        "refresh_leaked_references": false,
+        "invalidation_changed_free_count_or_queue_order": false
+      },
+      "conclusion": "Balanced touch/free can move a cached idle block to the free-queue tail without a lasting reference or capacity loss in this isolated mechanism; full engine correctness remains unverified."
+    },
+    "installed_factory_result": {
+      "kind": "installed-vLLM official factory import/constructor probe",
+      "vllm": "0.32.0+cpu",
+      "transformers": "5.19.0",
+      "policy_class": "probe_plugins.ProbeCachePolicy",
+      "tier_class": "probe_plugins.ProbeSecondaryTier",
+      "wrong_key_rejected": true,
+      "builtin_fs_precedence": "FileSystemTierManager",
+      "gpu_executed": false,
+      "ssd_exercised": false,
+      "status": "passed"
+    },
+    "installed_pool_result": {
+      "kind": "installed-vLLM CPU metadata probe; not engine integration",
+      "vllm": "0.32.0+cpu",
+      "gpu_executed": false,
+      "observations": {
+        "queue_before_refresh": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "queue_after_balanced_touch_free": [
+          2,
+          3,
+          4,
+          1
+        ],
+        "free_blocks_before_and_after_refresh": [
+          4,
+          4
+        ],
+        "next_allocation_victim": 2,
+        "hot_block_survived_next_allocation": true,
+        "refresh_leaked_references": false,
+        "invalidation_changed_free_count_or_queue_order": false
+      },
+      "status": "passed"
+    },
+    "source_isolated_default": "bundled upstream/; no external source checkout required",
+    "distribution_manifest": "proj21_validation_v4/probes_vllm/artifact_manifest.json"
+  },
+  "cautions": [
+    "touch会调用metrics_collector.on_block_accessed；人工policy刷新不得反向污染热度信号/命中率口径。",
+    "自定义connector可触达GPU池，不等于有可任意替换的正式GPU CachePolicy注册器；依赖内部BlockPool行为的适配仍须锁版本。",
+    "官方tierfactory对type=fs优先用注册实现，custom module请使用新类名。",
+    "SecondaryTierManager属于scheduler侧，SSD读写不可阻塞scheduler主线程。",
+    "依赖范围冲突与实际运行错误应区分；本审计不强制降低HF模式B版本。"
+  ],
+  "source_files": [
+    {
+      "path": "docs/features/kv_offloading_usage.md",
+      "sha256": "26c7fc5da0b36f27da65e5cbad066df1b598fe5fe806da99e0b2aff62201382b",
+      "line_count": 385,
+      "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/docs/features/kv_offloading_usage.md"
+    },
+    {
+      "path": "requirements/common.txt",
+      "sha256": "366cb94fae6ea961da1e7d1c855f6316c3897b5ce9a839017db2bbebb668055a",
+      "line_count": 59,
+      "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/requirements/common.txt"
+    },
+    {
+      "path": "requirements/cuda.txt",
+      "sha256": "b168c9beb5bbb28e4900558bd65a87000bf142b087aeca852308addc0e745dbe",
+      "line_count": 31,
+      "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/requirements/cuda.txt"
+    },
+    {
+      "path": "setup.py",
+      "sha256": "5eb0e5cb1f5151276433446e6323d87dba141327567b1d326da89bfd919967f9",
+      "line_count": 1729,
+      "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/setup.py"
+    },
+    {
+      "path": "vllm/config/cache.py",
+      "sha256": "d37db21e7a6a1b477a580b54d90011d8708c4e7f6e3903221432d9a39830559b",
+      "line_count": 377,
+      "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/config/cache.py"
+    },
+    {
+      "path": "vllm/config/kv_transfer.py",
+      "sha256": "6c1aee67cd39507cd52df37725e88ced5baa63037c6912be011c8aa36ca55bfa",
+      "line_count": 148,
+      "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/config/kv_transfer.py"
+    },
+    {
+      "path": "vllm/distributed/kv_transfer/kv_connector/factory.py",
+      "sha256": "029202ea640823ac5cf9b0517bcc7d28daafde265ceb40eb4c8dd209093103b6",
+      "line_count": 249,
+      "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/distributed/kv_transfer/kv_connector/factory.py"
+    },
+    {
+      "path": "vllm/distributed/kv_transfer/kv_connector/v1/base.py",
+      "sha256": "6a70c2b50bf1fc89dec052f66873f64ffa358ec30077cd4a49be8c7cf9944760",
+      "line_count": 790,
+      "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/distributed/kv_transfer/kv_connector/v1/base.py"
+    },
+    {
+      "path": "vllm/v1/core/block_pool.py",
+      "sha256": "6d1e0d89b43e3b2ae396906b9c2f0551dbe192b60d05f8c1ca2d93a91bbbeea3",
+      "line_count": 901,
+      "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/core/block_pool.py"
+    },
+    {
+      "path": "vllm/v1/core/kv_cache_coordinator.py",
+      "sha256": "efd7193391197c555ebc0c8f2b593a6c4cb5b7da2978cd57414c0b71170f5971",
+      "line_count": 1038,
+      "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/core/kv_cache_coordinator.py"
+    },
+    {
+      "path": "vllm/v1/core/kv_cache_manager.py",
+      "sha256": "d08315437c6b07040d1b7e12d7bd7d6e966c976a286f05a9788098cfdd9754c7",
+      "line_count": 922,
+      "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/core/kv_cache_manager.py"
+    },
+    {
+      "path": "vllm/v1/core/sched/scheduler.py",
+      "sha256": "d9a39870286c424cef2fc0730e24092ee3df67e848608e2278944846bab804ae",
+      "line_count": 3436,
+      "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/core/sched/scheduler.py"
+    },
+    {
+      "path": "vllm/v1/kv_offload/cpu/manager.py",
+      "sha256": "e403633a3092d508be5c66c1096f3a0349f6e3c425fe6e6800a6fd0603ee6a95",
+      "line_count": 483,
+      "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/kv_offload/cpu/manager.py"
+    },
+    {
+      "path": "vllm/v1/kv_offload/cpu/policies/base.py",
+      "sha256": "db2d40b47abf08bfcedeb4a283cf7d8569dba83e94cf4425ff29784b36c40541",
+      "line_count": 142,
+      "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/kv_offload/cpu/policies/base.py"
+    },
+    {
+      "path": "vllm/v1/kv_offload/cpu/policies/factory.py",
+      "sha256": "a0a220303b863538c948b26407918612369749972c50fc2a7d5c8acc3c537f3e",
+      "line_count": 91,
+      "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/kv_offload/cpu/policies/factory.py"
+    },
+    {
+      "path": "vllm/v1/kv_offload/tiering/base.py",
+      "sha256": "2155f36902dd35d1d8c2b1948cc2f1222816729a31546fd08dd516a476ec5bd7",
+      "line_count": 372,
+      "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/kv_offload/tiering/base.py"
+    },
+    {
+      "path": "vllm/v1/kv_offload/tiering/factory.py",
+      "sha256": "160dcbf058dcad9f688b33ab7e1790bbebc21974a4e3f05c9744bd473d9c5a76",
+      "line_count": 174,
+      "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/kv_offload/tiering/factory.py"
+    },
+    {
+      "path": "vllm/v1/kv_offload/tiering/fs/manager.py",
+      "sha256": "7bbcecd31991ed85a39bc232d9b1a8b78dc43b6c4f345d63bc0d423bcead1e0d",
+      "line_count": 353,
+      "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/kv_offload/tiering/fs/manager.py"
+    },
+    {
+      "path": "vllm/v1/worker/utils.py",
+      "sha256": "85b23497017e5db07ea8f3fa56807c44dd7dd269f1977031bd86acdadfb0b5ec",
+      "line_count": 992,
+      "url": "https://github.com/vllm-project/vllm/blob/5df63a7203cdb9328d824a27b682e77c7b9928be/vllm/v1/worker/utils.py"
+    }
+  ],
+  "installation_scope": "仅新建独立 CPU 验证环境；根环境与HF模式B环境未改变，未安装GPU/NVIDIA/CUDA依赖。",
+  "cpu_installation": {
+    "status": "passed",
+    "environment_manifest": {
+      "environment": "isolated env_vllm_cpu",
+      "python": "3.12.14",
+      "glibc": [
+        "glibc",
+        "2.41"
+      ],
+      "packages": {
+        "vllm": "0.32.0+cpu",
+        "torch": "2.13.0+cpu",
+        "transformers": "5.19.0",
+        "torchaudio": "2.11.1+cpu",
+        "torchvision": "0.28.0+cpu",
+        "torchcodec": "0.17.0+cpu",
+        "triton": "3.8.0+cpu"
+      },
+      "gpu_dependency_packages": [],
+      "vllm_direct_url": {
+        "url": "https://github.com/vllm-project/vllm/releases/download/v0.32.0/vllm-0.32.0%2Bcpu-cp38-abi3-manylinux_2_39_x86_64.whl",
+        "archive_info": {}
+      },
+      "source_checks": [
+        {
+          "path": "vllm/v1/core/block_pool.py",
+          "matches_pinned_source": true,
+          "installed_sha256": "6d1e0d89b43e3b2ae396906b9c2f0551dbe192b60d05f8c1ca2d93a91bbbeea3",
+          "pinned_sha256": "6d1e0d89b43e3b2ae396906b9c2f0551dbe192b60d05f8c1ca2d93a91bbbeea3"
+        },
+        {
+          "path": "vllm/v1/core/kv_cache_utils.py",
+          "matches_pinned_source": true,
+          "installed_sha256": "af4164bca819f1cdc416077522a7019936fd38a523a482283eb91b08dae0e57a",
+          "pinned_sha256": "af4164bca819f1cdc416077522a7019936fd38a523a482283eb91b08dae0e57a"
+        },
+        {
+          "path": "vllm/v1/kv_offload/cpu/policies/factory.py",
+          "matches_pinned_source": true,
+          "installed_sha256": "a0a220303b863538c948b26407918612369749972c50fc2a7d5c8acc3c537f3e",
+          "pinned_sha256": "a0a220303b863538c948b26407918612369749972c50fc2a7d5c8acc3c537f3e"
+        },
+        {
+          "path": "vllm/v1/kv_offload/tiering/factory.py",
+          "matches_pinned_source": true,
+          "installed_sha256": "160dcbf058dcad9f688b33ab7e1790bbebc21974a4e3f05c9744bd473d9c5a76",
+          "pinned_sha256": "160dcbf058dcad9f688b33ab7e1790bbebc21974a4e3f05c9744bd473d9c5a76"
+        },
+        {
+          "path": "vllm/distributed/kv_transfer/kv_connector/v1/base.py",
+          "matches_pinned_source": true,
+          "installed_sha256": "6a70c2b50bf1fc89dec052f66873f64ffa358ec30077cd4a49be8c7cf9944760",
+          "pinned_sha256": "6a70c2b50bf1fc89dec052f66873f64ffa358ec30077cd4a49be8c7cf9944760"
+        }
+      ],
+      "root_environment_modified": false,
+      "hf_environment_modified": false,
+      "gpu_executed": false
+    },
+    "uv_pip_check_output": "Using Python 3.12.14 environment at: env_vllm_cpu\nChecked 152 packages in 5ms\nAll installed packages are compatible\n",
+    "no_deps_used": false,
+    "resolver_mode": "normal full dependency resolution; only binary packages; official CPU wheel and CPU package index",
+    "base_python": "3.12.14",
+    "platform": "Linux x86_64, glibc 2.41",
+    "official_vllm_asset": {
+      "release": "https://github.com/vllm-project/vllm/releases/tag/v0.32.0",
+      "url": "https://github.com/vllm-project/vllm/releases/download/v0.32.0/vllm-0.32.0%2Bcpu-cp38-abi3-manylinux_2_39_x86_64.whl",
+      "size_bytes": 154693810,
+      "sha256_from_release_api": "e87a047cc5ab47eb14565dfcd060393876b33e913479982a56fca6fca73ed97a"
+    },
+    "official_torch_asset": {
+      "index": "https://download.pytorch.org/whl/cpu/torch/",
+      "url": "https://download-r2.pytorch.org/whl/cpu/torch-2.13.0%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl",
+      "sha256_from_cpu_index": "4ca4a9394b0c771238a4f73590fdbbc4debad85ed0fa63d026ae1b085da7d6e2"
+    },
+    "exact_lock": "proj21_validation_v4/probes_vllm/requirements_vllm_cpu_direct.txt",
+    "observed_freeze": "proj21_validation_v4/probes_vllm/requirements_vllm_cpu_frozen.txt",
+    "recreate_helper": "proj21_validation_v4/probes_vllm/install_cpu_environment.sh",
+    "recreate_helper_status": "shell syntax checked; original installation with the same resolved versions succeeded; not installing a second copy solely to retest this helper",
+    "qualification": "CPU官方工厂/数据结构接口验证，不是GPU模型执行或生产部署环境验证。"
+  }
+}

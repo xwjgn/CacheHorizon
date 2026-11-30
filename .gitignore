@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+
+# Environment created by probes_vllm/install_cpu_environment.sh when no path is given
+env_vllm_cpu_reproduced/
+
+# Full traces are downloaded and hash-checked by script, never committed
+data/traces/
+
+# Local runs and large raw logs (docs/ARCHITECTURE.md section 6)
+results/local/
+results/**/raw/
+
+# Editors and secrets
+.idea/
+.vscode/
+.env
