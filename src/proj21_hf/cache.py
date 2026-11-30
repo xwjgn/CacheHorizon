@@ -279,6 +279,9 @@ class TieredLayer(CacheLayerMixin):
             bytes_per_token=self.bytes_per_token, token_start=self.length, parent=parent))
 
     def _gather(self) -> tuple[torch.Tensor, torch.Tensor]:
+        """The layer's whole KV as contiguous copies for attention. Transient
+        GPU memory up to twice the layer's KV (the concatenation, then the key
+        and value copies); ``residency.gather_bytes`` budgets it."""
         parts = []
         for handle in self.blocks:
             slot, start, end = self._slot_tokens(handle)

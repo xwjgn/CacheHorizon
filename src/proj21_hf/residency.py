@@ -12,14 +12,32 @@ bigger ``C`` re-reads the history fewer times (EXECUTION_PLAN section 4).
 ``prompt`` tokens prefilled in chunks of ``chunk`` and ``new`` generated
 tokens: per streaming layer and update, a load of every token already
 cached and a write-back of exactly the new tokens (B1's incremental rule);
-nothing for a resident layer. ``cache_bytes`` gives the GPU bytes the slots
-and the resident region need, rounded to blocks and the slot alignment.
+nothing for a resident layer. It is exact for the cache's ``load_bytes`` and
+``writeback_bytes``. On top of it, the last forward's last streaming layer
+prefetches the first streaming layer for a forward that never comes: at
+most one layer's KV, counted in ``wasted_prefetch_bytes``.
+
+GPU memory of the cache, at the request's longest layer (``prompt + new - 1``
+tokens): ``cache_bytes`` gives the two slots and the resident region,
+rounded to blocks and the slot alignment (the buffers ``LayerSlotBackend``
+allocates); ``gather_bytes`` gives the transient of every ``update``, which
+hands attention a contiguous copy of the layer's whole KV: the concatenated
+token rows and the key and value copies made from them, twice the layer's
+KV at the peak. Only one layer's copies are alive at a time (attention drops
+them before the next layer), but at long contexts they are as big as a slot
+each, so leaving them out underestimates the peak by two layers' KV.
 
 ``choose`` takes, for each candidate chunk size, the GPU bytes left for the
-cache when prefilling with it (``budgets``: what the device can give minus
-weights, framework buffers and the measured activation and workspace peak
-at that chunk size; DEVELOPMENT.md section 5.1 counts everything in one
-peak). For each candidate it keeps the most resident layers that fit, then
+cache when prefilling with it (``budgets``): what the device can give minus
+weights, framework buffers and the measured activation and attention
+workspace peak at that chunk size and the request's full length (eager
+attention's workspace grows with the history, and its GQA ``repeat_kv``
+expands the keys and values to every query head), not counting any KV
+storage or KV copies; the planner adds this cache's own (slots, resident
+region, gather copies). DEVELOPMENT.md section 5.1 counts everything in one
+peak; the caching allocator's rounding and fragmentation are not modelled,
+so calibrate with ``torch.cuda.max_memory_reserved`` on a measured run.
+For each candidate it keeps the most resident layers that fit, then
 picks the candidate with the smallest cost: total bytes moved, or, given a
 ``Link``, the transfer time (optionally the prefill time under a per-token
 decode limit). These estimates count transfers only, without compute or
@@ -30,8 +48,8 @@ Resident layers are spread evenly over the depth: in B3 the prefetch skips
 resident layers, so each one lengthens the time the next streaming layer's
 load can overlap with compute.
 
-If not even two slots fit (one layer's KV plus the workspace exceeds the
-budget), the request is beyond the first version's boundary and ``choose``
+If not even two slots fit (two slots, the gather copies and the workspace
+exceed the budget), the request is beyond the first version's boundary and ``choose``
 raises instead of trimming history.
 
 Standard library only; ``make_cache`` imports the cache when called.
@@ -109,7 +127,9 @@ class Plan:
     resident: tuple[int, ...]
     slot_bytes: int        # each of the two slots
     resident_bytes: int
-    gpu_bytes: int         # both slots plus the resident region
+    buffer_bytes: int      # both slots plus the resident region: what the slot backend allocates
+    gather_bytes: int      # the per-update transient: the gathered copy of one layer's KV
+    gpu_bytes: int         # buffer_bytes + gather_bytes: the peak the cache adds
     budget: int            # what the candidate chunk size left for the cache
     traffic: Traffic
     prefill_seconds: float | None = None    # transfer-only estimates, given a Link
@@ -149,6 +169,14 @@ def cache_bytes(geometry: Geometry, prompt: int, new: int, resident: int) -> tup
     return slot, resident * layer
 
 
+def gather_bytes(geometry: Geometry, prompt: int, new: int) -> int:
+    """Peak transient bytes of one ``update`` at the request's longest layer:
+    ``_gather`` concatenates the layer's token rows (one KV copy) and clones
+    the keys and the values out of them (another), so twice the layer's KV.
+    Exact bytes; the caching allocator's rounding is not included."""
+    return 2 * (prompt + new - 1) * geometry.bytes_per_token
+
+
 def spread(layers: int, count: int) -> tuple[int, ...]:
     """``count`` layer indices spread evenly over ``layers``."""
     if not 0 <= count <= layers:
@@ -186,17 +214,18 @@ def choose(geometry: Geometry, prompt: int, new: int, budgets: Mapping[int, int]
         if best is None or key < best[0]:
             best = (key, plan)
     if best is None:
-        raise ValueError("no candidate fits: one streaming layer's KV in two slots plus the "
-                         "workspace exceeds every budget (beyond the first version's range)")
+        raise ValueError("no candidate fits: two slots of one layer's KV plus its gather copies "
+                         "exceed every budget (beyond the first version's range)")
     return best[1]
 
 
 def _fit(geometry: Geometry, prompt: int, new: int, chunk: int, budget: int,
          link: Link | None) -> Plan | None:
     """The plan with the most resident layers that fits ``budget``, if any."""
+    transient = gather_bytes(geometry, prompt, new)
     for resident in range(geometry.layers, -1, -1):
         slot, region = cache_bytes(geometry, prompt, new, resident)
-        if 2 * slot + region <= budget:
+        if 2 * slot + region + transient <= budget:
             flow = traffic(geometry, prompt, new, chunk, resident)
             prefill = step = None
             if link is not None:
@@ -204,8 +233,9 @@ def _fit(geometry: Geometry, prompt: int, new: int, chunk: int, budget: int,
                 per_token = (geometry.layers - resident) * geometry.bytes_per_token
                 step = (flow.h2d_last_step / link.h2d_bytes_per_s + per_token / link.d2h_bytes_per_s
                         if flow.decode_steps else 0.0)
-            return Plan(chunk, spread(geometry.layers, resident), slot, region, 2 * slot + region,
-                        budget, flow, prefill, step)
+            buffers = 2 * slot + region
+            return Plan(chunk, spread(geometry.layers, resident), slot, region, buffers, transient,
+                        buffers + transient, budget, flow, prefill, step)
     return None
 
 

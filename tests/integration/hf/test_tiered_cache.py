@@ -29,7 +29,7 @@ if HAS_HF:
 
     from proj21_core.tiers import Tier
     from proj21_hf.cache import TieredCache, TieredCacheError, build_allocator
-    from proj21_hf.residency import Geometry, choose, make_cache, traffic
+    from proj21_hf.residency import Geometry, choose, gather_bytes, make_cache, traffic
     from tests.integration.hf.driver import resident_bytes_in_use
 
 PROMPT = 19
@@ -221,7 +221,8 @@ class TieredCacheNumerics(unittest.TestCase):
         model = self.models["llama"]
         geometry = Geometry(layers=3, bytes_per_token=2 * 1 * 2 * 8 * 4, block_tokens=BLOCK)
         layer = 6 * geometry.block_bytes  # 24 tokens in blocks of 4
-        budgets = {4: 3 * layer, CHUNK: 2 * layer, PROMPT: 2 * layer - 1}
+        gather = gather_bytes(geometry, PROMPT, NEW)
+        budgets = {4: 3 * layer + gather, CHUNK: 2 * layer + gather, PROMPT: 2 * layer + gather - 1}
         plan = choose(geometry, PROMPT, NEW, budgets)
         self.assertEqual((plan.chunk, plan.resident), (4, (2,)))  # 4 + one resident beats 7 + none
         self.assertLess(plan.traffic.total, traffic(geometry, PROMPT, NEW, CHUNK, 0).total)
@@ -232,7 +233,8 @@ class TieredCacheNumerics(unittest.TestCase):
                 cache.flush()
                 stats = cache.stats()
                 self.assertEqual((stats.load_bytes, stats.writeback_bytes), (plan.traffic.h2d, plan.traffic.d2h))
-                self.assertEqual(cache.slots.usage().capacity_bytes, plan.gpu_bytes)
+                self.assertEqual(cache.slots.usage().capacity_bytes, plan.buffer_bytes)
+                self.assertEqual(plan.gpu_bytes, plan.buffer_bytes + gather)
                 same = self.run_generate(model, "native", plan.chunk, 0)
                 self.assert_identical(same, b3)  # first tier: same chunking
                 whole = self.run_generate(model, "native", None, 0)

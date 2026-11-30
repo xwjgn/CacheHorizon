@@ -4,7 +4,7 @@ import itertools
 import random
 import unittest
 
-from proj21_hf.residency import Geometry, Link, cache_bytes, choose, chunks, spread, traffic
+from proj21_hf.residency import Geometry, Link, cache_bytes, choose, chunks, gather_bytes, spread, traffic
 
 GIB = 1 << 30
 
@@ -60,6 +60,7 @@ class Formulas(unittest.TestCase):
         slot, region = cache_bytes(geometry, 10, 3, 2)  # 12 tokens: 4 blocks
         self.assertEqual((slot, region), (4 * 512, 2 * 4 * 512))
         self.assertEqual(cache_bytes(geometry, 10, 3, 4)[0], 256)  # all resident: token slots
+        self.assertEqual(gather_bytes(geometry, 10, 3), 2 * 12 * 100)  # exact, not rounded to blocks
 
     def test_spread(self):
         self.assertEqual(spread(4, 2), (1, 3))
@@ -78,20 +79,33 @@ class Formulas(unittest.TestCase):
 class Choice(unittest.TestCase):
     GEOMETRY = Geometry(layers=8, bytes_per_token=1024, block_tokens=16)
     PROMPT, NEW = 4096, 32
+    LAYER = cache_bytes(GEOMETRY, PROMPT, NEW, 1)[1]
+    GATHER = gather_bytes(GEOMETRY, PROMPT, NEW)  # about two layers: always on top of the buffers
 
     def all_options(self, budgets):
         """Every feasible (chunk, resident count) and its bytes."""
         for chunk, budget in budgets.items():
             for resident in range(self.GEOMETRY.layers + 1):
                 slot, region = cache_bytes(self.GEOMETRY, self.PROMPT, self.NEW, resident)
-                if 2 * slot + region <= budget:
+                if 2 * slot + region + self.GATHER <= budget:
                     yield chunk, resident, traffic(self.GEOMETRY, self.PROMPT, self.NEW, chunk, resident)
 
+    def test_gather_copies_are_counted(self):
+        layer, gather = self.LAYER, self.GATHER
+        self.assertEqual(gather, 2 * (self.PROMPT + self.NEW - 1) * 1024)
+        plan = choose(self.GEOMETRY, self.PROMPT, self.NEW, {512: 4 * layer + gather})
+        self.assertEqual(len(plan.resident), 2)
+        self.assertEqual((plan.buffer_bytes, plan.gather_bytes), (4 * layer, gather))
+        self.assertEqual(plan.gpu_bytes, 4 * layer + gather)
+        # without the room for the copies, the same budget holds one resident layer fewer
+        plan = choose(self.GEOMETRY, self.PROMPT, self.NEW, {512: 4 * layer + gather - 1})
+        self.assertEqual(len(plan.resident), 1)
+
     def test_bytes_objective_is_the_minimum(self):
-        layer = cache_bytes(self.GEOMETRY, self.PROMPT, self.NEW, 1)[1]
+        layer = self.LAYER
         rng = random.Random(3)
         for _ in range(100):
-            budgets = {chunk: rng.randint(2, 10) * layer + rng.randint(0, layer)
+            budgets = {chunk: rng.randint(2, 10) * layer + rng.randint(0, layer) + self.GATHER
                        for chunk in (256, 512, 1024, 2048, 4096)}
             plan = choose(self.GEOMETRY, self.PROMPT, self.NEW, budgets)
             best = min(flow.total for _, _, flow in self.all_options(budgets))
@@ -102,19 +116,19 @@ class Choice(unittest.TestCase):
     def test_bigger_chunks_can_lose_their_resident_layers(self):
         """The joint trade-off: a bigger chunk re-reads less history but its
         workspace leaves room for fewer resident layers."""
-        layer = cache_bytes(self.GEOMETRY, self.PROMPT, self.NEW, 1)[1]
-        budgets = {512: 8 * layer, 4096: 2 * layer}  # 512: two slots + 6 resident; 4096: none
+        layer, gather = self.LAYER, self.GATHER
+        budgets = {512: 8 * layer + gather, 4096: 2 * layer + gather}  # 512: two slots + 6 resident; 4096: none
         plan = choose(self.GEOMETRY, self.PROMPT, self.NEW, budgets)
         self.assertEqual((plan.chunk, len(plan.resident)), (512, 6))
         self.assertLess(plan.traffic.total, traffic(self.GEOMETRY, self.PROMPT, self.NEW, 4096, 0).total)
-        budgets = {512: 4 * layer, 4096: 4 * layer}  # same room: the bigger chunk wins
+        budgets = {512: 4 * layer + gather, 4096: 4 * layer + gather}  # same room: the bigger chunk wins
         plan = choose(self.GEOMETRY, self.PROMPT, self.NEW, budgets)
         self.assertEqual((plan.chunk, len(plan.resident)), (4096, 2))
 
     def test_link_and_step_limit(self):
-        layer = cache_bytes(self.GEOMETRY, self.PROMPT, self.NEW, 1)[1]
+        layer, gather = self.LAYER, self.GATHER
         link = Link(h2d_bytes_per_s=20e9, d2h_bytes_per_s=10e9)
-        budgets = {512: 8 * layer, 1024: 6 * layer, 4096: 3 * layer}
+        budgets = {512: 8 * layer + gather, 1024: 6 * layer + gather, 4096: 3 * layer + gather}
         plan = choose(self.GEOMETRY, self.PROMPT, self.NEW, budgets, link=link)
         seconds = [flow.h2d / 20e9 + flow.d2h / 10e9 for _, _, flow in self.all_options(budgets)]
         self.assertAlmostEqual(plan.traffic.h2d / 20e9 + plan.traffic.d2h / 10e9, min(seconds))
@@ -127,12 +141,12 @@ class Choice(unittest.TestCase):
             choose(self.GEOMETRY, self.PROMPT, self.NEW, budgets, step_limit=1.0)
 
     def test_nothing_fits(self):
-        layer = cache_bytes(self.GEOMETRY, self.PROMPT, self.NEW, 1)[1]
+        layer, gather = self.LAYER, self.GATHER
         with self.assertRaises(ValueError):
-            choose(self.GEOMETRY, self.PROMPT, self.NEW, {512: 2 * layer - 1})
-        plan = choose(self.GEOMETRY, self.PROMPT, self.NEW, {512: 2 * layer})
+            choose(self.GEOMETRY, self.PROMPT, self.NEW, {512: 2 * layer + gather - 1})
+        plan = choose(self.GEOMETRY, self.PROMPT, self.NEW, {512: 2 * layer + gather})
         self.assertEqual(plan.resident, ())
-        everything = choose(self.GEOMETRY, self.PROMPT, self.NEW, {512: 8 * layer + 512})
+        everything = choose(self.GEOMETRY, self.PROMPT, self.NEW, {512: 8 * layer + 512 + gather})
         self.assertEqual((len(everything.resident), everything.traffic.total), (8, 0))
 
 
