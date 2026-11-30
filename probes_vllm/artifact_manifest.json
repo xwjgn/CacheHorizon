@@ -1,0 +1,111 @@
+{
+  "tag": "v0.32.0",
+  "commit": "5df63a7203cdb9328d824a27b682e77c7b9928be",
+  "kind": "distribution allowlist",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 4046,
+      "sha256": "b94f9f24cba600db68390aa5c1a88308a04522a92e3119eb7adab6933ece6b15"
+    },
+    {
+      "path": "probe_gpu_pool_isolated.py",
+      "bytes": 6251,
+      "sha256": "ccc4ed86b45305d0195f3f822fa755153cef2581384a35c2029f7c77063d75d7"
+    },
+    {
+      "path": "probe_gpu_pool_installed.py",
+      "bytes": 828,
+      "sha256": "65a24c6d555d44d456b165ceafe409ff65753a6c0ecbc35ab487835a5f65a14e"
+    },
+    {
+      "path": "probe_factories_installed.py",
+      "bytes": 2269,
+      "sha256": "d830ec2aee8c23701655f837f74681b5cdc4903985b63d048c33faf96bf9d340"
+    },
+    {
+      "path": "probe_plugins.py",
+      "bytes": 500,
+      "sha256": "6713587fde28fa6697fad49adb7c585e2f8ae590e859bf5cdfaceec333117435"
+    },
+    {
+      "path": "install_cpu_environment.sh",
+      "bytes": 746,
+      "sha256": "d46b781f79fdb5813c1f870c97d88f67907ac81227d9053dd069a1633591469c"
+    },
+    {
+      "path": "requirements_vllm_cpu_frozen.txt",
+      "bytes": 3319,
+      "sha256": "86e9d6741a9f5056c3ab9d29f483fb5aa9d947c8e6dc3ae08db8093f67600671"
+    },
+    {
+      "path": "requirements_vllm_cpu_direct.txt",
+      "bytes": 3906,
+      "sha256": "68cdcf7aaf3b7471040124f5827dd5e965283398a3ba178ef71e32efe8b6d94b"
+    },
+    {
+      "path": "result_dependency_check.json",
+      "bytes": 178,
+      "sha256": "503d6de9514fe83d4d48067312acdca6abc487869017cf66341595a04759fb0b"
+    },
+    {
+      "path": "result_gpu_pool_isolated.json",
+      "bytes": 2371,
+      "sha256": "290cd7ab0e565a9107b8e8aa92d21ce20a946dc4ee2d37794b072e68ab56afe2"
+    },
+    {
+      "path": "result_gpu_pool_installed.json",
+      "bytes": 576,
+      "sha256": "b984c4838f90dabf06b8e3b04fce45105762f53cadf7ecc564c8d12a826e4f6d"
+    },
+    {
+      "path": "result_factories_installed.json",
+      "bytes": 384,
+      "sha256": "6608d7fad77a18fd115b390c71581c3f5aca58bae3482b6e6eef141a2b9a4fe1"
+    },
+    {
+      "path": "result_environment_cpu.json",
+      "bytes": 2123,
+      "sha256": "a6d564c446f5f6314661ca49db0605b33c8035b3b8b7a5e404a3d320726d4f4a"
+    },
+    {
+      "path": "result_uv_pip_check.log",
+      "bytes": 116,
+      "sha256": "338410e7ba834acdbe2c9660fd13b32bb60f960d177c461e5d8ceba517ad194e"
+    },
+    {
+      "path": "upstream/README.md",
+      "bytes": 933,
+      "sha256": "e0db180ebd0371753b31ed4dde75e20cc859db1f54670b387285fe338b5ff7db"
+    },
+    {
+      "path": "upstream/LICENSE",
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "path": "upstream/vllm/v1/core/kv_cache_utils.py",
+      "bytes": 111612,
+      "sha256": "af4164bca819f1cdc416077522a7019936fd38a523a482283eb91b08dae0e57a"
+    },
+    {
+      "path": "upstream/vllm/v1/core/block_pool.py",
+      "bytes": 36242,
+      "sha256": "6d1e0d89b43e3b2ae396906b9c2f0551dbe192b60d05f8c1ca2d93a91bbbeea3"
+    }
+  ],
+  "include_manifest_itself": true,
+  "excluded": [
+    "env_vllm_cpu/",
+    "env_vllm_cpu_reproduced/",
+    "__pycache__/",
+    "install_cpu.log",
+    "resolve_cpu_dryrun.log",
+    "result_factories_installed.log",
+    "result_gpu_pool_installed.log"
+  ],
+  "results_boundary": "official CPU factory loading and BlockPool metadata probes passed; no full scheduler, SSD I/O, GPU/DMA/model execution",
+  "exact_cpu_lock": "requirements_vllm_cpu_direct.txt",
+  "lock_parse_status": "152 named requirements parsed; no NVIDIA/CUDA dependency names",
+  "signed_query_url_scan": "no temporary signed query URLs found in allowed files"
+}

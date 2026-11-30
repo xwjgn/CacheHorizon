@@ -1,0 +1,57 @@
+{
+  "environment": "isolated env_vllm_cpu",
+  "python": "3.12.14",
+  "glibc": [
+    "glibc",
+    "2.41"
+  ],
+  "packages": {
+    "vllm": "0.32.0+cpu",
+    "torch": "2.13.0+cpu",
+    "transformers": "5.19.0",
+    "torchaudio": "2.11.1+cpu",
+    "torchvision": "0.28.0+cpu",
+    "torchcodec": "0.17.0+cpu",
+    "triton": "3.8.0+cpu"
+  },
+  "gpu_dependency_packages": [],
+  "vllm_direct_url": {
+    "url": "https://github.com/vllm-project/vllm/releases/download/v0.32.0/vllm-0.32.0%2Bcpu-cp38-abi3-manylinux_2_39_x86_64.whl",
+    "archive_info": {}
+  },
+  "source_checks": [
+    {
+      "path": "vllm/v1/core/block_pool.py",
+      "matches_pinned_source": true,
+      "installed_sha256": "6d1e0d89b43e3b2ae396906b9c2f0551dbe192b60d05f8c1ca2d93a91bbbeea3",
+      "pinned_sha256": "6d1e0d89b43e3b2ae396906b9c2f0551dbe192b60d05f8c1ca2d93a91bbbeea3"
+    },
+    {
+      "path": "vllm/v1/core/kv_cache_utils.py",
+      "matches_pinned_source": true,
+      "installed_sha256": "af4164bca819f1cdc416077522a7019936fd38a523a482283eb91b08dae0e57a",
+      "pinned_sha256": "af4164bca819f1cdc416077522a7019936fd38a523a482283eb91b08dae0e57a"
+    },
+    {
+      "path": "vllm/v1/kv_offload/cpu/policies/factory.py",
+      "matches_pinned_source": true,
+      "installed_sha256": "a0a220303b863538c948b26407918612369749972c50fc2a7d5c8acc3c537f3e",
+      "pinned_sha256": "a0a220303b863538c948b26407918612369749972c50fc2a7d5c8acc3c537f3e"
+    },
+    {
+      "path": "vllm/v1/kv_offload/tiering/factory.py",
+      "matches_pinned_source": true,
+      "installed_sha256": "160dcbf058dcad9f688b33ab7e1790bbebc21974a4e3f05c9744bd473d9c5a76",
+      "pinned_sha256": "160dcbf058dcad9f688b33ab7e1790bbebc21974a4e3f05c9744bd473d9c5a76"
+    },
+    {
+      "path": "vllm/distributed/kv_transfer/kv_connector/v1/base.py",
+      "matches_pinned_source": true,
+      "installed_sha256": "6a70c2b50bf1fc89dec052f66873f64ffa358ec30077cd4a49be8c7cf9944760",
+      "pinned_sha256": "6a70c2b50bf1fc89dec052f66873f64ffa358ec30077cd4a49be8c7cf9944760"
+    }
+  ],
+  "root_environment_modified": false,
+  "hf_environment_modified": false,
+  "gpu_executed": false
+}

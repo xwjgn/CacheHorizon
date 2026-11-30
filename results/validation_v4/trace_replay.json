@@ -1,0 +1,48 @@
+{
+  "scope": "serialized logical prefix-cache replay; not LLM inference or hardware measurement",
+  "policy": "exclusive three-tier LRU model",
+  "capacities_in_logical_blocks": {
+    "gpu_model": 256,
+    "cpu_model": 1024,
+    "ssd_model": 4096
+  },
+  "block_tokens": 16,
+  "namespace": "qwen-traceA-layout-unverified",
+  "requests_total": 1000,
+  "warmup_requests": 100,
+  "measured_requests": 900,
+  "eligible_complete_input_blocks": 94974,
+  "reused_prefix_blocks": 20243,
+  "prefix_reuse_ratio": 0.21314254427527535,
+  "requests_with_any_prefix_reuse": 855,
+  "request_reuse_ratio": 0.95,
+  "prefix_hit_sources": {
+    "ssd_model": 4756,
+    "gpu_model": 8279,
+    "cpu_model": 7208
+  },
+  "excluded_partial_input_tokens": 6612,
+  "logical_cache_operations": {
+    "demote_from_gpu_model": 87129,
+    "promote_from_cpu_model": 7625,
+    "demote_from_cpu_model": 79504,
+    "promote_from_ssd_model": 4773,
+    "demote_from_ssd_model": 74731,
+    "discard": 74731
+  },
+  "final_occupancy": {
+    "gpu_model": 256,
+    "cpu_model": 1024,
+    "ssd_model": 4096
+  },
+  "not_measured": [
+    "GPU demand-ready KV hit ratio",
+    "KV access latency",
+    "inference throughput",
+    "maximum context length",
+    "physical I/O bytes",
+    "concurrent active-request behavior"
+  ],
+  "trace_file": "qwen_traceA_head1000.jsonl",
+  "trace_sha256": "d7412e0fb537001f5e405230a2a8e7909e85937dcb568764fc753607058de60d"
+}

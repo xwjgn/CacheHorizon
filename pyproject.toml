@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "proj21"
+version = "0.1.0"
+description = "CacheHorizon: GPU/CPU/SSD tiered KV cache management for LLM inference (proj21)"
+readme = "README.md"
+# 3.11+ for the standard-library tomllib used by configs/. Environments A and B use 3.12.
+requires-python = ">=3.11"
+# Intentionally empty: vLLM, Transformers and torch versions come from the
+# separate lock files of environments A and B (DEVELOPMENT.md section 2.2).
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["src"]
