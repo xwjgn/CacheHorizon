@@ -1,0 +1,100 @@
+"""Deadline and bandwidth-budget aware recovery (main research line, P1 minimal).
+
+Research plan section 2.1, minimal version for the P1 simulation. It uses
+only decision-time information (``RecoveryView`` plus observed dispatch
+times), never output lengths or future arrivals.
+
+1. Dispatched requests first. They hold GPU blocks and are stalled until
+   their KV arrives, so prefetch never takes a link from them (prefetch may
+   not exhaust demand I/O; the staging share for prefetch is a hard limit
+   enforced by the caller).
+2. Dispatched requests: least slack first, where
+   ``slack = due - now - remaining_recovery - prefill`` and the remaining
+   recovery time is estimated from the bytes still to move and the link
+   throughput estimates. Requests whose slack is below ``-hopeless_s`` can no
+   longer meet their deadline; they go after every request that still can
+   (avoids EDF's domino effect) but keep their order among themselves, so
+   they are not starved.
+3. Queued requests (SSD prefetch only): their KV is consumed when they are
+   dispatched, so the deadline that matters is the predicted dispatch time,
+   ``now + queue_position / dispatch_rate``, with the dispatch rate an
+   exponentially weighted estimate of past dispatches. Least prefetch slack
+   first (predicted dispatch minus remaining SSD time), so a large request
+   further back can start before a small one in front. Requests whose
+   predicted dispatch is more than ``horizon_s`` away are not prefetched yet
+   (their data would only occupy staging memory).
+
+Not in this minimal version (later P1/P3 steps): recomputing instead of
+loading, partial-prefix loads, per-link in-flight budgets on a real queue
+depth, and GPU-side retention. Placement stays fixed in the first round.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+import math
+
+from .base import Link, RecoveryScheduler, RecoveryView
+
+__all__ = ["DeadlineScheduler"]
+
+
+class DeadlineScheduler(RecoveryScheduler):
+    name = "deadline"
+
+    def __init__(self, hopeless_s: float = 0.0, horizon_s: float = math.inf,
+                 rate_halflife: int = 32) -> None:
+        super().__init__()
+        if hopeless_s < 0 or horizon_s <= 0 or rate_halflife <= 0:
+            raise ValueError("hopeless_s >= 0, horizon_s > 0 and rate_halflife > 0 required")
+        self.hopeless_s = hopeless_s
+        self.horizon_s = horizon_s
+        self._alpha = 1 - 0.5 ** (1 / rate_halflife)
+        self._last_dispatch: float | None = None
+        self._gap: float | None = None  # EWMA of the time between dispatches
+
+    def on_dispatch(self, view: RecoveryView, now: float) -> None:
+        if self._last_dispatch is not None:
+            gap = now - self._last_dispatch
+            self._gap = gap if self._gap is None else self._gap + self._alpha * (gap - self._gap)
+        self._last_dispatch = now
+
+    def _recovery_s(self, view: RecoveryView) -> float:
+        est = self.estimates
+        return (view.ssd_unread_bytes / est.ssd_read_bytes_per_s
+                + view.not_on_gpu_bytes / est.h2d_bytes_per_s)
+
+    def demand_slack(self, view: RecoveryView, now: float) -> float:
+        prefill = view.prefill_tokens / self.estimates.prefill_tokens_per_s
+        return view.due - now - self._recovery_s(view) - prefill
+
+    def predicted_dispatch(self, view: RecoveryView, now: float) -> float:
+        if self._gap is None:
+            return now  # no history yet: treat as imminent
+        return now + view.queue_position * self._gap
+
+    def pick(self, link: Link, candidates: Sequence[RecoveryView], now: float) -> RecoveryView | None:
+        demand = [v for v in candidates if v.dispatched]
+        if demand:
+            def key(v: RecoveryView) -> tuple:
+                slack = self.demand_slack(v, now)
+                hopeless = slack < -self.hopeless_s
+                # Hopeless requests keep FIFO order among themselves.
+                return (hopeless, v.dispatch_time if hopeless else slack, v.rid)
+            return min(demand, key=key)
+        if link is not Link.SSD_READ:
+            return None
+        best, best_key = None, None
+        ssd_bw = self.estimates.ssd_read_bytes_per_s
+        for v in candidates:
+            eta = self.predicted_dispatch(v, now)
+            if eta - now > self.horizon_s:
+                continue
+            key = (eta - now - v.ssd_unread_bytes / ssd_bw, v.rid)
+            if best_key is None or key < best_key:
+                best, best_key = v, key
+        return best
+
+    def describe(self) -> dict:
+        return {"name": self.name, "hopeless_s": self.hopeless_s,
+                "horizon_s": None if math.isinf(self.horizon_s) else self.horizon_s}

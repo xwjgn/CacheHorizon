@@ -1,0 +1,118 @@
+# P1 simulation: fixed placement, swap only the recovery scheduler
+# (research plan section 2.2; scripts/run_sim.py). Result class: simulation.
+# Hardware values not listed here are the HardwareProfile defaults; every one
+# is an assumption until P0 microbenchmarks (see HardwareProfile.SOURCES).
+
+[placement]
+policy = "lru"
+capacities = [2048, 16384, 262144]   # GPU 4.5 GiB, CPU 36 GiB, SSD 576 GiB of 2.25 MiB blocks
+admit_order = "prefix"
+namespace = "qwen-trace{trace}-layout-unverified"
+
+[segments]
+# Same time split as the policy replay. Lead-in requests are simulated to
+# fill queues but not measured.
+tune = [1800.0, 3600.0]
+test = [3600.0, 7200.0]
+lead_in_s = 300.0
+
+[slo]
+ttft_base_s = 1.0
+ttft_per_token_s = 3.0e-4
+tpot_s = 0.25
+
+[hardware]
+
+# Working points. rate_factor scales the trace's arrival rate (0.2 = a fifth
+# of the original rate) so that one simulated 24 GB GPU is loaded but not
+# overloaded. Chosen on the tune segment with demand_first only
+# (results/2026-12-01-p1-sim/explore_*.json): A at 0.2 and B at 0.3 are the
+# highest tried rates with SLO attainment >= 0.93; the next step up (A 0.25,
+# B 0.4) drops to 0.79 / 0.59. The KV space (80k tokens at 144 KiB/token),
+# not prefill compute, is what saturates first.
+#
+# gate = true marks the pre-specified points of the P1 decision (research
+# plan 2.2). They need recovery pressure, fixed before tuning as: demand_first
+# P99 recovery wait >= 0.1 s on the tune segment. The other points only check
+# for regressions in other conditions.
+
+[[working_points]]
+name = "A-ssd3"
+trace = "A"
+gate = true
+rate_factor = 0.2
+hardware = { ssd_read_bytes_per_s = 3.0e9 }
+
+[[working_points]]
+name = "A-ssd1.5"
+trace = "A"
+gate = true
+rate_factor = 0.2
+hardware = { ssd_read_bytes_per_s = 1.5e9, ssd_write_bytes_per_s = 1.0e9 }
+
+[[working_points]]
+name = "A-ssd6"
+trace = "A"
+rate_factor = 0.2
+hardware = { ssd_read_bytes_per_s = 6.0e9, ssd_write_bytes_per_s = 4.0e9 }
+
+[[working_points]]
+name = "A-light"
+trace = "A"
+rate_factor = 0.12
+hardware = { ssd_read_bytes_per_s = 3.0e9 }
+
+[[working_points]]
+name = "B-ssd3"
+trace = "B"
+gate = true
+rate_factor = 0.3
+hardware = { ssd_read_bytes_per_s = 3.0e9 }
+
+[[working_points]]
+name = "B-ssd1.5"
+trace = "B"
+gate = true
+rate_factor = 0.3
+hardware = { ssd_read_bytes_per_s = 1.5e9, ssd_write_bytes_per_s = 1.0e9 }
+
+[[working_points]]
+name = "B-ssd6"
+trace = "B"
+rate_factor = 0.3
+hardware = { ssd_read_bytes_per_s = 6.0e9, ssd_write_bytes_per_s = 4.0e9 }
+
+[[working_points]]
+name = "B-light"
+trace = "B"
+rate_factor = 0.2
+hardware = { ssd_read_bytes_per_s = 3.0e9 }
+
+# Tuning: every entry below runs on the tune segment of every working point.
+# Each scheduler keeps ONE parameter value for all points: the value with the
+# lowest mean (over gate points) of P99 recovery wait relative to
+# demand_first; ties go to higher SLO attainment.
+[tune]
+schedulers = [
+  { name = "demand_first" },
+  { name = "fixed_window", grid = { window = [1, 2, 4, 8, 16, 32, 64, 256, 4096] } },
+  { name = "edf" },
+  { name = "deadline", grid = { hopeless_s = [0.0, 0.5, 2.0] } },
+]
+
+# Frozen for the test segment on 2026-12-01 (Beijing time) from the tune
+# results (scripts/p1_decision.py select), before any test-segment run:
+# fixed_window window=256 (256 and 4096 tie, the smaller is kept; the tuned
+# optimum, not PCR's default of a few requests), deadline hopeless_s=0.0.
+# fixed_window window=4 is kept as a reference near PCR's reported setting.
+# The bound is not a scheduler: demand_first with near-instant links, i.e.
+# the most any recovery scheduler could gain at that point.
+[test]
+schedulers = [
+  { name = "demand_first" },
+  { name = "fixed_window", params = { window = 256 }, label = "fixed_window[window=256]" },
+  { name = "fixed_window", params = { window = 4 }, label = "fixed_window[window=4]" },
+  { name = "edf" },
+  { name = "deadline", params = { hopeless_s = 0.0 }, label = "deadline[hopeless_s=0.0]" },
+  { name = "demand_first", label = "bound:instant_io", hardware = { ssd_read_bytes_per_s = 1e15, ssd_write_bytes_per_s = 1e15, h2d_bytes_per_s = 1e15, ssd_op_latency_s = 1e-9, h2d_op_latency_s = 1e-9 } },
+]

@@ -1,0 +1,39 @@
+# P1 full-trace logical replay: LRU / LFU / ARC (scripts/replay_policies.py).
+# Capacities are logical blocks of 16 tokens. For Qwen3-4B-Instruct-2507 in
+# BF16 one block is 16 x 147456 B = 2.25 MiB (docs/EXECUTION_PLAN.md 4).
+
+namespace = "qwen-trace{trace}-layout-unverified"
+
+[segments]
+# Time split fixed before any result was seen: 30 min warmup (not reported
+# for decisions), 30 min tune (parameter choices), 60 min test (reported).
+names = ["warmup", "tune", "test"]
+bounds_seconds = [1800.0, 3600.0]
+
+[[cases]]
+# The placement profile used by the P1 simulation: GPU prefix cache 4.5 GiB,
+# CPU 36 GiB, SSD 576 GiB (assumed sizes for a 24 GB GPU / 128 GiB host /
+# 1 TB NVMe machine, research plan section 4; to be replaced by P0 numbers).
+name = "sim_profile"
+policies = ["lru", "lfu", "arc"]
+capacities = [[2048, 16384, 262144]]
+
+[[cases]]
+# Admission order ablation on the same profile.
+name = "admit_order"
+policies = ["lru", "lfu", "arc"]
+capacities = [[2048, 16384, 262144]]
+admit_orders = ["suffix_first"]
+
+[[cases]]
+# The v4 validation capacities, for continuity with the 1000-record sample.
+name = "v4_capacity"
+policies = ["lru", "lfu", "arc"]
+capacities = [[256, 1024, 4096]]
+
+[[cases]]
+# Single-tier hit-ratio curve: the policy is exercised with real accesses
+# (in an exclusive hierarchy the lower tiers never see them).
+name = "single_tier"
+policies = ["lru", "lfu", "arc"]
+capacities = [[4096, 0, 0], [16384, 0, 0], [65536, 0, 0], [262144, 0, 0], [1048576, 0, 0]]

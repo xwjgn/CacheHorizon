@@ -1,0 +1,35 @@
+# Full Qwen/Bailian anonymous traces (DEVELOPMENT.md section 6.1).
+# Fetched by scripts/fetch_traces.py into data/traces/ (not committed) and
+# checked against the hashes below. Values recorded on 2026-11-30 from the
+# pinned commit; the first 1000 lines of trace A are byte-identical to
+# data/samples/qwen_traceA_head1000.jsonl (sha256 d7412e0f...).
+
+[source]
+repository = "https://github.com/alibaba-edu/qwen-bailian-usagetraces-anon"
+commit = "5f7439c51ec248a0c585f7d90a41a6f57773b912"
+# Git LFS objects are served from media.githubusercontent.com.
+url_template = "https://media.githubusercontent.com/media/alibaba-edu/qwen-bailian-usagetraces-anon/{commit}/{path}"
+license = "Apache-2.0"
+# Upstream README: hash_ids are salted SipHash-2-4 of 16-token blocks after the
+# chat template, remapped to integers. Not documented as prefix-chained, so the
+# replay keeps building prefix-chain identities (section 6.3).
+
+[traces.A]
+scenario = "to-C chat (text/search/image/file, multi-turn)"
+path = "qwen_traceA_blksz_16.jsonl"
+sha256 = "07cedc9ed8aff301994ac68ed4aede8123b7603673575eeba9dd677de663db17"
+bytes = 56354493
+records = 43058
+block_tokens = 16
+first_timestamp = 0.0
+last_timestamp = 7199.464
+
+[traces.B]
+scenario = "to-B API (api/text, single-turn)"
+path = "qwen_traceB_blksz_16.jsonl"
+sha256 = "68e3f98e2d601d60d0abf4b89bc8a3654372abab7b1cde6373a13d0054379d59"
+bytes = 96209982
+records = 172800
+block_tokens = 16
+first_timestamp = 0.0
+last_timestamp = 7199.97

@@ -1,0 +1,2359 @@
+{
+ "result_class": "logical replay (not simulation, not hardware measurement)",
+ "trace": "B",
+ "trace_file": "qwen_traceB_blksz_16.jsonl",
+ "trace_sha256": "68e3f98e2d601d60d0abf4b89bc8a3654372abab7b1cde6373a13d0054379d59",
+ "namespace": "qwen-traceB-layout-unverified",
+ "requests": 172800,
+ "unique_prefix_chain_blocks": 4482110,
+ "eligible_complete_input_blocks": 9794201,
+ "segments": {
+  "names": [
+   "warmup",
+   "tune",
+   "test"
+  ],
+  "bounds_seconds": [
+   1800.0,
+   3600.0
+  ],
+  "requests": {
+   "warmup": 40262,
+   "tune": 41648,
+   "test": 90890
+  }
+ },
+ "intern_seconds": 15.14,
+ "runs": [
+  {
+   "policy": "lru",
+   "admit_order": "prefix",
+   "capacities_in_logical_blocks": {
+    "gpu_model": 2048,
+    "cpu_model": 16384,
+    "ssd_model": 262144
+   },
+   "segments": {
+    "warmup": {
+     "requests": 40262,
+     "blocks": 2253973,
+     "reused": 1195021,
+     "any_reuse": 38979,
+     "ssd_writes": 1252935,
+     "gpu_model": 588039,
+     "cpu_model": 395086,
+     "ssd_model": 211896,
+     "prefix_reuse_ratio": 0.5301842568655436,
+     "request_reuse_ratio": 0.9681337241070985,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.26088999291473325,
+      "cpu_model": 0.17528426471834402,
+      "ssd_model": 0.0940099992324664
+     }
+    },
+    "tune": {
+     "requests": 41648,
+     "blocks": 2373296,
+     "reused": 1274700,
+     "any_reuse": 40682,
+     "ssd_writes": 1339835,
+     "gpu_model": 578095,
+     "cpu_model": 455711,
+     "ssd_model": 240894,
+     "prefix_reuse_ratio": 0.5371011454112762,
+     "request_reuse_ratio": 0.9768056089127929,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.2435831855782001,
+      "cpu_model": 0.19201608227545153,
+      "ssd_model": 0.1015018775576245
+     }
+    },
+    "test": {
+     "requests": 90890,
+     "blocks": 5166932,
+     "reused": 2664150,
+     "any_reuse": 88550,
+     "ssd_writes": 3068958,
+     "gpu_model": 1132474,
+     "cpu_model": 966568,
+     "ssd_model": 565108,
+     "prefix_reuse_ratio": 0.5156154561352849,
+     "request_reuse_ratio": 0.9742545934646276,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.2191772603161799,
+      "cpu_model": 0.18706807056876304,
+      "ssd_model": 0.10937012525034198
+     }
+    }
+   },
+   "logical_cache_operations": {
+    "demote_from_gpu_model": 7507008,
+    "promote_from_cpu_model": 1828896,
+    "demote_from_cpu_model": 5661728,
+    "promote_from_ssd_model": 1019830,
+    "demote_from_ssd_model": 4379754,
+    "discard": 4379754
+   },
+   "by_category_all_segments": {
+    "api": {
+     "requests": 150936,
+     "blocks": 8508846,
+     "reused": 4683953,
+     "gpu_model": 2250604,
+     "cpu_model": 1701592,
+     "ssd_model": 731757,
+     "prefix_reuse_ratio": 0.5504804059210849
+    },
+    "text": {
+     "requests": 21864,
+     "blocks": 1285355,
+     "reused": 449918,
+     "gpu_model": 48004,
+     "cpu_model": 115773,
+     "ssd_model": 286141,
+     "prefix_reuse_ratio": 0.35003403728930915
+    }
+   },
+   "by_turn_all_segments": {
+    "1": {
+     "requests": 172800,
+     "blocks": 9794201,
+     "reused": 5133871,
+     "gpu_model": 2298608,
+     "cpu_model": 1817365,
+     "ssd_model": 1017898,
+     "prefix_reuse_ratio": 0.5241745600279185
+    }
+   },
+   "wall_seconds": 35.71,
+   "case": "sim_profile"
+  },
+  {
+   "policy": "lfu",
+   "admit_order": "prefix",
+   "capacities_in_logical_blocks": {
+    "gpu_model": 2048,
+    "cpu_model": 16384,
+    "ssd_model": 262144
+   },
+   "segments": {
+    "warmup": {
+     "requests": 40262,
+     "blocks": 2253973,
+     "reused": 1195270,
+     "any_reuse": 38986,
+     "ssd_writes": 1230779,
+     "gpu_model": 716600,
+     "cpu_model": 288732,
+     "ssd_model": 189938,
+     "prefix_reuse_ratio": 0.5302947284639168,
+     "request_reuse_ratio": 0.968307585316179,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.31792749957519456,
+      "cpu_model": 0.12809913872082762,
+      "ssd_model": 0.08426809016789465
+     }
+    },
+    "tune": {
+     "requests": 41648,
+     "blocks": 2373296,
+     "reused": 1274999,
+     "any_reuse": 40692,
+     "ssd_writes": 1317366,
+     "gpu_model": 697682,
+     "cpu_model": 359055,
+     "ssd_model": 218262,
+     "prefix_reuse_ratio": 0.5372271305391321,
+     "request_reuse_ratio": 0.9770457164809835,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.293971759106323,
+      "cpu_model": 0.15128959893751137,
+      "ssd_model": 0.09196577249529768
+     }
+    },
+    "test": {
+     "requests": 90890,
+     "blocks": 5166932,
+     "reused": 2665124,
+     "any_reuse": 88574,
+     "ssd_writes": 3024534,
+     "gpu_model": 1316166,
+     "cpu_model": 826854,
+     "ssd_model": 522104,
+     "prefix_reuse_ratio": 0.515803962583599,
+     "request_reuse_ratio": 0.9745186489162724,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.254728724899031,
+      "cpu_model": 0.1600280398503406,
+      "ssd_model": 0.10104719783422735
+     }
+    }
+   },
+   "logical_cache_operations": {
+    "demote_from_gpu_model": 7061913,
+    "promote_from_cpu_model": 1472850,
+    "demote_from_cpu_model": 5572679,
+    "promote_from_ssd_model": 932324,
+    "demote_from_ssd_model": 4378211,
+    "discard": 4378211
+   },
+   "by_category_all_segments": {
+    "api": {
+     "requests": 150936,
+     "blocks": 8508846,
+     "reused": 4685451,
+     "gpu_model": 2663507,
+     "cpu_model": 1368503,
+     "ssd_model": 653441,
+     "prefix_reuse_ratio": 0.5506564579967719
+    },
+    "text": {
+     "requests": 21864,
+     "blocks": 1285355,
+     "reused": 449942,
+     "gpu_model": 66941,
+     "cpu_model": 106138,
+     "ssd_model": 276863,
+     "prefix_reuse_ratio": 0.3500527091737302
+    }
+   },
+   "by_turn_all_segments": {
+    "1": {
+     "requests": 172800,
+     "blocks": 9794201,
+     "reused": 5135393,
+     "gpu_model": 2730448,
+     "cpu_model": 1474641,
+     "ssd_model": 930304,
+     "prefix_reuse_ratio": 0.524329958104801
+    }
+   },
+   "wall_seconds": 52.92,
+   "case": "sim_profile"
+  },
+  {
+   "policy": "arc",
+   "admit_order": "prefix",
+   "capacities_in_logical_blocks": {
+    "gpu_model": 2048,
+    "cpu_model": 16384,
+    "ssd_model": 262144
+   },
+   "segments": {
+    "warmup": {
+     "requests": 40262,
+     "blocks": 2253973,
+     "reused": 1195165,
+     "any_reuse": 38981,
+     "ssd_writes": 1225846,
+     "gpu_model": 815555,
+     "cpu_model": 194392,
+     "ssd_model": 185218,
+     "prefix_reuse_ratio": 0.5302481440549642,
+     "request_reuse_ratio": 0.9681833987382644,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.3618299775551881,
+      "cpu_model": 0.08624415642955795,
+      "ssd_model": 0.08217401007021823
+     }
+    },
+    "tune": {
+     "requests": 41648,
+     "blocks": 2373296,
+     "reused": 1274698,
+     "any_reuse": 40682,
+     "ssd_writes": 1311574,
+     "gpu_model": 831452,
+     "cpu_model": 230570,
+     "ssd_model": 212676,
+     "prefix_reuse_ratio": 0.5371003027013909,
+     "request_reuse_ratio": 0.9768056089127929,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.3503364097862214,
+      "cpu_model": 0.09715180912958181,
+      "ssd_model": 0.08961208378558763
+     }
+    },
+    "test": {
+     "requests": 90890,
+     "blocks": 5166932,
+     "reused": 2664061,
+     "any_reuse": 88548,
+     "ssd_writes": 3007218,
+     "gpu_model": 1709475,
+     "cpu_model": 452297,
+     "ssd_model": 502289,
+     "prefix_reuse_ratio": 0.5155982312134164,
+     "request_reuse_ratio": 0.9742325888436572,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.33084913832812196,
+      "cpu_model": 0.08753685939741417,
+      "ssd_model": 0.09721223348788023
+     }
+    }
+   },
+   "logical_cache_operations": {
+    "demote_from_gpu_model": 6438108,
+    "promote_from_cpu_model": 877086,
+    "demote_from_cpu_model": 5544638,
+    "promote_from_ssd_model": 902793,
+    "demote_from_ssd_model": 4379701,
+    "discard": 4379701
+   },
+   "by_category_all_segments": {
+    "api": {
+     "requests": 150936,
+     "blocks": 8508846,
+     "reused": 4684105,
+     "gpu_model": 3299556,
+     "cpu_model": 763578,
+     "ssd_model": 620971,
+     "prefix_reuse_ratio": 0.5504982696831039
+    },
+    "text": {
+     "requests": 21864,
+     "blocks": 1285355,
+     "reused": 449819,
+     "gpu_model": 56926,
+     "cpu_model": 113681,
+     "ssd_model": 279212,
+     "prefix_reuse_ratio": 0.3499570157660724
+    }
+   },
+   "by_turn_all_segments": {
+    "1": {
+     "requests": 172800,
+     "blocks": 9794201,
+     "reused": 5133924,
+     "gpu_model": 3356482,
+     "cpu_model": 877259,
+     "ssd_model": 900183,
+     "prefix_reuse_ratio": 0.5241799713932765
+    }
+   },
+   "wall_seconds": 42.28,
+   "case": "sim_profile"
+  },
+  {
+   "policy": "lru",
+   "admit_order": "suffix_first",
+   "capacities_in_logical_blocks": {
+    "gpu_model": 2048,
+    "cpu_model": 16384,
+    "ssd_model": 262144
+   },
+   "segments": {
+    "warmup": {
+     "requests": 40262,
+     "blocks": 2253973,
+     "reused": 1195021,
+     "any_reuse": 38979,
+     "ssd_writes": 1252938,
+     "gpu_model": 588955,
+     "cpu_model": 394320,
+     "ssd_model": 211746,
+     "prefix_reuse_ratio": 0.5301842568655436,
+     "request_reuse_ratio": 0.9681337241070985,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.2612963864252145,
+      "cpu_model": 0.17494442036350924,
+      "ssd_model": 0.09394345007681991
+     }
+    },
+    "tune": {
+     "requests": 41648,
+     "blocks": 2373296,
+     "reused": 1274700,
+     "any_reuse": 40682,
+     "ssd_writes": 1339832,
+     "gpu_model": 578980,
+     "cpu_model": 455060,
+     "ssd_model": 240660,
+     "prefix_reuse_ratio": 0.5371011454112762,
+     "request_reuse_ratio": 0.9768056089127929,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.243956084702456,
+      "cpu_model": 0.19174178020777854,
+      "ssd_model": 0.1014032805010416
+     }
+    },
+    "test": {
+     "requests": 90890,
+     "blocks": 5166932,
+     "reused": 2664156,
+     "any_reuse": 88550,
+     "ssd_writes": 3068562,
+     "gpu_model": 1134471,
+     "cpu_model": 965136,
+     "ssd_model": 564549,
+     "prefix_reuse_ratio": 0.5156166173659726,
+     "request_reuse_ratio": 0.9742545934646276,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.219563756596758,
+      "cpu_model": 0.1867909235112829,
+      "ssd_model": 0.10926193725793179
+     }
+    }
+   },
+   "logical_cache_operations": {
+    "demote_from_gpu_model": 7506828,
+    "promote_from_cpu_model": 1829112,
+    "demote_from_cpu_model": 5661332,
+    "promote_from_ssd_model": 1019377,
+    "demote_from_ssd_model": 4379811,
+    "discard": 4379811
+   },
+   "by_category_all_segments": {
+    "api": {
+     "requests": 150936,
+     "blocks": 8508846,
+     "reused": 4683959,
+     "gpu_model": 2254098,
+     "cpu_model": 1698891,
+     "ssd_model": 730970,
+     "prefix_reuse_ratio": 0.5504811110695857
+    },
+    "text": {
+     "requests": 21864,
+     "blocks": 1285355,
+     "reused": 449918,
+     "gpu_model": 48308,
+     "cpu_model": 115625,
+     "ssd_model": 285985,
+     "prefix_reuse_ratio": 0.35003403728930915
+    }
+   },
+   "by_turn_all_segments": {
+    "1": {
+     "requests": 172800,
+     "blocks": 9794201,
+     "reused": 5133877,
+     "gpu_model": 2302406,
+     "cpu_model": 1814516,
+     "ssd_model": 1016955,
+     "prefix_reuse_ratio": 0.5241751726353175
+    }
+   },
+   "wall_seconds": 35.39,
+   "case": "admit_order"
+  },
+  {
+   "policy": "lfu",
+   "admit_order": "suffix_first",
+   "capacities_in_logical_blocks": {
+    "gpu_model": 2048,
+    "cpu_model": 16384,
+    "ssd_model": 262144
+   },
+   "segments": {
+    "warmup": {
+     "requests": 40262,
+     "blocks": 2253973,
+     "reused": 1195271,
+     "any_reuse": 38986,
+     "ssd_writes": 1230728,
+     "gpu_model": 719708,
+     "cpu_model": 285867,
+     "ssd_model": 189696,
+     "prefix_reuse_ratio": 0.5302951721249545,
+     "request_reuse_ratio": 0.968307585316179,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.31930639808018996,
+      "cpu_model": 0.12682804984797955,
+      "ssd_model": 0.08416072419678497
+     }
+    },
+    "tune": {
+     "requests": 41648,
+     "blocks": 2373296,
+     "reused": 1274999,
+     "any_reuse": 40692,
+     "ssd_writes": 1317332,
+     "gpu_model": 702133,
+     "cpu_model": 355018,
+     "ssd_model": 217848,
+     "prefix_reuse_ratio": 0.5372271305391321,
+     "request_reuse_ratio": 0.9770457164809835,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.2958472099561117,
+      "cpu_model": 0.1495885890339848,
+      "ssd_model": 0.0917913315490356
+     }
+    },
+    "test": {
+     "requests": 90890,
+     "blocks": 5166932,
+     "reused": 2665154,
+     "any_reuse": 88576,
+     "ssd_writes": 3024516,
+     "gpu_model": 1325305,
+     "cpu_model": 818096,
+     "ssd_model": 521753,
+     "prefix_reuse_ratio": 0.5158097687370378,
+     "request_reuse_ratio": 0.9745406535372428,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.2564974727749465,
+      "cpu_model": 0.15833303012309818,
+      "ssd_model": 0.10097926583899304
+     }
+    }
+   },
+   "logical_cache_operations": {
+    "demote_from_gpu_model": 7046482,
+    "promote_from_cpu_model": 1457522,
+    "demote_from_cpu_model": 5572576,
+    "promote_from_ssd_model": 932231,
+    "demote_from_ssd_model": 4378201,
+    "discard": 4378201
+   },
+   "by_category_all_segments": {
+    "api": {
+     "requests": 150936,
+     "blocks": 8508846,
+     "reused": 4685471,
+     "gpu_model": 2680135,
+     "cpu_model": 1352691,
+     "ssd_model": 652645,
+     "prefix_reuse_ratio": 0.5506588084917743
+    },
+    "text": {
+     "requests": 21864,
+     "blocks": 1285355,
+     "reused": 449953,
+     "gpu_model": 67011,
+     "cpu_model": 106290,
+     "ssd_model": 276652,
+     "prefix_reuse_ratio": 0.3500612671207565
+    }
+   },
+   "by_turn_all_segments": {
+    "1": {
+     "requests": 172800,
+     "blocks": 9794201,
+     "reused": 5135424,
+     "gpu_model": 2747146,
+     "cpu_model": 1458981,
+     "ssd_model": 929297,
+     "prefix_reuse_ratio": 0.5243331232430292
+    }
+   },
+   "wall_seconds": 55.35,
+   "case": "admit_order"
+  },
+  {
+   "policy": "arc",
+   "admit_order": "suffix_first",
+   "capacities_in_logical_blocks": {
+    "gpu_model": 2048,
+    "cpu_model": 16384,
+    "ssd_model": 262144
+   },
+   "segments": {
+    "warmup": {
+     "requests": 40262,
+     "blocks": 2253973,
+     "reused": 1195165,
+     "any_reuse": 38981,
+     "ssd_writes": 1226122,
+     "gpu_model": 816491,
+     "cpu_model": 193329,
+     "ssd_model": 185345,
+     "prefix_reuse_ratio": 0.5302481440549642,
+     "request_reuse_ratio": 0.9681833987382644,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.36224524428642224,
+      "cpu_model": 0.0857725447465431,
+      "ssd_model": 0.08223035502199894
+     }
+    },
+    "tune": {
+     "requests": 41648,
+     "blocks": 2373296,
+     "reused": 1274698,
+     "any_reuse": 40682,
+     "ssd_writes": 1311516,
+     "gpu_model": 831957,
+     "cpu_model": 230324,
+     "ssd_model": 212417,
+     "prefix_reuse_ratio": 0.5371003027013909,
+     "request_reuse_ratio": 0.9768056089127929,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.3505491940322657,
+      "cpu_model": 0.09704815581368696,
+      "ssd_model": 0.08950295285543818
+     }
+    },
+    "test": {
+     "requests": 90890,
+     "blocks": 5166932,
+     "reused": 2664145,
+     "any_reuse": 88549,
+     "ssd_writes": 3007182,
+     "gpu_model": 1712422,
+     "cpu_model": 449556,
+     "ssd_model": 502167,
+     "prefix_reuse_ratio": 0.5156144884430451,
+     "request_reuse_ratio": 0.9742435911541424,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.331419496134263,
+      "cpu_model": 0.08700637051155308,
+      "ssd_model": 0.097188621797229
+     }
+    }
+   },
+   "logical_cache_operations": {
+    "demote_from_gpu_model": 6437134,
+    "promote_from_cpu_model": 875930,
+    "demote_from_cpu_model": 5544820,
+    "promote_from_ssd_model": 902975,
+    "demote_from_ssd_model": 4379701,
+    "discard": 4379701
+   },
+   "by_category_all_segments": {
+    "api": {
+     "requests": 150936,
+     "blocks": 8508846,
+     "reused": 4684106,
+     "gpu_model": 3303058,
+     "cpu_model": 760347,
+     "ssd_model": 620701,
+     "prefix_reuse_ratio": 0.550498387207854
+    },
+    "text": {
+     "requests": 21864,
+     "blocks": 1285355,
+     "reused": 449902,
+     "gpu_model": 57812,
+     "cpu_model": 112862,
+     "ssd_model": 279228,
+     "prefix_reuse_ratio": 0.3500215893663618
+    }
+   },
+   "by_turn_all_segments": {
+    "1": {
+     "requests": 172800,
+     "blocks": 9794201,
+     "reused": 5134008,
+     "gpu_model": 3360870,
+     "cpu_model": 873209,
+     "ssd_model": 899929,
+     "prefix_reuse_ratio": 0.5241885478968626
+    }
+   },
+   "wall_seconds": 48.29,
+   "case": "admit_order"
+  },
+  {
+   "policy": "lru",
+   "admit_order": "prefix",
+   "capacities_in_logical_blocks": {
+    "gpu_model": 256,
+    "cpu_model": 1024,
+    "ssd_model": 4096
+   },
+   "segments": {
+    "warmup": {
+     "requests": 40262,
+     "blocks": 2253973,
+     "reused": 751804,
+     "any_reuse": 30000,
+     "ssd_writes": 1727511,
+     "gpu_model": 338986,
+     "cpu_model": 190262,
+     "ssd_model": 222556,
+     "prefix_reuse_ratio": 0.3335461427443896,
+     "request_reuse_ratio": 0.7451194674879539,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.15039488050655442,
+      "cpu_model": 0.08441183634409108,
+      "ssd_model": 0.09873942589374407
+     }
+    },
+    "tune": {
+     "requests": 41648,
+     "blocks": 2373296,
+     "reused": 759258,
+     "any_reuse": 30362,
+     "ssd_writes": 1870699,
+     "gpu_model": 306816,
+     "cpu_model": 201615,
+     "ssd_model": 250827,
+     "prefix_reuse_ratio": 0.31991711105567955,
+     "request_reuse_ratio": 0.7290145985401459,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.12927843808779013,
+      "cpu_model": 0.08495147676480304,
+      "ssd_model": 0.10568719620308634
+     }
+    },
+    "test": {
+     "requests": 90890,
+     "blocks": 5166932,
+     "reused": 1528586,
+     "any_reuse": 65134,
+     "ssd_writes": 4190357,
+     "gpu_model": 548732,
+     "cpu_model": 435900,
+     "ssd_model": 543954,
+     "prefix_reuse_ratio": 0.29584016201490554,
+     "request_reuse_ratio": 0.7166244911431401,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.10620073962653273,
+      "cpu_model": 0.08436340946619773,
+      "ssd_model": 0.10527601292217509
+     }
+    }
+   },
+   "logical_cache_operations": {
+    "demote_from_gpu_model": 8672822,
+    "promote_from_cpu_model": 883231,
+    "demote_from_cpu_model": 7788567,
+    "promote_from_ssd_model": 1035294,
+    "demote_from_ssd_model": 6749177,
+    "discard": 6749177
+   },
+   "by_category_all_segments": {
+    "api": {
+     "requests": 150936,
+     "blocks": 8508846,
+     "reused": 2958623,
+     "gpu_model": 1183673,
+     "cpu_model": 802693,
+     "ssd_model": 972257,
+     "prefix_reuse_ratio": 0.34771142878834566
+    },
+    "text": {
+     "requests": 21864,
+     "blocks": 1285355,
+     "reused": 81025,
+     "cpu_model": 25084,
+     "ssd_model": 45080,
+     "gpu_model": 10861,
+     "prefix_reuse_ratio": 0.06303705980059983
+    }
+   },
+   "by_turn_all_segments": {
+    "1": {
+     "requests": 172800,
+     "blocks": 9794201,
+     "reused": 3039648,
+     "gpu_model": 1194534,
+     "cpu_model": 827777,
+     "ssd_model": 1017337,
+     "prefix_reuse_ratio": 0.31035180919811634
+    }
+   },
+   "wall_seconds": 30.64,
+   "case": "v4_capacity"
+  },
+  {
+   "policy": "lfu",
+   "admit_order": "prefix",
+   "capacities_in_logical_blocks": {
+    "gpu_model": 256,
+    "cpu_model": 1024,
+    "ssd_model": 4096
+   },
+   "segments": {
+    "warmup": {
+     "requests": 40262,
+     "blocks": 2253973,
+     "reused": 754439,
+     "any_reuse": 30570,
+     "ssd_writes": 1707836,
+     "gpu_model": 422950,
+     "cpu_model": 126189,
+     "ssd_model": 205300,
+     "prefix_reuse_ratio": 0.3347151895785797,
+     "request_reuse_ratio": 0.759276737370225,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.18764643587123714,
+      "cpu_model": 0.0559851426791714,
+      "ssd_model": 0.09108361102817114
+     }
+    },
+    "tune": {
+     "requests": 41648,
+     "blocks": 2373296,
+     "reused": 763915,
+     "any_reuse": 31008,
+     "ssd_writes": 1852236,
+     "gpu_model": 398631,
+     "cpu_model": 126632,
+     "ssd_model": 238652,
+     "prefix_reuse_ratio": 0.32187936102365655,
+     "request_reuse_ratio": 0.7445255474452555,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.16796514214830346,
+      "cpu_model": 0.05335701909917684,
+      "ssd_model": 0.10055719977617625
+     }
+    },
+    "test": {
+     "requests": 90890,
+     "blocks": 5166932,
+     "reused": 1541531,
+     "any_reuse": 66493,
+     "ssd_writes": 4152441,
+     "gpu_model": 736587,
+     "cpu_model": 288464,
+     "ssd_model": 516480,
+     "prefix_reuse_ratio": 0.2983455172237606,
+     "request_reuse_ratio": 0.7315766310925295,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.14255790476824545,
+      "cpu_model": 0.055828874852620475,
+      "ssd_model": 0.09995873760289471
+     }
+    }
+   },
+   "logical_cache_operations": {
+    "demote_from_gpu_model": 8236040,
+    "promote_from_cpu_model": 522503,
+    "demote_from_cpu_model": 7712513,
+    "promote_from_ssd_model": 979540,
+    "demote_from_ssd_model": 6728877,
+    "discard": 6728877
+   },
+   "by_category_all_segments": {
+    "api": {
+     "requests": 150936,
+     "blocks": 8508846,
+     "reused": 2979856,
+     "gpu_model": 1528405,
+     "cpu_model": 528306,
+     "ssd_model": 923145,
+     "prefix_reuse_ratio": 0.35020683180774453
+    },
+    "text": {
+     "requests": 21864,
+     "blocks": 1285355,
+     "reused": 80029,
+     "cpu_model": 12979,
+     "ssd_model": 37287,
+     "gpu_model": 29763,
+     "prefix_reuse_ratio": 0.062262176597126864
+    }
+   },
+   "by_turn_all_segments": {
+    "1": {
+     "requests": 172800,
+     "blocks": 9794201,
+     "reused": 3059885,
+     "gpu_model": 1558168,
+     "cpu_model": 541285,
+     "ssd_model": 960432,
+     "prefix_reuse_ratio": 0.31241803185374695
+    }
+   },
+   "wall_seconds": 40.79,
+   "case": "v4_capacity"
+  },
+  {
+   "policy": "arc",
+   "admit_order": "prefix",
+   "capacities_in_logical_blocks": {
+    "gpu_model": 256,
+    "cpu_model": 1024,
+    "ssd_model": 4096
+   },
+   "segments": {
+    "warmup": {
+     "requests": 40262,
+     "blocks": 2253973,
+     "reused": 758734,
+     "any_reuse": 30542,
+     "ssd_writes": 1683396,
+     "gpu_model": 475839,
+     "cpu_model": 95724,
+     "ssd_model": 187171,
+     "prefix_reuse_ratio": 0.3366207137352577,
+     "request_reuse_ratio": 0.7585812925339029,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.21111122449115408,
+      "cpu_model": 0.042469009167368024,
+      "ssd_model": 0.08304048007673562
+     }
+    },
+    "tune": {
+     "requests": 41648,
+     "blocks": 2373296,
+     "reused": 766739,
+     "any_reuse": 30886,
+     "ssd_writes": 1822293,
+     "gpu_model": 453470,
+     "cpu_model": 99706,
+     "ssd_model": 213563,
+     "prefix_reuse_ratio": 0.3230692673817341,
+     "request_reuse_ratio": 0.7415962351133307,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.19107182584894594,
+      "cpu_model": 0.042011615913059304,
+      "ssd_model": 0.08998582561972884
+     }
+    },
+    "test": {
+     "requests": 90890,
+     "blocks": 5166932,
+     "reused": 1549621,
+     "any_reuse": 66449,
+     "ssd_writes": 4072283,
+     "gpu_model": 867678,
+     "cpu_model": 230483,
+     "ssd_model": 451460,
+     "prefix_reuse_ratio": 0.2999112432677651,
+     "request_reuse_ratio": 0.7310925294311805,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.16792905344990025,
+      "cpu_model": 0.044607322101394016,
+      "ssd_model": 0.08737486771647082
+     }
+    }
+   },
+   "logical_cache_operations": {
+    "demote_from_gpu_model": 7993435,
+    "promote_from_cpu_model": 414439,
+    "demote_from_cpu_model": 7577972,
+    "promote_from_ssd_model": 879192,
+    "demote_from_ssd_model": 6694684,
+    "discard": 6694684
+   },
+   "by_category_all_segments": {
+    "api": {
+     "requests": 150936,
+     "blocks": 8508846,
+     "reused": 2993876,
+     "gpu_model": 1768675,
+     "cpu_model": 411354,
+     "ssd_model": 813847,
+     "prefix_reuse_ratio": 0.3518545288044936
+    },
+    "text": {
+     "requests": 21864,
+     "blocks": 1285355,
+     "reused": 81218,
+     "cpu_model": 14559,
+     "ssd_model": 38347,
+     "gpu_model": 28312,
+     "prefix_reuse_ratio": 0.06318721287115232
+    }
+   },
+   "by_turn_all_segments": {
+    "1": {
+     "requests": 172800,
+     "blocks": 9794201,
+     "reused": 3075094,
+     "gpu_model": 1796987,
+     "cpu_model": 425913,
+     "ssd_model": 852194,
+     "prefix_reuse_ratio": 0.3139708895090064
+    }
+   },
+   "wall_seconds": 39.97,
+   "case": "v4_capacity"
+  },
+  {
+   "policy": "lru",
+   "admit_order": "prefix",
+   "capacities_in_logical_blocks": {
+    "gpu_model": 4096,
+    "cpu_model": 0,
+    "ssd_model": 0
+   },
+   "segments": {
+    "warmup": {
+     "requests": 40262,
+     "blocks": 2253973,
+     "reused": 697516,
+     "any_reuse": 28459,
+     "ssd_writes": 0,
+     "gpu_model": 697516,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.30946067233280966,
+     "request_reuse_ratio": 0.706845164174656,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.30946067233280966,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    },
+    "tune": {
+     "requests": 41648,
+     "blocks": 2373296,
+     "reused": 702843,
+     "any_reuse": 28730,
+     "ssd_writes": 0,
+     "gpu_model": 702843,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.2961463719654017,
+     "request_reuse_ratio": 0.6898290434114484,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.2961463719654017,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    },
+    "test": {
+     "requests": 90890,
+     "blocks": 5166932,
+     "reused": 1404586,
+     "any_reuse": 61669,
+     "ssd_writes": 0,
+     "gpu_model": 1404586,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.2718413944677422,
+     "request_reuse_ratio": 0.6785014853119155,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.2718413944677422,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    }
+   },
+   "logical_cache_operations": {
+    "demote_from_gpu_model": 6985160,
+    "discard": 6985160
+   },
+   "by_category_all_segments": {
+    "api": {
+     "requests": 150936,
+     "blocks": 8508846,
+     "reused": 2736030,
+     "gpu_model": 2736030,
+     "prefix_reuse_ratio": 0.3215512420838266
+    },
+    "text": {
+     "requests": 21864,
+     "blocks": 1285355,
+     "reused": 68915,
+     "gpu_model": 68915,
+     "prefix_reuse_ratio": 0.05361553811981904
+    }
+   },
+   "by_turn_all_segments": {
+    "1": {
+     "requests": 172800,
+     "blocks": 9794201,
+     "reused": 2804945,
+     "gpu_model": 2804945,
+     "prefix_reuse_ratio": 0.2863883434697736
+    }
+   },
+   "wall_seconds": 15.35,
+   "case": "single_tier"
+  },
+  {
+   "policy": "lru",
+   "admit_order": "prefix",
+   "capacities_in_logical_blocks": {
+    "gpu_model": 16384,
+    "cpu_model": 0,
+    "ssd_model": 0
+   },
+   "segments": {
+    "warmup": {
+     "requests": 40262,
+     "blocks": 2253973,
+     "reused": 963883,
+     "any_reuse": 34591,
+     "ssd_writes": 0,
+     "gpu_model": 963883,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.4276373319467447,
+     "request_reuse_ratio": 0.8591475833291938,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.4276373319467447,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    },
+    "tune": {
+     "requests": 41648,
+     "blocks": 2373296,
+     "reused": 1013232,
+     "any_reuse": 35585,
+     "ssd_writes": 0,
+     "gpu_model": 1013232,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.42693031126332326,
+     "request_reuse_ratio": 0.8544227814060699,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.42693031126332326,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    },
+    "test": {
+     "requests": 90890,
+     "blocks": 5166932,
+     "reused": 2051612,
+     "any_reuse": 76584,
+     "ssd_writes": 0,
+     "gpu_model": 2051612,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.39706580229815297,
+     "request_reuse_ratio": 0.8426009461987017,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.39706580229815297,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    }
+   },
+   "logical_cache_operations": {
+    "demote_from_gpu_model": 5749090,
+    "discard": 5749090
+   },
+   "by_category_all_segments": {
+    "api": {
+     "requests": 150936,
+     "blocks": 8508846,
+     "reused": 3876547,
+     "gpu_model": 3876547,
+     "prefix_reuse_ratio": 0.455590217521859
+    },
+    "text": {
+     "requests": 21864,
+     "blocks": 1285355,
+     "reused": 152180,
+     "gpu_model": 152180,
+     "prefix_reuse_ratio": 0.11839530713304884
+    }
+   },
+   "by_turn_all_segments": {
+    "1": {
+     "requests": 172800,
+     "blocks": 9794201,
+     "reused": 4028727,
+     "gpu_model": 4028727,
+     "prefix_reuse_ratio": 0.4113379947991674
+    }
+   },
+   "wall_seconds": 13.63,
+   "case": "single_tier"
+  },
+  {
+   "policy": "lru",
+   "admit_order": "prefix",
+   "capacities_in_logical_blocks": {
+    "gpu_model": 65536,
+    "cpu_model": 0,
+    "ssd_model": 0
+   },
+   "segments": {
+    "warmup": {
+     "requests": 40262,
+     "blocks": 2253973,
+     "reused": 1126912,
+     "any_reuse": 37777,
+     "ssd_writes": 0,
+     "gpu_model": 1126912,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.4999669472526956,
+     "request_reuse_ratio": 0.9382792707764145,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.4999669472526956,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    },
+    "tune": {
+     "requests": 41648,
+     "blocks": 2373296,
+     "reused": 1193654,
+     "any_reuse": 39217,
+     "ssd_writes": 0,
+     "gpu_model": 1193654,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.5029520127282902,
+     "request_reuse_ratio": 0.9416298501728775,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.5029520127282902,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    },
+    "test": {
+     "requests": 90890,
+     "blocks": 5166932,
+     "reused": 2471339,
+     "any_reuse": 85119,
+     "ssd_writes": 0,
+     "gpu_model": 2471339,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.4782991144454775,
+     "request_reuse_ratio": 0.9365056661898998,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.4782991144454775,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    }
+   },
+   "logical_cache_operations": {
+    "demote_from_gpu_model": 4936760,
+    "discard": 4936760
+   },
+   "by_category_all_segments": {
+    "api": {
+     "requests": 150936,
+     "blocks": 8508846,
+     "reused": 4487099,
+     "gpu_model": 4487099,
+     "prefix_reuse_ratio": 0.5273451887600269
+    },
+    "text": {
+     "requests": 21864,
+     "blocks": 1285355,
+     "reused": 304806,
+     "gpu_model": 304806,
+     "prefix_reuse_ratio": 0.23713760011825527
+    }
+   },
+   "by_turn_all_segments": {
+    "1": {
+     "requests": 172800,
+     "blocks": 9794201,
+     "reused": 4791905,
+     "gpu_model": 4791905,
+     "prefix_reuse_ratio": 0.4892594097262247
+    }
+   },
+   "wall_seconds": 16.89,
+   "case": "single_tier"
+  },
+  {
+   "policy": "lru",
+   "admit_order": "prefix",
+   "capacities_in_logical_blocks": {
+    "gpu_model": 262144,
+    "cpu_model": 0,
+    "ssd_model": 0
+   },
+   "segments": {
+    "warmup": {
+     "requests": 40262,
+     "blocks": 2253973,
+     "reused": 1193282,
+     "any_reuse": 38953,
+     "ssd_writes": 0,
+     "gpu_model": 1193282,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.5294127303210819,
+     "request_reuse_ratio": 0.9674879539019423,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.5294127303210819,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    },
+    "tune": {
+     "requests": 41648,
+     "blocks": 2373296,
+     "reused": 1272415,
+     "any_reuse": 40643,
+     "ssd_writes": 0,
+     "gpu_model": 1272415,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.5361383493672934,
+     "request_reuse_ratio": 0.9758691893968497,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.5361383493672934,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    },
+    "test": {
+     "requests": 90890,
+     "blocks": 5166932,
+     "reused": 2658391,
+     "any_reuse": 88452,
+     "ssd_writes": 0,
+     "gpu_model": 2658391,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.5145008682134775,
+     "request_reuse_ratio": 0.9731763670370778,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.5145008682134775,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    }
+   },
+   "logical_cache_operations": {
+    "demote_from_gpu_model": 4407969,
+    "discard": 4407969
+   },
+   "by_category_all_segments": {
+    "api": {
+     "requests": 150936,
+     "blocks": 8508846,
+     "reused": 4678726,
+     "gpu_model": 4678726,
+     "prefix_reuse_ratio": 0.5498661040521828
+    },
+    "text": {
+     "requests": 21864,
+     "blocks": 1285355,
+     "reused": 445362,
+     "gpu_model": 445362,
+     "prefix_reuse_ratio": 0.3464894912300493
+    }
+   },
+   "by_turn_all_segments": {
+    "1": {
+     "requests": 172800,
+     "blocks": 9794201,
+     "reused": 5124088,
+     "gpu_model": 5124088,
+     "prefix_reuse_ratio": 0.5231757036638313
+    }
+   },
+   "wall_seconds": 17.7,
+   "case": "single_tier"
+  },
+  {
+   "policy": "lru",
+   "admit_order": "prefix",
+   "capacities_in_logical_blocks": {
+    "gpu_model": 1048576,
+    "cpu_model": 0,
+    "ssd_model": 0
+   },
+   "segments": {
+    "warmup": {
+     "requests": 40262,
+     "blocks": 2253973,
+     "reused": 1211760,
+     "any_reuse": 39219,
+     "ssd_writes": 0,
+     "gpu_model": 1211760,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.537610698974655,
+     "request_reuse_ratio": 0.9740946798470022,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.537610698974655,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    },
+    "tune": {
+     "requests": 41648,
+     "blocks": 2373296,
+     "reused": 1306436,
+     "any_reuse": 41168,
+     "ssd_writes": 0,
+     "gpu_model": 1306436,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.550473265871598,
+     "request_reuse_ratio": 0.9884748367268537,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.550473265871598,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    },
+    "test": {
+     "requests": 90890,
+     "blocks": 5166932,
+     "reused": 2750958,
+     "any_reuse": 89695,
+     "ssd_writes": 0,
+     "gpu_model": 2750958,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.532416141725883,
+     "request_reuse_ratio": 0.9868522389701837,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.532416141725883,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    }
+   },
+   "logical_cache_operations": {
+    "demote_from_gpu_model": 3476471,
+    "discard": 3476471
+   },
+   "by_category_all_segments": {
+    "api": {
+     "requests": 150936,
+     "blocks": 8508846,
+     "reused": 4762721,
+     "gpu_model": 4762721,
+     "prefix_reuse_ratio": 0.5597375954389114
+    },
+    "text": {
+     "requests": 21864,
+     "blocks": 1285355,
+     "reused": 506433,
+     "gpu_model": 506433,
+     "prefix_reuse_ratio": 0.39400243512492655
+    }
+   },
+   "by_turn_all_segments": {
+    "1": {
+     "requests": 172800,
+     "blocks": 9794201,
+     "reused": 5269154,
+     "gpu_model": 5269154,
+     "prefix_reuse_ratio": 0.5379871211546506
+    }
+   },
+   "wall_seconds": 13.98,
+   "case": "single_tier"
+  },
+  {
+   "policy": "lfu",
+   "admit_order": "prefix",
+   "capacities_in_logical_blocks": {
+    "gpu_model": 4096,
+    "cpu_model": 0,
+    "ssd_model": 0
+   },
+   "segments": {
+    "warmup": {
+     "requests": 40262,
+     "blocks": 2253973,
+     "reused": 920552,
+     "any_reuse": 34560,
+     "ssd_writes": 0,
+     "gpu_model": 920552,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.40841305552462254,
+     "request_reuse_ratio": 0.8583776265461229,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.40841305552462254,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    },
+    "tune": {
+     "requests": 41648,
+     "blocks": 2373296,
+     "reused": 934082,
+     "any_reuse": 34980,
+     "ssd_writes": 0,
+     "gpu_model": 934082,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.3935800675516244,
+     "request_reuse_ratio": 0.8398962735305416,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.3935800675516244,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    },
+    "test": {
+     "requests": 90890,
+     "blocks": 5166932,
+     "reused": 1843883,
+     "any_reuse": 75226,
+     "ssd_writes": 0,
+     "gpu_model": 1843883,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.3568622540416634,
+     "request_reuse_ratio": 0.8276598085597976,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.3568622540416634,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    }
+   },
+   "logical_cache_operations": {
+    "demote_from_gpu_model": 6091528,
+    "discard": 6091528
+   },
+   "by_category_all_segments": {
+    "api": {
+     "requests": 150936,
+     "blocks": 8508846,
+     "reused": 3599700,
+     "gpu_model": 3599700,
+     "prefix_reuse_ratio": 0.4230538430240717
+    },
+    "text": {
+     "requests": 21864,
+     "blocks": 1285355,
+     "reused": 98817,
+     "gpu_model": 98817,
+     "prefix_reuse_ratio": 0.07687915011806076
+    }
+   },
+   "by_turn_all_segments": {
+    "1": {
+     "requests": 172800,
+     "blocks": 9794201,
+     "reused": 3698517,
+     "gpu_model": 3698517,
+     "prefix_reuse_ratio": 0.3776231465946023
+    }
+   },
+   "wall_seconds": 37.89,
+   "case": "single_tier"
+  },
+  {
+   "policy": "lfu",
+   "admit_order": "prefix",
+   "capacities_in_logical_blocks": {
+    "gpu_model": 16384,
+    "cpu_model": 0,
+    "ssd_model": 0
+   },
+   "segments": {
+    "warmup": {
+     "requests": 40262,
+     "blocks": 2253973,
+     "reused": 1100731,
+     "any_reuse": 37595,
+     "ssd_writes": 0,
+     "gpu_model": 1100731,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.4883514576261561,
+     "request_reuse_ratio": 0.9337588793403209,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.4883514576261561,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    },
+    "tune": {
+     "requests": 41648,
+     "blocks": 2373296,
+     "reused": 1155199,
+     "any_reuse": 38898,
+     "ssd_writes": 0,
+     "gpu_model": 1155199,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.48674880840822216,
+     "request_reuse_ratio": 0.9339704187475989,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.48674880840822216,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    },
+    "test": {
+     "requests": 90890,
+     "blocks": 5166932,
+     "reused": 2311846,
+     "any_reuse": 83201,
+     "ssd_writes": 0,
+     "gpu_model": 2311846,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.4474310867648345,
+     "request_reuse_ratio": 0.9154032346792826,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.4474310867648345,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    }
+   },
+   "logical_cache_operations": {
+    "demote_from_gpu_model": 5209984,
+    "discard": 5209984
+   },
+   "by_category_all_segments": {
+    "api": {
+     "requests": 150936,
+     "blocks": 8508846,
+     "reused": 4283377,
+     "gpu_model": 4283377,
+     "prefix_reuse_ratio": 0.5034028116151121
+    },
+    "text": {
+     "requests": 21864,
+     "blocks": 1285355,
+     "reused": 284399,
+     "gpu_model": 284399,
+     "prefix_reuse_ratio": 0.2212610523940857
+    }
+   },
+   "by_turn_all_segments": {
+    "1": {
+     "requests": 172800,
+     "blocks": 9794201,
+     "reused": 4567776,
+     "gpu_model": 4567776,
+     "prefix_reuse_ratio": 0.4663755624374056
+    }
+   },
+   "wall_seconds": 36.45,
+   "case": "single_tier"
+  },
+  {
+   "policy": "lfu",
+   "admit_order": "prefix",
+   "capacities_in_logical_blocks": {
+    "gpu_model": 65536,
+    "cpu_model": 0,
+    "ssd_model": 0
+   },
+   "segments": {
+    "warmup": {
+     "requests": 40262,
+     "blocks": 2253973,
+     "reused": 1179424,
+     "any_reuse": 38741,
+     "ssd_writes": 0,
+     "gpu_model": 1179424,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.523264475661421,
+     "request_reuse_ratio": 0.9622224429983607,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.523264475661421,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    },
+    "tune": {
+     "requests": 41648,
+     "blocks": 2373296,
+     "reused": 1271432,
+     "any_reuse": 40723,
+     "ssd_writes": 0,
+     "gpu_model": 1271432,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.5357241574586566,
+     "request_reuse_ratio": 0.9777900499423742,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.5357241574586566,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    },
+    "test": {
+     "requests": 90890,
+     "blocks": 5166932,
+     "reused": 2665469,
+     "any_reuse": 88797,
+     "ssd_writes": 0,
+     "gpu_model": 2665469,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.5158707333481455,
+     "request_reuse_ratio": 0.9769721641544724,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.5158707333481455,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    }
+   },
+   "logical_cache_operations": {
+    "demote_from_gpu_model": 4612340,
+    "discard": 4612340
+   },
+   "by_category_all_segments": {
+    "api": {
+     "requests": 150936,
+     "blocks": 8508846,
+     "reused": 4674481,
+     "gpu_model": 4674481,
+     "prefix_reuse_ratio": 0.5493672114879032
+    },
+    "text": {
+     "requests": 21864,
+     "blocks": 1285355,
+     "reused": 441844,
+     "gpu_model": 441844,
+     "prefix_reuse_ratio": 0.34375250417199915
+    }
+   },
+   "by_turn_all_segments": {
+    "1": {
+     "requests": 172800,
+     "blocks": 9794201,
+     "reused": 5116325,
+     "gpu_model": 5116325,
+     "prefix_reuse_ratio": 0.5223830917907444
+    }
+   },
+   "wall_seconds": 24.6,
+   "case": "single_tier"
+  },
+  {
+   "policy": "lfu",
+   "admit_order": "prefix",
+   "capacities_in_logical_blocks": {
+    "gpu_model": 262144,
+    "cpu_model": 0,
+    "ssd_model": 0
+   },
+   "segments": {
+    "warmup": {
+     "requests": 40262,
+     "blocks": 2253973,
+     "reused": 1203145,
+     "any_reuse": 39080,
+     "ssd_writes": 0,
+     "gpu_model": 1203145,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.5337885591353578,
+     "request_reuse_ratio": 0.9706422929809746,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.5337885591353578,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    },
+    "tune": {
+     "requests": 41648,
+     "blocks": 2373296,
+     "reused": 1293252,
+     "any_reuse": 41021,
+     "ssd_writes": 0,
+     "gpu_model": 1293252,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.5449181223075419,
+     "request_reuse_ratio": 0.9849452554744526,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.5449181223075419,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    },
+    "test": {
+     "requests": 90890,
+     "blocks": 5166932,
+     "reused": 2732048,
+     "any_reuse": 89616,
+     "ssd_writes": 0,
+     "gpu_model": 2732048,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.5287563296749406,
+     "request_reuse_ratio": 0.9859830564418528,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.5287563296749406,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    }
+   },
+   "logical_cache_operations": {
+    "demote_from_gpu_model": 4303612,
+    "discard": 4303612
+   },
+   "by_category_all_segments": {
+    "api": {
+     "requests": 150936,
+     "blocks": 8508846,
+     "reused": 4740626,
+     "gpu_model": 4740626,
+     "prefix_reuse_ratio": 0.5571408860849051
+    },
+    "text": {
+     "requests": 21864,
+     "blocks": 1285355,
+     "reused": 487819,
+     "gpu_model": 487819,
+     "prefix_reuse_ratio": 0.3795208327660452
+    }
+   },
+   "by_turn_all_segments": {
+    "1": {
+     "requests": 172800,
+     "blocks": 9794201,
+     "reused": 5228445,
+     "gpu_model": 5228445,
+     "prefix_reuse_ratio": 0.5338306820535947
+    }
+   },
+   "wall_seconds": 21.32,
+   "case": "single_tier"
+  },
+  {
+   "policy": "lfu",
+   "admit_order": "prefix",
+   "capacities_in_logical_blocks": {
+    "gpu_model": 1048576,
+    "cpu_model": 0,
+    "ssd_model": 0
+   },
+   "segments": {
+    "warmup": {
+     "requests": 40262,
+     "blocks": 2253973,
+     "reused": 1211760,
+     "any_reuse": 39219,
+     "ssd_writes": 0,
+     "gpu_model": 1211760,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.537610698974655,
+     "request_reuse_ratio": 0.9740946798470022,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.537610698974655,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    },
+    "tune": {
+     "requests": 41648,
+     "blocks": 2373296,
+     "reused": 1308926,
+     "any_reuse": 41199,
+     "ssd_writes": 0,
+     "gpu_model": 1308926,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.5515224396788264,
+     "request_reuse_ratio": 0.9892191701882443,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.5515224396788264,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    },
+    "test": {
+     "requests": 90890,
+     "blocks": 5166932,
+     "reused": 2766871,
+     "any_reuse": 89893,
+     "ssd_writes": 0,
+     "gpu_model": 2766871,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.5354959190482863,
+     "request_reuse_ratio": 0.9890306964462537,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.5354959190482863,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    }
+   },
+   "logical_cache_operations": {
+    "demote_from_gpu_model": 3458068,
+    "discard": 3458068
+   },
+   "by_category_all_segments": {
+    "api": {
+     "requests": 150936,
+     "blocks": 8508846,
+     "reused": 4773425,
+     "gpu_model": 4773425,
+     "prefix_reuse_ratio": 0.5609955803642468
+    },
+    "text": {
+     "requests": 21864,
+     "blocks": 1285355,
+     "reused": 514132,
+     "gpu_model": 514132,
+     "prefix_reuse_ratio": 0.3999922200481579
+    }
+   },
+   "by_turn_all_segments": {
+    "1": {
+     "requests": 172800,
+     "blocks": 9794201,
+     "reused": 5287557,
+     "gpu_model": 5287557,
+     "prefix_reuse_ratio": 0.5398660901486502
+    }
+   },
+   "wall_seconds": 20.15,
+   "case": "single_tier"
+  },
+  {
+   "policy": "arc",
+   "admit_order": "prefix",
+   "capacities_in_logical_blocks": {
+    "gpu_model": 4096,
+    "cpu_model": 0,
+    "ssd_model": 0
+   },
+   "segments": {
+    "warmup": {
+     "requests": 40262,
+     "blocks": 2253973,
+     "reused": 959178,
+     "any_reuse": 34744,
+     "ssd_writes": 0,
+     "gpu_model": 959178,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.42554990676463295,
+     "request_reuse_ratio": 0.8629476926133823,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.42554990676463295,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    },
+    "tune": {
+     "requests": 41648,
+     "blocks": 2373296,
+     "reused": 1011303,
+     "any_reuse": 35573,
+     "ssd_writes": 0,
+     "gpu_model": 1011303,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.4261175175789282,
+     "request_reuse_ratio": 0.8541346523242412,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.4261175175789282,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    },
+    "test": {
+     "requests": 90890,
+     "blocks": 5166932,
+     "reused": 2059839,
+     "any_reuse": 77132,
+     "ssd_writes": 0,
+     "gpu_model": 2059839,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.39865804310952807,
+     "request_reuse_ratio": 0.8486302123445923,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.39865804310952807,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    }
+   },
+   "logical_cache_operations": {
+    "demote_from_gpu_model": 5730491,
+    "discard": 5730491
+   },
+   "by_category_all_segments": {
+    "api": {
+     "requests": 150936,
+     "blocks": 8508846,
+     "reused": 3916032,
+     "gpu_model": 3916032,
+     "prefix_reuse_ratio": 0.4602306822805349
+    },
+    "text": {
+     "requests": 21864,
+     "blocks": 1285355,
+     "reused": 114288,
+     "gpu_model": 114288,
+     "prefix_reuse_ratio": 0.08891551361297073
+    }
+   },
+   "by_turn_all_segments": {
+    "1": {
+     "requests": 172800,
+     "blocks": 9794201,
+     "reused": 4030320,
+     "gpu_model": 4030320,
+     "prefix_reuse_ratio": 0.41150064206360476
+    }
+   },
+   "wall_seconds": 19.82,
+   "case": "single_tier"
+  },
+  {
+   "policy": "arc",
+   "admit_order": "prefix",
+   "capacities_in_logical_blocks": {
+    "gpu_model": 16384,
+    "cpu_model": 0,
+    "ssd_model": 0
+   },
+   "segments": {
+    "warmup": {
+     "requests": 40262,
+     "blocks": 2253973,
+     "reused": 1128038,
+     "any_reuse": 38034,
+     "ssd_writes": 0,
+     "gpu_model": 1128038,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.500466509581082,
+     "request_reuse_ratio": 0.944662460881228,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.500466509581082,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    },
+    "tune": {
+     "requests": 41648,
+     "blocks": 2373296,
+     "reused": 1222248,
+     "any_reuse": 40029,
+     "ssd_writes": 0,
+     "gpu_model": 1222248,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.5150002359587679,
+     "request_reuse_ratio": 0.96112658470995,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.5150002359587679,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    },
+    "test": {
+     "requests": 90890,
+     "blocks": 5166932,
+     "reused": 2533468,
+     "any_reuse": 86867,
+     "ssd_writes": 0,
+     "gpu_model": 2533468,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.4903234646788462,
+     "request_reuse_ratio": 0.9557377049180328,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.4903234646788462,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    }
+   },
+   "logical_cache_operations": {
+    "demote_from_gpu_model": 4889110,
+    "discard": 4889110
+   },
+   "by_category_all_segments": {
+    "api": {
+     "requests": 150936,
+     "blocks": 8508846,
+     "reused": 4533307,
+     "gpu_model": 4533307,
+     "prefix_reuse_ratio": 0.5327757724137915
+    },
+    "text": {
+     "requests": 21864,
+     "blocks": 1285355,
+     "reused": 350447,
+     "gpu_model": 350447,
+     "prefix_reuse_ratio": 0.2726460783207752
+    }
+   },
+   "by_turn_all_segments": {
+    "1": {
+     "requests": 172800,
+     "blocks": 9794201,
+     "reused": 4883754,
+     "gpu_model": 4883754,
+     "prefix_reuse_ratio": 0.49863730589151684
+    }
+   },
+   "wall_seconds": 20.82,
+   "case": "single_tier"
+  },
+  {
+   "policy": "arc",
+   "admit_order": "prefix",
+   "capacities_in_logical_blocks": {
+    "gpu_model": 65536,
+    "cpu_model": 0,
+    "ssd_model": 0
+   },
+   "segments": {
+    "warmup": {
+     "requests": 40262,
+     "blocks": 2253973,
+     "reused": 1181906,
+     "any_reuse": 38781,
+     "ssd_writes": 0,
+     "gpu_model": 1181906,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.5243656423568517,
+     "request_reuse_ratio": 0.963215935621678,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.5243656423568517,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    },
+    "tune": {
+     "requests": 41648,
+     "blocks": 2373296,
+     "reused": 1276131,
+     "any_reuse": 40791,
+     "ssd_writes": 0,
+     "gpu_model": 1276131,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.5377041043342254,
+     "request_reuse_ratio": 0.9794227814060699,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.5377041043342254,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    },
+    "test": {
+     "requests": 90890,
+     "blocks": 5166932,
+     "reused": 2692208,
+     "any_reuse": 89155,
+     "ssd_writes": 0,
+     "gpu_model": 2692208,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.5210457579081745,
+     "request_reuse_ratio": 0.9809109913081747,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.5210457579081745,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    }
+   },
+   "logical_cache_operations": {
+    "demote_from_gpu_model": 4578420,
+    "discard": 4578420
+   },
+   "by_category_all_segments": {
+    "api": {
+     "requests": 150936,
+     "blocks": 8508846,
+     "reused": 4693057,
+     "gpu_model": 4693057,
+     "prefix_reuse_ratio": 0.5515503512462206
+    },
+    "text": {
+     "requests": 21864,
+     "blocks": 1285355,
+     "reused": 457188,
+     "gpu_model": 457188,
+     "prefix_reuse_ratio": 0.3556900622785145
+    }
+   },
+   "by_turn_all_segments": {
+    "1": {
+     "requests": 172800,
+     "blocks": 9794201,
+     "reused": 5150245,
+     "gpu_model": 5150245,
+     "prefix_reuse_ratio": 0.5258463656198193
+    }
+   },
+   "wall_seconds": 22.84,
+   "case": "single_tier"
+  },
+  {
+   "policy": "arc",
+   "admit_order": "prefix",
+   "capacities_in_logical_blocks": {
+    "gpu_model": 262144,
+    "cpu_model": 0,
+    "ssd_model": 0
+   },
+   "segments": {
+    "warmup": {
+     "requests": 40262,
+     "blocks": 2253973,
+     "reused": 1203310,
+     "any_reuse": 39083,
+     "ssd_writes": 0,
+     "gpu_model": 1203310,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.533861763206569,
+     "request_reuse_ratio": 0.9707168049277234,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.533861763206569,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    },
+    "tune": {
+     "requests": 41648,
+     "blocks": 2373296,
+     "reused": 1293909,
+     "any_reuse": 41035,
+     "ssd_writes": 0,
+     "gpu_model": 1293909,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.5451949525048708,
+     "request_reuse_ratio": 0.9852814060699193,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.5451949525048708,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    },
+    "test": {
+     "requests": 90890,
+     "blocks": 5166932,
+     "reused": 2734330,
+     "any_reuse": 89656,
+     "ssd_writes": 0,
+     "gpu_model": 2734330,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.5291979844131875,
+     "request_reuse_ratio": 0.9864231488612608,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.5291979844131875,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    }
+   },
+   "logical_cache_operations": {
+    "demote_from_gpu_model": 4300508,
+    "discard": 4300508
+   },
+   "by_category_all_segments": {
+    "api": {
+     "requests": 150936,
+     "blocks": 8508846,
+     "reused": 4742185,
+     "gpu_model": 4742185,
+     "prefix_reuse_ratio": 0.5573241071703495
+    },
+    "text": {
+     "requests": 21864,
+     "blocks": 1285355,
+     "reused": 489364,
+     "gpu_model": 489364,
+     "prefix_reuse_ratio": 0.3807228353256493
+    }
+   },
+   "by_turn_all_segments": {
+    "1": {
+     "requests": 172800,
+     "blocks": 9794201,
+     "reused": 5231549,
+     "gpu_model": 5231549,
+     "prefix_reuse_ratio": 0.5341476042813498
+    }
+   },
+   "wall_seconds": 20.45,
+   "case": "single_tier"
+  },
+  {
+   "policy": "arc",
+   "admit_order": "prefix",
+   "capacities_in_logical_blocks": {
+    "gpu_model": 1048576,
+    "cpu_model": 0,
+    "ssd_model": 0
+   },
+   "segments": {
+    "warmup": {
+     "requests": 40262,
+     "blocks": 2253973,
+     "reused": 1211760,
+     "any_reuse": 39219,
+     "ssd_writes": 0,
+     "gpu_model": 1211760,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.537610698974655,
+     "request_reuse_ratio": 0.9740946798470022,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.537610698974655,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    },
+    "tune": {
+     "requests": 41648,
+     "blocks": 2373296,
+     "reused": 1308926,
+     "any_reuse": 41199,
+     "ssd_writes": 0,
+     "gpu_model": 1308926,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.5515224396788264,
+     "request_reuse_ratio": 0.9892191701882443,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.5515224396788264,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    },
+    "test": {
+     "requests": 90890,
+     "blocks": 5166932,
+     "reused": 2767399,
+     "any_reuse": 89897,
+     "ssd_writes": 0,
+     "gpu_model": 2767399,
+     "cpu_model": 0,
+     "ssd_model": 0,
+     "prefix_reuse_ratio": 0.5355981073488097,
+     "request_reuse_ratio": 0.9890747056881946,
+     "tier_share_of_blocks": {
+      "gpu_model": 0.5355981073488097,
+      "cpu_model": 0.0,
+      "ssd_model": 0.0
+     }
+    }
+   },
+   "logical_cache_operations": {
+    "demote_from_gpu_model": 3457540,
+    "discard": 3457540
+   },
+   "by_category_all_segments": {
+    "api": {
+     "requests": 150936,
+     "blocks": 8508846,
+     "reused": 4773794,
+     "gpu_model": 4773794,
+     "prefix_reuse_ratio": 0.5610389469970428
+    },
+    "text": {
+     "requests": 21864,
+     "blocks": 1285355,
+     "reused": 514291,
+     "gpu_model": 514291,
+     "prefix_reuse_ratio": 0.4001159212824473
+    }
+   },
+   "by_turn_all_segments": {
+    "1": {
+     "requests": 172800,
+     "blocks": 9794201,
+     "reused": 5288085,
+     "gpu_model": 5288085,
+     "prefix_reuse_ratio": 0.5399199995997631
+    }
+   },
+   "wall_seconds": 18.1,
+   "case": "single_tier"
+  }
+ ],
+ "manifest": {
+  "commit": "7fc80609905c8064b5a2e6485b3870042523cf5f",
+  "config": "configs/replay_policies.toml",
+  "config_sha256": "42f2cc4e83a2f41d2669c2670ff43fb0f32ad509fc6211c1370d38bca7ff5813",
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
+  "command": "replay_policies.py --trace B --output results/local/replay_B.json"
+ }
+}
