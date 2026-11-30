@@ -9,10 +9,15 @@ from __future__ import annotations
 
 from collections import Counter, OrderedDict
 from dataclasses import dataclass
-import hashlib
 import json
 from pathlib import Path
-from typing import Iterable, Iterator, TextIO
+from typing import TextIO
+
+# prefix_keys moved to identity.py (docs/ARCHITECTURE.md 4.1); re-exported here
+# unchanged so existing callers and the v4 replay results stay valid.
+from .identity import prefix_keys
+
+__all__ = ["TraceRequest", "load_trace", "prefix_keys", "TieredLRU", "replay"]
 
 
 @dataclass(frozen=True)
@@ -50,18 +55,6 @@ def load_trace(path: Path, block_tokens: int = 16) -> list[TraceRequest]:
             ))
     # Sorting is stable for equal arrival times. output_length is never a feature.
     return sorted(requests, key=lambda r: r.timestamp)
-
-
-def prefix_keys(hashes: Iterable[str], namespace: str) -> Iterator[str]:
-    """Include the full preceding prefix in every block identity.
-
-    Identical text blocks after different prefixes must not share KV states.
-    A namespace separates datasets/model configurations/layouts.
-    """
-    parent = hashlib.sha256(namespace.encode()).digest()
-    for block_hash in hashes:
-        parent = hashlib.sha256(parent + b"\0" + str(block_hash).encode()).digest()
-        yield parent.hex()
 
 
 class TieredLRU:
