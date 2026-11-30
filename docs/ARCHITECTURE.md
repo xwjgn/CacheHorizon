@@ -152,9 +152,9 @@ B1–B3 分别用于验证各自机制的贡献，消融时逐级开关。某一
 
 | 模块 | 职责 |
 |---|---|
-| `cache.py` | `Cache` 与 `CacheLayerMixin` 子类：CPU 完整主副本加 GPU 层槽，满足 update、mask、位置、长度、kwargs 契约。已实现 B0 与 B1（`TieredCache`）：块按 token 主序存放（每个 token 先 K 后 V，各为 `[batch, kv_heads, head_dim]`），主副本与层槽都经统一分配器分配和迁移；交给 attention 的是与原生 `DynamicCache` 相同的 contiguous `[batch, kv_heads, seq, head_dim]`，由层槽在设备上重排一次得到。B0/B1 的回写逻辑暂在本文件，B2 时再拆到 `transfer.py` |
-| `layer_slots.py` | B0 单槽同步；B2 当前层与下一层两个槽，H2D 完成事件之后才交给 attention，所有读者和 D2H 完成之后才覆盖。已实现 `LayerSlotBackend`：分配器的 GPU 层（所有者 `HF_LAYER_SLOTS`），不可主机寻址，由它执行 H2D/D2H；B0/B1 同步拷贝 |
-| `transfer.py` | H2D/D2H 流与 pinned staging（来自 `proj21_storage.cpu_pool`）；B0 整层回写，B1 增量回写，B2 异步预取 |
+| `cache.py` | `Cache` 与 `CacheLayerMixin` 子类：CPU 完整主副本加 GPU 层槽，满足 update、mask、位置、长度、kwargs 契约。已实现 B0–B2（`TieredCache`）：块按 token 主序存放（每个 token 先 K 后 V，各为 `[batch, kv_heads, head_dim]`），主副本与层槽都经统一分配器分配和迁移；交给 attention 的是与原生 `DynamicCache` 相同的 contiguous `[batch, kv_heads, seq, head_dim]`，由层槽在设备上重排一次得到，不与层槽共享内存，所以重排是层槽的最后一个读者 |
+| `layer_slots.py` | B0 单槽同步；B2 当前层与下一层两个槽，H2D 完成事件之后才交给 attention，所有读者和 D2H 完成之后才覆盖。已实现 `LayerSlotBackend`：分配器的 GPU 层（所有者 `HF_LAYER_SLOTS`），不可主机寻址，由它执行 H2D/D2H；可分成多个槽（`using` 选槽）。同步模式（B0/B1）在当前流上拷贝并等待；异步模式（B2）H2D、D2H 各走一条侧流并以 CUDA event 完成，D2H 先等计算流事件，释放的字节记一个计算流事件，之后写入这些字节的 H2D 先等它；无 CUDA 时用延迟执行模拟（等待时才拷贝），漏掉的依赖会读到旧数据 |
+| `transfer.py` | `TransferEngine`：提交、等待并统计 `TieredCache` 的所有拷贝。B0 整层回写，B1 增量回写，B2 两槽归属、预取下一层（最后一层预取下一次前向的第 0 层）、回写不等待，只在要用数据或缺空间时等待；未用的预取计为浪费。每次传输记录 demand（层的 update 需要它的时刻）与核心 `Transfer` 的 submit/done/ready（`TransferRecord`、`LayerStats`）。CPU 主副本本身是 pinned 页池，H2D/D2H 直接读写它，不经 staging |
 | `residency.py` | B3：在实测显存约束下选择常驻层集合与 chunk 大小 |
 | `runner.py` | 封装 `generate(cache=..., prefill_chunk_size=C, disable_compile=True)`，按配置选择级别，统一计时与 GPU 峰值统计 |
 | `numerics.py` | 两档数值检查：同路径逐位比较；整段与分块之间的容差、teacher forcing、首个分叉点 |

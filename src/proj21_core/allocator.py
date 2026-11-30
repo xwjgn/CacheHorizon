@@ -91,6 +91,7 @@ class Allocator:
                 raise ValueError(f"{backend.owner.value} space is framework-owned; core only observes it")
             if tier not in backend.owner.tiers:
                 raise ValueError(f"{backend.owner.value} holds no {tier.name} resources")
+        self.clock = clock  # the table's clock: transfer times and adapters' demand times
         self.table = BlockTable(clock=clock)
         self._backends: dict[Tier, TierBackend] = dict(backends)
         self._ops: dict[Placement, int] = {}   # submitted operation -> transfer id
@@ -507,13 +508,14 @@ class Allocator:
         """Step 2: submit the I/O of a recorded transfer. If the backend refuses,
         the transfer is cancelled and its target space released before the
         error propagates."""
+        started = self.clock()
         try:
             placement = self._submit(self.table.transfer(tid), source_buffer)
         except BaseException:
             self.table.cancel(tid, "submit_refused")
             self._settle()
             raise
-        self.table.submitted(tid, placement.op_id)
+        self.table.submitted(tid, placement.op_id, at=started)
         self._ops[placement] = tid
         self._placements[tid] = placement
 

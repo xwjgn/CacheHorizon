@@ -1,0 +1,397 @@
+"""Copies between mode B's CPU master copy and its GPU layer slots.
+
+``TransferEngine`` is where ``TieredCache`` submits, waits for and accounts
+its copies (ARCHITECTURE section 4.4, ``transfer.py``). Layer code says what
+a layer needs; the engine decides when copies run and records them.
+
+* B0: ``load`` copies every block of the layer CPU -> slot and waits;
+  ``write_back`` drops the CPU copy and moves the whole layer back.
+* B1: the same load; the write-back copies only what the CPU copy lacks (an
+  incremental write-back for a lagging block, a move for a new one) and
+  unchanged blocks simply leave the slot.
+* B2: B1's write-back rules on two GPU slots. ``acquire`` gives the layer a
+  slot and waits only for that layer's loads; write-backs are not waited for;
+  ``prefetch`` loads the next layer into the other slot while this one is
+  computed. Waits happen only when data is about to be used or space is
+  short. The slot backend orders the device side (layer_slots.py): a D2H
+  waits for the compute stream, an H2D waits until the compute work that
+  read the reused bytes is done.
+
+Slot ownership (B2). Each slot belongs to at most one layer, the one whose
+blocks were loaded or prefetched into it. Claiming a slot for another layer
+first drops the previous owner's loaded copies (a prefetch never used counts
+as wasted). Blocks still being written back may stay in a slot until their
+copy finishes; the engine waits for them only when it needs the space.
+
+Times (ARCHITECTURE section 5). For each transfer the allocator records
+``submit``, ``done`` (when the device finished: the slot backend's CUDA event,
+read after the fact) and ``ready`` (published); the engine adds ``demand``,
+the moment the layer's ``update`` needed the data. A prefetched load can be
+ready before its demand; its wait is then zero. With ``record=True`` every
+transfer becomes a ``TransferRecord``; ``LayerStats`` always sums them.
+
+Failure. A ``TieredCacheError`` is raised only after every submitted copy has
+ended, so nothing is left in flight; the cache is then unusable except for
+``release``.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Callable, Iterable
+
+from proj21_core.allocator import Allocator
+from proj21_core.identity import BlockHandle, Namespace
+from proj21_core.lifecycle import Transfer, TransferState
+from proj21_core.metadata import ReplicaState
+from proj21_core.tiers import Tier
+
+from .layer_slots import LayerSlotBackend
+
+LIVE = frozenset({ReplicaState.RESERVED, ReplicaState.INFLIGHT, ReplicaState.COMPLETED, ReplicaState.READY})
+
+
+class TieredCacheError(RuntimeError):
+    """A transfer of the tiered cache failed or a tier ran out of space."""
+
+
+@dataclass
+class LayerStats:
+    """What a layer's finished transfers moved and how long updates waited."""
+
+    loads: int = 0                  # loads used by an update (prefetched or not)
+    load_bytes: int = 0
+    prefetches: int = 0             # of those, submitted before the update asked
+    prefetch_bytes: int = 0
+    wasted_prefetches: int = 0      # prefetched, then dropped unused
+    wasted_prefetch_bytes: int = 0
+    writebacks: int = 0
+    writeback_bytes: int = 0
+    demands: int = 0                # updates
+    wait_seconds: float = 0.0       # sum over updates of max(0, last ready - demand)
+
+    def add(self, other: LayerStats) -> None:
+        for name in self.__dataclass_fields__:
+            setattr(self, name, getattr(self, name) + getattr(other, name))
+
+
+@dataclass(frozen=True)
+class TransferRecord:
+    """One transfer with the four instants of ARCHITECTURE section 5.
+
+    ``demand`` is when an update needed a load (``None``: a prefetch dropped
+    unused) or when an update asked for a write-back. ``done`` and ``ready``
+    are ``None`` if the transfer did not get that far."""
+
+    layer: int
+    kind: str  # "load" or "writeback"
+    tid: int
+    nbytes: int
+    prefetched: bool
+    demand: float | None
+    submit: float | None
+    done: float | None
+    ready: float | None
+    state: str
+
+
+@dataclass
+class _Pending:
+    layer: int
+    kind: str
+    handle: BlockHandle
+    slot: int
+    prefetched: bool = False
+    extend: bool = False            # a write-back that leaves its GPU source behind
+    demand: float | None = None
+
+
+@dataclass
+class _Slots:
+    """B2 slot ownership."""
+
+    owner: list[int | None]
+    of_layer: dict[int, int] = field(default_factory=dict)
+    last: int | None = None
+
+
+class TransferEngine:
+    """Submits and tracks the copies of one ``TieredCache`` (module docstring)."""
+
+    def __init__(self, allocator: Allocator, slots: LayerSlotBackend, stats: list[LayerStats],
+                 blocks_of: Callable[[int], list[BlockHandle]], *, record: bool = False) -> None:
+        self.allocator = allocator
+        self.slots = slots
+        self.stats = stats
+        self.records: list[TransferRecord] | None = [] if record else None
+        self._blocks_of = blocks_of
+        self._pending: dict[int, _Pending] = {}            # in flight
+        self._loads: dict[int, dict[int, _Pending]] = {}   # layer -> loads not used yet
+        self._ended: dict[int, Transfer] = {}              # ended loads not used yet
+        self._writebacks: dict[int, set[int]] = {}         # layer -> write-backs in flight
+        self._failed: dict[int, Transfer] = {}
+        self._slots = _Slots([None] * slots.slot_count)
+
+    def now(self) -> float:
+        return self.allocator.clock()
+
+    # ------------------------------------------------------------ waiting
+
+    def poll(self) -> None:
+        """Apply finished copies without waiting."""
+        for transfer in self.allocator.poll_completions():
+            self._ended_transfer(transfer)
+
+    def wait(self, tids: Iterable[int], *, strict: bool = True) -> None:
+        """Block until the given transfers have ended. With ``strict`` each must
+        have published; otherwise ``TieredCacheError``, raised after all ended."""
+        tids = list(tids)
+        spins = 0
+        while True:
+            self.poll()
+            left = [tid for tid in tids if tid in self._pending]
+            if not left:
+                break
+            placement = self.allocator.placement(left[0])
+            backend = self.allocator.backend(placement.tier) if placement is not None else None
+            if isinstance(backend, LayerSlotBackend):
+                backend.wait(placement.op_id)  # type: ignore[union-attr]
+            else:  # host-side copies finish when polled
+                spins += 1
+                if spins > 1000:
+                    raise TieredCacheError(f"transfers {sorted(left)} did not complete")
+        if strict:
+            failed = [self._failed.pop(tid) for tid in tids if tid in self._failed]
+            if failed:
+                self.quiesce()
+                raise TieredCacheError("; ".join(f"transfer {t.tid} ended {t.state.name}: {t.reason}"
+                                                 for t in failed))
+
+    def quiesce(self) -> None:
+        """Wait for every copy in flight, ignoring failures."""
+        self.wait(list(self._pending), strict=False)
+
+    def settle(self, layer: int) -> None:
+        """Wait for the layer's write-backs: its CPU copy is then current."""
+        self.wait(list(self._writebacks.get(layer, ())))
+
+    def flush(self) -> None:
+        """Wait for everything and empty the slots (unused prefetches are
+        dropped and counted as wasted): the CPU master copy is complete."""
+        self.wait(list(self._pending))
+        for layer in list(self._slots.of_layer):
+            self._drop(layer)
+        self._slots.last = None
+
+    def forget(self, layer: int) -> None:
+        """Before one layer drops its blocks: nothing in flight, no slot."""
+        self.quiesce()
+        self._drop(layer)
+
+    def reset(self) -> None:
+        """Before the cache drops its blocks: nothing in flight, no ownership."""
+        self.quiesce()
+        for layer in list(self._loads):
+            self._discard_loads(layer)
+        self._ended.clear()
+        self._failed.clear()
+        self._slots = _Slots([None] * self.slots.slot_count)
+
+    # -------------------------------------------------------- B0 / B1 steps
+
+    def load(self, layer: int, blocks: list[BlockHandle], demand: float) -> None:
+        """Copy every block of the layer into slot 0 and wait (B0/B1)."""
+        for handle in blocks:
+            if self._submit_load(layer, handle, prefetched=False) is None:
+                self.quiesce()
+                raise TieredCacheError(f"layer {layer} does not fit in the GPU slot")
+        self._use_loads(layer, demand)
+
+    # --------------------------------------------------------------- B2 steps
+
+    def acquire(self, layer: int, blocks: list[BlockHandle], demand: float) -> int:
+        """Give the layer a slot, load what is missing, wait for all of its
+        loads (prefetched or not) and return the slot (B2)."""
+        slot = self._slots.of_layer.get(layer)
+        if slot is None:
+            others = [s for s in range(self.slots.slot_count) if s != self._slots.last] or [0]
+            free = [s for s in others if self._slots.owner[s] is None]
+            slot = (free or others)[0]
+            self._claim(slot, layer)
+        self.settle(layer)
+        with self.slots.using(slot):
+            for handle in blocks:
+                if not self._has_gpu(handle) and not self._load_with_room(layer, handle, slot, False):
+                    self.quiesce()
+                    raise TieredCacheError(f"layer {layer} does not fit in a GPU slot")
+        self._use_loads(layer, demand)
+        self._slots.last = slot
+        return slot
+
+    def prefetch(self, layer: int, blocks: list[BlockHandle], current: int) -> None:
+        """Start loading ``layer`` into a slot other than ``current`` (B2).
+        Loads only while there is room; the rest is loaded on demand."""
+        if not blocks or self.slots.slot_count < 2:
+            return
+        target = next(s for s in range(self.slots.slot_count) if s != current)
+        self._claim(target, layer)
+        self.settle(layer)  # its write-backs date from the previous step: normally done
+        with self.slots.using(target):
+            for handle in blocks:
+                if not self._has_gpu(handle) and not self._load_with_room(layer, handle, target, True):
+                    return
+
+    # ---------------------------------------------------------- both levels
+
+    def allocate(self, layer: int, namespace: Namespace, *, slot: int, capacity_tokens: int,
+                 bytes_per_token: int, token_start: int, parent: BlockHandle | None) -> BlockHandle:
+        """A new block for appended tokens, in ``slot`` of the GPU tier."""
+        def attempt() -> BlockHandle | None:
+            with self.slots.using(slot):
+                return self.allocator.allocate(namespace, tier=Tier.GPU, capacity_tokens=capacity_tokens,
+                                               bytes_per_token=bytes_per_token, token_start=token_start,
+                                               parent=parent)
+        handle = attempt()
+        if handle is None and self._make_room(slot):
+            handle = attempt()
+        if handle is None:
+            self.quiesce()
+            raise TieredCacheError(f"layer {layer} does not fit in the GPU slot")
+        return handle
+
+    def write_back(self, layer: int, blocks: list[BlockHandle], level: str, *, slot: int,
+                   wait: bool) -> None:
+        """Bring the CPU copy up to date with the slot; B0 rewrites the layer.
+        Blocks whose GPU copy is no longer needed leave the slot (at once, or
+        when their write-back finished). ``wait`` blocks until it is done."""
+        alloc = self.allocator
+        demand = self.now()
+        tids: list[int] = []
+        for handle in blocks:
+            info = alloc.info(handle)
+            cpu = [r for r in info.replicas if r.tier == Tier.CPU and r.state in LIVE]
+            extend = False
+            if level == "B0":
+                if cpu:
+                    alloc.evict(handle, Tier.CPU)
+                tid = alloc.submit_migration(handle, to=Tier.CPU, source=Tier.GPU, move=True)
+            elif info.current(Tier.CPU):
+                alloc.evict(handle, Tier.GPU)  # unchanged: nothing to write
+                continue
+            elif cpu:
+                tid = alloc.submit_writeback(handle, to=Tier.CPU, source=Tier.GPU)
+                extend = True
+            else:
+                tid = alloc.submit_migration(handle, to=Tier.CPU, source=Tier.GPU, move=True)
+            if tid is None:
+                self.quiesce()
+                raise TieredCacheError("the CPU master tier is full")
+            self._pending[tid] = _Pending(layer, "writeback", handle, slot, extend=extend, demand=demand)
+            self._writebacks.setdefault(layer, set()).add(tid)
+            tids.append(tid)
+        if wait:
+            self.wait(tids)
+
+    # -------------------------------------------------------------- internals
+
+    def _has_gpu(self, handle: BlockHandle) -> bool:
+        return any(r.tier == Tier.GPU and r.state in LIVE for r in self.allocator.info(handle).replicas)
+
+    def _submit_load(self, layer: int, handle: BlockHandle, *, prefetched: bool) -> int | None:
+        tid = self.allocator.submit_migration(handle, to=Tier.GPU, source=Tier.CPU, move=False)
+        if tid is not None:
+            pending = _Pending(layer, "load", handle, self.slots.active, prefetched=prefetched)
+            self._pending[tid] = pending
+            self._loads.setdefault(layer, {})[tid] = pending
+        return tid
+
+    def _load_with_room(self, layer: int, handle: BlockHandle, slot: int, prefetched: bool) -> bool:
+        if self._submit_load(layer, handle, prefetched=prefetched) is not None:
+            return True
+        return self._make_room(slot) and self._submit_load(layer, handle, prefetched=prefetched) is not None
+
+    def _make_room(self, slot: int) -> bool:
+        """Wait for write-backs whose GPU copy sits in ``slot``; ``True`` if any."""
+        tids = [tid for tid, p in self._pending.items() if p.kind == "writeback" and p.slot == slot]
+        self.wait(tids)
+        return bool(tids)
+
+    def _use_loads(self, layer: int, demand: float) -> None:
+        """Wait for the layer's loads and account them to this demand."""
+        loads = self._loads.pop(layer, {})
+        self.wait(loads)
+        stats = self.stats[layer]
+        stats.demands += 1
+        ready = demand
+        for tid, pending in loads.items():
+            transfer = self._ended.pop(tid)
+            stats.loads += 1
+            stats.load_bytes += transfer.nbytes
+            if pending.prefetched:
+                stats.prefetches += 1
+                stats.prefetch_bytes += transfer.nbytes
+            ready = max(ready, transfer.ready_at if transfer.ready_at is not None else demand)
+            self._record(pending, transfer, demand)
+        stats.wait_seconds += ready - demand
+
+    def _claim(self, slot: int, layer: int) -> None:
+        owner = self._slots.owner[slot]
+        if owner is not None and owner != layer:
+            self._drop(owner)
+        if self._slots.of_layer.get(layer, slot) != slot:
+            self._drop(layer)
+        self._slots.owner[slot] = layer
+        self._slots.of_layer[layer] = slot
+
+    def _drop(self, layer: int) -> None:
+        """Remove the layer's loaded copies from its slot (not those still
+        being written back; they leave when their copy is done). Only loads
+        nobody used leave such copies: after an update the layer has none."""
+        if self._discard_loads(layer):
+            busy = {p.handle for p in self._pending.values() if p.kind == "writeback"}
+            for handle in self._blocks_of(layer):
+                if handle not in busy and self.allocator.info(handle).current(Tier.GPU):
+                    self.allocator.evict(handle, Tier.GPU)
+        slot = self._slots.of_layer.pop(layer, None)
+        if slot is not None and self._slots.owner[slot] == layer:
+            self._slots.owner[slot] = None
+
+    def _discard_loads(self, layer: int) -> bool:
+        """Loads nobody used: wait for them and count them as wasted. ``True``
+        if there were any."""
+        loads = self._loads.pop(layer, {})
+        self.wait(loads, strict=False)
+        stats = self.stats[layer]
+        for tid, pending in loads.items():
+            transfer = self._ended.pop(tid)
+            self._failed.pop(tid, None)
+            if transfer.state is TransferState.PUBLISHED:
+                stats.wasted_prefetches += 1
+                stats.wasted_prefetch_bytes += transfer.nbytes
+            self._record(pending, transfer, None)
+        return bool(loads)
+
+    def _ended_transfer(self, transfer: Transfer) -> None:
+        pending = self._pending.pop(transfer.tid, None)
+        if pending is None:
+            return  # not one of ours
+        published = transfer.state is TransferState.PUBLISHED
+        if not published:
+            self._failed[transfer.tid] = transfer
+        if pending.kind == "load":
+            self._ended[transfer.tid] = transfer  # accounted when used or dropped
+            return
+        self._writebacks[pending.layer].discard(transfer.tid)
+        if published:
+            stats = self.stats[pending.layer]
+            stats.writebacks += 1
+            stats.writeback_bytes += transfer.nbytes
+            if pending.extend and self.allocator.info(pending.handle).current(Tier.GPU):
+                self.allocator.evict(pending.handle, Tier.GPU)
+        self._record(pending, transfer, pending.demand)
+
+    def _record(self, pending: _Pending, transfer: Transfer, demand: float | None) -> None:
+        if self.records is not None:
+            self.records.append(TransferRecord(
+                pending.layer, pending.kind, transfer.tid, transfer.nbytes, pending.prefetched, demand,
+                transfer.submitted_at, transfer.done_at, transfer.ready_at, transfer.state.name))

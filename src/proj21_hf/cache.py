@@ -2,8 +2,9 @@
 
 ``TieredCache`` is a ``transformers.cache_utils.Cache`` whose layers keep the
 full KV in a CPU master copy managed by the unified allocator
-(``proj21_core.allocator``) and bring one layer at a time into GPU layer slots
-(``LayerSlotBackend``) when the model's attention asks for it:
+(``proj21_core.allocator``) and bring layers into GPU layer slots
+(``LayerSlotBackend``) when the model's attention asks for them. The copies
+themselves are planned and accounted by ``transfer.TransferEngine``:
 
 * B0: every ``update`` loads the layer's blocks CPU -> GPU, appends the new
   tokens in the slot, hands attention the layer's keys and values, then
@@ -13,6 +14,12 @@ full KV in a CPU master copy managed by the unified allocator
   new tokens of a partly filled block (an incremental ``submit_writeback``)
   and blocks created in this step. Unchanged blocks are simply dropped from
   the slot. Must match B0 bit for bit.
+* B2: B1's write-back on two slots with asynchronous copies. While a layer is
+  computed in one slot, the next layer (in call order, the last one wrapping
+  to layer 0 for the next forward) is prefetched into the other, and
+  write-backs run without being waited for. ``update`` waits only for the
+  layer's own loads. Needs a ``LayerSlotBackend`` with two slots, each able
+  to hold one layer, normally asynchronous. Must match B0 bit for bit.
 
 Storage layout. A block holds ``block_tokens`` tokens of one layer, token
 major: each token's bytes are its keys then its values, each laid out
@@ -21,13 +28,15 @@ appends and incremental write-backs contiguous byte ranges. Attention gets
 what the stock ``DynamicCache`` gives it: contiguous ``[batch, kv_heads,
 seq, head_dim]`` tensors on the compute device, built from the slot with one
 device-side gather per layer (DEVELOPMENT.md section 5.1: a changed layout must
-be verified numerically; see ``tests/integration/hf``).
+be verified numerically; see ``tests/integration/hf``). The returned tensors
+never alias slot memory, so the gather is the slot's last reader.
 
 Ownership. Each block holds one allocator reference owned by its layer;
 ``release()`` (or ``reset()``) drops them and the allocator frees the space.
-The slot holds a layer only during its ``update``: B0 is synchronous, so the
-returned tensors never alias slot memory and the slot can be reused by the
-next layer at once.
+In B0/B1 the slot holds a layer only during its ``update``. In B2 a slot may
+also hold the prefetched next layer and blocks still being written back;
+``flush()`` waits for every copy and empties the slots, and ``master()``
+waits for the layer's write-backs before reading the CPU copy.
 
 Errors. A ``TieredCacheError`` (a tier ran out of space, a transfer failed)
 leaves the cache unusable: every transfer already submitted is waited for, so
@@ -42,34 +51,23 @@ reordering and cropping are refused rather than approximated.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Any, Iterable
+import time
+from typing import Any, Callable
 
 import torch
 from transformers.cache_utils import Cache, CacheLayerMixin
 
 from proj21_core.allocator import Allocator
 from proj21_core.identity import BlockHandle, Namespace
-from proj21_core.lifecycle import Transfer, TransferState
 from proj21_core.tiers import Tier
 
 from .layer_slots import LayerSlotBackend
+from .transfer import LayerStats, TieredCacheError, TransferEngine, TransferRecord
 
-LEVELS = ("B0", "B1")
+__all__ = ["LEVELS", "LayerStats", "TieredCache", "TieredCacheError", "TieredLayer", "TransferRecord",
+           "build_allocator"]
 
-
-class TieredCacheError(RuntimeError):
-    """A transfer of the tiered cache failed or a tier ran out of space."""
-
-
-@dataclass
-class LayerStats:
-    """Bytes the layer moved, as recorded by its finished transfers."""
-
-    loads: int = 0
-    load_bytes: int = 0
-    writebacks: int = 0
-    writeback_bytes: int = 0
+LEVELS = ("B0", "B1", "B2")
 
 
 class TieredLayer(CacheLayerMixin):
@@ -113,10 +111,19 @@ class TieredLayer(CacheLayerMixin):
         if key_states.device != self.cache.slots.device:
             raise ValueError(f"layer {self.layer_index}: KV on {key_states.device}, "
                              f"slots on {self.cache.slots.device}")
-        self._load()
-        self._append(key_states, value_states)
+        engine, index, level = self.cache.engine, self.layer_index, self.cache.level
+        demand = engine.now()
+        if level == "B2":
+            slot = engine.acquire(index, self.blocks, demand)
+        else:
+            slot = 0
+            engine.load(index, self.blocks, demand)
+        self._append(key_states, value_states, slot)
         keys, values = self._gather()
-        self._write_back()
+        engine.write_back(index, self.blocks, level, slot=slot, wait=level != "B2")
+        following = self.cache.next_layer(index)
+        if level == "B2" and following is not None:
+            engine.prefetch(following, self.cache.tiered_layers[following].blocks, slot)
         return keys, values
 
     def get_mask_sizes(self, query_length: int) -> tuple[int, int]:
@@ -134,6 +141,7 @@ class TieredLayer(CacheLayerMixin):
 
     def reset(self) -> None:
         """Drop every block; the layer becomes empty (its geometry is kept)."""
+        self.cache.engine.forget(self.layer_index)
         self.release()
 
     def reorder_cache(self, beam_idx: torch.LongTensor) -> None:
@@ -152,12 +160,14 @@ class TieredLayer(CacheLayerMixin):
         """No-op: the CPU master copy is always complete."""
 
     def prefetch(self) -> None:
-        """No-op in B0/B1: ``update`` loads the layer synchronously."""
+        """No-op: B0/B1 load in ``update``; B2 prefetches from the previous layer's ``update``."""
 
     # ---------------------------------------------------------- our helpers
 
     def release(self) -> None:
-        """Drop this layer's block references; the allocator frees their space."""
+        """Drop this layer's block references; the allocator frees their space.
+        Only with nothing of the layer in flight (``TieredCache.release`` and
+        ``reset`` see to that)."""
         alloc = self.cache.allocator
         while self.blocks:
             alloc.release(self.blocks.pop())
@@ -171,7 +181,9 @@ class TieredLayer(CacheLayerMixin):
 
     def master(self) -> tuple[torch.Tensor, torch.Tensor]:
         """The CPU master copy as ``[batch, kv_heads, seq, head_dim]`` keys and
-        values (copies, for checks), read through each block's CPU replica."""
+        values (copies, for checks), read through each block's CPU replica
+        once the layer's write-backs have finished."""
+        self.cache.engine.settle(self.layer_index)
         alloc = self.cache.allocator
         parts = []
         for handle in self.blocks:
@@ -208,22 +220,8 @@ class TieredLayer(CacheLayerMixin):
         capacity = self.cache.block_tokens
         return self._tokens(raw, capacity), info.token_start, info.token_end
 
-    def _load(self) -> None:
-        """Synchronous H2D of every block of the layer into the slot."""
-        alloc = self.cache.allocator
-        tids: list[int] = []
-        for handle in self.blocks:
-            tid = alloc.submit_migration(handle, to=Tier.GPU, source=Tier.CPU, move=False)
-            if tid is None:
-                self.cache.wait(tids, strict=False)  # leave nothing in flight
-                raise TieredCacheError(f"layer {self.layer_index} does not fit in the GPU slot")
-            tids.append(tid)
-        for transfer in self.cache.wait(tids):
-            self.stats.loads += 1
-            self.stats.load_bytes += transfer.nbytes
-
-    def _append(self, keys: torch.Tensor, values: torch.Tensor) -> None:
-        """Write the new tokens into the slot copies, opening blocks as needed."""
+    def _append(self, keys: torch.Tensor, values: torch.Tensor, slot_index: int) -> None:
+        """Write the new tokens into the slot copies, opening blocks in slot ``slot_index``."""
         alloc = self.cache.allocator
         block_tokens = self.cache.block_tokens
         total = int(keys.shape[-2])
@@ -231,7 +229,7 @@ class TieredLayer(CacheLayerMixin):
         rows = torch.stack((keys, values), dim=0).permute(3, 0, 1, 2, 4)  # [n, 2, b, h, d]
         while done < total:
             if not self.blocks or self.length % block_tokens == 0:
-                self._open_block()
+                self._open_block(slot_index)
             handle = self.blocks[-1]
             slot, start, end = self._slot_tokens(handle)
             filled = end - start
@@ -241,16 +239,12 @@ class TieredLayer(CacheLayerMixin):
             done += n
             self.length += n
 
-    def _open_block(self) -> None:
+    def _open_block(self, slot: int) -> None:
         assert self.namespace is not None
-        alloc = self.cache.allocator
         parent = self.blocks[-1] if self.blocks else None
-        handle = alloc.allocate(self.namespace, tier=Tier.GPU, capacity_tokens=self.cache.block_tokens,
-                                bytes_per_token=self.bytes_per_token, token_start=self.length,
-                                parent=parent)
-        if handle is None:
-            raise TieredCacheError(f"layer {self.layer_index} does not fit in the GPU slot")
-        self.blocks.append(handle)
+        self.blocks.append(self.cache.engine.allocate(
+            self.layer_index, self.namespace, slot=slot, capacity_tokens=self.cache.block_tokens,
+            bytes_per_token=self.bytes_per_token, token_start=self.length, parent=parent))
 
     def _gather(self) -> tuple[torch.Tensor, torch.Tensor]:
         parts = []
@@ -259,49 +253,21 @@ class TieredLayer(CacheLayerMixin):
             parts.append(slot[: end - start])
         return self._to_hf(parts, self.cache.slots.device)
 
-    def _write_back(self) -> None:
-        """GPU -> CPU, then the slot is free. B0 rewrites the whole layer; B1
-        copies only what the CPU copy lacks."""
-        alloc = self.cache.allocator
-        tids: list[int] = []
-        for handle in self.blocks:
-            info = alloc.info(handle)
-            cpu = [r for r in info.replicas if r.tier == Tier.CPU]
-            if self.cache.level == "B0":
-                if cpu:
-                    alloc.evict(handle, Tier.CPU)
-                tid = alloc.submit_migration(handle, to=Tier.CPU, source=Tier.GPU, move=True)
-            elif info.current(Tier.CPU):
-                alloc.evict(handle, Tier.GPU)  # unchanged: nothing to write
-                continue
-            elif cpu:
-                tid = alloc.submit_writeback(handle, to=Tier.CPU, source=Tier.GPU)
-            else:
-                tid = alloc.submit_migration(handle, to=Tier.CPU, source=Tier.GPU, move=True)
-            if tid is None:
-                self.cache.wait(tids, strict=False)  # leave nothing in flight
-                raise TieredCacheError("the CPU master tier is full")
-            tids.append(tid)
-        for transfer in self.cache.wait(tids):
-            self.stats.writebacks += 1
-            self.stats.writeback_bytes += transfer.nbytes
-        for handle in self.blocks:  # B1 write-backs leave the slot copy behind
-            if alloc.info(handle).current(Tier.GPU):
-                alloc.evict(handle, Tier.GPU)
-
 
 class TieredCache(Cache):
-    """Mode B cache: CPU master copy plus GPU layer slots, levels B0 and B1.
+    """Mode B cache: CPU master copy plus GPU layer slots, levels B0 to B2.
 
     ``allocator`` must place ``Tier.CPU`` in a core-managed CPU backend
     (``proj21_storage.cpu_backend.CpuPoolBackend``) and ``Tier.GPU`` in a
-    ``LayerSlotBackend`` on the compute device; ``build_allocator`` makes one.
-    The caller owns the cache and calls ``release()`` when done with it.
+    ``LayerSlotBackend`` on the compute device (two slots for B2);
+    ``build_allocator`` makes one. ``record=True`` keeps a ``TransferRecord``
+    per transfer in ``records``. The caller owns the cache and calls
+    ``release()`` when done with it.
     """
 
     def __init__(self, num_layers: int, allocator: Allocator, *, level: str = "B0",
-                 block_tokens: int = 16, model: str = "unknown", weights_revision: str = "unknown",
-                 tokenizer: str = "unknown") -> None:
+                 block_tokens: int = 16, record: bool = False, model: str = "unknown",
+                 weights_revision: str = "unknown", tokenizer: str = "unknown") -> None:
         if level not in LEVELS:
             raise ValueError(f"level must be one of {LEVELS}")
         if block_tokens <= 0:
@@ -309,6 +275,8 @@ class TieredCache(Cache):
         slots = allocator.backend(Tier.GPU)
         if not isinstance(slots, LayerSlotBackend):
             raise TypeError("the allocator's GPU tier must be a LayerSlotBackend")
+        if level == "B2" and slots.slot_count < 2:
+            raise ValueError("B2 needs a LayerSlotBackend with two slots")
         allocator.backend(Tier.CPU)  # a CPU master tier is required
         self.allocator = allocator
         self.slots = slots
@@ -316,6 +284,8 @@ class TieredCache(Cache):
         self.block_tokens = block_tokens
         self.identity = (model, weights_revision, tokenizer)
         self.tiered_layers = [TieredLayer(self, i) for i in range(num_layers)]
+        self.engine = TransferEngine(allocator, slots, [layer.stats for layer in self.tiered_layers],
+                                     lambda i: self.tiered_layers[i].blocks, record=record)
         super().__init__(layers=list(self.tiered_layers), offloading=False)
 
     def namespace_for(self, layer: int, dtype: torch.dtype, shape: tuple[int, int, int]) -> Namespace:
@@ -325,30 +295,24 @@ class TieredCache(Cache):
                          f"token-major:b{batch}:h{heads}:d{head_dim}", self.block_tokens,
                          layer=layer)
 
-    def wait(self, tids: Iterable[int], *, strict: bool = True) -> list[Transfer]:
-        """Poll until every given transfer has ended. With ``strict`` each one
-        must have published; otherwise ``TieredCacheError`` is raised, but only
-        after all of them ended, so none is left in flight."""
-        pending = set(tids)
-        ended: list[Transfer] = []
-        for _ in range(1000):
-            if not pending:
-                break
-            for transfer in self.allocator.poll_completions():
-                if transfer.tid in pending:
-                    pending.discard(transfer.tid)
-                    ended.append(transfer)
-        if pending:
-            raise TieredCacheError(f"transfers {sorted(pending)} did not complete")
-        failed = [t for t in ended if t.state is not TransferState.PUBLISHED]
-        if strict and failed:
-            raise TieredCacheError("; ".join(f"transfer {t.tid} ended {t.state.name}: {t.reason}"
-                                             for t in failed))
-        return ended
+    def next_layer(self, layer: int) -> int | None:
+        """The layer whose ``update`` normally follows (B2 prefetches it)."""
+        count = len(self.tiered_layers)
+        return (layer + 1) % count if count > 1 else None
+
+    @property
+    def records(self) -> list[TransferRecord] | None:
+        return self.engine.records
+
+    def flush(self) -> None:
+        """Wait for every transfer and empty the slots; the CPU master copy is
+        then complete. Unused prefetches are dropped and counted as wasted."""
+        self.engine.flush()
 
     def release(self) -> None:
         """Drop every block reference held by the cache; also the way out after
         a ``TieredCacheError``. Space comes back once nothing reads it."""
+        self.engine.reset()
         for layer in self.tiered_layers:
             layer.release()
         self.allocator.poll_completions()  # settle anything still finishing
@@ -356,20 +320,20 @@ class TieredCache(Cache):
     def stats(self) -> LayerStats:
         total = LayerStats()
         for layer in self.tiered_layers:
-            s = layer.stats
-            total.loads += s.loads
-            total.load_bytes += s.load_bytes
-            total.writebacks += s.writebacks
-            total.writeback_bytes += s.writeback_bytes
+            total.add(layer.stats)
         return total
 
 
 def build_allocator(*, cpu_bytes: int, slot_bytes: int, device: str | torch.device,
-                    slab_bytes: int = 2 * 1024 * 1024, pinned: bool | None = None) -> Allocator:
+                    slab_bytes: int = 2 * 1024 * 1024, pinned: bool | None = None, slots: int = 1,
+                    asynchronous: bool = False, run_on_poll: bool = False,
+                    clock: Callable[[], float] = time.monotonic) -> Allocator:
     """An allocator with a CPU page pool (the master copy) and GPU layer slots.
 
     ``cpu_bytes`` must be a multiple of ``slab_bytes``. ``pinned`` picks the
     host arena: pinned memory when CUDA is used (default), plain memory else.
+    ``slot_bytes`` is split into ``slots`` slots (B2: two, asynchronous; see
+    ``LayerSlotBackend`` for ``run_on_poll``). All parts share ``clock``.
     """
     from proj21_storage.cpu_backend import CpuPoolBackend
 
@@ -377,6 +341,7 @@ def build_allocator(*, cpu_bytes: int, slot_bytes: int, device: str | torch.devi
     if pinned is None:
         pinned = device.type == "cuda"
     cpu = CpuPoolBackend.create(cpu_bytes, backend="pinned" if pinned else "torch",
-                                slab_bytes=slab_bytes, min_class=256)
-    slots = LayerSlotBackend(slot_bytes, device=device)
-    return Allocator({Tier.CPU: cpu, Tier.GPU: slots})
+                                slab_bytes=slab_bytes, min_class=256, clock=clock)
+    gpu = LayerSlotBackend(slot_bytes, device=device, slots=slots, asynchronous=asynchronous,
+                           run_on_poll=run_on_poll, clock=clock)
+    return Allocator({Tier.CPU: cpu, Tier.GPU: gpu}, clock=clock)

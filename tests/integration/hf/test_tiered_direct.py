@@ -1,0 +1,180 @@
+"""``TieredCache`` driven layer by layer with random KV, B0 to B2 (CPU).
+
+No model, so any installed Transformers with ``CacheLayerMixin`` will do.
+B2 runs on the CPU emulation of the asynchronous slots (layer_slots.py): a
+copy runs only when it is waited for (or at the next poll with
+``run_on_poll``), so a missing dependency returns stale bytes and fails the
+bit-for-bit checks.
+"""
+
+import importlib.util
+import unittest
+
+HAS_HF = all(importlib.util.find_spec(m) is not None for m in ("torch", "transformers"))
+if HAS_HF:
+    try:
+        from transformers.cache_utils import CacheLayerMixin  # noqa: F401
+    except ImportError:
+        HAS_HF = False
+
+if HAS_HF:
+    import torch
+
+    from proj21_core.tiers import Tier
+    from proj21_hf.cache import TieredCache, TieredCacheError
+    from tests.integration.hf.driver import check_master, check_released, drive, make_cache
+
+REGULAR = [([0, 1, 2], 9), ([0, 1, 2], 1), ([0, 1, 2], 1), ([0, 1, 2], 6), ([0, 1, 2], 1)]
+IRREGULAR = [([0, 1, 2], 5), ([2, 0], 3), ([1], 4), ([0, 2, 1], 1), ([1, 1, 0], 2), ([2, 1, 0], 7)]
+VARIANTS = [("B0", {}), ("B1", {}), ("B2", {}), ("B2", {"run_on_poll": True}),
+            ("B2", {"asynchronous": False})]
+
+
+@unittest.skipUnless(HAS_HF, "needs torch and Transformers with CacheLayerMixin")
+class TieredDirect(unittest.TestCase):
+    def test_every_update_returns_the_full_history(self):
+        for schedule in (REGULAR, IRREGULAR):
+            for level, options in VARIANTS:
+                for block in (1, 4, 7):
+                    with self.subTest(schedule=len(schedule), level=level, block=block, **options):
+                        cache = make_cache(level, block=block, **options)
+                        history = drive(self, cache, schedule)
+                        check_master(self, cache, history)
+                        check_released(self, cache)
+
+    def test_b2_moves_what_b1_moves(self):
+        b1 = make_cache("B1")
+        drive(self, b1, REGULAR)
+        b2 = make_cache("B2")
+        drive(self, b2, REGULAR)
+        b2.flush()
+        one, two = b1.stats(), b2.stats()
+        self.assertEqual((two.loads, two.load_bytes), (one.loads, one.load_bytes))
+        self.assertEqual((two.writebacks, two.writeback_bytes), (one.writebacks, one.writeback_bytes))
+        # every load after the first forward was prefetched by the layer before
+        self.assertEqual((two.prefetches, two.prefetch_bytes), (two.loads, two.load_bytes))
+        self.assertEqual(one.prefetches, 0)
+        # the last forward prefetched layer 0 for a forward that never came
+        layer0 = b2.layers[0]
+        self.assertEqual(two.wasted_prefetch_bytes, layer0.get_seq_length() * layer0.bytes_per_token)
+        self.assertEqual(two.demands, 3 * len(REGULAR))
+        for cache in (b1, b2):
+            check_released(self, cache)
+
+    def test_b2_overlaps_in_the_emulation(self):
+        """Prefetched loads were submitted before the update that used them."""
+        cache = make_cache("B2", record=True)
+        drive(self, cache, REGULAR)
+        cache.flush()
+        loads = [r for r in cache.records if r.kind == "load"]
+        writebacks = [r for r in cache.records if r.kind == "writeback"]
+        self.assertTrue(loads and writebacks)
+        for record in cache.records:
+            self.assertEqual(record.state, "PUBLISHED")
+            self.assertLessEqual(record.submit, record.done)
+            self.assertLessEqual(record.done, record.ready)
+        used = [r for r in loads if r.demand is not None]
+        wasted = [r for r in loads if r.demand is None]
+        self.assertTrue(used and wasted and all(r.prefetched for r in loads))
+        for record in used:
+            self.assertLess(record.submit, record.demand)
+        self.assertEqual(sum(r.nbytes for r in used), cache.stats().load_bytes)
+        self.assertEqual(sum(r.nbytes for r in writebacks), cache.stats().writeback_bytes)
+        check_released(self, cache)
+
+    def test_b1_and_b0_records(self):
+        cache = make_cache("B1", record=True)
+        drive(self, cache, REGULAR)
+        loads = [r for r in cache.records if r.kind == "load"]
+        self.assertTrue(loads)
+        for record in loads:
+            self.assertFalse(record.prefetched)
+            self.assertLessEqual(record.demand, record.submit)
+            self.assertLessEqual(record.submit, record.done)
+            self.assertLessEqual(record.done, record.ready)
+        self.assertGreater(cache.stats().wait_seconds, 0)
+        check_released(self, cache)
+
+    def test_b2_needs_two_slots(self):
+        cache = make_cache("B1")
+        with self.assertRaises(ValueError):
+            TieredCache(3, cache.allocator, level="B2")
+        cache.release()
+
+    def test_reset_then_reuse(self):
+        cache = make_cache("B2")
+        drive(self, cache, REGULAR[:2])
+        cache.reset()  # Cache.reset -> each layer's reset, with prefetches in flight
+        allocator = cache.allocator
+        allocator.check_invariants()
+        self.assertEqual(allocator.table.transfers(), [])
+        self.assertEqual(allocator.backend(Tier.GPU).usage().allocated_bytes, 0)
+        self.assertEqual(allocator.backend(Tier.CPU).usage().allocated_bytes, 0)
+        history = drive(self, cache, REGULAR, seed=1)
+        check_master(self, cache, history)
+        check_released(self, cache)
+
+    def test_layer_too_big_for_a_slot(self):
+        # 2 heads x 8 dims x fp32 x K,V = 128 bytes a token; a slot holds 1 KiB = 8 tokens
+        cache = make_cache("B2", slot_bytes=2048, block=4)
+        drive(self, cache, [([0, 1, 2], 4), ([0, 1, 2], 4)])
+        with self.assertRaises(TieredCacheError):
+            drive(self, cache, [([0, 1, 2], 4)])
+        self.assertEqual(cache.allocator.table.transfers(), [])
+        cache.release()
+        cache.allocator.check_invariants()
+        self.assertEqual(len(cache.allocator.table), 0)
+        for tier in (Tier.CPU, Tier.GPU):
+            self.assertEqual(cache.allocator.backend(tier).usage().allocated_bytes, 0)
+
+    def test_full_cpu_tier_leaves_nothing_in_flight(self):
+        for options in ({}, {"run_on_poll": True}):
+            with self.subTest(**options):
+                # 512-byte blocks (4 tokens); the CPU holds 128 of them
+                cache = make_cache("B2", layers=2, cpu_bytes=64 * 1024, slot_bytes=256 * 1024, **options)
+                with self.assertRaises(TieredCacheError):
+                    drive(self, cache, [([0, 1], 300), ([0, 1], 300)])
+                self.assertEqual(cache.allocator.table.transfers(), [])
+                cache.release()
+                cache.allocator.check_invariants()
+                self.assertEqual(len(cache.allocator.table), 0)
+                for tier in (Tier.CPU, Tier.GPU):
+                    self.assertEqual(cache.allocator.backend(tier).usage().allocated_bytes, 0)
+
+    def test_random_schedules(self):
+        """Random call orders, token counts, block sizes, resets and copy timing."""
+        import random
+        rng = random.Random(2026)
+        for trial in range(40):
+            layers = rng.randint(1, 4)
+            options = rng.choice([{}, {"run_on_poll": True}, {"asynchronous": False}])
+            block = rng.choice([1, 2, 5, 8])
+            with self.subTest(trial=trial, layers=layers, block=block, **options):
+                cache = make_cache("B2", layers=layers, block=block, slot_bytes=256 * 1024, **options)
+                history = {}
+                for _ in range(rng.randint(1, 6)):
+                    if rng.random() < 0.15:
+                        cache.reset()
+                        history = {}
+                    forwards = []
+                    for _ in range(rng.randint(1, 3)):
+                        if rng.random() < 0.7:
+                            order = list(range(layers))
+                        else:
+                            order = [rng.randrange(layers) for _ in range(rng.randint(1, layers + 1))]
+                        forwards.append((order, rng.choice([1, 1, 2, 3, 7, 12])))
+                    history = drive(self, cache, forwards, seed=rng.randrange(1 << 30), history=history)
+                    cache.allocator.check_invariants()
+                check_master(self, cache, history)
+                check_released(self, cache)
+
+    def test_single_layer_b2(self):
+        cache = make_cache("B2", layers=1)
+        history = drive(self, cache, [([0], 5), ([0], 1), ([0], 3)])
+        check_master(self, cache, history)
+        self.assertEqual(cache.stats().prefetches, 0)
+        check_released(self, cache)
+
+
+if __name__ == "__main__":
+    unittest.main()
