@@ -63,7 +63,11 @@ class CpuPoolBackend:
     def create(
         cls, capacity_bytes: int, *, clock: Callable[[], float] = time.monotonic, **pool_options: Any
     ) -> CpuPoolBackend:
-        """Build the backend and its pool (``pool_options`` go to ``CpuPagePool``)."""
+        """Build the backend and its pool (``pool_options`` go to ``CpuPagePool``).
+
+        ``capacity_bytes`` must be a positive multiple of the pool's
+        ``slab_bytes`` (2 MiB unless given), or ``ValueError`` is raised.
+        """
         return cls(CpuPagePool(capacity_bytes, **pool_options), clock=clock)
 
     # ------------------------------------------------------- TierBackend API

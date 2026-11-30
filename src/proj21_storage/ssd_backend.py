@@ -17,6 +17,11 @@ Failures. An ``OSError`` from the file (I/O error, disk full, premature end of
 file) turns into one ``FAILED`` completion whose ``error`` names it; the
 target range of a failed write is undefined and must not be published
 (DEVELOPMENT.md section 3.2). Invalid arguments still raise at submit time.
+Any other exception during the I/O is a bug, not a device failure, so
+``poll_completions`` re-raises it; first it still settles that operation with
+one ``FAILED`` completion and returns the completions it had already
+collected to the queue, so nothing is lost and the reservation can be
+released.
 
 Range. ``Reservation.nbytes`` is the whole extent, alignment included, and
 I/O may cover all of it.
@@ -146,7 +151,20 @@ class SsdBackend:
                 op = self._next_pending()
                 if op is None:
                     break
-            error = self._run(op)
+            try:
+                error = self._run(op)
+            except BaseException as unexpected:
+                # Not an I/O failure (e.g. the store was closed under us). Keep
+                # the contract anyway: the op is settled, reports one FAILED,
+                # and what this call already collected is put back, oldest
+                # first, for the next poll. Then the exception propagates.
+                with self._lock:
+                    self._settle(op)
+                    self._ready.extendleft(reversed(out))
+                    self._ready.append(Completion(op.op_id, op.kind, IoStatus.FAILED,
+                                                  op.buffer.nbytes, op.submit_time, self._clock(),
+                                                  f"{type(unexpected).__name__}: {unexpected}"))
+                raise
             done = self._clock()
             with self._lock:
                 self._settle(op)
