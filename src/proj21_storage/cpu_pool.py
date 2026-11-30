@@ -32,6 +32,7 @@ from dataclasses import dataclass
 import threading
 from typing import Any, Iterator
 
+from ._buffers import as_bytes
 from .errors import InvalidFreeError, StaleAllocationError
 from .size_class import (
     DEFAULT_SLAB_BYTES,
@@ -101,11 +102,6 @@ class HostArena:
         if self.tensor is None:
             raise RuntimeError("the bytearray backend has no tensor view; use a torch backend")
         return self.tensor.narrow(0, offset, nbytes)
-
-
-def _as_bytes(data: Any) -> memoryview:
-    view = memoryview(data)
-    return view if view.format == "B" and view.ndim == 1 else view.cast("B")
 
 
 class CpuPagePool:
@@ -188,7 +184,7 @@ class CpuPagePool:
         return self.arena.tensor_view(offset, length)
 
     def write(self, handle: PageHandle, data: Any, start: int = 0) -> int:
-        source = _as_bytes(data)
+        source = as_bytes(data)
         offset, length = self._span(handle, start, source.nbytes)
         self.arena.memory[offset : offset + length] = source
         return length
