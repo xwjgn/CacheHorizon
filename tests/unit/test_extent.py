@@ -1,6 +1,6 @@
 import unittest
 
-from proj21_storage.errors import InvalidFreeError, InvariantError, StaleHandleError
+from proj21_storage.errors import InvalidFreeError, InvariantError, StaleAllocationError
 from proj21_storage.extent import Extent, ExtentAllocator
 
 KIB = 1024
@@ -125,7 +125,7 @@ class ExtentResize(unittest.TestCase):
         extent = allocator.allocate(4 * KIB)
         grown = allocator.resize(extent, 10 * KIB)
         self.assertEqual((grown.offset, grown.length, grown.requested), (0, 12 * KIB, 10 * KIB))
-        self.assertEqual(grown.serial, extent.serial)
+        self.assertNotEqual(grown.serial, extent.serial)
         self.assertFalse(allocator.is_live(extent))
         with self.assertRaises(InvalidFreeError):
             allocator.free(extent)
@@ -149,11 +149,25 @@ class ExtentResize(unittest.TestCase):
         self.assertEqual(allocator.free_runs(), [(4 * KIB, 12 * KIB)])
         allocator.check_invariants()
 
+    def test_handle_from_before_a_resize_stays_stale_after_resizing_back(self):
+        allocator = ExtentAllocator(16 * KIB, alignment=4 * KIB)
+        original = allocator.allocate(4 * KIB)
+        current = allocator.resize(allocator.resize(original, 8 * KIB), 4 * KIB)
+        self.assertEqual((current.offset, current.length, current.requested),
+                         (original.offset, original.length, original.requested))
+        self.assertFalse(allocator.is_live(original))
+        with self.assertRaises(InvalidFreeError):
+            allocator.free(original)
+        with self.assertRaises(StaleAllocationError):
+            allocator.resize(original, 4 * KIB)
+        allocator.free(current)
+        allocator.check_invariants()
+
     def test_resize_of_a_dead_extent_raises(self):
         allocator = ExtentAllocator(16 * KIB, alignment=4 * KIB)
         extent = allocator.allocate(4 * KIB)
         allocator.free(extent)
-        with self.assertRaises(StaleHandleError):
+        with self.assertRaises(StaleAllocationError):
             allocator.resize(extent, 8 * KIB)
 
 

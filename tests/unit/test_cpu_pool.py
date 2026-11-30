@@ -12,7 +12,7 @@ from proj21_storage.cpu_pool import (
     memoryview_at,
     resolve_backend,
 )
-from proj21_storage.errors import InvalidFreeError, StaleHandleError
+from proj21_storage.errors import InvalidFreeError, StaleAllocationError
 
 KIB = 1024
 SLAB = 64 * KIB
@@ -85,9 +85,9 @@ class PageData(unittest.TestCase):
         cpu = pool()
         handle = cpu.allocate(4 * KIB)
         cpu.free(handle)
-        with self.assertRaises(StaleHandleError):
+        with self.assertRaises(StaleAllocationError):
             cpu.read(handle)
-        with self.assertRaises(StaleHandleError):
+        with self.assertRaises(StaleAllocationError):
             cpu.write(handle, b"x")
         with self.assertRaises(InvalidFreeError):
             cpu.free(handle)
@@ -168,7 +168,7 @@ class Staging(unittest.TestCase):
         self.assertEqual(again.index, lease.index)
         with self.assertRaises(InvalidFreeError):
             staging.release(lease)
-        with self.assertRaises(StaleHandleError):
+        with self.assertRaises(StaleAllocationError):
             staging.view(lease)
 
     def test_prefetch_cannot_take_the_demand_reserve(self):

@@ -40,7 +40,7 @@ import itertools
 import sys
 import threading
 
-from .errors import InvalidFreeError, InvariantError, StaleHandleError
+from .errors import InvalidFreeError, InvariantError, StaleAllocationError
 from .extent import Extent, ExtentAllocator, ExtentStats
 
 LARGE = -1
@@ -57,8 +57,9 @@ class PageHandle:
     """One live allocation in the arena.
 
     ``capacity`` is the reserved size (slot size or slab run length);
-    ``requested`` bounds the valid payload. ``serial`` identifies this
-    allocation, so a handle kept after the slot was reused is detected.
+    ``requested`` bounds the valid payload. ``serial`` is new for every
+    allocation and every successful resize, so a handle kept after the slot
+    was reused, or from before a resize, is detected.
     """
 
     offset: int
@@ -262,14 +263,15 @@ class SizeClassAllocator:
         Within a slot any size up to the slot capacity is accepted. A large
         allocation grows only if the slabs right after it are free. Returns
         ``None`` when the new size does not fit in place (``handle`` stays
-        valid); on success the old handle becomes stale. Raises
-        ``StaleHandleError`` when ``handle`` is not live.
+        valid); on success the returned handle has a new ``serial`` and the
+        old one is stale for good. Raises
+        ``StaleAllocationError`` when ``handle`` is not live.
         """
         if not isinstance(nbytes, int) or isinstance(nbytes, bool) or nbytes <= 0:
             raise ValueError(f"allocation size must be a positive int, got {nbytes!r}")
         with self._lock:
             if handle.size_class == LARGE:
-                extent = self._live_large(handle, StaleHandleError, "resize")
+                extent = self._live_large(handle, StaleAllocationError, "resize")
                 updated = self._slab_pool.resize(extent, nbytes)
                 if updated is None:
                     return None
@@ -277,21 +279,23 @@ class SizeClassAllocator:
                 self._large_bytes += updated.length - extent.length
                 self._large_requested += nbytes - extent.requested
                 return self._large_handle(updated)
-            cls, slab, slot = self._live_slot(handle, StaleHandleError, "resize")
+            cls, slab, slot = self._live_slot(handle, StaleAllocationError, "resize")
             if nbytes > cls.slot_bytes:
                 return None
+            serial = next(self._serials)
+            slab.serial[slot] = serial
             slab.requested[slot] = nbytes
             cls.requested += nbytes - handle.requested
-            return replace(handle, requested=nbytes)
+            return replace(handle, requested=nbytes, serial=serial)
 
     def is_live(self, handle: PageHandle) -> bool:
         with self._lock:
             try:
                 if handle.size_class == LARGE:
-                    self._live_large(handle, StaleHandleError, "check")
+                    self._live_large(handle, StaleAllocationError, "check")
                 else:
-                    self._live_slot(handle, StaleHandleError, "check")
-            except StaleHandleError:
+                    self._live_slot(handle, StaleAllocationError, "check")
+            except StaleAllocationError:
                 return False
             return True
 

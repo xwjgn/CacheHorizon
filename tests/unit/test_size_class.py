@@ -1,6 +1,6 @@
 import unittest
 
-from proj21_storage.errors import InvalidFreeError, StaleHandleError
+from proj21_storage.errors import InvalidFreeError, StaleAllocationError
 from proj21_storage.size_class import LARGE, PageHandle, SizeClassAllocator
 
 KIB = 1024
@@ -185,9 +185,23 @@ class SlotResize(unittest.TestCase):
         self.assertIsNone(allocator.resize(grown, 8 * KIB + 1))
         with self.assertRaises(InvalidFreeError):
             allocator.free(handle)
-        with self.assertRaises(StaleHandleError):
+        with self.assertRaises(StaleAllocationError):
             allocator.resize(handle, 6 * KIB)
         self.assertEqual(allocator.stats().requested_bytes, 8 * KIB)
+        allocator.check_invariants()
+
+    def test_handle_from_before_a_resize_stays_stale_after_resizing_back(self):
+        allocator = make()
+        for size in (5 * KIB, SLAB + 1):  # a slot and a large allocation
+            with self.subTest(size=size):
+                original = allocator.allocate(size)
+                current = allocator.resize(allocator.resize(original, size + 100), size)
+                self.assertEqual((current.offset, current.capacity, current.requested),
+                                 (original.offset, original.capacity, original.requested))
+                self.assertFalse(allocator.is_live(original))
+                with self.assertRaises(InvalidFreeError):
+                    allocator.free(original)
+                allocator.free(current)
         allocator.check_invariants()
 
 

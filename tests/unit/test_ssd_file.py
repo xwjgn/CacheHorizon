@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from proj21_storage.errors import ShortIOError, StaleHandleError
+from proj21_storage.errors import ShortIOError, StaleAllocationError
 from proj21_storage.ssd_file import FaultPlan, SsdExtentStore, SsdFile
 
 KIB = 1024
@@ -186,9 +186,9 @@ class ExtentStore(TempDir):
         store = self.store()
         extent = store.allocate(4 * KIB)
         store.free(extent)
-        with self.assertRaises(StaleHandleError):
+        with self.assertRaises(StaleAllocationError):
             store.write(extent, b"x")
-        with self.assertRaises(StaleHandleError):
+        with self.assertRaises(StaleAllocationError):
             store.read(extent)
 
     def test_failed_write_keeps_the_extent_for_the_caller_to_free(self):

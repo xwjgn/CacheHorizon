@@ -16,7 +16,8 @@ Invariants, checked by ``check_invariants`` (DEVELOPMENT.md section 3.2):
   pieces of a scattered allocation, which are exactly full;
 * an extent can be freed once: a second free, a stale handle left over from
   ``resize``, or a handle for an offset that has since been reused (detected
-  through ``serial``) raises ``InvalidFreeError`` and changes nothing.
+  through ``serial``, which is new for every allocation and every resize)
+  raises ``InvalidFreeError`` and changes nothing.
 
 Thread safety: every public method takes one internal lock, so the allocator
 can be shared by the scheduler thread and I/O completion threads. Allocation
@@ -32,7 +33,7 @@ import itertools
 import sys
 import threading
 
-from .errors import InvalidFreeError, InvariantError, StaleHandleError
+from .errors import InvalidFreeError, InvariantError, StaleAllocationError
 
 FIT_POLICIES = ("best", "first")
 
@@ -48,8 +49,9 @@ class Extent:
     ``length`` is the allocated size (a multiple of the alignment). ``requested``
     is what the caller asked for and is the upper bound of valid payload; the
     tail ``[requested, length)`` is padding and must never be read as KV.
-    ``serial`` identifies this allocation, so a handle for an offset that has
-    been freed and handed out again is recognised as stale.
+    ``serial`` is issued anew by every allocation and every successful
+    ``resize``, so a handle for an offset that has been freed and handed out
+    again, or one left over from before a resize, is recognised as stale.
     """
 
     offset: int
@@ -213,12 +215,13 @@ class ExtentAllocator:
         Growing succeeds only when the free run that starts at ``extent.end``
         is large enough; otherwise ``None`` is returned and ``extent`` stays
         valid. Shrinking returns the freed tail to the free list. On success
-        the old handle becomes stale: use the returned one from then on.
-        Raises ``StaleHandleError`` when ``extent`` is not live.
+        the returned extent carries a new ``serial`` and the old handle is
+        stale for good, even if a later resize restores the old size.
+        Raises ``StaleAllocationError`` when ``extent`` is not live.
         """
         size = self._size_for(nbytes)
         with self._lock:
-            self._require_live(extent, StaleHandleError, "resize")
+            self._require_live(extent, StaleAllocationError, "resize")
             if size > extent.length:
                 need = size - extent.length
                 run = self._free.get(extent.end)
@@ -228,7 +231,7 @@ class ExtentAllocator:
                 self._carve(extent.end, need)
             elif size < extent.length:
                 self._release_range(extent.offset + size, extent.length - size)
-            updated = replace(extent, length=size, requested=nbytes)
+            updated = replace(extent, length=size, requested=nbytes, serial=next(self._serials))
             self._live[extent.offset] = updated
             self._allocated += size - extent.length
             self._requested += nbytes - extent.requested

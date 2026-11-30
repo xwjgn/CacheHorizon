@@ -11,7 +11,7 @@ because it builds on ``proj21_core.tiers``; import it explicitly.
 """
 
 from .cpu_pool import CpuPagePool, HostArena, StagingLease, StagingPool
-from .errors import InvalidFreeError, InvariantError, ShortIOError, StaleHandleError, StorageError
+from .errors import InvalidFreeError, InvariantError, ShortIOError, StaleAllocationError, StorageError
 from .extent import Extent, ExtentAllocator
 from .size_class import LARGE, PageHandle, SizeClassAllocator
 from .ssd_file import FaultPlan, SsdExtentStore, SsdFile
@@ -30,7 +30,7 @@ __all__ = [
     "SizeClassAllocator",
     "SsdExtentStore",
     "SsdFile",
-    "StaleHandleError",
+    "StaleAllocationError",
     "StagingLease",
     "StagingPool",
     "StorageError",

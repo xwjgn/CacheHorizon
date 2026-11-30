@@ -32,7 +32,7 @@ from dataclasses import dataclass
 import threading
 from typing import Any, Iterator
 
-from .errors import InvalidFreeError, StaleHandleError
+from .errors import InvalidFreeError, StaleAllocationError
 from .size_class import (
     DEFAULT_SLAB_BYTES,
     PageHandle,
@@ -116,7 +116,7 @@ class CpuPagePool:
     caller until passed to ``free``. Failure semantics: ``allocate`` returns
     ``None`` when the pool is full; ``free`` of a non-live handle raises
     ``InvalidFreeError``; data access through a non-live handle raises
-    ``StaleHandleError``; access outside ``[0, requested)`` raises
+    ``StaleAllocationError``; access outside ``[0, requested)`` raises
     ``ValueError``, so padding is never read or written as payload.
     """
 
@@ -205,7 +205,7 @@ class CpuPagePool:
 
     def _span(self, handle: PageHandle, start: int, nbytes: int | None) -> tuple[int, int]:
         if not self.allocator.is_live(handle):
-            raise StaleHandleError(f"{handle!r} is not a live allocation of this pool")
+            raise StaleAllocationError(f"{handle!r} is not a live allocation of this pool")
         if nbytes is None:
             nbytes = handle.requested - start
         if start < 0 or nbytes < 0 or start + nbytes > handle.requested:
@@ -363,4 +363,4 @@ class StagingPool:
     def _require_active(self, lease: StagingLease) -> None:
         with self._cond:
             if self._active.get(lease.index) != lease:
-                raise StaleHandleError(f"{lease!r} is not an active staging lease")
+                raise StaleAllocationError(f"{lease!r} is not an active staging lease")

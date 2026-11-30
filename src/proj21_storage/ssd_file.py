@@ -42,7 +42,7 @@ import random
 import threading
 from typing import Any
 
-from .errors import ShortIOError, StaleHandleError
+from .errors import ShortIOError, StaleAllocationError
 from .extent import Extent, ExtentAllocator, ExtentStats
 
 
@@ -352,7 +352,7 @@ class SsdExtentStore:
     ``Extent`` belongs to the caller until passed to ``free``; ``free`` is
     called only in the reclaim step of a migration. Failure semantics:
     ``allocate`` returns ``None`` when no extent fits; I/O through an extent
-    that is not live raises ``StaleHandleError``; I/O errors propagate as
+    that is not live raises ``StaleAllocationError``; I/O errors propagate as
     ``OSError`` and leave the extent allocated (the caller frees it).
     """
 
@@ -421,4 +421,4 @@ class SsdExtentStore:
 
     def _require_live(self, extent: Extent) -> None:
         if not self.allocator.is_live(extent):
-            raise StaleHandleError(f"{extent!r} is not a live extent of this store")
+            raise StaleAllocationError(f"{extent!r} is not a live extent of this store")

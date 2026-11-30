@@ -24,7 +24,7 @@ class InvalidFreeError(StorageError):
     """A release named an allocation that is not live (double, stale or foreign)."""
 
 
-class StaleHandleError(StorageError):
+class StaleAllocationError(StorageError):
     """Data access through a handle whose allocation is no longer live."""
 
 
