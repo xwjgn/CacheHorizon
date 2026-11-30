@@ -126,6 +126,22 @@ class CpuBackend(unittest.TestCase):
         with self.assertRaises(TypeError):
             backend.submit_read(reservation, b"readonly")
 
+    def test_zero_length_io_completes(self):
+        backend = cpu_backend()
+        reservation = backend.reserve(4 * KIB)
+        ops = [backend.submit_write(reservation, b""),
+               backend.submit_read(reservation, bytearray(0)),
+               backend.submit_write(reservation, b"", offset=reservation.nbytes),
+               backend.submit_read(reservation, bytearray(8), offset=reservation.nbytes, nbytes=0)]
+        done = backend.poll_completions()
+        self.assertEqual([(c.op_id, c.status, c.nbytes) for c in done],
+                         [(op, IoStatus.DONE, 0) for op in ops])
+        self.assertEqual(len(backend.view(reservation, reservation.nbytes)), 0)
+
+    def test_capacity_must_be_whole_slabs(self):
+        with self.assertRaisesRegex(ValueError, "multiple of slab_bytes"):
+            CpuPoolBackend.create(SLAB + 4 * KIB, slab_bytes=SLAB, backend="bytearray")
+
 
 class SsdBackendTests(unittest.TestCase):
     def setUp(self):
@@ -229,6 +245,43 @@ class SsdBackendTests(unittest.TestCase):
         with self.assertRaises(TierError):
             backend.reserve(1)
         backend.release(reservation)
+
+    def test_zero_length_io_completes(self):
+        backend = self.backend()
+        reservation = backend.reserve(4 * KIB)
+        ops = [backend.submit_write(reservation, b""),
+               backend.submit_read(reservation, bytearray(0)),
+               backend.submit_read(reservation, bytearray(8), offset=reservation.nbytes, nbytes=0)]
+        done = backend.poll_completions()
+        self.assertEqual([(c.op_id, c.status, c.nbytes) for c in done],
+                         [(op, IoStatus.DONE, 0) for op in ops])
+        backend.release(reservation)
+
+    def test_unexpected_exception_still_settles_the_operation(self):
+        backend = self.backend()
+        first, second = backend.reserve(4 * KIB), backend.reserve(4 * KIB)
+        ok = backend.submit_write(first, b"fine")
+        broken = backend.submit_write(second, b"boom")
+        write_at = backend.store.file.write_at
+        calls = []
+
+        def flaky(position, data):
+            calls.append(position)
+            if len(calls) == 2:
+                raise RuntimeError("not an I/O error")
+            return write_at(position, data)
+
+        backend.store.file.write_at = flaky
+        with self.assertRaises(RuntimeError):
+            backend.poll_completions()
+        later = backend.poll_completions()  # nothing lost, oldest first
+        self.assertEqual([(c.op_id, c.status) for c in later],
+                         [(ok, IoStatus.DONE), (broken, IoStatus.FAILED)])
+        self.assertEqual(later[1].error, "RuntimeError: not an I/O error")
+        self.assertEqual(backend.poll_completions(), [])
+        backend.release(first)
+        backend.release(second)  # not stuck in flight
+        self.assertEqual(backend.usage().allocated_bytes, 0)
 
     def test_windows_seek_path(self):
         backend = self.backend(positional=False)
