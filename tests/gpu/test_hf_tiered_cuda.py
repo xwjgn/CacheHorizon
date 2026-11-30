@@ -7,6 +7,7 @@ master copy must match, B2's side-stream copies must keep the ordering rules
 of layer_slots.py, and the four times of every transfer must be ordered.
 """
 
+import gc
 import importlib.util
 import unittest
 
@@ -107,9 +108,14 @@ class TieredCuda(unittest.TestCase):
 
         for index in range(3):
             cache.layers[index].update(*kv(prompt))  # outputs dropped, as attention does
+        gc.collect()  # earlier tests' garbage: its blocks become free and empty_cache returns them
         for index in range(3):  # the decode update: the request's longest layer
             keys, values = kv(1)
             torch.cuda.synchronize()
+            # A cold allocator: a cached free block is handed out whole when the
+            # remainder would be under 1 MiB, and memory_allocated counts the
+            # whole block, so blocks left by earlier tests (B2) inflate the peak.
+            torch.cuda.empty_cache()
             base = torch.cuda.memory_allocated()
             torch.cuda.reset_peak_memory_stats()
             out_k, out_v = cache.layers[index].update(keys, values)
