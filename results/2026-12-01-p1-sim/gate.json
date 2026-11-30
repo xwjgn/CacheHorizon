@@ -8,28 +8,28 @@
      "recovery_wait_p99_change_pct": -16.358911279632874,
      "recovery_wait_mean_change_pct": -15.396695420174582,
      "slo_goodput_change_pct": 0.21754591473873963,
-     "tpot_p95_change_pct": 0.21591060855628133,
+     "tpot_p95_change_pct": 0.14074439785714313,
      "ttft_p99_change_pct": -7.014132677370858
     },
     "fixed_window[window=256]": {
      "recovery_wait_p99_change_pct": -4.637405264843928,
      "recovery_wait_mean_change_pct": -4.941825351485871,
      "slo_goodput_change_pct": 0.07519739315702893,
-     "tpot_p95_change_pct": 0.012587743980086023,
+     "tpot_p95_change_pct": -0.027954331450087664,
      "ttft_p99_change_pct": 0.15071198944757694
     },
     "fixed_window[window=4]": {
      "recovery_wait_p99_change_pct": -9.634452209024138,
      "recovery_wait_mean_change_pct": -7.54462056075842,
      "slo_goodput_change_pct": 0.07519739315702893,
-     "tpot_p95_change_pct": 0.0022211363333349498,
+     "tpot_p95_change_pct": -0.03898463416965585,
      "ttft_p99_change_pct": 0.18631623184049098
     },
     "edf": {
      "recovery_wait_p99_change_pct": 0.6801834760148333,
      "recovery_wait_mean_change_pct": 0.9342342324651973,
      "slo_goodput_change_pct": 0.03340710736208761,
-     "tpot_p95_change_pct": -0.02294596595115548,
+     "tpot_p95_change_pct": -0.041925637159360395,
      "ttft_p99_change_pct": -4.119615898287883
     }
    },
@@ -85,9 +85,9 @@
       "p99": 15.095661561743327,
       "max": 65.59621897444231
      },
-     "tpot_token_p50_s": 0.01367232,
-     "tpot_token_p95_s": 0.02156448,
-     "tpot_token_p99_s": 0.06183424,
+     "tpot_token_p50_s": 0.01379872,
+     "tpot_token_p95_s": 0.021713120000000002,
+     "tpot_token_p99_s": 0.06415567999999999,
      "slo_met": 23903,
      "slo_attainment": 0.9652317880794702,
      "slo_goodput_rps": 0.7967666666666666,
@@ -111,7 +111,7 @@
       "kv_occupancy": 0.2944704392100707,
       "mean_decode_batch": 5.239280914784591
      },
-     "scheduler_us_per_call": 0.4941890842751608,
+     "scheduler_us_per_call": 0.47429380612412325,
      "counters": {
       "ssd_read_bytes": 3460466737152,
       "ssd_prefetch_read_bytes": 0,
@@ -123,7 +123,7 @@
       "gpu_busy_s": 31926.206351040415,
       "iterations": 2209307,
       "scheduler_calls": 245213,
-      "scheduler_seconds": 0.121181587922365,
+      "scheduler_seconds": 0.11630300708111463,
       "scheduler_max_candidates": 34,
       "staging_peak_bytes": 80216064,
       "write_backlog_peak_bytes": 13058703360,
@@ -183,9 +183,9 @@
       "p99": 14.015708478193119,
       "max": 64.1630499182429
      },
-     "tpot_token_p50_s": 0.01366896,
-     "tpot_token_p95_s": 0.02160832,
-     "tpot_token_p99_s": 0.061696480000000005,
+     "tpot_token_p50_s": 0.01379472,
+     "tpot_token_p95_s": 0.02174976,
+     "tpot_token_p99_s": 0.06401696,
      "slo_met": 23937,
      "slo_attainment": 0.9666047488289452,
      "slo_goodput_rps": 0.7979,
@@ -209,7 +209,7 @@
       "kv_occupancy": 0.2939758760109427,
       "mean_decode_batch": 5.237749400100364
      },
-     "scheduler_us_per_call": 0.5746411945199303,
+     "scheduler_us_per_call": 0.5897120888557261,
      "counters": {
       "ssd_read_bytes": 3460466737152,
       "ssd_prefetch_read_bytes": 190595727360,
@@ -221,7 +221,7 @@
       "gpu_busy_s": 31932.666351040763,
       "iterations": 2209953,
       "scheduler_calls": 209492,
-      "scheduler_seconds": 0.12038273312236925,
+      "scheduler_seconds": 0.12353996491856378,
       "scheduler_max_candidates": 20,
       "staging_peak_bytes": 4331667456,
       "write_backlog_peak_bytes": 13058703360,
@@ -281,9 +281,9 @@
       "p99": 14.010727571610914,
       "max": 64.1630499182429
      },
-     "tpot_token_p50_s": 0.01366896,
-     "tpot_token_p95_s": 0.02161056,
-     "tpot_token_p99_s": 0.061662720000000004,
+     "tpot_token_p50_s": 0.01379472,
+     "tpot_token_p95_s": 0.02175216,
+     "tpot_token_p99_s": 0.0639976,
      "slo_met": 23937,
      "slo_attainment": 0.9666047488289452,
      "slo_goodput_rps": 0.7979,
@@ -307,7 +307,7 @@
       "kv_occupancy": 0.29397819968884453,
       "mean_decode_batch": 5.237749400100364
      },
-     "scheduler_us_per_call": 0.5188825185127581,
+     "scheduler_us_per_call": 0.5441703195923281,
      "counters": {
       "ssd_read_bytes": 3460466737152,
       "ssd_prefetch_read_bytes": 161680195584,
@@ -319,7 +319,7 @@
       "gpu_busy_s": 31932.666351040818,
       "iterations": 2209953,
       "scheduler_calls": 228094,
-      "scheduler_seconds": 0.11835398917764905,
+      "scheduler_seconds": 0.12412198487709247,
       "scheduler_max_candidates": 31,
       "staging_peak_bytes": 4310433792,
       "write_backlog_peak_bytes": 13058703360,
@@ -379,9 +379,9 @@
       "p99": 14.639941175439162,
       "max": 65.29468838239336
      },
-     "tpot_token_p50_s": 0.01366928,
-     "tpot_token_p95_s": 0.021616,
-     "tpot_token_p99_s": 0.06190144,
+     "tpot_token_p50_s": 0.0137944,
+     "tpot_token_p95_s": 0.021752800000000003,
+     "tpot_token_p99_s": 0.06423008000000001,
      "slo_met": 23947,
      "slo_attainment": 0.9670085608140849,
      "slo_goodput_rps": 0.7982333333333334,
@@ -405,7 +405,7 @@
       "kv_occupancy": 0.2939790132579903,
       "mean_decode_batch": 5.23832064993085
      },
-     "scheduler_us_per_call": 0.45454824489522344,
+     "scheduler_us_per_call": 0.4691700786597314,
      "counters": {
       "ssd_read_bytes": 3460466737152,
       "ssd_prefetch_read_bytes": 189633134592,
@@ -417,7 +417,7 @@
       "gpu_busy_s": 31930.256351040738,
       "iterations": 2209712,
       "scheduler_calls": 209492,
-      "scheduler_seconds": 0.09522422091959015,
+      "scheduler_seconds": 0.09828737811858446,
       "scheduler_max_candidates": 20,
       "staging_peak_bytes": 4331667456,
       "write_backlog_peak_bytes": 13058703360,
@@ -477,9 +477,9 @@
       "p99": 14.036831831275776,
       "max": 64.16304991825018
      },
-     "tpot_token_p50_s": 0.01366896,
-     "tpot_token_p95_s": 0.021611039999999998,
-     "tpot_token_p99_s": 0.06177776,
+     "tpot_token_p50_s": 0.01379408,
+     "tpot_token_p95_s": 0.02174368,
+     "tpot_token_p99_s": 0.064044,
      "slo_met": 23955,
      "slo_attainment": 0.9673316104021967,
      "slo_goodput_rps": 0.7985,
@@ -503,7 +503,7 @@
       "kv_occupancy": 0.29392834837629167,
       "mean_decode_batch": 5.237820503248304
      },
-     "scheduler_us_per_call": 1.1190695254620504,
+     "scheduler_us_per_call": 1.199407586270805,
      "counters": {
       "ssd_read_bytes": 3460466737152,
       "ssd_prefetch_read_bytes": 190855249920,
@@ -515,7 +515,7 @@
       "gpu_busy_s": 31932.366351040117,
       "iterations": 2209923,
       "scheduler_calls": 209492,
-      "scheduler_seconds": 0.23443611302809586,
+      "scheduler_seconds": 0.25126629406304346,
       "scheduler_max_candidates": 20,
       "staging_peak_bytes": 4331667456,
       "write_backlog_peak_bytes": 13058703360,
@@ -579,9 +579,9 @@
       "p99": 11.914900197280076,
       "max": 61.09566531101882
      },
-     "tpot_token_p50_s": 0.013660480000000001,
-     "tpot_token_p95_s": 0.0215784,
-     "tpot_token_p99_s": 0.061440640000000005,
+     "tpot_token_p50_s": 0.0137864,
+     "tpot_token_p95_s": 0.02170048,
+     "tpot_token_p99_s": 0.06366720000000001,
      "slo_met": 24011,
      "slo_attainment": 0.9695929575189791,
      "slo_goodput_rps": 0.8003666666666667,
@@ -605,7 +605,7 @@
       "kv_occupancy": 0.2895856373630146,
       "mean_decode_batch": 5.235470382172087
      },
-     "scheduler_us_per_call": 0.4845179378150051,
+     "scheduler_us_per_call": 0.48866833194611475,
      "counters": {
       "ssd_read_bytes": 3460466737152,
       "ssd_prefetch_read_bytes": 0,
@@ -617,7 +617,7 @@
       "gpu_busy_s": 31942.286351039664,
       "iterations": 2210915,
       "scheduler_calls": 249644,
-      "scheduler_seconds": 0.12095699606788912,
+      "scheduler_seconds": 0.12199311706035587,
       "scheduler_max_candidates": 33,
       "staging_peak_bytes": 1219756032,
       "write_backlog_peak_bytes": 13058703360,
@@ -636,28 +636,28 @@
      "recovery_wait_p99_change_pct": -47.24634280711259,
      "recovery_wait_mean_change_pct": -61.878133302857215,
      "slo_goodput_change_pct": 1.9816336394393406,
-     "tpot_p95_change_pct": 0.0202598854268557,
+     "tpot_p95_change_pct": 0.02863948476869545,
      "ttft_p99_change_pct": -18.73979848898556
     },
     "fixed_window[window=256]": {
      "recovery_wait_p99_change_pct": -3.3459667550708847,
      "recovery_wait_mean_change_pct": -8.985146132060406,
      "slo_goodput_change_pct": 0.3942359978249067,
-     "tpot_p95_change_pct": 0.004191027011159343,
+     "tpot_p95_change_pct": 0.004190119697758101,
      "ttft_p99_change_pct": 0.5082944727296389
     },
     "fixed_window[window=4]": {
      "recovery_wait_p99_change_pct": -20.17145446545277,
      "recovery_wait_mean_change_pct": -23.100471218512425,
      "slo_goodput_change_pct": 0.44202652159129663,
-     "tpot_p95_change_pct": 0.0034924981140454234,
+     "tpot_p95_change_pct": -0.002094928178866493,
      "ttft_p99_change_pct": 1.1521141535708141
     },
     "edf": {
      "recovery_wait_p99_change_pct": 5.43187451091416,
      "recovery_wait_mean_change_pct": 5.202843806367273,
      "slo_goodput_change_pct": 0.04741583688952039,
-     "tpot_p95_change_pct": -0.025138787053526793,
+     "tpot_p95_change_pct": -0.027227221636555148,
      "ttft_p99_change_pct": -5.220836977196994
     }
    },
@@ -713,9 +713,9 @@
       "p99": 273.34436997598095,
       "max": 362.4294843179705
      },
-     "tpot_token_p50_s": 0.019965919999999998,
-     "tpot_token_p95_s": 0.0229024,
-     "tpot_token_p99_s": 0.21974608,
+     "tpot_token_p50_s": 0.02025072,
+     "tpot_token_p95_s": 0.02290544,
+     "tpot_token_p99_s": 0.22014064,
      "slo_met": 14483,
      "slo_attainment": 0.584840898077855,
      "slo_goodput_rps": 0.8046111111111112,
@@ -739,7 +739,7 @@
       "kv_occupancy": 0.6440892790383916,
       "mean_decode_batch": 11.6308685988513
      },
-     "scheduler_us_per_call": 1.0127563072398893,
+     "scheduler_us_per_call": 0.9706434643018562,
      "counters": {
       "ssd_read_bytes": 3460466737152,
       "ssd_prefetch_read_bytes": 0,
@@ -751,7 +751,7 @@
       "gpu_busy_s": 19785.256351039483,
       "iterations": 995212,
       "scheduler_calls": 400841,
-      "scheduler_seconds": 0.40595425095034443,
+      "scheduler_seconds": 0.38907369687422033,
       "scheduler_max_candidates": 193,
       "staging_peak_bytes": 77856768,
       "write_backlog_peak_bytes": 13058703360,
@@ -811,9 +811,9 @@
       "p99": 220.9968709813911,
       "max": 306.0128486194699
      },
-     "tpot_token_p50_s": 0.02004624,
-     "tpot_token_p95_s": 0.022906080000000002,
-     "tpot_token_p99_s": 0.22001072,
+     "tpot_token_p50_s": 0.02040496,
+     "tpot_token_p95_s": 0.02291104,
+     "tpot_token_p99_s": 0.22044655999999999,
      "slo_met": 14712,
      "slo_attainment": 0.5940881925375545,
      "slo_goodput_rps": 0.8173333333333334,
@@ -837,7 +837,7 @@
       "kv_occupancy": 0.6405592637506201,
       "mean_decode_batch": 11.682778388962344
      },
-     "scheduler_us_per_call": 1.2655345157061044,
+     "scheduler_us_per_call": 1.09778751615397,
      "counters": {
       "ssd_read_bytes": 3460466737152,
       "ssd_prefetch_read_bytes": 1556566769664,
@@ -849,7 +849,7 @@
       "gpu_busy_s": 19741.03635103978,
       "iterations": 990790,
       "scheduler_calls": 220497,
-      "scheduler_seconds": 0.2790465641096489,
+      "scheduler_seconds": 0.24205885394940196,
       "scheduler_max_candidates": 115,
       "staging_peak_bytes": 4331667456,
       "write_backlog_peak_bytes": 13058703360,
@@ -909,9 +909,9 @@
       "p99": 219.59025544860924,
       "max": 304.26497599877257
      },
-     "tpot_token_p50_s": 0.02004208,
-     "tpot_token_p95_s": 0.02290624,
-     "tpot_token_p99_s": 0.21993744,
+     "tpot_token_p50_s": 0.020390400000000003,
+     "tpot_token_p95_s": 0.02291248,
+     "tpot_token_p99_s": 0.22037808,
      "slo_met": 14705,
      "slo_attainment": 0.5938055241479567,
      "slo_goodput_rps": 0.8169444444444445,
@@ -935,7 +935,7 @@
       "kv_occupancy": 0.6407628874919055,
       "mean_decode_batch": 11.683592050637868
      },
-     "scheduler_us_per_call": 1.8096355964447268,
+     "scheduler_us_per_call": 1.795567313860983,
      "counters": {
       "ssd_read_bytes": 3460466737152,
       "ssd_prefetch_read_bytes": 1403210170368,
@@ -947,7 +947,7 @@
       "gpu_busy_s": 19740.346351039872,
       "iterations": 990721,
       "scheduler_calls": 376994,
-      "scheduler_seconds": 0.6822217620460833,
+      "scheduler_seconds": 0.6769181039217074,
       "scheduler_max_candidates": 158,
       "staging_peak_bytes": 4326948864,
       "write_backlog_peak_bytes": 13058703360,
@@ -1007,9 +1007,9 @@
       "p99": 234.35550470946328,
       "max": 322.0651534515273
      },
-     "tpot_token_p50_s": 0.020063360000000002,
-     "tpot_token_p95_s": 0.0229128,
-     "tpot_token_p99_s": 0.22006832,
+     "tpot_token_p50_s": 0.020405760000000002,
+     "tpot_token_p95_s": 0.02291824,
+     "tpot_token_p99_s": 0.22051664,
      "slo_met": 14763,
      "slo_attainment": 0.596147633661767,
      "slo_goodput_rps": 0.8201666666666667,
@@ -1033,7 +1033,7 @@
       "kv_occupancy": 0.6409635715672681,
       "mean_decode_batch": 11.675684290371517
      },
-     "scheduler_us_per_call": 0.9121029784004351,
+     "scheduler_us_per_call": 0.8048250429704553,
      "counters": {
       "ssd_read_bytes": 3460466737152,
       "ssd_prefetch_read_bytes": 1521354276864,
@@ -1045,7 +1045,7 @@
       "gpu_busy_s": 19747.056351040133,
       "iterations": 991392,
       "scheduler_calls": 209492,
-      "scheduler_seconds": 0.19107827715106396,
+      "scheduler_seconds": 0.16860440790196662,
       "scheduler_max_candidates": 102,
       "staging_peak_bytes": 4369416192,
       "write_backlog_peak_bytes": 13058703360,
@@ -1105,9 +1105,9 @@
       "p99": 222.12018586149497,
       "max": 306.77284861957014
      },
-     "tpot_token_p50_s": 0.02004896,
-     "tpot_token_p95_s": 0.02290704,
-     "tpot_token_p99_s": 0.22000496,
+     "tpot_token_p50_s": 0.02039568,
+     "tpot_token_p95_s": 0.022912000000000002,
+     "tpot_token_p99_s": 0.22041312000000002,
      "slo_met": 14770,
      "slo_attainment": 0.5964303020513649,
      "slo_goodput_rps": 0.8205555555555556,
@@ -1131,7 +1131,7 @@
       "kv_occupancy": 0.6405103617543657,
       "mean_decode_batch": 11.682023789579494
      },
-     "scheduler_us_per_call": 2.524182036054197,
+     "scheduler_us_per_call": 2.084493255021541,
      "counters": {
       "ssd_read_bytes": 3460466737152,
       "ssd_prefetch_read_bytes": 1543746355200,
@@ -1143,7 +1143,7 @@
       "gpu_busy_s": 19741.67635104014,
       "iterations": 990854,
       "scheduler_calls": 209492,
-      "scheduler_seconds": 0.5287959430970659,
+      "scheduler_seconds": 0.4366846609809727,
       "scheduler_max_candidates": 105,
       "staging_peak_bytes": 4369416192,
       "write_backlog_peak_bytes": 13058703360,
@@ -1207,9 +1207,9 @@
       "p99": 187.93353335844222,
       "max": 267.1271957601348
      },
-     "tpot_token_p50_s": 0.020048160000000002,
-     "tpot_token_p95_s": 0.02289456,
-     "tpot_token_p99_s": 0.2199872,
+     "tpot_token_p50_s": 0.02042496,
+     "tpot_token_p95_s": 0.022900160000000003,
+     "tpot_token_p99_s": 0.22042720000000002,
      "slo_met": 15002,
      "slo_attainment": 0.6057987401066064,
      "slo_goodput_rps": 0.8334444444444444,
@@ -1233,7 +1233,7 @@
       "kv_occupancy": 0.6330295121874192,
       "mean_decode_batch": 11.702941006973125
      },
-     "scheduler_us_per_call": 0.8819236612510865,
+     "scheduler_us_per_call": 0.9072152287609395,
      "counters": {
       "ssd_read_bytes": 3460466737152,
       "ssd_prefetch_read_bytes": 0,
@@ -1245,7 +1245,7 @@
       "gpu_busy_s": 19723.966351040268,
       "iterations": 989083,
       "scheduler_calls": 569213,
-      "scheduler_seconds": 0.5020024129917147,
+      "scheduler_seconds": 0.5163987020087006,
       "scheduler_max_candidates": 143,
       "staging_peak_bytes": 1243348992,
       "write_backlog_peak_bytes": 13058703360,
@@ -1264,28 +1264,28 @@
      "recovery_wait_p99_change_pct": -41.08716814482362,
      "recovery_wait_mean_change_pct": -54.19947130405826,
      "slo_goodput_change_pct": 0.9685066034541115,
-     "tpot_p95_change_pct": 0.023752803180076453,
+     "tpot_p95_change_pct": 0.013967650920476107,
      "ttft_p99_change_pct": -9.396261504675405
     },
     "fixed_window[window=256]": {
      "recovery_wait_p99_change_pct": -0.9309634105888037,
      "recovery_wait_mean_change_pct": -4.098204916802219,
      "slo_goodput_change_pct": 0.07384037054440573,
-     "tpot_p95_change_pct": 0.004190851371461514,
+     "tpot_p95_change_pct": 0.003491546964807772,
      "ttft_p99_change_pct": 0.11123588259482696
     },
     "fixed_window[window=4]": {
      "recovery_wait_p99_change_pct": -16.92854544971561,
      "recovery_wait_mean_change_pct": -14.285150721180756,
      "slo_goodput_change_pct": 0.07384037054440573,
-     "tpot_p95_change_pct": 0.01606683804628311,
+     "tpot_p95_change_pct": 0.016063135104929644,
      "ttft_p99_change_pct": 0.7714602868251887
     },
     "edf": {
      "recovery_wait_p99_change_pct": 1.6704056549784667,
      "recovery_wait_mean_change_pct": 4.726944812181118,
      "slo_goodput_change_pct": 0.09399758291929496,
-     "tpot_p95_change_pct": -0.03700393777753686,
+     "tpot_p95_change_pct": -0.03839093136399393,
      "ttft_p99_change_pct": -3.106308777491776
     }
    },
@@ -1341,9 +1341,9 @@
       "p99": 225.8572194192784,
       "max": 309.6637582102303
      },
-     "tpot_token_p50_s": 0.02001216,
-     "tpot_token_p95_s": 0.022902560000000002,
-     "tpot_token_p99_s": 0.21983584,
+     "tpot_token_p50_s": 0.02033152,
+     "tpot_token_p95_s": 0.02291008,
+     "tpot_token_p99_s": 0.22025616,
      "slo_met": 14765,
      "slo_attainment": 0.5962283960587951,
      "slo_goodput_rps": 0.8202777777777778,
@@ -1367,7 +1367,7 @@
       "kv_occupancy": 0.6381528618170047,
       "mean_decode_batch": 11.67182269188884
      },
-     "scheduler_us_per_call": 0.9219582291748327,
+     "scheduler_us_per_call": 0.9439525098642063,
      "counters": {
       "ssd_read_bytes": 3460466737152,
       "ssd_prefetch_read_bytes": 0,
@@ -1379,7 +1379,7 @@
       "gpu_busy_s": 19750.336351040147,
       "iterations": 991720,
       "scheduler_calls": 490035,
-      "scheduler_seconds": 0.4517918008336892,
+      "scheduler_seconds": 0.46256976817130635,
       "scheduler_max_candidates": 161,
       "staging_peak_bytes": 80216064,
       "write_backlog_peak_bytes": 13058703360,
@@ -1439,9 +1439,9 @@
       "p99": 204.4077097354384,
       "max": 286.56107489419446
      },
-     "tpot_token_p50_s": 0.02004016,
-     "tpot_token_p95_s": 0.02290704,
-     "tpot_token_p99_s": 0.21996000000000002,
+     "tpot_token_p50_s": 0.02040512,
+     "tpot_token_p95_s": 0.02291248,
+     "tpot_token_p99_s": 0.22039968000000001,
      "slo_met": 14897,
      "slo_attainment": 0.6015587142626393,
      "slo_goodput_rps": 0.8276111111111111,
@@ -1465,7 +1465,7 @@
       "kv_occupancy": 0.6365695094553998,
       "mean_decode_batch": 11.69348296717895
      },
-     "scheduler_us_per_call": 1.0964023646204928,
+     "scheduler_us_per_call": 1.1039123133035138,
      "counters": {
       "ssd_read_bytes": 3460466737152,
       "ssd_prefetch_read_bytes": 1561438715904,
@@ -1477,7 +1477,7 @@
       "gpu_busy_s": 19731.96635103997,
       "iterations": 989883,
       "scheduler_calls": 220648,
-      "scheduler_seconds": 0.2419189889487825,
+      "scheduler_seconds": 0.2435760441057937,
       "scheduler_max_candidates": 98,
       "staging_peak_bytes": 4381212672,
       "write_backlog_peak_bytes": 13058703360,
@@ -1537,9 +1537,9 @@
       "p99": 203.0684916870341,
       "max": 285.1114751818495
      },
-     "tpot_token_p50_s": 0.020039519999999998,
-     "tpot_token_p95_s": 0.02290432,
-     "tpot_token_p99_s": 0.21991664,
+     "tpot_token_p50_s": 0.020405600000000003,
+     "tpot_token_p95_s": 0.022909600000000002,
+     "tpot_token_p99_s": 0.22038159999999998,
      "slo_met": 14897,
      "slo_attainment": 0.6015587142626393,
      "slo_goodput_rps": 0.8276111111111111,
@@ -1563,7 +1563,7 @@
       "kv_occupancy": 0.6366203151580334,
       "mean_decode_batch": 11.694416268271294
      },
-     "scheduler_us_per_call": 1.8950202465152797,
+     "scheduler_us_per_call": 1.8720833575238813,
      "counters": {
       "ssd_read_bytes": 3460466737152,
       "ssd_prefetch_read_bytes": 1435239972864,
@@ -1575,7 +1575,7 @@
       "gpu_busy_s": 19731.176351039852,
       "iterations": 989804,
       "scheduler_calls": 460775,
-      "scheduler_seconds": 0.873177954088078,
+      "scheduler_seconds": 0.8626092090630664,
       "scheduler_max_candidates": 147,
       "staging_peak_bytes": 4326948864,
       "write_backlog_peak_bytes": 13058703360,
@@ -1635,9 +1635,9 @@
       "p99": 211.19546780969176,
       "max": 294.7087154007495
      },
-     "tpot_token_p50_s": 0.020043520000000002,
-     "tpot_token_p95_s": 0.022916480000000003,
-     "tpot_token_p99_s": 0.22001264,
+     "tpot_token_p50_s": 0.02041232,
+     "tpot_token_p95_s": 0.02292208,
+     "tpot_token_p99_s": 0.22048192,
      "slo_met": 14894,
      "slo_attainment": 0.6014375706670974,
      "slo_goodput_rps": 0.8274444444444444,
@@ -1661,7 +1661,7 @@
       "kv_occupancy": 0.6367180924151803,
       "mean_decode_batch": 11.689645003877972
      },
-     "scheduler_us_per_call": 0.8223225277581694,
+     "scheduler_us_per_call": 0.7875934258485082,
      "counters": {
       "ssd_read_bytes": 3460466737152,
       "ssd_prefetch_read_bytes": 1525093761024,
@@ -1673,7 +1673,7 @@
       "gpu_busy_s": 19735.216351039762,
       "iterations": 990208,
       "scheduler_calls": 209492,
-      "scheduler_seconds": 0.17226999098511442,
+      "scheduler_seconds": 0.1649945219678557,
       "scheduler_max_candidates": 98,
       "staging_peak_bytes": 4381212672,
       "write_backlog_peak_bytes": 13058703360,
@@ -1733,9 +1733,9 @@
       "p99": 204.6350844554545,
       "max": 286.6610748942221
      },
-     "tpot_token_p50_s": 0.02004288,
-     "tpot_token_p95_s": 0.022908,
-     "tpot_token_p99_s": 0.2199328,
+     "tpot_token_p50_s": 0.02040784,
+     "tpot_token_p95_s": 0.02291328,
+     "tpot_token_p99_s": 0.22038159999999998,
      "slo_met": 14908,
      "slo_attainment": 0.602002907446293,
      "slo_goodput_rps": 0.8282222222222222,
@@ -1759,7 +1759,7 @@
       "kv_occupancy": 0.6365270685633083,
       "mean_decode_batch": 11.69336483842193
      },
-     "scheduler_us_per_call": 1.9631017413480276,
+     "scheduler_us_per_call": 1.9984321744942182,
      "counters": {
       "ssd_read_bytes": 3460466737152,
       "ssd_prefetch_read_bytes": 1554551930880,
@@ -1771,7 +1771,7 @@
       "gpu_busy_s": 19732.06635103975,
       "iterations": 989893,
       "scheduler_calls": 209492,
-      "scheduler_seconds": 0.411254109998481,
+      "scheduler_seconds": 0.4186555530991427,
       "scheduler_max_candidates": 91,
       "staging_peak_bytes": 4381212672,
       "write_backlog_peak_bytes": 13058703360,
@@ -1835,9 +1835,9 @@
       "p99": 187.93353335844222,
       "max": 267.1271957601348
      },
-     "tpot_token_p50_s": 0.020048160000000002,
-     "tpot_token_p95_s": 0.02289456,
-     "tpot_token_p99_s": 0.2199872,
+     "tpot_token_p50_s": 0.02042496,
+     "tpot_token_p95_s": 0.022900160000000003,
+     "tpot_token_p99_s": 0.22042720000000002,
      "slo_met": 15002,
      "slo_attainment": 0.6057987401066064,
      "slo_goodput_rps": 0.8334444444444444,
@@ -1861,7 +1861,7 @@
       "kv_occupancy": 0.6330295121874192,
       "mean_decode_batch": 11.702941006973125
      },
-     "scheduler_us_per_call": 0.8675545303132564,
+     "scheduler_us_per_call": 0.8977942403195984,
      "counters": {
       "ssd_read_bytes": 3460466737152,
       "ssd_prefetch_read_bytes": 0,
@@ -1873,7 +1873,7 @@
       "gpu_busy_s": 19723.966351040268,
       "iterations": 989083,
       "scheduler_calls": 569213,
-      "scheduler_seconds": 0.4938233168631996,
+      "scheduler_seconds": 0.5110361529150396,
       "scheduler_max_candidates": 143,
       "staging_peak_bytes": 1243348992,
       "write_backlog_peak_bytes": 13058703360,
@@ -1892,28 +1892,28 @@
      "recovery_wait_p99_change_pct": -37.041802475803145,
      "recovery_wait_mean_change_pct": -42.74510708169271,
      "slo_goodput_change_pct": 0.5643644181671643,
-     "tpot_p95_change_pct": -0.016063583855395278,
+     "tpot_p95_change_pct": -0.024437074533068457,
      "ttft_p99_change_pct": -3.665215541223182
     },
     "fixed_window[window=256]": {
      "recovery_wait_p99_change_pct": 0.1570894332747044,
      "recovery_wait_mean_change_pct": -2.009458835379429,
      "slo_goodput_change_pct": 0.12709880259549516,
-     "tpot_p95_change_pct": 0.0062871553416299925,
+     "tpot_p95_change_pct": 0.006984215672583925,
      "ttft_p99_change_pct": 4.0490223284288134e-11
     },
     "fixed_window[window=4]": {
      "recovery_wait_p99_change_pct": -13.87838030956562,
      "recovery_wait_mean_change_pct": -8.101054128791626,
      "slo_goodput_change_pct": 0.13379716350014134,
-     "tpot_p95_change_pct": 0.00908170037375356,
+     "tpot_p95_change_pct": 0.009778175113149963,
      "ttft_p99_change_pct": 0.07196940639130299
     },
     "edf": {
      "recovery_wait_p99_change_pct": 4.653457513057507,
      "recovery_wait_mean_change_pct": 8.111817967807825,
      "slo_goodput_change_pct": 0.12040133779264224,
-     "tpot_p95_change_pct": -0.016761883476964685,
+     "tpot_p95_change_pct": -0.017456272038545766,
      "ttft_p99_change_pct": -0.6394866620154789
     }
    },
@@ -1969,9 +1969,9 @@
       "p99": 205.18685924643069,
       "max": 286.6240432212544
      },
-     "tpot_token_p50_s": 0.02003584,
-     "tpot_token_p95_s": 0.02290896,
-     "tpot_token_p99_s": 0.21986832,
+     "tpot_token_p50_s": 0.02039488,
+     "tpot_token_p95_s": 0.022916,
+     "tpot_token_p99_s": 0.22031520000000002,
      "slo_met": 14884,
      "slo_attainment": 0.6010337586819576,
      "slo_goodput_rps": 0.8268888888888889,
@@ -1995,7 +1995,7 @@
       "kv_occupancy": 0.6355296603005374,
       "mean_decode_batch": 11.68936168493848
      },
-     "scheduler_us_per_call": 0.8809482119023305,
+     "scheduler_us_per_call": 0.8995390836362256,
      "counters": {
       "ssd_read_bytes": 3460466737152,
       "ssd_prefetch_read_bytes": 0,
@@ -2007,7 +2007,7 @@
       "gpu_busy_s": 19735.45635104035,
       "iterations": 990232,
       "scheduler_calls": 530816,
-      "scheduler_seconds": 0.4676214060491475,
+      "scheduler_seconds": 0.47748973821944674,
       "scheduler_max_candidates": 148,
       "staging_peak_bytes": 226492416,
       "write_backlog_peak_bytes": 13058703360,
@@ -2067,9 +2067,9 @@
       "p99": 197.66631859270274,
       "max": 278.3883775113827
      },
-     "tpot_token_p50_s": 0.02004032,
-     "tpot_token_p95_s": 0.02290384,
-     "tpot_token_p99_s": 0.21993904000000003,
+     "tpot_token_p50_s": 0.020402080000000003,
+     "tpot_token_p95_s": 0.0229088,
+     "tpot_token_p99_s": 0.22038432000000002,
      "slo_met": 14949,
      "slo_attainment": 0.6036585365853658,
      "slo_goodput_rps": 0.8305,
@@ -2093,7 +2093,7 @@
       "kv_occupancy": 0.634868941036462,
       "mean_decode_batch": 11.696661526615427
      },
-     "scheduler_us_per_call": 1.705047307707534,
+     "scheduler_us_per_call": 1.0343855954330592,
      "counters": {
       "ssd_read_bytes": 3460466737152,
       "ssd_prefetch_read_bytes": 1563691843584,
@@ -2105,7 +2105,7 @@
       "gpu_busy_s": 19729.276351039924,
       "iterations": 989614,
       "scheduler_calls": 221486,
-      "scheduler_seconds": 0.3776441079949109,
+      "scheduler_seconds": 0.22910192799008655,
       "scheduler_max_candidates": 93,
       "staging_peak_bytes": 4492099584,
       "write_backlog_peak_bytes": 13058703360,
@@ -2165,9 +2165,9 @@
       "p99": 197.524161626181,
       "max": 278.17987907290444
      },
-     "tpot_token_p50_s": 0.0200408,
-     "tpot_token_p95_s": 0.0229032,
-     "tpot_token_p99_s": 0.21990528,
+     "tpot_token_p50_s": 0.020404,
+     "tpot_token_p95_s": 0.02290816,
+     "tpot_token_p99_s": 0.22037344,
      "slo_met": 14948,
      "slo_attainment": 0.6036181553868519,
      "slo_goodput_rps": 0.8304444444444444,
@@ -2191,7 +2191,7 @@
       "kv_occupancy": 0.6348613922548307,
       "mean_decode_batch": 11.696318773537529
      },
-     "scheduler_us_per_call": 1.925378128830235,
+     "scheduler_us_per_call": 1.9853661985394744,
      "counters": {
       "ssd_read_bytes": 3460466737152,
       "ssd_prefetch_read_bytes": 1442159788032,
@@ -2203,7 +2203,7 @@
       "gpu_busy_s": 19729.566351039968,
       "iterations": 989643,
       "scheduler_calls": 500155,
-      "scheduler_seconds": 0.9629874980250861,
+      "scheduler_seconds": 0.9929908310305109,
       "scheduler_max_candidates": 145,
       "staging_peak_bytes": 4362338304,
       "write_backlog_peak_bytes": 13058703360,
@@ -2263,9 +2263,9 @@
       "p99": 198.93850379013384,
       "max": 280.3535508050809
      },
-     "tpot_token_p50_s": 0.02004176,
-     "tpot_token_p95_s": 0.022909119999999998,
-     "tpot_token_p99_s": 0.21999632,
+     "tpot_token_p50_s": 0.020409280000000002,
+     "tpot_token_p95_s": 0.0229144,
+     "tpot_token_p99_s": 0.22041328000000002,
      "slo_met": 14950,
      "slo_attainment": 0.6036989177838799,
      "slo_goodput_rps": 0.8305555555555556,
@@ -2289,7 +2289,7 @@
       "kv_occupancy": 0.6349520410936298,
       "mean_decode_batch": 11.69708704114279
      },
-     "scheduler_us_per_call": 0.754662884825083,
+     "scheduler_us_per_call": 0.730125265203774,
      "counters": {
       "ssd_read_bytes": 3460466737152,
       "ssd_prefetch_read_bytes": 1526860873728,
@@ -2301,7 +2301,7 @@
       "gpu_busy_s": 19728.916351040334,
       "iterations": 989578,
       "scheduler_calls": 209492,
-      "scheduler_seconds": 0.1580958370677763,
+      "scheduler_seconds": 0.152955402058069,
       "scheduler_max_candidates": 91,
       "staging_peak_bytes": 4442554368,
       "write_backlog_peak_bytes": 13058703360,
@@ -2361,9 +2361,9 @@
       "p99": 197.66631859278277,
       "max": 278.38837751146275
      },
-     "tpot_token_p50_s": 0.02004176,
-     "tpot_token_p95_s": 0.02290528,
-     "tpot_token_p99_s": 0.21993968,
+     "tpot_token_p50_s": 0.020404,
+     "tpot_token_p95_s": 0.0229104,
+     "tpot_token_p99_s": 0.22039248,
      "slo_met": 14968,
      "slo_attainment": 0.6044257793571313,
      "slo_goodput_rps": 0.8315555555555556,
@@ -2387,7 +2387,7 @@
       "kv_occupancy": 0.634842995390171,
       "mean_decode_batch": 11.696661526615427
      },
-     "scheduler_us_per_call": 1.9225867564425432,
+     "scheduler_us_per_call": 2.008963859659406,
      "counters": {
       "ssd_read_bytes": 3460466737152,
       "ssd_prefetch_read_bytes": 1558881239040,
@@ -2399,7 +2399,7 @@
       "gpu_busy_s": 19729.27635104012,
       "iterations": 989614,
       "scheduler_calls": 209492,
-      "scheduler_seconds": 0.4027665447806612,
+      "scheduler_seconds": 0.4208618568877682,
       "scheduler_max_candidates": 90,
       "staging_peak_bytes": 4492099584,
       "write_backlog_peak_bytes": 13058703360,
@@ -2463,9 +2463,9 @@
       "p99": 187.93353335844222,
       "max": 267.1271957601348
      },
-     "tpot_token_p50_s": 0.020048160000000002,
-     "tpot_token_p95_s": 0.02289456,
-     "tpot_token_p99_s": 0.2199872,
+     "tpot_token_p50_s": 0.02042496,
+     "tpot_token_p95_s": 0.022900160000000003,
+     "tpot_token_p99_s": 0.22042720000000002,
      "slo_met": 15002,
      "slo_attainment": 0.6057987401066064,
      "slo_goodput_rps": 0.8334444444444444,
@@ -2489,7 +2489,7 @@
       "kv_occupancy": 0.6330295121874192,
       "mean_decode_batch": 11.702941006973125
      },
-     "scheduler_us_per_call": 0.8559287224546744,
+     "scheduler_us_per_call": 0.8789465914560943,
      "counters": {
       "ssd_read_bytes": 3460466737152,
       "ssd_prefetch_read_bytes": 0,
@@ -2501,7 +2501,7 @@
       "gpu_busy_s": 19723.966351040268,
       "iterations": 989083,
       "scheduler_calls": 569213,
-      "scheduler_seconds": 0.4872057558945926,
+      "scheduler_seconds": 0.5003078261624978,
       "scheduler_max_candidates": 143,
       "staging_peak_bytes": 1243348992,
       "write_backlog_peak_bytes": 13058703360,
@@ -2520,28 +2520,28 @@
      "recovery_wait_p99_change_pct": -9.860031403411588,
      "recovery_wait_mean_change_pct": -5.951299777616571,
      "slo_goodput_change_pct": 0.01799046505351366,
-     "tpot_p95_change_pct": -0.0050741845785300995,
+     "tpot_p95_change_pct": 0.0,
      "ttft_p99_change_pct": 0.8964694819525799
     },
     "fixed_window[window=256]": {
      "recovery_wait_p99_change_pct": -3.845400770323256,
      "recovery_wait_mean_change_pct": -3.119175868772894,
      "slo_goodput_change_pct": 0.01799046505351366,
-     "tpot_p95_change_pct": 0.11786581586517236,
+     "tpot_p95_change_pct": 0.13048783524665952,
      "ttft_p99_change_pct": 0.013323333544957773
     },
     "fixed_window[window=4]": {
      "recovery_wait_p99_change_pct": -6.760470222889598,
      "recovery_wait_mean_change_pct": -4.350900554998868,
      "slo_goodput_change_pct": 0.01799046505351366,
-     "tpot_p95_change_pct": 0.027409497898618483,
+     "tpot_p95_change_pct": 0.06022117595533613,
      "ttft_p99_change_pct": 0.3145878990018117
     },
     "edf": {
      "recovery_wait_p99_change_pct": 0.0,
      "recovery_wait_mean_change_pct": 0.24255786566615933,
      "slo_goodput_change_pct": 0.008994423457443402,
-     "tpot_p95_change_pct": 0.1672283302073535,
+     "tpot_p95_change_pct": 0.17838546208312311,
      "ttft_p99_change_pct": 0.8964694819381992
     }
    },
@@ -2597,9 +2597,9 @@
       "p99": 3.1905289600008473,
       "max": 27.929506867249074
      },
-     "tpot_token_p50_s": 0.012752320000000001,
-     "tpot_token_p95_s": 0.031532160000000004,
-     "tpot_token_p99_s": 0.19027104,
+     "tpot_token_p50_s": 0.0128136,
+     "tpot_token_p95_s": 0.03216752,
+     "tpot_token_p99_s": 0.19174256,
      "slo_met": 88936,
      "slo_attainment": 0.9785014853119155,
      "slo_goodput_rps": 4.940888888888889,
@@ -2623,7 +2623,7 @@
       "kv_occupancy": 0.23056091217919525,
       "mean_decode_batch": 7.565409210777632
      },
-     "scheduler_us_per_call": 0.5975900075059294,
+     "scheduler_us_per_call": 0.5439783693395842,
      "counters": {
       "ssd_read_bytes": 1427772801024,
       "ssd_prefetch_read_bytes": 0,
@@ -2635,7 +2635,7 @@
       "gpu_busy_s": 19461.38908336037,
       "iterations": 1219897,
       "scheduler_calls": 211689,
-      "scheduler_seconds": 0.1265032310989227,
+      "scheduler_seconds": 0.11515423702712724,
       "scheduler_max_candidates": 44,
       "staging_peak_bytes": 129761280,
       "write_backlog_peak_bytes": 9887809536,
@@ -2695,9 +2695,9 @@
       "p99": 3.218702240004859,
       "max": 26.54608590721182
      },
-     "tpot_token_p50_s": 0.012752320000000001,
-     "tpot_token_p95_s": 0.03149344,
-     "tpot_token_p99_s": 0.19016672,
+     "tpot_token_p50_s": 0.0128136,
+     "tpot_token_p95_s": 0.0321256,
+     "tpot_token_p99_s": 0.19140112,
      "slo_met": 88936,
      "slo_attainment": 0.9785014853119155,
      "slo_goodput_rps": 4.940888888888889,
@@ -2721,7 +2721,7 @@
       "kv_occupancy": 0.230555280546695,
       "mean_decode_batch": 7.565409210777632
      },
-     "scheduler_us_per_call": 0.6477127686387915,
+     "scheduler_us_per_call": 0.5425892591338425,
      "counters": {
       "ssd_read_bytes": 1427772801024,
       "ssd_prefetch_read_bytes": 21365784576,
@@ -2733,7 +2733,7 @@
       "gpu_busy_s": 19461.389083360347,
       "iterations": 1219897,
       "scheduler_calls": 201061,
-      "scheduler_seconds": 0.13022977697528404,
+      "scheduler_seconds": 0.10909353903070951,
       "scheduler_max_candidates": 42,
       "staging_peak_bytes": 3126067200,
       "write_backlog_peak_bytes": 9887809536,
@@ -2793,9 +2793,9 @@
       "p99": 3.2090358400128025,
       "max": 26.54608590721
      },
-     "tpot_token_p50_s": 0.012752320000000001,
-     "tpot_token_p95_s": 0.03152192,
-     "tpot_token_p99_s": 0.19005984,
+     "tpot_token_p50_s": 0.0128136,
+     "tpot_token_p95_s": 0.032148159999999995,
+     "tpot_token_p99_s": 0.19119536,
      "slo_met": 88936,
      "slo_attainment": 0.9785014853119155,
      "slo_goodput_rps": 4.940888888888889,
@@ -2819,7 +2819,7 @@
       "kv_occupancy": 0.23055694465030838,
       "mean_decode_batch": 7.565409210777632
      },
-     "scheduler_us_per_call": 0.6367136281755331,
+     "scheduler_us_per_call": 0.56608595558966,
      "counters": {
       "ssd_read_bytes": 1427772801024,
       "ssd_prefetch_read_bytes": 15580790784,
@@ -2831,7 +2831,7 @@
       "gpu_busy_s": 19461.38908336037,
       "iterations": 1219897,
       "scheduler_calls": 210307,
-      "scheduler_seconds": 0.13390533300071183,
+      "scheduler_seconds": 0.11905183906219463,
       "scheduler_max_candidates": 41,
       "staging_peak_bytes": 1073479680,
       "write_backlog_peak_bytes": 9887809536,
@@ -2891,9 +2891,9 @@
       "p99": 3.190528960001302,
       "max": 27.67394894721292
      },
-     "tpot_token_p50_s": 0.01275248,
-     "tpot_token_p95_s": 0.03147792,
-     "tpot_token_p99_s": 0.1905608,
+     "tpot_token_p50_s": 0.01281392,
+     "tpot_token_p95_s": 0.03211024,
+     "tpot_token_p99_s": 0.19181104000000002,
      "slo_met": 88944,
      "slo_attainment": 0.9785895037957971,
      "slo_goodput_rps": 4.941333333333334,
@@ -2917,7 +2917,7 @@
       "kv_occupancy": 0.23053768763734925,
       "mean_decode_batch": 7.565427815859411
      },
-     "scheduler_us_per_call": 3.07402700236877,
+     "scheduler_us_per_call": 0.5072229766894875,
      "counters": {
       "ssd_read_bytes": 1427772801024,
       "ssd_prefetch_read_bytes": 21302083584,
@@ -2929,7 +2929,7 @@
       "gpu_busy_s": 19461.359083360247,
       "iterations": 1219894,
       "scheduler_calls": 201061,
-      "scheduler_seconds": 0.6180669431232673,
+      "scheduler_seconds": 0.10198275891616504,
       "scheduler_max_candidates": 42,
       "staging_peak_bytes": 3126067200,
       "write_backlog_peak_bytes": 9920839680,
@@ -2989,9 +2989,9 @@
       "p99": 3.219131078440114,
       "max": 27.67384990721621
      },
-     "tpot_token_p50_s": 0.01275248,
-     "tpot_token_p95_s": 0.031530560000000006,
-     "tpot_token_p99_s": 0.19061360000000002,
+     "tpot_token_p50_s": 0.01281392,
+     "tpot_token_p95_s": 0.03216752,
+     "tpot_token_p99_s": 0.19184832000000002,
      "slo_met": 88952,
      "slo_attainment": 0.9786775222796787,
      "slo_goodput_rps": 4.941777777777777,
@@ -3015,7 +3015,7 @@
       "kv_occupancy": 0.23053643109377625,
       "mean_decode_batch": 7.565427815859411
      },
-     "scheduler_us_per_call": 1.3354252990139055,
+     "scheduler_us_per_call": 1.4706589392718359,
      "counters": {
       "ssd_read_bytes": 1427772801024,
       "ssd_prefetch_read_bytes": 21365784576,
@@ -3027,7 +3027,7 @@
       "gpu_busy_s": 19461.35908336033,
       "iterations": 1219894,
       "scheduler_calls": 201061,
-      "scheduler_seconds": 0.26850194604503486,
+      "scheduler_seconds": 0.2956921569889346,
       "scheduler_max_candidates": 42,
       "staging_peak_bytes": 3126067200,
       "write_backlog_peak_bytes": 9793437696,
@@ -3091,9 +3091,9 @@
       "p99": 3.2117321600117066,
       "max": 26.544303471513558
      },
-     "tpot_token_p50_s": 0.012752320000000001,
-     "tpot_token_p95_s": 0.03153424,
-     "tpot_token_p99_s": 0.18971392,
+     "tpot_token_p50_s": 0.01281376,
+     "tpot_token_p95_s": 0.032176960000000004,
+     "tpot_token_p99_s": 0.19104592,
      "slo_met": 88949,
      "slo_attainment": 0.9786445153482232,
      "slo_goodput_rps": 4.941611111111111,
@@ -3117,7 +3117,7 @@
       "kv_occupancy": 0.22961789348787356,
       "mean_decode_batch": 7.565378202511349
      },
-     "scheduler_us_per_call": 0.5668804812319216,
+     "scheduler_us_per_call": 0.5500526317901565,
      "counters": {
       "ssd_read_bytes": 1427772801024,
       "ssd_prefetch_read_bytes": 0,
@@ -3129,7 +3129,7 @@
       "gpu_busy_s": 19461.439083360885,
       "iterations": 1219902,
       "scheduler_calls": 215272,
-      "scheduler_seconds": 0.12203349495575821,
+      "scheduler_seconds": 0.11841093015073056,
       "scheduler_max_candidates": 44,
       "staging_peak_bytes": 615776256,
       "write_backlog_peak_bytes": 9887809536,
@@ -3148,28 +3148,28 @@
      "recovery_wait_p99_change_pct": -49.33597864553588,
      "recovery_wait_mean_change_pct": -26.39957904302387,
      "slo_goodput_change_pct": 0.5024324108780653,
-     "tpot_p95_change_pct": 0.8847044431823314,
+     "tpot_p95_change_pct": 1.1972472678528552,
      "ttft_p99_change_pct": -1.536348285248442
     },
     "fixed_window[window=256]": {
      "recovery_wait_p99_change_pct": -17.814746160817887,
      "recovery_wait_mean_change_pct": -3.645711642445243,
      "slo_goodput_change_pct": 0.25590368474787706,
-     "tpot_p95_change_pct": 0.17056165064242926,
+     "tpot_p95_change_pct": 0.34768442559512847,
      "ttft_p99_change_pct": -0.014680959342778561
     },
     "fixed_window[window=4]": {
      "recovery_wait_p99_change_pct": -48.270332446229865,
      "recovery_wait_mean_change_pct": -22.27473648550618,
      "slo_goodput_change_pct": 0.3996760101446077,
-     "tpot_p95_change_pct": 0.7612436158080068,
+     "tpot_p95_change_pct": 0.9133166391348525,
      "ttft_p99_change_pct": -0.6923974531276497
     },
     "edf": {
      "recovery_wait_p99_change_pct": -11.823580039510757,
      "recovery_wait_mean_change_pct": 1.744235033144414,
      "slo_goodput_change_pct": 0.15895724050230148,
-     "tpot_p95_change_pct": -0.01968066158510539,
+     "tpot_p95_change_pct": 0.08973715697246656,
      "ttft_p99_change_pct": 0.17516559834919543
     }
    },
@@ -3225,9 +3225,9 @@
       "p99": 19.61238277313896,
       "max": 45.19644474659981
      },
-     "tpot_token_p50_s": 0.01667568,
-     "tpot_token_p95_s": 0.08056928,
-     "tpot_token_p99_s": 0.22071616000000002,
+     "tpot_token_p50_s": 0.01692176,
+     "tpot_token_p95_s": 0.08200144,
+     "tpot_token_p99_s": 0.22085168,
      "slo_met": 75234,
      "slo_attainment": 0.8277478270436792,
      "slo_goodput_rps": 6.2695,
@@ -3251,7 +3251,7 @@
       "kv_occupancy": 0.5030955849432683,
       "mean_decode_batch": 16.016653534971383
      },
-     "scheduler_us_per_call": 0.6799313672313968,
+     "scheduler_us_per_call": 0.6510491767947304,
      "counters": {
       "ssd_read_bytes": 1427772801024,
       "ssd_prefetch_read_bytes": 0,
@@ -3263,7 +3263,7 @@
       "gpu_busy_s": 13024.559083359825,
       "iterations": 576214,
       "scheduler_calls": 246354,
-      "scheduler_seconds": 0.16750381204292353,
+      "scheduler_seconds": 0.160388568900089,
       "scheduler_max_candidates": 102,
       "staging_peak_bytes": 113246208,
       "write_backlog_peak_bytes": 10093068288,
@@ -3323,9 +3323,9 @@
       "p99": 19.313903733062034,
       "max": 44.77310698665315
      },
-     "tpot_token_p50_s": 0.016656,
-     "tpot_token_p95_s": 0.08114368,
-     "tpot_token_p99_s": 0.22078704,
+     "tpot_token_p50_s": 0.01689968,
+     "tpot_token_p95_s": 0.08269568000000001,
+     "tpot_token_p99_s": 0.22091904,
      "slo_met": 75419,
      "slo_attainment": 0.8297832544834415,
      "slo_goodput_rps": 6.284916666666667,
@@ -3349,7 +3349,7 @@
       "kv_occupancy": 0.5021575015345686,
       "mean_decode_batch": 16.016653534971383
      },
-     "scheduler_us_per_call": 0.6809732494308702,
+     "scheduler_us_per_call": 0.6847130810175708,
      "counters": {
       "ssd_read_bytes": 1427772801024,
       "ssd_prefetch_read_bytes": 241995350016,
@@ -3361,7 +3361,7 @@
       "gpu_busy_s": 13024.559083359856,
       "iterations": 576214,
       "scheduler_calls": 201977,
-      "scheduler_seconds": 0.13754093400029888,
+      "scheduler_seconds": 0.1382962939646859,
       "scheduler_max_candidates": 54,
       "staging_peak_bytes": 4291559424,
       "write_backlog_peak_bytes": 10093068288,
@@ -3421,9 +3421,9 @@
       "p99": 19.445709866566176,
       "max": 44.76145514669224
      },
-     "tpot_token_p50_s": 0.01666992,
-     "tpot_token_p95_s": 0.080668,
-     "tpot_token_p99_s": 0.22071408,
+     "tpot_token_p50_s": 0.01691312,
+     "tpot_token_p95_s": 0.08223216,
+     "tpot_token_p99_s": 0.2208448,
      "slo_met": 75311,
      "slo_attainment": 0.8285950049510398,
      "slo_goodput_rps": 6.275916666666666,
@@ -3447,7 +3447,7 @@
       "kv_occupancy": 0.5026925076384646,
       "mean_decode_batch": 16.016653534971383
      },
-     "scheduler_us_per_call": 0.9353956172201613,
+     "scheduler_us_per_call": 0.8263575991924308,
      "counters": {
       "ssd_read_bytes": 1427772801024,
       "ssd_prefetch_read_bytes": 187851866112,
@@ -3459,7 +3459,7 @@
       "gpu_busy_s": 13024.559083359954,
       "iterations": 576214,
       "scheduler_calls": 241989,
-      "scheduler_seconds": 0.22635545001548962,
+      "scheduler_seconds": 0.19996944907097713,
       "scheduler_max_candidates": 100,
       "staging_peak_bytes": 2276720640,
       "write_backlog_peak_bytes": 10093068288,
@@ -3519,9 +3519,9 @@
       "p99": 19.277301066947985,
       "max": 44.77209114691141
      },
-     "tpot_token_p50_s": 0.01666272,
-     "tpot_token_p95_s": 0.08129808,
-     "tpot_token_p99_s": 0.22082736,
+     "tpot_token_p50_s": 0.0169088,
+     "tpot_token_p95_s": 0.0829088,
+     "tpot_token_p99_s": 0.22092768000000002,
      "slo_met": 75492,
      "slo_attainment": 0.8305864231488612,
      "slo_goodput_rps": 6.291,
@@ -3545,7 +3545,7 @@
       "kv_occupancy": 0.5022212763075597,
       "mean_decode_batch": 16.016653534971383
      },
-     "scheduler_us_per_call": 0.6979811698675594,
+     "scheduler_us_per_call": 0.6339987416267503,
      "counters": {
       "ssd_read_bytes": 1427772801024,
       "ssd_prefetch_read_bytes": 242533269504,
@@ -3557,7 +3557,7 @@
       "gpu_busy_s": 13024.559083360158,
       "iterations": 576214,
       "scheduler_calls": 201061,
-      "scheduler_seconds": 0.14033679199474136,
+      "scheduler_seconds": 0.12747242099021605,
       "scheduler_max_candidates": 53,
       "staging_peak_bytes": 4291559424,
       "write_backlog_peak_bytes": 10015211520,
@@ -3617,9 +3617,9 @@
       "p99": 19.31106826670748,
       "max": 44.77310698676047
      },
-     "tpot_token_p50_s": 0.01666768,
-     "tpot_token_p95_s": 0.08128208,
-     "tpot_token_p99_s": 0.22076976,
+     "tpot_token_p50_s": 0.01690928,
+     "tpot_token_p95_s": 0.0829832,
+     "tpot_token_p99_s": 0.22089664,
      "slo_met": 75612,
      "slo_attainment": 0.8319067004070855,
      "slo_goodput_rps": 6.301,
@@ -3643,7 +3643,7 @@
       "kv_occupancy": 0.5020165094729391,
       "mean_decode_batch": 16.016653534971383
      },
-     "scheduler_us_per_call": 3.557047572267482,
+     "scheduler_us_per_call": 3.582640715809195,
      "counters": {
       "ssd_read_bytes": 1427772801024,
       "ssd_prefetch_read_bytes": 242028380160,
@@ -3655,7 +3655,7 @@
       "gpu_busy_s": 13024.559083359938,
       "iterations": 576214,
       "scheduler_calls": 201061,
-      "scheduler_seconds": 0.7151835419276722,
+      "scheduler_seconds": 0.7203293249613125,
       "scheduler_max_candidates": 54,
       "staging_peak_bytes": 4291559424,
       "write_backlog_peak_bytes": 10109583360,
@@ -3719,9 +3719,9 @@
       "p99": 19.29802709331034,
       "max": 44.75363978667701
      },
-     "tpot_token_p50_s": 0.01665328,
-     "tpot_token_p95_s": 0.08211984,
-     "tpot_token_p99_s": 0.22094288,
+     "tpot_token_p50_s": 0.01689632,
+     "tpot_token_p95_s": 0.08374176,
+     "tpot_token_p99_s": 0.22104784000000002,
      "slo_met": 76231,
      "slo_attainment": 0.8387171305974255,
      "slo_goodput_rps": 6.3525833333333335,
@@ -3745,7 +3745,7 @@
       "kv_occupancy": 0.49712615566308305,
       "mean_decode_batch": 16.016792517992602
      },
-     "scheduler_us_per_call": 0.6167896982795039,
+     "scheduler_us_per_call": 0.606410477447576,
      "counters": {
       "ssd_read_bytes": 1427772801024,
       "ssd_prefetch_read_bytes": 0,
@@ -3757,7 +3757,7 @@
       "gpu_busy_s": 13024.509083360092,
       "iterations": 576209,
       "scheduler_calls": 326103,
-      "scheduler_seconds": 0.20113697097804106,
+      "scheduler_seconds": 0.19775227592708688,
       "scheduler_max_candidates": 101,
       "staging_peak_bytes": 712507392,
       "write_backlog_peak_bytes": 9887809536,
@@ -3776,28 +3776,28 @@
      "recovery_wait_p99_change_pct": -27.077159042133538,
      "recovery_wait_mean_change_pct": -23.70812575501808,
      "slo_goodput_change_pct": 0.1471129091577764,
-     "tpot_p95_change_pct": 0.1971832085807859,
+     "tpot_p95_change_pct": 0.11459443327409091,
      "ttft_p99_change_pct": -0.2300394407610526
     },
     "fixed_window[window=256]": {
      "recovery_wait_p99_change_pct": -7.298116955891643,
      "recovery_wait_mean_change_pct": -4.175143994346569,
      "slo_goodput_change_pct": 0.06168221846003581,
-     "tpot_p95_change_pct": 0.12427158706716061,
+     "tpot_p95_change_pct": 0.10425294634130682,
      "ttft_p99_change_pct": 1.3201523403141392e-10
     },
     "fixed_window[window=4]": {
      "recovery_wait_p99_change_pct": -14.736951941236967,
      "recovery_wait_mean_change_pct": -8.076680333680837,
      "slo_goodput_change_pct": 0.05642970564690655,
-     "tpot_p95_change_pct": 0.1772343631664803,
+     "tpot_p95_change_pct": 0.22004623077468694,
      "ttft_p99_change_pct": -0.03320285566579947
     },
     "edf": {
      "recovery_wait_p99_change_pct": 0.5306277790690805,
      "recovery_wait_mean_change_pct": 2.700285452492516,
      "slo_goodput_change_pct": 0.022301809070276228,
-     "tpot_p95_change_pct": -0.2383127612012839,
+     "tpot_p95_change_pct": -0.31715675162911894,
      "ttft_p99_change_pct": 0.05630570544070334
     }
    },
@@ -3853,9 +3853,9 @@
       "p99": 19.334562719936002,
       "max": 44.9701101865885
      },
-     "tpot_token_p50_s": 0.01665952,
-     "tpot_token_p95_s": 0.08195424,
-     "tpot_token_p99_s": 0.22091632,
+     "tpot_token_p50_s": 0.01690352,
+     "tpot_token_p95_s": 0.08363408,
+     "tpot_token_p99_s": 0.22101776,
      "slo_met": 76132,
      "slo_attainment": 0.8376279018593905,
      "slo_goodput_rps": 6.344333333333333,
@@ -3879,7 +3879,7 @@
       "kv_occupancy": 0.4984848362037462,
       "mean_decode_batch": 16.016736924494673
      },
-     "scheduler_us_per_call": 0.6171911889673525,
+     "scheduler_us_per_call": 0.6015299646419685,
      "counters": {
       "ssd_read_bytes": 1427772801024,
       "ssd_prefetch_read_bytes": 0,
@@ -3891,7 +3891,7 @@
       "gpu_busy_s": 13024.529083359968,
       "iterations": 576211,
       "scheduler_calls": 286387,
-      "scheduler_seconds": 0.1767555330347932,
+      "scheduler_seconds": 0.17227036198391943,
       "scheduler_max_candidates": 101,
       "staging_peak_bytes": 167510016,
       "write_backlog_peak_bytes": 9887809536,
@@ -3951,9 +3951,9 @@
       "p99": 19.290085599956,
       "max": 44.75310698656358
      },
-     "tpot_token_p50_s": 0.01665824,
-     "tpot_token_p95_s": 0.08201392,
-     "tpot_token_p99_s": 0.22094144,
+     "tpot_token_p50_s": 0.01690144,
+     "tpot_token_p95_s": 0.08364271999999999,
+     "tpot_token_p99_s": 0.22105360000000002,
      "slo_met": 76197,
      "slo_attainment": 0.8383430520409286,
      "slo_goodput_rps": 6.34975,
@@ -3977,7 +3977,7 @@
       "kv_occupancy": 0.49836009715332463,
       "mean_decode_batch": 16.016736924494673
      },
-     "scheduler_us_per_call": 0.6606174810487638,
+     "scheduler_us_per_call": 0.6193493270359361,
      "counters": {
       "ssd_read_bytes": 1427772801024,
       "ssd_prefetch_read_bytes": 274171428864,
@@ -3989,7 +3989,7 @@
       "gpu_busy_s": 13024.529083360127,
       "iterations": 576211,
       "scheduler_calls": 202212,
-      "scheduler_seconds": 0.13358478207783264,
+      "scheduler_seconds": 0.12523986611859073,
       "scheduler_max_candidates": 53,
       "staging_peak_bytes": 4293918720,
       "write_backlog_peak_bytes": 9887809536,
@@ -4049,9 +4049,9 @@
       "p99": 19.296492586563545,
       "max": 44.75310698659632
      },
-     "tpot_token_p50_s": 0.0166584,
-     "tpot_token_p95_s": 0.08197056,
-     "tpot_token_p99_s": 0.22093968000000003,
+     "tpot_token_p50_s": 0.01690128,
+     "tpot_token_p95_s": 0.08354608,
+     "tpot_token_p99_s": 0.22105136,
      "slo_met": 76201,
      "slo_attainment": 0.8383870612828694,
      "slo_goodput_rps": 6.350083333333333,
@@ -4075,7 +4075,7 @@
       "kv_occupancy": 0.49836758586026764,
       "mean_decode_batch": 16.016736924494673
      },
-     "scheduler_us_per_call": 0.8196434168102927,
+     "scheduler_us_per_call": 0.8051348579640081,
      "counters": {
       "ssd_read_bytes": 1427772801024,
       "ssd_prefetch_read_bytes": 236609077248,
@@ -4087,7 +4087,7 @@
       "gpu_busy_s": 13024.529083359943,
       "iterations": 576211,
       "scheduler_calls": 278976,
-      "scheduler_seconds": 0.22866084184806823,
+      "scheduler_seconds": 0.22461330213536712,
       "scheduler_max_candidates": 100,
       "staging_peak_bytes": 2635333632,
       "write_backlog_peak_bytes": 9887809536,
@@ -4147,9 +4147,9 @@
       "p99": 19.279230293361252,
       "max": 44.75209114659265
      },
-     "tpot_token_p50_s": 0.016659840000000002,
-     "tpot_token_p95_s": 0.082312,
-     "tpot_token_p99_s": 0.22095120000000001,
+     "tpot_token_p50_s": 0.01690416,
+     "tpot_token_p95_s": 0.08399632,
+     "tpot_token_p99_s": 0.22107136000000002,
      "slo_met": 76227,
      "slo_attainment": 0.8386731213554847,
      "slo_goodput_rps": 6.35225,
@@ -4173,7 +4173,7 @@
       "kv_occupancy": 0.49832626914229305,
       "mean_decode_batch": 16.016736924494673
      },
-     "scheduler_us_per_call": 0.6133049524143106,
+     "scheduler_us_per_call": 0.5280918436546359,
      "counters": {
       "ssd_read_bytes": 1427772801024,
       "ssd_prefetch_read_bytes": 274147835904,
@@ -4185,7 +4185,7 @@
       "gpu_busy_s": 13024.529083360187,
       "iterations": 576211,
       "scheduler_calls": 201061,
-      "scheduler_seconds": 0.12331170703737371,
+      "scheduler_seconds": 0.10617867417704474,
       "scheduler_max_candidates": 53,
       "staging_peak_bytes": 4293918720,
       "write_backlog_peak_bytes": 9793437696,
@@ -4245,9 +4245,9 @@
       "p99": 19.290085599981467,
       "max": 44.75310698656176
      },
-     "tpot_token_p50_s": 0.01666,
-     "tpot_token_p95_s": 0.08211584,
-     "tpot_token_p99_s": 0.22093504,
+     "tpot_token_p50_s": 0.01690432,
+     "tpot_token_p95_s": 0.08372992,
+     "tpot_token_p99_s": 0.22104768000000002,
      "slo_met": 76244,
      "slo_attainment": 0.838860160633733,
      "slo_goodput_rps": 6.353666666666666,
@@ -4271,7 +4271,7 @@
       "kv_occupancy": 0.49833010945177947,
       "mean_decode_batch": 16.016736924494673
      },
-     "scheduler_us_per_call": 1.5261889222455032,
+     "scheduler_us_per_call": 5.533241951616802,
      "counters": {
       "ssd_read_bytes": 1427772801024,
       "ssd_prefetch_read_bytes": 274058182656,
@@ -4283,7 +4283,7 @@
       "gpu_busy_s": 13024.529083360108,
       "iterations": 576211,
       "scheduler_calls": 201061,
-      "scheduler_seconds": 0.3068570708956031,
+      "scheduler_seconds": 1.1125191600340258,
       "scheduler_max_candidates": 53,
       "staging_peak_bytes": 4293918720,
       "write_backlog_peak_bytes": 9887809536,
@@ -4347,9 +4347,9 @@
       "p99": 19.29802709331034,
       "max": 44.75363978667701
      },
-     "tpot_token_p50_s": 0.01665328,
-     "tpot_token_p95_s": 0.08211984,
-     "tpot_token_p99_s": 0.22094288,
+     "tpot_token_p50_s": 0.01689632,
+     "tpot_token_p95_s": 0.08374176,
+     "tpot_token_p99_s": 0.22104784000000002,
      "slo_met": 76231,
      "slo_attainment": 0.8387171305974255,
      "slo_goodput_rps": 6.3525833333333335,
@@ -4373,7 +4373,7 @@
       "kv_occupancy": 0.49712615566308305,
       "mean_decode_batch": 16.016792517992602
      },
-     "scheduler_us_per_call": 0.611020030198326,
+     "scheduler_us_per_call": 0.5673654858774593,
      "counters": {
       "ssd_read_bytes": 1427772801024,
       "ssd_prefetch_read_bytes": 0,
@@ -4385,7 +4385,7 @@
       "gpu_busy_s": 13024.509083360092,
       "iterations": 576209,
       "scheduler_calls": 326103,
-      "scheduler_seconds": 0.1992554649077647,
+      "scheduler_seconds": 0.1850195870410971,
       "scheduler_max_candidates": 101,
       "staging_peak_bytes": 712507392,
       "write_backlog_peak_bytes": 9887809536,
@@ -4404,28 +4404,28 @@
      "recovery_wait_p99_change_pct": -12.531888738192464,
      "recovery_wait_mean_change_pct": -13.283886675224142,
      "slo_goodput_change_pct": 0.04855005904737251,
-     "tpot_p95_change_pct": -0.006260748433342287,
+     "tpot_p95_change_pct": -0.10191058353882723,
      "ttft_p99_change_pct": -0.037668720762376734
     },
     "fixed_window[window=256]": {
      "recovery_wait_p99_change_pct": -1.1408153509434984,
      "recovery_wait_mean_change_pct": -2.0737770143483405,
      "slo_goodput_change_pct": 0.043299131393179334,
-     "tpot_p95_change_pct": -0.03872580370710613,
+     "tpot_p95_change_pct": -0.11532962973623613,
      "ttft_p99_change_pct": -3.771863829482841e-11
     },
     "fixed_window[window=4]": {
      "recovery_wait_p99_change_pct": -3.312950032916293,
      "recovery_wait_mean_change_pct": -3.3241371569666085,
      "slo_goodput_change_pct": 0.036736246867581895,
-     "tpot_p95_change_pct": 0.03366495927910392,
+     "tpot_p95_change_pct": 0.06209257753403591,
      "ttft_p99_change_pct": -0.0332028562502286
     },
     "edf": {
      "recovery_wait_p99_change_pct": 4.403236544080601,
      "recovery_wait_mean_change_pct": 4.26778429464859,
      "slo_goodput_change_pct": 0.006558065108464432,
-     "tpot_p95_change_pct": -0.43500960410814443,
+     "tpot_p95_change_pct": -0.45858576586499894,
      "ttft_p99_change_pct": 0.05630570591302022
     }
    },
@@ -4481,9 +4481,9 @@
       "p99": 19.29735466652164,
       "max": 44.97061114654025
      },
-     "tpot_token_p50_s": 0.0166584,
-     "tpot_token_p95_s": 0.08177936,
-     "tpot_token_p99_s": 0.22093152000000002,
+     "tpot_token_p50_s": 0.01690016,
+     "tpot_token_p95_s": 0.08336719999999999,
+     "tpot_token_p99_s": 0.22104400000000002,
      "slo_met": 76210,
      "slo_attainment": 0.8384860820772362,
      "slo_goodput_rps": 6.350833333333333,
@@ -4507,7 +4507,7 @@
       "kv_occupancy": 0.4979044219148842,
       "mean_decode_batch": 16.016736924494673
      },
-     "scheduler_us_per_call": 0.64213887072663,
+     "scheduler_us_per_call": 0.5693054873391039,
      "counters": {
       "ssd_read_bytes": 1427772801024,
       "ssd_prefetch_read_bytes": 0,
@@ -4519,7 +4519,7 @@
       "gpu_busy_s": 13024.529083359737,
       "iterations": 576211,
       "scheduler_calls": 306543,
-      "scheduler_seconds": 0.19684317584915334,
+      "scheduler_seconds": 0.17451661200539093,
       "scheduler_max_candidates": 101,
       "staging_peak_bytes": 410517504,
       "write_backlog_peak_bytes": 9887809536,
@@ -4579,9 +4579,9 @@
       "p99": 19.29008559988506,
       "max": 44.75310698657813
      },
-     "tpot_token_p50_s": 0.01665696,
-     "tpot_token_p95_s": 0.08180591999999999,
-     "tpot_token_p99_s": 0.22094896,
+     "tpot_token_p50_s": 0.0168992,
+     "tpot_token_p95_s": 0.0833784,
+     "tpot_token_p99_s": 0.22105536000000003,
      "slo_met": 76214,
      "slo_attainment": 0.838530091319177,
      "slo_goodput_rps": 6.351166666666667,
@@ -4605,7 +4605,7 @@
       "kv_occupancy": 0.49784965274643056,
       "mean_decode_batch": 16.016736924494673
      },
-     "scheduler_us_per_call": 0.6664650037366919,
+     "scheduler_us_per_call": 0.6063006400643772,
      "counters": {
       "ssd_read_bytes": 1427772801024,
       "ssd_prefetch_read_bytes": 275143458816,
@@ -4617,7 +4617,7 @@
       "gpu_busy_s": 13024.529083359812,
       "iterations": 576211,
       "scheduler_calls": 202375,
-      "scheduler_seconds": 0.13487585513121303,
+      "scheduler_seconds": 0.12270009203302834,
       "scheduler_max_candidates": 53,
       "staging_peak_bytes": 4293918720,
       "write_backlog_peak_bytes": 9887809536,
@@ -4677,9 +4677,9 @@
       "p99": 19.29649258657264,
       "max": 44.75310698663452
      },
-     "tpot_token_p50_s": 0.01665744,
-     "tpot_token_p95_s": 0.08174672,
-     "tpot_token_p99_s": 0.22094032,
+     "tpot_token_p50_s": 0.01689904,
+     "tpot_token_p95_s": 0.08323056,
+     "tpot_token_p99_s": 0.2210496,
      "slo_met": 76219,
      "slo_attainment": 0.838585102871603,
      "slo_goodput_rps": 6.351583333333333,
@@ -4703,7 +4703,7 @@
       "kv_occupancy": 0.4978581043917347,
       "mean_decode_batch": 16.016736924494673
      },
-     "scheduler_us_per_call": 0.8661949372637909,
+     "scheduler_us_per_call": 0.8247964809886621,
      "counters": {
       "ssd_read_bytes": 1427772801024,
       "ssd_prefetch_read_bytes": 239503933440,
@@ -4715,7 +4715,7 @@
       "gpu_busy_s": 13024.52908335978,
       "iterations": 576211,
       "scheduler_calls": 297157,
-      "scheduler_seconds": 0.2573958889724963,
+      "scheduler_seconds": 0.24509404790114786,
       "scheduler_max_candidates": 100,
       "staging_peak_bytes": 2635333632,
       "write_backlog_peak_bytes": 9887809536,
@@ -4775,9 +4775,9 @@
       "p99": 19.27923029316662,
       "max": 44.75209114655627
      },
-     "tpot_token_p50_s": 0.016658720000000002,
-     "tpot_token_p95_s": 0.08213152,
-     "tpot_token_p99_s": 0.22094671999999999,
+     "tpot_token_p50_s": 0.01690096,
+     "tpot_token_p95_s": 0.08366592,
+     "tpot_token_p99_s": 0.22107008,
      "slo_met": 76242,
      "slo_attainment": 0.8388381560127627,
      "slo_goodput_rps": 6.3535,
@@ -4801,7 +4801,7 @@
       "kv_occupancy": 0.4978389207237231,
       "mean_decode_batch": 16.016736924494673
      },
-     "scheduler_us_per_call": 0.6021422408366883,
+     "scheduler_us_per_call": 0.5326034830333487,
      "counters": {
       "ssd_read_bytes": 1427772801024,
       "ssd_prefetch_read_bytes": 275558694912,
@@ -4813,7 +4813,7 @@
       "gpu_busy_s": 13024.529083359745,
       "iterations": 576211,
       "scheduler_calls": 201061,
-      "scheduler_seconds": 0.1210673210848654,
+      "scheduler_seconds": 0.10708578890216813,
       "scheduler_max_candidates": 53,
       "staging_peak_bytes": 4293918720,
       "write_backlog_peak_bytes": 9793437696,
@@ -4873,9 +4873,9 @@
       "p99": 19.290085599877784,
       "max": 44.75310698661269
      },
-     "tpot_token_p50_s": 0.0166584,
-     "tpot_token_p95_s": 0.08177424,
-     "tpot_token_p99_s": 0.2209488,
+     "tpot_token_p50_s": 0.01690128,
+     "tpot_token_p95_s": 0.08328224000000001,
+     "tpot_token_p99_s": 0.22105536000000003,
      "slo_met": 76247,
      "slo_attainment": 0.8388931675651887,
      "slo_goodput_rps": 6.353916666666667,
@@ -4899,7 +4899,7 @@
       "kv_occupancy": 0.4978339913226665,
       "mean_decode_batch": 16.016736924494673
      },
-     "scheduler_us_per_call": 3.7385697129853273,
+     "scheduler_us_per_call": 1.4369868497215337,
      "counters": {
       "ssd_read_bytes": 1427772801024,
       "ssd_prefetch_read_bytes": 275143458816,
@@ -4911,7 +4911,7 @@
       "gpu_busy_s": 13024.52908335979,
       "iterations": 576211,
       "scheduler_calls": 201061,
-      "scheduler_seconds": 0.7516805650625429,
+      "scheduler_seconds": 0.28892201299186127,
       "scheduler_max_candidates": 53,
       "staging_peak_bytes": 4293918720,
       "write_backlog_peak_bytes": 9887809536,
@@ -4975,9 +4975,9 @@
       "p99": 19.29802709331034,
       "max": 44.75363978667701
      },
-     "tpot_token_p50_s": 0.01665328,
-     "tpot_token_p95_s": 0.08211984,
-     "tpot_token_p99_s": 0.22094288,
+     "tpot_token_p50_s": 0.01689632,
+     "tpot_token_p95_s": 0.08374176,
+     "tpot_token_p99_s": 0.22104784000000002,
      "slo_met": 76231,
      "slo_attainment": 0.8387171305974255,
      "slo_goodput_rps": 6.3525833333333335,
@@ -5001,7 +5001,7 @@
       "kv_occupancy": 0.49712615566308305,
       "mean_decode_batch": 16.016792517992602
      },
-     "scheduler_us_per_call": 0.6443823911013998,
+     "scheduler_us_per_call": 0.5635376769448082,
      "counters": {
       "ssd_read_bytes": 1427772801024,
       "ssd_prefetch_read_bytes": 0,
@@ -5013,7 +5013,7 @@
       "gpu_busy_s": 13024.509083360092,
       "iterations": 576209,
       "scheduler_calls": 326103,
-      "scheduler_seconds": 0.2101350308853398,
+      "scheduler_seconds": 0.18377132706473276,
       "scheduler_max_candidates": 101,
       "staging_peak_bytes": 712507392,
       "write_backlog_peak_bytes": 9887809536,

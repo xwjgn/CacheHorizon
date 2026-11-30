@@ -15,6 +15,7 @@
    "admit_order": "prefix",
    "namespace": "qwen-trace{trace}-layout-unverified"
   },
+  "replay_code_sha256": "f23cc318ad7f9260116d2311d06bef309dafa634f89486fd956de44934c86820",
   "replay_prefix_reuse_ratio": 0.5112134592533166,
   "replay_hit_sources": {
    "gpu_model": 786501,
@@ -227,9 +228,9 @@
      "p99": 8.469548044791509,
      "max": 19.896477119958945
     },
-    "tpot_token_p50_s": 0.01507712,
-    "tpot_token_p95_s": 0.02260736,
-    "tpot_token_p99_s": 0.11014623999999999,
+    "tpot_token_p50_s": 0.01512032,
+    "tpot_token_p95_s": 0.02260624,
+    "tpot_token_p99_s": 0.11620895999999999,
     "slo_met": 9501,
     "slo_attainment": 0.9476361460203471,
     "slo_goodput_rps": 1.0556666666666668,
@@ -253,7 +254,7 @@
      "kv_occupancy": 0.3888338357554189,
      "mean_decode_batch": 7.612831943282872
     },
-    "scheduler_us_per_call": 0.523608917431198,
+    "scheduler_us_per_call": 0.4684003681046322,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 0,
@@ -265,7 +266,7 @@
      "gpu_busy_s": 10459.28576447995,
      "iterations": 651655,
      "scheduler_calls": 99401,
-     "scheduler_seconds": 0.052047250001578504,
+     "scheduler_seconds": 0.046559464989968546,
      "scheduler_max_candidates": 17,
      "staging_peak_bytes": 80216064,
      "write_backlog_peak_bytes": 5306056704,
@@ -274,7 +275,7 @@
      "kv_token_seconds": 325353936.24518305
     }
    },
-   "wall_seconds": 4.0
+   "wall_seconds": 3.2
   },
   {
    "working_point": "A-ssd3",
@@ -336,9 +337,9 @@
      "p99": 8.670004684790683,
      "max": 19.290390240003035
     },
-    "tpot_token_p50_s": 0.01507472,
-    "tpot_token_p95_s": 0.0226328,
-    "tpot_token_p99_s": 0.11046431999999999,
+    "tpot_token_p50_s": 0.015116480000000002,
+    "tpot_token_p95_s": 0.02263584,
+    "tpot_token_p99_s": 0.11655824,
     "slo_met": 9502,
     "slo_attainment": 0.9477358866945941,
     "slo_goodput_rps": 1.0557777777777777,
@@ -362,7 +363,7 @@
      "kv_occupancy": 0.38862795683375645,
      "mean_decode_batch": 7.61285530796298
     },
-    "scheduler_us_per_call": 0.6102601109345674,
+    "scheduler_us_per_call": 0.5199112850044458,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 100220534784,
@@ -374,7 +375,7 @@
      "gpu_busy_s": 10459.26576447994,
      "iterations": 651653,
      "scheduler_calls": 96355,
-     "scheduler_seconds": 0.05880161298910025,
+     "scheduler_seconds": 0.050096051866603375,
      "scheduler_max_candidates": 16,
      "staging_peak_bytes": 3236954112,
      "write_backlog_peak_bytes": 5306056704,
@@ -383,7 +384,7 @@
      "kv_token_seconds": 325181046.72248775
     }
    },
-   "wall_seconds": 3.8
+   "wall_seconds": 3.4
   },
   {
    "working_point": "A-ssd3",
@@ -445,9 +446,9 @@
      "p99": 8.670004684790683,
      "max": 19.25530479999634
     },
-    "tpot_token_p50_s": 0.01507472,
-    "tpot_token_p95_s": 0.022632640000000002,
-    "tpot_token_p99_s": 0.11038495999999999,
+    "tpot_token_p50_s": 0.015116319999999999,
+    "tpot_token_p95_s": 0.022636,
+    "tpot_token_p99_s": 0.11654992,
     "slo_met": 9503,
     "slo_attainment": 0.947835627368841,
     "slo_goodput_rps": 1.0558888888888889,
@@ -471,7 +472,7 @@
      "kv_occupancy": 0.3886185494841014,
      "mean_decode_batch": 7.61285530796298
     },
-    "scheduler_us_per_call": 0.5799128943475078,
+    "scheduler_us_per_call": 0.4825070690138576,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 112035889152,
@@ -483,7 +484,7 @@
      "gpu_busy_s": 10459.265764479927,
      "iterations": 651653,
      "scheduler_calls": 93565,
-     "scheduler_seconds": 0.054259549959624565,
+     "scheduler_seconds": 0.045145773912281584,
      "scheduler_max_candidates": 15,
      "staging_peak_bytes": 3236954112,
      "write_backlog_peak_bytes": 5306056704,
@@ -492,7 +493,7 @@
      "kv_token_seconds": 325173175.20487285
     }
    },
-   "wall_seconds": 4.4
+   "wall_seconds": 3.3
   },
   {
    "working_point": "A-ssd3",
@@ -554,9 +555,9 @@
      "p99": 8.670004684790683,
      "max": 19.06297552000251
     },
-    "tpot_token_p50_s": 0.01507456,
-    "tpot_token_p95_s": 0.0226312,
-    "tpot_token_p99_s": 0.11094224,
+    "tpot_token_p50_s": 0.01511616,
+    "tpot_token_p95_s": 0.0226344,
+    "tpot_token_p99_s": 0.11690576,
     "slo_met": 9503,
     "slo_attainment": 0.947835627368841,
     "slo_goodput_rps": 1.0558888888888889,
@@ -580,7 +581,7 @@
      "kv_occupancy": 0.38861263901591075,
      "mean_decode_batch": 7.61285530796298
     },
-    "scheduler_us_per_call": 0.6103895034643563,
+    "scheduler_us_per_call": 0.5800435985543129,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 126144479232,
@@ -592,7 +593,7 @@
      "gpu_busy_s": 10459.265764479944,
      "iterations": 651653,
      "scheduler_calls": 89727,
-     "scheduler_seconds": 0.0547684189773463,
+     "scheduler_seconds": 0.05204557196748283,
      "scheduler_max_candidates": 14,
      "staging_peak_bytes": 3451650048,
      "write_backlog_peak_bytes": 5372116992,
@@ -601,7 +602,7 @@
      "kv_token_seconds": 325168229.67226547
     }
    },
-   "wall_seconds": 4.1
+   "wall_seconds": 3.6
   },
   {
    "working_point": "A-ssd3",
@@ -663,9 +664,9 @@
      "p99": 8.68334196479077,
      "max": 19.06297552000251
     },
-    "tpot_token_p50_s": 0.01507456,
-    "tpot_token_p95_s": 0.02263072,
-    "tpot_token_p99_s": 0.1111848,
+    "tpot_token_p50_s": 0.01511616,
+    "tpot_token_p95_s": 0.022633920000000002,
+    "tpot_token_p99_s": 0.11690576,
     "slo_met": 9503,
     "slo_attainment": 0.947835627368841,
     "slo_goodput_rps": 1.0558888888888889,
@@ -689,7 +690,7 @@
      "kv_occupancy": 0.38860826453767294,
      "mean_decode_batch": 7.61285530796298
     },
-    "scheduler_us_per_call": 0.5981957209138367,
+    "scheduler_us_per_call": 0.47979033837373997,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 131938910208,
@@ -701,7 +702,7 @@
      "gpu_busy_s": 10459.265764479933,
      "iterations": 651653,
      "scheduler_calls": 83854,
-     "scheduler_seconds": 0.05016110398150886,
+     "scheduler_seconds": 0.04023233903399159,
      "scheduler_max_candidates": 13,
      "staging_peak_bytes": 3671064576,
      "write_backlog_peak_bytes": 5372116992,
@@ -710,7 +711,7 @@
      "kv_token_seconds": 325164569.3658275
     }
    },
-   "wall_seconds": 4.3
+   "wall_seconds": 3.4
   },
   {
    "working_point": "A-ssd3",
@@ -772,9 +773,9 @@
      "p99": 8.68334196479077,
      "max": 19.06297552000251
     },
-    "tpot_token_p50_s": 0.01507456,
-    "tpot_token_p95_s": 0.02263072,
-    "tpot_token_p99_s": 0.1111848,
+    "tpot_token_p50_s": 0.01511616,
+    "tpot_token_p95_s": 0.022633920000000002,
+    "tpot_token_p99_s": 0.11690576,
     "slo_met": 9503,
     "slo_attainment": 0.947835627368841,
     "slo_goodput_rps": 1.0558888888888889,
@@ -798,7 +799,7 @@
      "kv_occupancy": 0.38860826453767294,
      "mean_decode_batch": 7.61285530796298
     },
-    "scheduler_us_per_call": 0.6344741182451583,
+    "scheduler_us_per_call": 0.4676086849815445,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 132304601088,
@@ -810,7 +811,7 @@
      "gpu_busy_s": 10459.265764479933,
      "iterations": 651653,
      "scheduler_calls": 80191,
-     "scheduler_seconds": 0.05087911401619749,
+     "scheduler_seconds": 0.03749800805735504,
      "scheduler_max_candidates": 9,
      "staging_peak_bytes": 4312793088,
      "write_backlog_peak_bytes": 5372116992,
@@ -819,7 +820,7 @@
      "kv_token_seconds": 325164569.3658275
     }
    },
-   "wall_seconds": 5.4
+   "wall_seconds": 3.6
   },
   {
    "working_point": "A-ssd3",
@@ -881,9 +882,9 @@
      "p99": 8.68334196479077,
      "max": 19.06297552000251
     },
-    "tpot_token_p50_s": 0.01507456,
-    "tpot_token_p95_s": 0.02263072,
-    "tpot_token_p99_s": 0.1111848,
+    "tpot_token_p50_s": 0.01511616,
+    "tpot_token_p95_s": 0.022633920000000002,
+    "tpot_token_p99_s": 0.11690576,
     "slo_met": 9503,
     "slo_attainment": 0.947835627368841,
     "slo_goodput_rps": 1.0558888888888889,
@@ -907,7 +908,7 @@
      "kv_occupancy": 0.38860826453767294,
      "mean_decode_batch": 7.61285530796298
     },
-    "scheduler_us_per_call": 0.552609112800713,
+    "scheduler_us_per_call": 0.480915447205257,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 132304601088,
@@ -919,7 +920,7 @@
      "gpu_busy_s": 10459.265764479933,
      "iterations": 651653,
      "scheduler_calls": 79074,
-     "scheduler_seconds": 0.04369701298560358,
+     "scheduler_seconds": 0.03802790807230849,
      "scheduler_max_candidates": 9,
      "staging_peak_bytes": 4319870976,
      "write_backlog_peak_bytes": 5372116992,
@@ -928,7 +929,7 @@
      "kv_token_seconds": 325164569.3658275
     }
    },
-   "wall_seconds": 4.0
+   "wall_seconds": 3.6
   },
   {
    "working_point": "A-ssd3",
@@ -990,9 +991,9 @@
      "p99": 8.68334196479077,
      "max": 19.06297552000251
     },
-    "tpot_token_p50_s": 0.01507456,
-    "tpot_token_p95_s": 0.02263072,
-    "tpot_token_p99_s": 0.1111848,
+    "tpot_token_p50_s": 0.01511616,
+    "tpot_token_p95_s": 0.022633920000000002,
+    "tpot_token_p99_s": 0.11690576,
     "slo_met": 9503,
     "slo_attainment": 0.947835627368841,
     "slo_goodput_rps": 1.0558888888888889,
@@ -1016,7 +1017,7 @@
      "kv_occupancy": 0.38860826453767294,
      "mean_decode_batch": 7.61285530796298
     },
-    "scheduler_us_per_call": 0.5684097173013204,
+    "scheduler_us_per_call": 0.5142224249352005,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 132304601088,
@@ -1028,7 +1029,7 @@
      "gpu_busy_s": 10459.265764479933,
      "iterations": 651653,
      "scheduler_calls": 79074,
-     "scheduler_seconds": 0.044946429985884606,
+     "scheduler_seconds": 0.04066162402932605,
      "scheduler_max_candidates": 9,
      "staging_peak_bytes": 4319870976,
      "write_backlog_peak_bytes": 5372116992,
@@ -1037,7 +1038,7 @@
      "kv_token_seconds": 325164569.3658275
     }
    },
-   "wall_seconds": 4.1
+   "wall_seconds": 3.9
   },
   {
    "working_point": "A-ssd3",
@@ -1099,9 +1100,9 @@
      "p99": 8.68334196479077,
      "max": 19.06297552000251
     },
-    "tpot_token_p50_s": 0.01507456,
-    "tpot_token_p95_s": 0.02263072,
-    "tpot_token_p99_s": 0.1111848,
+    "tpot_token_p50_s": 0.01511616,
+    "tpot_token_p95_s": 0.022633920000000002,
+    "tpot_token_p99_s": 0.11690576,
     "slo_met": 9503,
     "slo_attainment": 0.947835627368841,
     "slo_goodput_rps": 1.0558888888888889,
@@ -1125,7 +1126,7 @@
      "kv_occupancy": 0.38860826453767294,
      "mean_decode_batch": 7.61285530796298
     },
-    "scheduler_us_per_call": 0.594547677386535,
+    "scheduler_us_per_call": 0.48049051514698954,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 132304601088,
@@ -1137,7 +1138,7 @@
      "gpu_busy_s": 10459.265764479933,
      "iterations": 651653,
      "scheduler_calls": 79074,
-     "scheduler_seconds": 0.04701326304166287,
+     "scheduler_seconds": 0.03799430699473305,
      "scheduler_max_candidates": 9,
      "staging_peak_bytes": 4319870976,
      "write_backlog_peak_bytes": 5372116992,
@@ -1146,7 +1147,7 @@
      "kv_token_seconds": 325164569.3658275
     }
    },
-   "wall_seconds": 4.3
+   "wall_seconds": 4.0
   },
   {
    "working_point": "A-ssd3",
@@ -1208,9 +1209,9 @@
      "p99": 8.68334196479077,
      "max": 19.06297552000251
     },
-    "tpot_token_p50_s": 0.01507456,
-    "tpot_token_p95_s": 0.02263072,
-    "tpot_token_p99_s": 0.1111848,
+    "tpot_token_p50_s": 0.01511616,
+    "tpot_token_p95_s": 0.022633920000000002,
+    "tpot_token_p99_s": 0.11690576,
     "slo_met": 9503,
     "slo_attainment": 0.947835627368841,
     "slo_goodput_rps": 1.0558888888888889,
@@ -1234,7 +1235,7 @@
      "kv_occupancy": 0.38860826453767294,
      "mean_decode_batch": 7.61285530796298
     },
-    "scheduler_us_per_call": 0.5442097278445207,
+    "scheduler_us_per_call": 0.5244948274427317,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 132304601088,
@@ -1246,7 +1247,7 @@
      "gpu_busy_s": 10459.265764479933,
      "iterations": 651653,
      "scheduler_calls": 79074,
-     "scheduler_seconds": 0.043032840019577634,
+     "scheduler_seconds": 0.04147390398520656,
      "scheduler_max_candidates": 9,
      "staging_peak_bytes": 4319870976,
      "write_backlog_peak_bytes": 5372116992,
@@ -1255,7 +1256,7 @@
      "kv_token_seconds": 325164569.3658275
     }
    },
-   "wall_seconds": 3.9
+   "wall_seconds": 3.8
   },
   {
    "working_point": "A-ssd3",
@@ -1316,9 +1317,9 @@
      "p99": 8.333667404790503,
      "max": 19.095619200058536
     },
-    "tpot_token_p50_s": 0.01507376,
-    "tpot_token_p95_s": 0.02262608,
-    "tpot_token_p99_s": 0.11072879999999999,
+    "tpot_token_p50_s": 0.01511504,
+    "tpot_token_p95_s": 0.022627519999999998,
+    "tpot_token_p99_s": 0.11655199999999999,
     "slo_met": 9508,
     "slo_attainment": 0.9483343307400758,
     "slo_goodput_rps": 1.0564444444444445,
@@ -1342,7 +1343,7 @@
      "kv_occupancy": 0.38854560331595883,
      "mean_decode_batch": 7.612831943282872
     },
-    "scheduler_us_per_call": 0.48413967932476465,
+    "scheduler_us_per_call": 0.418997028648763,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 132427284480,
@@ -1354,7 +1355,7 @@
      "gpu_busy_s": 10459.28576447993,
      "iterations": 651655,
      "scheduler_calls": 79074,
-     "scheduler_seconds": 0.03828286100292644,
+     "scheduler_seconds": 0.03313177104337228,
      "scheduler_max_candidates": 9,
      "staging_peak_bytes": 4319870976,
      "write_backlog_peak_bytes": 6325272576,
@@ -1363,7 +1364,7 @@
      "kv_token_seconds": 325112759.8091099
     }
    },
-   "wall_seconds": 4.1
+   "wall_seconds": 3.8
   },
   {
    "working_point": "A-ssd3",
@@ -1426,9 +1427,9 @@
      "p99": 8.520117760038374,
      "max": 19.10316368003987
     },
-    "tpot_token_p50_s": 0.015073920000000001,
-    "tpot_token_p95_s": 0.02262832,
-    "tpot_token_p99_s": 0.11026175999999999,
+    "tpot_token_p50_s": 0.0151152,
+    "tpot_token_p95_s": 0.02263056,
+    "tpot_token_p99_s": 0.11620895999999999,
     "slo_met": 9508,
     "slo_attainment": 0.9483343307400758,
     "slo_goodput_rps": 1.0564444444444445,
@@ -1452,7 +1453,7 @@
      "kv_occupancy": 0.3885544540237601,
      "mean_decode_batch": 7.612831943282872
     },
-    "scheduler_us_per_call": 1.1634764648421085,
+    "scheduler_us_per_call": 1.0547856052768856,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 132800053248,
@@ -1464,7 +1465,7 @@
      "gpu_busy_s": 10459.285764479911,
      "iterations": 651655,
      "scheduler_calls": 79074,
-     "scheduler_seconds": 0.0920007379809249,
+     "scheduler_seconds": 0.08340611695166444,
      "scheduler_max_candidates": 9,
      "staging_peak_bytes": 4319870976,
      "write_backlog_peak_bytes": 6325272576,
@@ -1473,7 +1474,7 @@
      "kv_token_seconds": 325120165.5756782
     }
    },
-   "wall_seconds": 4.4
+   "wall_seconds": 3.9
   },
   {
    "working_point": "A-ssd3",
@@ -1536,9 +1537,9 @@
      "p99": 8.520117760076573,
      "max": 19.10316368007807
     },
-    "tpot_token_p50_s": 0.015073920000000001,
-    "tpot_token_p95_s": 0.02262832,
-    "tpot_token_p99_s": 0.11014623999999999,
+    "tpot_token_p50_s": 0.015115360000000001,
+    "tpot_token_p95_s": 0.02263056,
+    "tpot_token_p99_s": 0.11605248,
     "slo_met": 9508,
     "slo_attainment": 0.9483343307400758,
     "slo_goodput_rps": 1.0564444444444445,
@@ -1562,7 +1563,7 @@
      "kv_occupancy": 0.3885539339433666,
      "mean_decode_batch": 7.612831943282872
     },
-    "scheduler_us_per_call": 1.2799185705455682,
+    "scheduler_us_per_call": 1.4784536121889829,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 132800053248,
@@ -1574,7 +1575,7 @@
      "gpu_busy_s": 10459.285764479951,
      "iterations": 651655,
      "scheduler_calls": 79074,
-     "scheduler_seconds": 0.10120828104732027,
+     "scheduler_seconds": 0.11690724093023164,
      "scheduler_max_candidates": 9,
      "staging_peak_bytes": 4319870976,
      "write_backlog_peak_bytes": 6325272576,
@@ -1583,7 +1584,7 @@
      "kv_token_seconds": 325119730.40212303
     }
    },
-   "wall_seconds": 4.5
+   "wall_seconds": 3.8
   },
   {
    "working_point": "A-ssd3",
@@ -1646,9 +1647,9 @@
      "p99": 8.520117760049288,
      "max": 19.103163680050784
     },
-    "tpot_token_p50_s": 0.01507376,
-    "tpot_token_p95_s": 0.022629120000000003,
-    "tpot_token_p99_s": 0.11026175999999999,
+    "tpot_token_p50_s": 0.0151152,
+    "tpot_token_p95_s": 0.022631039999999998,
+    "tpot_token_p99_s": 0.11607216,
     "slo_met": 9507,
     "slo_attainment": 0.9482345900658289,
     "slo_goodput_rps": 1.0563333333333333,
@@ -1672,7 +1673,7 @@
      "kv_occupancy": 0.3885536368543392,
      "mean_decode_batch": 7.612831943282872
     },
-    "scheduler_us_per_call": 2.1072691656588525,
+    "scheduler_us_per_call": 1.0906284993621025,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 132800053248,
@@ -1684,7 +1685,7 @@
      "gpu_busy_s": 10459.285764479913,
      "iterations": 651655,
      "scheduler_calls": 79074,
-     "scheduler_seconds": 0.1666302020053081,
+     "scheduler_seconds": 0.08624035795855889,
      "scheduler_max_candidates": 9,
      "staging_peak_bytes": 4319870976,
      "write_backlog_peak_bytes": 6325272576,
@@ -1693,7 +1694,7 @@
      "kv_token_seconds": 325119481.814999
     }
    },
-   "wall_seconds": 3.8
+   "wall_seconds": 4.2
   },
   {
    "working_point": "A-ssd1.5",
@@ -1754,9 +1755,9 @@
      "p99": 9.009037164790698,
      "max": 19.98875280006814
     },
-    "tpot_token_p50_s": 0.015086720000000001,
-    "tpot_token_p95_s": 0.02258384,
-    "tpot_token_p99_s": 0.10970576,
+    "tpot_token_p50_s": 0.01513424,
+    "tpot_token_p95_s": 0.02258272,
+    "tpot_token_p99_s": 0.11471392,
     "slo_met": 9440,
     "slo_attainment": 0.9415519648912827,
     "slo_goodput_rps": 1.048888888888889,
@@ -1780,7 +1781,7 @@
      "kv_occupancy": 0.3929647707445784,
      "mean_decode_batch": 7.612352998944293
     },
-    "scheduler_us_per_call": 0.4620258947647955,
+    "scheduler_us_per_call": 0.49347317766331517,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 0,
@@ -1792,7 +1793,7 @@
      "gpu_busy_s": 10459.695764480051,
      "iterations": 651696,
      "scheduler_calls": 93880,
-     "scheduler_seconds": 0.043374991000519,
+     "scheduler_seconds": 0.046327261919032026,
      "scheduler_max_candidates": 18,
      "staging_peak_bytes": 77856768,
      "write_backlog_peak_bytes": 6178996224,
@@ -1801,7 +1802,7 @@
      "kv_token_seconds": 328823355.85175526
     }
    },
-   "wall_seconds": 3.2
+   "wall_seconds": 3.8
   },
   {
    "working_point": "A-ssd1.5",
@@ -1863,9 +1864,9 @@
      "p99": 8.717938559959293,
      "max": 19.802696640076647
     },
-    "tpot_token_p50_s": 0.015078560000000001,
-    "tpot_token_p95_s": 0.02262256,
-    "tpot_token_p99_s": 0.11000816,
+    "tpot_token_p50_s": 0.01512224,
+    "tpot_token_p95_s": 0.02262048,
+    "tpot_token_p99_s": 0.11529599999999998,
     "slo_met": 9458,
     "slo_attainment": 0.9433472970277279,
     "slo_goodput_rps": 1.050888888888889,
@@ -1889,7 +1890,7 @@
      "kv_occupancy": 0.39245371945319363,
      "mean_decode_batch": 7.612411403563959
     },
-    "scheduler_us_per_call": 0.6022401869451808,
+    "scheduler_us_per_call": 0.526357458692639,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 91125448704,
@@ -1901,7 +1902,7 @@
      "gpu_busy_s": 10459.645764480016,
      "iterations": 651691,
      "scheduler_calls": 91454,
-     "scheduler_seconds": 0.05507727405688456,
+     "scheduler_seconds": 0.0481374950272766,
      "scheduler_max_candidates": 16,
      "staging_peak_bytes": 3232235520,
      "write_backlog_peak_bytes": 6426722304,
@@ -1910,7 +1911,7 @@
      "kv_token_seconds": 328394150.754642
     }
    },
-   "wall_seconds": 4.3
+   "wall_seconds": 3.6
   },
   {
    "working_point": "A-ssd1.5",
@@ -1972,9 +1973,9 @@
      "p99": 8.746578399958253,
      "max": 19.770729600063532
     },
-    "tpot_token_p50_s": 0.015078560000000001,
-    "tpot_token_p95_s": 0.0226272,
-    "tpot_token_p99_s": 0.11013279999999999,
+    "tpot_token_p50_s": 0.01512208,
+    "tpot_token_p95_s": 0.022625600000000003,
+    "tpot_token_p99_s": 0.11621759999999999,
     "slo_met": 9459,
     "slo_attainment": 0.9434470377019749,
     "slo_goodput_rps": 1.051,
@@ -1998,7 +1999,7 @@
      "kv_occupancy": 0.3924248978756973,
      "mean_decode_batch": 7.612411403563959
     },
-    "scheduler_us_per_call": 0.6266031441138696,
+    "scheduler_us_per_call": 0.538508586429313,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 106208428032,
@@ -2010,7 +2011,7 @@
      "gpu_busy_s": 10459.645764480018,
      "iterations": 651691,
      "scheduler_calls": 89564,
-     "scheduler_seconds": 0.05612108399941462,
+     "scheduler_seconds": 0.04823098303495499,
      "scheduler_max_candidates": 16,
      "staging_peak_bytes": 3236954112,
      "write_backlog_peak_bytes": 6464471040,
@@ -2019,7 +2020,7 @@
      "kv_token_seconds": 328370033.67536324
     }
    },
-   "wall_seconds": 4.0
+   "wall_seconds": 3.8
   },
   {
    "working_point": "A-ssd1.5",
@@ -2081,9 +2082,9 @@
      "p99": 8.746578399956888,
      "max": 19.233991040041474
     },
-    "tpot_token_p50_s": 0.015077759999999999,
-    "tpot_token_p95_s": 0.022630240000000003,
-    "tpot_token_p99_s": 0.11045823999999999,
+    "tpot_token_p50_s": 0.01512112,
+    "tpot_token_p95_s": 0.022629120000000003,
+    "tpot_token_p99_s": 0.11657263999999999,
     "slo_met": 9458,
     "slo_attainment": 0.9433472970277279,
     "slo_goodput_rps": 1.050888888888889,
@@ -2107,7 +2108,7 @@
      "kv_occupancy": 0.3923980451851192,
      "mean_decode_batch": 7.612411403563959
     },
-    "scheduler_us_per_call": 0.5274245161726927,
+    "scheduler_us_per_call": 1.1379619409576964,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 120609570816,
@@ -2119,7 +2120,7 @@
      "gpu_busy_s": 10459.645764480016,
      "iterations": 651691,
      "scheduler_calls": 86972,
-     "scheduler_seconds": 0.045871165020571425,
+     "scheduler_seconds": 0.09897082592897277,
      "scheduler_max_candidates": 14,
      "staging_peak_bytes": 3449290752,
      "write_backlog_peak_bytes": 6464471040,
@@ -2128,7 +2129,7 @@
      "kv_token_seconds": 328347564.1048616
     }
    },
-   "wall_seconds": 3.6
+   "wall_seconds": 3.8
   },
   {
    "working_point": "A-ssd1.5",
@@ -2190,9 +2191,9 @@
      "p99": 8.746578399958253,
      "max": 19.233991040040564
     },
-    "tpot_token_p50_s": 0.015077759999999999,
-    "tpot_token_p95_s": 0.022630400000000002,
-    "tpot_token_p99_s": 0.11060271999999999,
+    "tpot_token_p50_s": 0.01512112,
+    "tpot_token_p95_s": 0.022629120000000003,
+    "tpot_token_p99_s": 0.1165744,
     "slo_met": 9457,
     "slo_attainment": 0.9432475563534809,
     "slo_goodput_rps": 1.0507777777777778,
@@ -2216,7 +2217,7 @@
      "kv_occupancy": 0.39237444047164616,
      "mean_decode_batch": 7.612411403563959
     },
-    "scheduler_us_per_call": 0.609775118792029,
+    "scheduler_us_per_call": 0.5769033292304382,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 127847890944,
@@ -2228,7 +2229,7 @@
      "gpu_busy_s": 10459.645764479996,
      "iterations": 651691,
      "scheduler_calls": 82559,
-     "scheduler_seconds": 0.05034242403235112,
+     "scheduler_seconds": 0.047628561957935744,
      "scheduler_max_candidates": 13,
      "staging_peak_bytes": 3663986688,
      "write_backlog_peak_bytes": 6464471040,
@@ -2237,7 +2238,7 @@
      "kv_token_seconds": 328327812.349557
     }
    },
-   "wall_seconds": 4.1
+   "wall_seconds": 4.0
   },
   {
    "working_point": "A-ssd1.5",
@@ -2299,9 +2300,9 @@
      "p99": 8.746578399958253,
      "max": 19.233991040040564
     },
-    "tpot_token_p50_s": 0.015077759999999999,
-    "tpot_token_p95_s": 0.022630400000000002,
-    "tpot_token_p99_s": 0.11060271999999999,
+    "tpot_token_p50_s": 0.01512112,
+    "tpot_token_p95_s": 0.022629120000000003,
+    "tpot_token_p99_s": 0.1165744,
     "slo_met": 9457,
     "slo_attainment": 0.9432475563534809,
     "slo_goodput_rps": 1.0507777777777778,
@@ -2325,7 +2326,7 @@
      "kv_occupancy": 0.3923744697230306,
      "mean_decode_batch": 7.612411403563959
     },
-    "scheduler_us_per_call": 0.7298061322495745,
+    "scheduler_us_per_call": 0.5975946310380171,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 128213581824,
@@ -2337,7 +2338,7 @@
      "gpu_busy_s": 10459.645764479996,
      "iterations": 651691,
      "scheduler_calls": 79905,
-     "scheduler_seconds": 0.05831515899740225,
+     "scheduler_seconds": 0.04775079899309276,
      "scheduler_max_candidates": 9,
      "staging_peak_bytes": 4317511680,
      "write_backlog_peak_bytes": 6464471040,
@@ -2346,7 +2347,7 @@
      "kv_token_seconds": 328327836.8262865
     }
    },
-   "wall_seconds": 4.3
+   "wall_seconds": 4.1
   },
   {
    "working_point": "A-ssd1.5",
@@ -2408,9 +2409,9 @@
      "p99": 8.746578399958253,
      "max": 19.233991040040564
     },
-    "tpot_token_p50_s": 0.015077759999999999,
-    "tpot_token_p95_s": 0.022630400000000002,
-    "tpot_token_p99_s": 0.11060271999999999,
+    "tpot_token_p50_s": 0.01512112,
+    "tpot_token_p95_s": 0.022629120000000003,
+    "tpot_token_p99_s": 0.1165744,
     "slo_met": 9457,
     "slo_attainment": 0.9432475563534809,
     "slo_goodput_rps": 1.0507777777777778,
@@ -2434,7 +2435,7 @@
      "kv_occupancy": 0.3923744697230306,
      "mean_decode_batch": 7.612411403563959
     },
-    "scheduler_us_per_call": 0.681191213518126,
+    "scheduler_us_per_call": 0.5379723051000602,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 128213581824,
@@ -2446,7 +2447,7 @@
      "gpu_busy_s": 10459.645764479996,
      "iterations": 651691,
      "scheduler_calls": 79074,
-     "scheduler_seconds": 0.05386451401773229,
+     "scheduler_seconds": 0.04253962205348216,
      "scheduler_max_candidates": 9,
      "staging_peak_bytes": 4319870976,
      "write_backlog_peak_bytes": 6464471040,
@@ -2455,7 +2456,7 @@
      "kv_token_seconds": 328327836.8262865
     }
    },
-   "wall_seconds": 4.4
+   "wall_seconds": 4.0
   },
   {
    "working_point": "A-ssd1.5",
@@ -2517,9 +2518,9 @@
      "p99": 8.746578399958253,
      "max": 19.233991040040564
     },
-    "tpot_token_p50_s": 0.015077759999999999,
-    "tpot_token_p95_s": 0.022630400000000002,
-    "tpot_token_p99_s": 0.11060271999999999,
+    "tpot_token_p50_s": 0.01512112,
+    "tpot_token_p95_s": 0.022629120000000003,
+    "tpot_token_p99_s": 0.1165744,
     "slo_met": 9457,
     "slo_attainment": 0.9432475563534809,
     "slo_goodput_rps": 1.0507777777777778,
@@ -2543,7 +2544,7 @@
      "kv_occupancy": 0.3923744697230306,
      "mean_decode_batch": 7.612411403563959
     },
-    "scheduler_us_per_call": 0.5494369830854775,
+    "scheduler_us_per_call": 0.4768823893527267,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 128213581824,
@@ -2555,7 +2556,7 @@
      "gpu_busy_s": 10459.645764479996,
      "iterations": 651691,
      "scheduler_calls": 79074,
-     "scheduler_seconds": 0.043446180000501045,
+     "scheduler_seconds": 0.03770899805567751,
      "scheduler_max_candidates": 9,
      "staging_peak_bytes": 4319870976,
      "write_backlog_peak_bytes": 6464471040,
@@ -2564,7 +2565,7 @@
      "kv_token_seconds": 328327836.8262865
     }
    },
-   "wall_seconds": 4.0
+   "wall_seconds": 3.6
   },
   {
    "working_point": "A-ssd1.5",
@@ -2626,9 +2627,9 @@
      "p99": 8.746578399958253,
      "max": 19.233991040040564
     },
-    "tpot_token_p50_s": 0.015077759999999999,
-    "tpot_token_p95_s": 0.022630400000000002,
-    "tpot_token_p99_s": 0.11060271999999999,
+    "tpot_token_p50_s": 0.01512112,
+    "tpot_token_p95_s": 0.022629120000000003,
+    "tpot_token_p99_s": 0.1165744,
     "slo_met": 9457,
     "slo_attainment": 0.9432475563534809,
     "slo_goodput_rps": 1.0507777777777778,
@@ -2652,7 +2653,7 @@
      "kv_occupancy": 0.3923744697230306,
      "mean_decode_batch": 7.612411403563959
     },
-    "scheduler_us_per_call": 0.5754211247527348,
+    "scheduler_us_per_call": 0.5479035592435458,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 128213581824,
@@ -2664,7 +2665,7 @@
      "gpu_busy_s": 10459.645764479996,
      "iterations": 651691,
      "scheduler_calls": 79074,
-     "scheduler_seconds": 0.04550085001869775,
+     "scheduler_seconds": 0.043324926043624146,
      "scheduler_max_candidates": 9,
      "staging_peak_bytes": 4319870976,
      "write_backlog_peak_bytes": 6464471040,
@@ -2673,7 +2674,7 @@
      "kv_token_seconds": 328327836.8262865
     }
    },
-   "wall_seconds": 3.9
+   "wall_seconds": 4.0
   },
   {
    "working_point": "A-ssd1.5",
@@ -2735,9 +2736,9 @@
      "p99": 8.746578399958253,
      "max": 19.233991040040564
     },
-    "tpot_token_p50_s": 0.015077759999999999,
-    "tpot_token_p95_s": 0.022630400000000002,
-    "tpot_token_p99_s": 0.11060271999999999,
+    "tpot_token_p50_s": 0.01512112,
+    "tpot_token_p95_s": 0.022629120000000003,
+    "tpot_token_p99_s": 0.1165744,
     "slo_met": 9457,
     "slo_attainment": 0.9432475563534809,
     "slo_goodput_rps": 1.0507777777777778,
@@ -2761,7 +2762,7 @@
      "kv_occupancy": 0.3923744697230306,
      "mean_decode_batch": 7.612411403563959
     },
-    "scheduler_us_per_call": 0.7109304951151397,
+    "scheduler_us_per_call": 0.4995858305271234,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 128213581824,
@@ -2773,7 +2774,7 @@
      "gpu_busy_s": 10459.645764479996,
      "iterations": 651691,
      "scheduler_calls": 79074,
-     "scheduler_seconds": 0.05621611797073456,
+     "scheduler_seconds": 0.039504249963101756,
      "scheduler_max_candidates": 9,
      "staging_peak_bytes": 4319870976,
      "write_backlog_peak_bytes": 6464471040,
@@ -2782,7 +2783,7 @@
      "kv_token_seconds": 328327836.8262865
     }
    },
-   "wall_seconds": 4.8
+   "wall_seconds": 3.7
   },
   {
    "working_point": "A-ssd1.5",
@@ -2843,9 +2844,9 @@
      "p99": 8.729149964784938,
      "max": 19.24940047995642
     },
-    "tpot_token_p50_s": 0.01507536,
-    "tpot_token_p95_s": 0.02263536,
-    "tpot_token_p99_s": 0.1101336,
+    "tpot_token_p50_s": 0.015116480000000002,
+    "tpot_token_p95_s": 0.02263312,
+    "tpot_token_p99_s": 0.11541552000000001,
     "slo_met": 9479,
     "slo_attainment": 0.945441851186914,
     "slo_goodput_rps": 1.0532222222222223,
@@ -2869,7 +2870,7 @@
      "kv_occupancy": 0.3922608374018766,
      "mean_decode_batch": 7.612352998944293
     },
-    "scheduler_us_per_call": 0.4567022535097893,
+    "scheduler_us_per_call": 0.46280205752487197,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 126368612352,
@@ -2881,7 +2882,7 @@
      "gpu_busy_s": 10459.695764479931,
      "iterations": 651696,
      "scheduler_calls": 79074,
-     "scheduler_seconds": 0.03611327399403308,
+     "scheduler_seconds": 0.036595609896721726,
      "scheduler_max_candidates": 9,
      "staging_peak_bytes": 4319870976,
      "write_backlog_peak_bytes": 6400770048,
@@ -2890,7 +2891,7 @@
      "kv_token_seconds": 328234321.56350076
     }
    },
-   "wall_seconds": 3.7
+   "wall_seconds": 4.1
   },
   {
    "working_point": "A-ssd1.5",
@@ -2953,9 +2954,9 @@
      "p99": 8.59076436479154,
      "max": 19.344121759947484
     },
-    "tpot_token_p50_s": 0.015075680000000001,
-    "tpot_token_p95_s": 0.02263216,
-    "tpot_token_p99_s": 0.11010656,
+    "tpot_token_p50_s": 0.0151168,
+    "tpot_token_p95_s": 0.02263008,
+    "tpot_token_p99_s": 0.11518416000000001,
     "slo_met": 9480,
     "slo_attainment": 0.9455415918611609,
     "slo_goodput_rps": 1.0533333333333332,
@@ -2979,7 +2980,7 @@
      "kv_occupancy": 0.39227918606777507,
      "mean_decode_batch": 7.6123646797965305
     },
-    "scheduler_us_per_call": 1.145313414745665,
+    "scheduler_us_per_call": 1.1436138547928087,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 127923388416,
@@ -2991,7 +2992,7 @@
      "gpu_busy_s": 10459.685764479984,
      "iterations": 651695,
      "scheduler_calls": 79074,
-     "scheduler_seconds": 0.09056451295759871,
+     "scheduler_seconds": 0.09043012195388656,
      "scheduler_max_candidates": 9,
      "staging_peak_bytes": 4319870976,
      "write_backlog_peak_bytes": 6464471040,
@@ -3000,7 +3001,7 @@
      "kv_token_seconds": 328249361.4571921
     }
    },
-   "wall_seconds": 3.9
+   "wall_seconds": 4.2
   },
   {
    "working_point": "A-ssd1.5",
@@ -3063,9 +3064,9 @@
      "p99": 8.59076436479154,
      "max": 19.344121759942936
     },
-    "tpot_token_p50_s": 0.015075680000000001,
-    "tpot_token_p95_s": 0.022632640000000002,
-    "tpot_token_p99_s": 0.11008559999999999,
+    "tpot_token_p50_s": 0.0151168,
+    "tpot_token_p95_s": 0.022630400000000002,
+    "tpot_token_p99_s": 0.11510672,
     "slo_met": 9480,
     "slo_attainment": 0.9455415918611609,
     "slo_goodput_rps": 1.0533333333333332,
@@ -3089,7 +3090,7 @@
      "kv_occupancy": 0.3922786358059983,
      "mean_decode_batch": 7.6123646797965305
     },
-    "scheduler_us_per_call": 1.1069938413758615,
+    "scheduler_us_per_call": 1.049525342756095,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 127923388416,
@@ -3101,7 +3102,7 @@
      "gpu_busy_s": 10459.68576447997,
      "iterations": 651695,
      "scheduler_calls": 79074,
-     "scheduler_seconds": 0.08753443101295488,
+     "scheduler_seconds": 0.08299016695309547,
      "scheduler_max_candidates": 9,
      "staging_peak_bytes": 4319870976,
      "write_backlog_peak_bytes": 6464471040,
@@ -3110,7 +3111,7 @@
      "kv_token_seconds": 328248901.0119698
     }
    },
-   "wall_seconds": 3.8
+   "wall_seconds": 4.2
   },
   {
    "working_point": "A-ssd1.5",
@@ -3173,9 +3174,9 @@
      "p99": 8.59076436479154,
      "max": 19.34412175993384
     },
-    "tpot_token_p50_s": 0.015075680000000001,
-    "tpot_token_p95_s": 0.02263536,
-    "tpot_token_p99_s": 0.11010704,
+    "tpot_token_p50_s": 0.01511664,
+    "tpot_token_p95_s": 0.02263328,
+    "tpot_token_p99_s": 0.11514928,
     "slo_met": 9479,
     "slo_attainment": 0.945441851186914,
     "slo_goodput_rps": 1.0532222222222223,
@@ -3199,7 +3200,7 @@
      "kv_occupancy": 0.39228258868924776,
      "mean_decode_batch": 7.6123646797965305
     },
-    "scheduler_us_per_call": 1.152141740450089,
+    "scheduler_us_per_call": 1.0661900749522832,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 127923388416,
@@ -3211,7 +3212,7 @@
      "gpu_busy_s": 10459.685764479966,
      "iterations": 651695,
      "scheduler_calls": 79074,
-     "scheduler_seconds": 0.09110445598435035,
+     "scheduler_seconds": 0.08430791398677684,
      "scheduler_max_candidates": 9,
      "staging_peak_bytes": 4319870976,
      "write_backlog_peak_bytes": 6464471040,
@@ -3220,7 +3221,7 @@
      "kv_token_seconds": 328252208.68530196
     }
    },
-   "wall_seconds": 4.4
+   "wall_seconds": 3.9
   },
   {
    "working_point": "A-ssd6",
@@ -3281,9 +3282,9 @@
      "p99": 8.204334080003719,
      "max": 19.2972476799805
     },
-    "tpot_token_p50_s": 0.01507312,
-    "tpot_token_p95_s": 0.022615200000000002,
-    "tpot_token_p99_s": 0.10947327999999999,
+    "tpot_token_p50_s": 0.015116000000000001,
+    "tpot_token_p95_s": 0.02261536,
+    "tpot_token_p99_s": 0.11573616,
     "slo_met": 9509,
     "slo_attainment": 0.9484340714143228,
     "slo_goodput_rps": 1.0565555555555555,
@@ -3307,7 +3308,7 @@
      "kv_occupancy": 0.3869475978014212,
      "mean_decode_batch": 7.613077279577186
     },
-    "scheduler_us_per_call": 0.495722332733305,
+    "scheduler_us_per_call": 0.45477897505991827,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 0,
@@ -3319,7 +3320,7 @@
      "gpu_busy_s": 10459.075764479905,
      "iterations": 651634,
      "scheduler_calls": 101672,
-     "scheduler_seconds": 0.05040108101366059,
+     "scheduler_seconds": 0.04623828795229201,
      "scheduler_max_candidates": 16,
      "staging_peak_bytes": 106168320,
      "write_backlog_peak_bytes": 5494800384,
@@ -3328,7 +3329,7 @@
      "kv_token_seconds": 323769139.38308495
     }
    },
-   "wall_seconds": 3.7
+   "wall_seconds": 3.5
   },
   {
    "working_point": "A-ssd6",
@@ -3390,9 +3391,9 @@
      "p99": 8.259760959981577,
      "max": 19.007463199985978
     },
-    "tpot_token_p50_s": 0.01507184,
-    "tpot_token_p95_s": 0.02262496,
-    "tpot_token_p99_s": 0.10937648,
+    "tpot_token_p50_s": 0.01511392,
+    "tpot_token_p95_s": 0.02262768,
+    "tpot_token_p99_s": 0.11605424,
     "slo_met": 9509,
     "slo_attainment": 0.9484340714143228,
     "slo_goodput_rps": 1.0565555555555555,
@@ -3416,7 +3417,7 @@
      "kv_occupancy": 0.3868520678473311,
      "mean_decode_batch": 7.613088962652291
     },
-    "scheduler_us_per_call": 0.5400702423458241,
+    "scheduler_us_per_call": 0.5285281799781905,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 102910132224,
@@ -3428,7 +3429,7 @@
      "gpu_busy_s": 10459.06576447989,
      "iterations": 651633,
      "scheduler_calls": 98758,
-     "scheduler_seconds": 0.053336256993588904,
+     "scheduler_seconds": 0.05219638599828613,
      "scheduler_max_candidates": 16,
      "staging_peak_bytes": 3236954112,
      "write_backlog_peak_bytes": 5494800384,
@@ -3437,7 +3438,7 @@
      "kv_token_seconds": 323688897.4992218
     }
    },
-   "wall_seconds": 4.0
+   "wall_seconds": 3.6
   },
   {
    "working_point": "A-ssd6",
@@ -3499,9 +3500,9 @@
      "p99": 8.238345119990754,
      "max": 19.00859039997613
     },
-    "tpot_token_p50_s": 0.01507184,
-    "tpot_token_p95_s": 0.0226248,
-    "tpot_token_p99_s": 0.10947327999999999,
+    "tpot_token_p50_s": 0.01511392,
+    "tpot_token_p95_s": 0.02262768,
+    "tpot_token_p99_s": 0.11605424,
     "slo_met": 9509,
     "slo_attainment": 0.9484340714143228,
     "slo_goodput_rps": 1.0565555555555555,
@@ -3525,7 +3526,7 @@
      "kv_occupancy": 0.38685096744796954,
      "mean_decode_batch": 7.613088962652291
     },
-    "scheduler_us_per_call": 0.6082166423965096,
+    "scheduler_us_per_call": 0.5974213881820472,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 114055446528,
@@ -3537,7 +3538,7 @@
      "gpu_busy_s": 10459.065764479888,
      "iterations": 651633,
      "scheduler_calls": 95240,
-     "scheduler_seconds": 0.057926553021843574,
+     "scheduler_seconds": 0.05689841301045817,
      "scheduler_max_candidates": 15,
      "staging_peak_bytes": 3236954112,
      "write_backlog_peak_bytes": 5494800384,
@@ -3546,7 +3547,7 @@
      "kv_token_seconds": 323687976.76727855
     }
    },
-   "wall_seconds": 4.1
+   "wall_seconds": 4.6
   },
   {
    "working_point": "A-ssd6",
@@ -3608,9 +3609,9 @@
      "p99": 8.236245119990599,
      "max": 19.00971775996095
     },
-    "tpot_token_p50_s": 0.01507184,
-    "tpot_token_p95_s": 0.0226248,
-    "tpot_token_p99_s": 0.10972351999999999,
+    "tpot_token_p50_s": 0.01511392,
+    "tpot_token_p95_s": 0.02262768,
+    "tpot_token_p99_s": 0.11626896,
     "slo_met": 9509,
     "slo_attainment": 0.9484340714143228,
     "slo_goodput_rps": 1.0565555555555555,
@@ -3634,7 +3635,7 @@
      "kv_occupancy": 0.386850272940382,
      "mean_decode_batch": 7.613088962652291
     },
-    "scheduler_us_per_call": 0.5657537034084295,
+    "scheduler_us_per_call": 0.5596731814466007,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 126087856128,
@@ -3646,7 +3647,7 @@
      "gpu_busy_s": 10459.065764479848,
      "iterations": 651633,
      "scheduler_calls": 90870,
-     "scheduler_seconds": 0.051410039028723986,
+     "scheduler_seconds": 0.05085750199805261,
      "scheduler_max_candidates": 14,
      "staging_peak_bytes": 3451650048,
      "write_backlog_peak_bytes": 5494800384,
@@ -3655,7 +3656,7 @@
      "kv_token_seconds": 323687395.65523475
     }
    },
-   "wall_seconds": 3.8
+   "wall_seconds": 4.0
   },
   {
    "working_point": "A-ssd6",
@@ -3717,9 +3718,9 @@
      "p99": 8.236245119990599,
      "max": 19.00971775996095
     },
-    "tpot_token_p50_s": 0.01507184,
-    "tpot_token_p95_s": 0.02262432,
-    "tpot_token_p99_s": 0.10978784,
+    "tpot_token_p50_s": 0.01511392,
+    "tpot_token_p95_s": 0.02262736,
+    "tpot_token_p99_s": 0.11642895999999998,
     "slo_met": 9509,
     "slo_attainment": 0.9484340714143228,
     "slo_goodput_rps": 1.0565555555555555,
@@ -3743,7 +3744,7 @@
      "kv_occupancy": 0.3868496536267847,
      "mean_decode_batch": 7.613088962652291
     },
-    "scheduler_us_per_call": 0.5298792961129579,
+    "scheduler_us_per_call": 0.5126755944170984,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 132365942784,
@@ -3755,7 +3756,7 @@
      "gpu_busy_s": 10459.065764479848,
      "iterations": 651633,
      "scheduler_calls": 84496,
-     "scheduler_seconds": 0.04477268100436049,
+     "scheduler_seconds": 0.043319037025867146,
      "scheduler_max_candidates": 13,
      "staging_peak_bytes": 3671064576,
      "write_backlog_peak_bytes": 5494800384,
@@ -3764,7 +3765,7 @@
      "kv_token_seconds": 323686877.4599033
     }
    },
-   "wall_seconds": 3.9
+   "wall_seconds": 3.8
   },
   {
    "working_point": "A-ssd6",
@@ -3826,9 +3827,9 @@
      "p99": 8.236245119990599,
      "max": 19.00971775996095
     },
-    "tpot_token_p50_s": 0.01507184,
-    "tpot_token_p95_s": 0.02262432,
-    "tpot_token_p99_s": 0.10978784,
+    "tpot_token_p50_s": 0.01511392,
+    "tpot_token_p95_s": 0.02262736,
+    "tpot_token_p99_s": 0.11642895999999998,
     "slo_met": 9509,
     "slo_attainment": 0.9484340714143228,
     "slo_goodput_rps": 1.0565555555555555,
@@ -3852,7 +3853,7 @@
      "kv_occupancy": 0.3868496536267847,
      "mean_decode_batch": 7.613088962652291
     },
-    "scheduler_us_per_call": 0.5138522677649384,
+    "scheduler_us_per_call": 0.4610930275347443,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 132731633664,
@@ -3864,7 +3865,7 @@
      "gpu_busy_s": 10459.065764479848,
      "iterations": 651633,
      "scheduler_calls": 80321,
-     "scheduler_seconds": 0.04127312799914762,
+     "scheduler_seconds": 0.037035453064618196,
      "scheduler_max_candidates": 9,
      "staging_peak_bytes": 4312793088,
      "write_backlog_peak_bytes": 5494800384,
@@ -3873,7 +3874,7 @@
      "kv_token_seconds": 323686877.4599033
     }
    },
-   "wall_seconds": 3.8
+   "wall_seconds": 3.5
   },
   {
    "working_point": "A-ssd6",
@@ -3935,9 +3936,9 @@
      "p99": 8.236245119990599,
      "max": 19.00971775996095
     },
-    "tpot_token_p50_s": 0.01507184,
-    "tpot_token_p95_s": 0.02262432,
-    "tpot_token_p99_s": 0.10978784,
+    "tpot_token_p50_s": 0.01511392,
+    "tpot_token_p95_s": 0.02262736,
+    "tpot_token_p99_s": 0.11642895999999998,
     "slo_met": 9509,
     "slo_attainment": 0.9484340714143228,
     "slo_goodput_rps": 1.0565555555555555,
@@ -3961,7 +3962,7 @@
      "kv_occupancy": 0.3868496536267847,
      "mean_decode_batch": 7.613088962652291
     },
-    "scheduler_us_per_call": 0.5511622397975922,
+    "scheduler_us_per_call": 0.5419885436208564,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 132731633664,
@@ -3973,7 +3974,7 @@
      "gpu_busy_s": 10459.065764479848,
      "iterations": 651633,
      "scheduler_calls": 79074,
-     "scheduler_seconds": 0.0435826029497548,
+     "scheduler_seconds": 0.04285720209827559,
      "scheduler_max_candidates": 9,
      "staging_peak_bytes": 4319870976,
      "write_backlog_peak_bytes": 5494800384,
@@ -3982,7 +3983,7 @@
      "kv_token_seconds": 323686877.4599033
     }
    },
-   "wall_seconds": 4.2
+   "wall_seconds": 3.9
   },
   {
    "working_point": "A-ssd6",
@@ -4044,9 +4045,9 @@
      "p99": 8.236245119990599,
      "max": 19.00971775996095
     },
-    "tpot_token_p50_s": 0.01507184,
-    "tpot_token_p95_s": 0.02262432,
-    "tpot_token_p99_s": 0.10978784,
+    "tpot_token_p50_s": 0.01511392,
+    "tpot_token_p95_s": 0.02262736,
+    "tpot_token_p99_s": 0.11642895999999998,
     "slo_met": 9509,
     "slo_attainment": 0.9484340714143228,
     "slo_goodput_rps": 1.0565555555555555,
@@ -4070,7 +4071,7 @@
      "kv_occupancy": 0.3868496536267847,
      "mean_decode_batch": 7.613088962652291
     },
-    "scheduler_us_per_call": 0.589233059566011,
+    "scheduler_us_per_call": 0.47091253830419283,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 132731633664,
@@ -4082,7 +4083,7 @@
      "gpu_busy_s": 10459.065764479848,
      "iterations": 651633,
      "scheduler_calls": 79074,
-     "scheduler_seconds": 0.04659301495212276,
+     "scheduler_seconds": 0.03723693805386574,
      "scheduler_max_candidates": 9,
      "staging_peak_bytes": 4319870976,
      "write_backlog_peak_bytes": 5494800384,
@@ -4091,7 +4092,7 @@
      "kv_token_seconds": 323686877.4599033
     }
    },
-   "wall_seconds": 4.5
+   "wall_seconds": 3.7
   },
   {
    "working_point": "A-ssd6",
@@ -4153,9 +4154,9 @@
      "p99": 8.236245119990599,
      "max": 19.00971775996095
     },
-    "tpot_token_p50_s": 0.01507184,
-    "tpot_token_p95_s": 0.02262432,
-    "tpot_token_p99_s": 0.10978784,
+    "tpot_token_p50_s": 0.01511392,
+    "tpot_token_p95_s": 0.02262736,
+    "tpot_token_p99_s": 0.11642895999999998,
     "slo_met": 9509,
     "slo_attainment": 0.9484340714143228,
     "slo_goodput_rps": 1.0565555555555555,
@@ -4179,7 +4180,7 @@
      "kv_occupancy": 0.3868496536267847,
      "mean_decode_batch": 7.613088962652291
     },
-    "scheduler_us_per_call": 0.5626993061351222,
+    "scheduler_us_per_call": 0.47395691349586244,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 132731633664,
@@ -4191,7 +4192,7 @@
      "gpu_busy_s": 10459.065764479848,
      "iterations": 651633,
      "scheduler_calls": 79074,
-     "scheduler_seconds": 0.04449488493332865,
+     "scheduler_seconds": 0.03747766897777183,
      "scheduler_max_candidates": 9,
      "staging_peak_bytes": 4319870976,
      "write_backlog_peak_bytes": 5494800384,
@@ -4200,7 +4201,7 @@
      "kv_token_seconds": 323686877.4599033
     }
    },
-   "wall_seconds": 4.0
+   "wall_seconds": 3.8
   },
   {
    "working_point": "A-ssd6",
@@ -4262,9 +4263,9 @@
      "p99": 8.236245119990599,
      "max": 19.00971775996095
     },
-    "tpot_token_p50_s": 0.01507184,
-    "tpot_token_p95_s": 0.02262432,
-    "tpot_token_p99_s": 0.10978784,
+    "tpot_token_p50_s": 0.01511392,
+    "tpot_token_p95_s": 0.02262736,
+    "tpot_token_p99_s": 0.11642895999999998,
     "slo_met": 9509,
     "slo_attainment": 0.9484340714143228,
     "slo_goodput_rps": 1.0565555555555555,
@@ -4288,7 +4289,7 @@
      "kv_occupancy": 0.3868496536267847,
      "mean_decode_batch": 7.613088962652291
     },
-    "scheduler_us_per_call": 0.5824520577524703,
+    "scheduler_us_per_call": 0.49181843665689157,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 132731633664,
@@ -4300,7 +4301,7 @@
      "gpu_busy_s": 10459.065764479848,
      "iterations": 651633,
      "scheduler_calls": 79074,
-     "scheduler_seconds": 0.04605681401471884,
+     "scheduler_seconds": 0.03889005106020704,
      "scheduler_max_candidates": 9,
      "staging_peak_bytes": 4319870976,
      "write_backlog_peak_bytes": 5494800384,
@@ -4309,7 +4310,7 @@
      "kv_token_seconds": 323686877.4599033
     }
    },
-   "wall_seconds": 4.2
+   "wall_seconds": 3.7
   },
   {
    "working_point": "A-ssd6",
@@ -4370,9 +4371,9 @@
      "p99": 8.23653071999206,
      "max": 19.000313280003866
     },
-    "tpot_token_p50_s": 0.01507184,
-    "tpot_token_p95_s": 0.02262832,
-    "tpot_token_p99_s": 0.10977856,
+    "tpot_token_p50_s": 0.01511392,
+    "tpot_token_p95_s": 0.022630400000000002,
+    "tpot_token_p99_s": 0.11620304,
     "slo_met": 9514,
     "slo_attainment": 0.9489327747855576,
     "slo_goodput_rps": 1.0571111111111111,
@@ -4396,7 +4397,7 @@
      "kv_occupancy": 0.386826216945031,
      "mean_decode_batch": 7.613088962652291
     },
-    "scheduler_us_per_call": 1.5362840371022446,
+    "scheduler_us_per_call": 0.38888309703100765,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 132597153792,
@@ -4408,7 +4409,7 @@
      "gpu_busy_s": 10459.065764479854,
      "iterations": 651633,
      "scheduler_calls": 79074,
-     "scheduler_seconds": 0.12148012394982288,
+     "scheduler_seconds": 0.0307505420146299,
      "scheduler_max_candidates": 9,
      "staging_peak_bytes": 4319870976,
      "write_backlog_peak_bytes": 6131810304,
@@ -4417,7 +4418,7 @@
      "kv_token_seconds": 323667267.39624244
     }
    },
-   "wall_seconds": 4.5
+   "wall_seconds": 3.8
   },
   {
    "working_point": "A-ssd6",
@@ -4480,9 +4481,9 @@
      "p99": 8.405588639998768,
      "max": 18.973575999995774
     },
-    "tpot_token_p50_s": 0.01507184,
-    "tpot_token_p95_s": 0.0226272,
-    "tpot_token_p99_s": 0.10958496,
+    "tpot_token_p50_s": 0.01511408,
+    "tpot_token_p95_s": 0.022630400000000002,
+    "tpot_token_p99_s": 0.11546368,
     "slo_met": 9514,
     "slo_attainment": 0.9489327747855576,
     "slo_goodput_rps": 1.0571111111111111,
@@ -4506,7 +4507,7 @@
      "kv_occupancy": 0.3868272965584908,
      "mean_decode_batch": 7.613088962652291
     },
-    "scheduler_us_per_call": 1.2161191418823976,
+    "scheduler_us_per_call": 1.0725476641206264,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 132590075904,
@@ -4518,7 +4519,7 @@
      "gpu_busy_s": 10459.065764479838,
      "iterations": 651633,
      "scheduler_calls": 79074,
-     "scheduler_seconds": 0.0961634050252087,
+     "scheduler_seconds": 0.08481063399267441,
      "scheduler_max_candidates": 9,
      "staging_peak_bytes": 4319870976,
      "write_backlog_peak_bytes": 6131810304,
@@ -4527,7 +4528,7 @@
      "kv_token_seconds": 323668170.736096
     }
    },
-   "wall_seconds": 4.5
+   "wall_seconds": 4.0
   },
   {
    "working_point": "A-ssd6",
@@ -4590,9 +4591,9 @@
      "p99": 8.405588639985126,
      "max": 18.97357599999941
     },
-    "tpot_token_p50_s": 0.01507184,
-    "tpot_token_p95_s": 0.02262736,
-    "tpot_token_p99_s": 0.10958496,
+    "tpot_token_p50_s": 0.01511408,
+    "tpot_token_p95_s": 0.02263072,
+    "tpot_token_p99_s": 0.11546368,
     "slo_met": 9514,
     "slo_attainment": 0.9489327747855576,
     "slo_goodput_rps": 1.0571111111111111,
@@ -4616,7 +4617,7 @@
      "kv_occupancy": 0.3868277666131075,
      "mean_decode_batch": 7.613088962652291
     },
-    "scheduler_us_per_call": 1.1085847819156582,
+    "scheduler_us_per_call": 1.144330475479896,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 132590075904,
@@ -4628,7 +4629,7 @@
      "gpu_busy_s": 10459.06576447983,
      "iterations": 651633,
      "scheduler_calls": 79074,
-     "scheduler_seconds": 0.08766023304519877,
+     "scheduler_seconds": 0.09048678801809729,
      "scheduler_max_candidates": 9,
      "staging_peak_bytes": 4319870976,
      "write_backlog_peak_bytes": 6131810304,
@@ -4637,7 +4638,7 @@
      "kv_token_seconds": 323668564.04266775
     }
    },
-   "wall_seconds": 4.1
+   "wall_seconds": 4.5
   },
   {
    "working_point": "A-ssd6",
@@ -4700,9 +4701,9 @@
      "p99": 8.40558863998831,
      "max": 18.973575999992136
     },
-    "tpot_token_p50_s": 0.01507184,
-    "tpot_token_p95_s": 0.02262784,
-    "tpot_token_p99_s": 0.10952383999999998,
+    "tpot_token_p50_s": 0.01511392,
+    "tpot_token_p95_s": 0.022631039999999998,
+    "tpot_token_p99_s": 0.11524496,
     "slo_met": 9514,
     "slo_attainment": 0.9489327747855576,
     "slo_goodput_rps": 1.0571111111111111,
@@ -4726,7 +4727,7 @@
      "kv_occupancy": 0.38682815159415873,
      "mean_decode_batch": 7.613088962652291
     },
-    "scheduler_us_per_call": 1.1434176970696661,
+    "scheduler_us_per_call": 1.1157182015997213,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 132590075904,
@@ -4738,7 +4739,7 @@
      "gpu_busy_s": 10459.065764479841,
      "iterations": 651633,
      "scheduler_calls": 79074,
-     "scheduler_seconds": 0.09041461097808678,
+     "scheduler_seconds": 0.08822430107329637,
      "scheduler_max_candidates": 9,
      "staging_peak_bytes": 4319870976,
      "write_backlog_peak_bytes": 6131810304,
@@ -4747,7 +4748,7 @@
      "kv_token_seconds": 323668886.1660387
     }
    },
-   "wall_seconds": 4.2
+   "wall_seconds": 4.5
   },
   {
    "working_point": "A-light",
@@ -4808,9 +4809,9 @@
      "p99": 1.5701296533243294,
      "max": 12.22164597333267
     },
-    "tpot_token_p50_s": 0.01246272,
-    "tpot_token_p95_s": 0.01798688,
-    "tpot_token_p99_s": 0.022823200000000002,
+    "tpot_token_p50_s": 0.01247856,
+    "tpot_token_p95_s": 0.0178616,
+    "tpot_token_p99_s": 0.02285488,
     "slo_met": 9971,
     "slo_attainment": 0.9945142629164173,
     "slo_goodput_rps": 0.6647333333333333,
@@ -4834,7 +4835,7 @@
      "kv_occupancy": 0.19329112620060454,
      "mean_decode_batch": 3.8630075758224662
     },
-    "scheduler_us_per_call": 0.5443200624081901,
+    "scheduler_us_per_call": 0.48205616595883743,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 0,
@@ -4846,7 +4847,7 @@
      "gpu_busy_s": 16784.90576448018,
      "iterations": 1284217,
      "scheduler_calls": 80100,
-     "scheduler_seconds": 0.04360003699889603,
+     "scheduler_seconds": 0.03861269889330288,
      "scheduler_max_candidates": 5,
      "staging_peak_bytes": 80216064,
      "write_backlog_peak_bytes": 6275727360,
@@ -4855,7 +4856,7 @@
      "kv_token_seconds": 259549867.07099146
     }
    },
-   "wall_seconds": 6.0
+   "wall_seconds": 5.7
   },
   {
    "working_point": "A-light",
@@ -4917,9 +4918,9 @@
      "p99": 1.5701296533243294,
      "max": 12.239970133331099
     },
-    "tpot_token_p50_s": 0.01246272,
-    "tpot_token_p95_s": 0.01798656,
-    "tpot_token_p99_s": 0.0228248,
+    "tpot_token_p50_s": 0.01247856,
+    "tpot_token_p95_s": 0.0178608,
+    "tpot_token_p99_s": 0.022855840000000002,
     "slo_met": 9971,
     "slo_attainment": 0.9945142629164173,
     "slo_goodput_rps": 0.6647333333333333,
@@ -4943,7 +4944,7 @@
      "kv_occupancy": 0.19328973676759087,
      "mean_decode_batch": 3.8630075758224662
     },
-    "scheduler_us_per_call": 0.5089743901230835,
+    "scheduler_us_per_call": 0.5031443600620946,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 2481979392,
@@ -4955,7 +4956,7 @@
      "gpu_busy_s": 16784.905764480154,
      "iterations": 1284217,
      "scheduler_calls": 79932,
-     "scheduler_seconds": 0.040683340951318314,
+     "scheduler_seconds": 0.040217334988483344,
      "scheduler_max_candidates": 4,
      "staging_peak_bytes": 868220928,
      "write_backlog_peak_bytes": 6464471040,
@@ -4964,7 +4965,7 @@
      "kv_token_seconds": 259548001.35081503
     }
    },
-   "wall_seconds": 6.3
+   "wall_seconds": 5.9
   },
   {
    "working_point": "A-light",
@@ -5026,9 +5027,9 @@
      "p99": 1.5701296533243294,
      "max": 12.239970133331099
     },
-    "tpot_token_p50_s": 0.01246272,
-    "tpot_token_p95_s": 0.0179864,
-    "tpot_token_p99_s": 0.0228248,
+    "tpot_token_p50_s": 0.01247856,
+    "tpot_token_p95_s": 0.0178608,
+    "tpot_token_p99_s": 0.022855840000000002,
     "slo_met": 9971,
     "slo_attainment": 0.9945142629164173,
     "slo_goodput_rps": 0.6647333333333333,
@@ -5052,7 +5053,7 @@
      "kv_occupancy": 0.19328897903752731,
      "mean_decode_batch": 3.8630075758224662
     },
-    "scheduler_us_per_call": 0.560849392349659,
+    "scheduler_us_per_call": 0.4688227233323667,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 3612082176,
@@ -5064,7 +5065,7 @@
      "gpu_busy_s": 16784.905764480154,
      "iterations": 1284217,
      "scheduler_calls": 79830,
-     "scheduler_seconds": 0.04477260699127328,
+     "scheduler_seconds": 0.03742611800362283,
      "scheduler_max_candidates": 4,
      "staging_peak_bytes": 1160773632,
      "write_backlog_peak_bytes": 6464471040,
@@ -5073,7 +5074,7 @@
      "kv_token_seconds": 259546983.87659806
     }
    },
-   "wall_seconds": 7.2
+   "wall_seconds": 6.1
   },
   {
    "working_point": "A-light",
@@ -5135,9 +5136,9 @@
      "p99": 1.5701296533243294,
      "max": 12.239970133331099
     },
-    "tpot_token_p50_s": 0.01246272,
-    "tpot_token_p95_s": 0.0179864,
-    "tpot_token_p99_s": 0.0228248,
+    "tpot_token_p50_s": 0.01247856,
+    "tpot_token_p95_s": 0.0178608,
+    "tpot_token_p99_s": 0.022855840000000002,
     "slo_met": 9971,
     "slo_attainment": 0.9945142629164173,
     "slo_goodput_rps": 0.6647333333333333,
@@ -5161,7 +5162,7 @@
      "kv_occupancy": 0.19328897903752731,
      "mean_decode_batch": 3.8630075758224662
     },
-    "scheduler_us_per_call": 0.5100333372265632,
+    "scheduler_us_per_call": 0.503459255917008,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 4027318272,
@@ -5173,7 +5174,7 @@
      "gpu_busy_s": 16784.905764480154,
      "iterations": 1284217,
      "scheduler_calls": 79520,
-     "scheduler_seconds": 0.040557850976256304,
+     "scheduler_seconds": 0.040035080030520476,
      "scheduler_max_candidates": 5,
      "staging_peak_bytes": 1257504768,
      "write_backlog_peak_bytes": 6464471040,
@@ -5182,7 +5183,7 @@
      "kv_token_seconds": 259546983.87659806
     }
    },
-   "wall_seconds": 6.5
+   "wall_seconds": 6.2
   },
   {
    "working_point": "A-light",
@@ -5244,9 +5245,9 @@
      "p99": 1.5701296533243294,
      "max": 12.239970133331099
     },
-    "tpot_token_p50_s": 0.01246272,
-    "tpot_token_p95_s": 0.0179864,
-    "tpot_token_p99_s": 0.0228248,
+    "tpot_token_p50_s": 0.01247856,
+    "tpot_token_p95_s": 0.0178608,
+    "tpot_token_p99_s": 0.022855840000000002,
     "slo_met": 9971,
     "slo_attainment": 0.9945142629164173,
     "slo_goodput_rps": 0.6647333333333333,
@@ -5270,7 +5271,7 @@
      "kv_occupancy": 0.19328897903752731,
      "mean_decode_batch": 3.8630075758224662
     },
-    "scheduler_us_per_call": 0.5482136793134043,
+    "scheduler_us_per_call": 0.4778169142081139,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 4208984064,
@@ -5282,7 +5283,7 @@
      "gpu_busy_s": 16784.905764480154,
      "iterations": 1284217,
      "scheduler_calls": 79170,
-     "scheduler_seconds": 0.04340207699124221,
+     "scheduler_seconds": 0.037828765097856376,
      "scheduler_max_candidates": 7,
      "staging_peak_bytes": 1257504768,
      "write_backlog_peak_bytes": 6464471040,
@@ -5291,7 +5292,7 @@
      "kv_token_seconds": 259546983.87659806
     }
    },
-   "wall_seconds": 6.5
+   "wall_seconds": 6.3
   },
   {
    "working_point": "A-light",
@@ -5353,9 +5354,9 @@
      "p99": 1.5701296533243294,
      "max": 12.239970133331099
     },
-    "tpot_token_p50_s": 0.01246272,
-    "tpot_token_p95_s": 0.0179864,
-    "tpot_token_p99_s": 0.0228248,
+    "tpot_token_p50_s": 0.01247856,
+    "tpot_token_p95_s": 0.0178608,
+    "tpot_token_p99_s": 0.022855840000000002,
     "slo_met": 9971,
     "slo_attainment": 0.9945142629164173,
     "slo_goodput_rps": 0.6647333333333333,
@@ -5379,7 +5380,7 @@
      "kv_occupancy": 0.19328897903752731,
      "mean_decode_batch": 3.8630075758224662
     },
-    "scheduler_us_per_call": 0.5985467154686314,
+    "scheduler_us_per_call": 0.48691116042931043,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 4211343360,
@@ -5391,7 +5392,7 @@
      "gpu_busy_s": 16784.905764480154,
      "iterations": 1284217,
      "scheduler_calls": 79074,
-     "scheduler_seconds": 0.04732948297896655,
+     "scheduler_seconds": 0.03850201309978729,
      "scheduler_max_candidates": 7,
      "staging_peak_bytes": 1257504768,
      "write_backlog_peak_bytes": 6464471040,
@@ -5400,7 +5401,7 @@
      "kv_token_seconds": 259546983.87659806
     }
    },
-   "wall_seconds": 7.5
+   "wall_seconds": 6.1
   },
   {
    "working_point": "A-light",
@@ -5462,9 +5463,9 @@
      "p99": 1.5701296533243294,
      "max": 12.239970133331099
     },
-    "tpot_token_p50_s": 0.01246272,
-    "tpot_token_p95_s": 0.0179864,
-    "tpot_token_p99_s": 0.0228248,
+    "tpot_token_p50_s": 0.01247856,
+    "tpot_token_p95_s": 0.0178608,
+    "tpot_token_p99_s": 0.022855840000000002,
     "slo_met": 9971,
     "slo_attainment": 0.9945142629164173,
     "slo_goodput_rps": 0.6647333333333333,
@@ -5488,7 +5489,7 @@
      "kv_occupancy": 0.19328897903752731,
      "mean_decode_batch": 3.8630075758224662
     },
-    "scheduler_us_per_call": 0.5205621948383183,
+    "scheduler_us_per_call": 0.4761820570734868,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 4211343360,
@@ -5500,7 +5501,7 @@
      "gpu_busy_s": 16784.905764480154,
      "iterations": 1284217,
      "scheduler_calls": 79074,
-     "scheduler_seconds": 0.041162934994645184,
+     "scheduler_seconds": 0.037653619981028896,
      "scheduler_max_candidates": 7,
      "staging_peak_bytes": 1257504768,
      "write_backlog_peak_bytes": 6464471040,
@@ -5509,7 +5510,7 @@
      "kv_token_seconds": 259546983.87659806
     }
    },
-   "wall_seconds": 6.1
+   "wall_seconds": 6.0
   },
   {
    "working_point": "A-light",
@@ -5571,9 +5572,9 @@
      "p99": 1.5701296533243294,
      "max": 12.239970133331099
     },
-    "tpot_token_p50_s": 0.01246272,
-    "tpot_token_p95_s": 0.0179864,
-    "tpot_token_p99_s": 0.0228248,
+    "tpot_token_p50_s": 0.01247856,
+    "tpot_token_p95_s": 0.0178608,
+    "tpot_token_p99_s": 0.022855840000000002,
     "slo_met": 9971,
     "slo_attainment": 0.9945142629164173,
     "slo_goodput_rps": 0.6647333333333333,
@@ -5597,7 +5598,7 @@
      "kv_occupancy": 0.19328897903752731,
      "mean_decode_batch": 3.8630075758224662
     },
-    "scheduler_us_per_call": 0.5548876748924322,
+    "scheduler_us_per_call": 0.47809501278187516,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 4211343360,
@@ -5609,7 +5610,7 @@
      "gpu_busy_s": 16784.905764480154,
      "iterations": 1284217,
      "scheduler_calls": 79074,
-     "scheduler_seconds": 0.04387718800444418,
+     "scheduler_seconds": 0.037804885040714,
      "scheduler_max_candidates": 7,
      "staging_peak_bytes": 1257504768,
      "write_backlog_peak_bytes": 6464471040,
@@ -5618,7 +5619,7 @@
      "kv_token_seconds": 259546983.87659806
     }
    },
-   "wall_seconds": 6.8
+   "wall_seconds": 6.1
   },
   {
    "working_point": "A-light",
@@ -5680,9 +5681,9 @@
      "p99": 1.5701296533243294,
      "max": 12.239970133331099
     },
-    "tpot_token_p50_s": 0.01246272,
-    "tpot_token_p95_s": 0.0179864,
-    "tpot_token_p99_s": 0.0228248,
+    "tpot_token_p50_s": 0.01247856,
+    "tpot_token_p95_s": 0.0178608,
+    "tpot_token_p99_s": 0.022855840000000002,
     "slo_met": 9971,
     "slo_attainment": 0.9945142629164173,
     "slo_goodput_rps": 0.6647333333333333,
@@ -5706,7 +5707,7 @@
      "kv_occupancy": 0.19328897903752731,
      "mean_decode_batch": 3.8630075758224662
     },
-    "scheduler_us_per_call": 0.5273370649755433,
+    "scheduler_us_per_call": 0.48735852420582904,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 4211343360,
@@ -5718,7 +5719,7 @@
      "gpu_busy_s": 16784.905764480154,
      "iterations": 1284217,
      "scheduler_calls": 79074,
-     "scheduler_seconds": 0.041698651075876114,
+     "scheduler_seconds": 0.038537387943051726,
      "scheduler_max_candidates": 7,
      "staging_peak_bytes": 1257504768,
      "write_backlog_peak_bytes": 6464471040,
@@ -5727,7 +5728,7 @@
      "kv_token_seconds": 259546983.87659806
     }
    },
-   "wall_seconds": 6.6
+   "wall_seconds": 6.4
   },
   {
    "working_point": "A-light",
@@ -5789,9 +5790,9 @@
      "p99": 1.5701296533243294,
      "max": 12.239970133331099
     },
-    "tpot_token_p50_s": 0.01246272,
-    "tpot_token_p95_s": 0.0179864,
-    "tpot_token_p99_s": 0.0228248,
+    "tpot_token_p50_s": 0.01247856,
+    "tpot_token_p95_s": 0.0178608,
+    "tpot_token_p99_s": 0.022855840000000002,
     "slo_met": 9971,
     "slo_attainment": 0.9945142629164173,
     "slo_goodput_rps": 0.6647333333333333,
@@ -5815,7 +5816,7 @@
      "kv_occupancy": 0.19328897903752731,
      "mean_decode_batch": 3.8630075758224662
     },
-    "scheduler_us_per_call": 0.53866564283665,
+    "scheduler_us_per_call": 0.4635929126546325,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 4211343360,
@@ -5827,7 +5828,7 @@
      "gpu_busy_s": 16784.905764480154,
      "iterations": 1284217,
      "scheduler_calls": 79074,
-     "scheduler_seconds": 0.04259444704166526,
+     "scheduler_seconds": 0.03665814597525241,
      "scheduler_max_candidates": 7,
      "staging_peak_bytes": 1257504768,
      "write_backlog_peak_bytes": 6464471040,
@@ -5836,7 +5837,7 @@
      "kv_token_seconds": 259546983.87659806
     }
    },
-   "wall_seconds": 7.3
+   "wall_seconds": 6.1
   },
   {
    "working_point": "A-light",
@@ -5897,9 +5898,9 @@
      "p99": 1.579626400009147,
      "max": 12.235412053330492
     },
-    "tpot_token_p50_s": 0.01246224,
-    "tpot_token_p95_s": 0.01798496,
-    "tpot_token_p99_s": 0.02288896,
+    "tpot_token_p50_s": 0.01247824,
+    "tpot_token_p95_s": 0.01786368,
+    "tpot_token_p99_s": 0.02293696,
     "slo_met": 9971,
     "slo_attainment": 0.9945142629164173,
     "slo_goodput_rps": 0.6647333333333333,
@@ -5923,7 +5924,7 @@
      "kv_occupancy": 0.1932676909433728,
      "mean_decode_batch": 3.8630135919608475
     },
-    "scheduler_us_per_call": 0.49603212235519123,
+    "scheduler_us_per_call": 0.4641552833957051,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 4173594624,
@@ -5935,7 +5936,7 @@
      "gpu_busy_s": 16784.885764480052,
      "iterations": 1284215,
      "scheduler_calls": 79074,
-     "scheduler_seconds": 0.03922324404311439,
+     "scheduler_seconds": 0.03670261487923199,
      "scheduler_max_candidates": 7,
      "staging_peak_bytes": 1257504768,
      "write_backlog_peak_bytes": 6112935936,
@@ -5944,7 +5945,7 @@
      "kv_token_seconds": 259518089.15594783
     }
    },
-   "wall_seconds": 7.3
+   "wall_seconds": 6.6
   },
   {
    "working_point": "A-light",
@@ -6007,9 +6008,9 @@
      "p99": 1.579626400009147,
      "max": 12.266573173327743
     },
-    "tpot_token_p50_s": 0.0124624,
-    "tpot_token_p95_s": 0.01798544,
-    "tpot_token_p99_s": 0.02288912,
+    "tpot_token_p50_s": 0.0124784,
+    "tpot_token_p95_s": 0.01786576,
+    "tpot_token_p99_s": 0.02293856,
     "slo_met": 9973,
     "slo_attainment": 0.9947137442649112,
     "slo_goodput_rps": 0.6648666666666667,
@@ -6033,7 +6034,7 @@
      "kv_occupancy": 0.19327195794065796,
      "mean_decode_batch": 3.8630135919608475
     },
-    "scheduler_us_per_call": 1.1910372320771216,
+    "scheduler_us_per_call": 1.0939040003865628,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 4173594624,
@@ -6045,7 +6046,7 @@
      "gpu_busy_s": 16784.885764480103,
      "iterations": 1284215,
      "scheduler_calls": 79074,
-     "scheduler_seconds": 0.09418007808926632,
+     "scheduler_seconds": 0.08649936492656707,
      "scheduler_max_candidates": 7,
      "staging_peak_bytes": 1257504768,
      "write_backlog_peak_bytes": 6452674560,
@@ -6054,7 +6055,7 @@
      "kv_token_seconds": 259523818.84090775
     }
    },
-   "wall_seconds": 7.3
+   "wall_seconds": 7.0
   },
   {
    "working_point": "A-light",
@@ -6117,9 +6118,9 @@
      "p99": 1.579626400009147,
      "max": 12.267122773328083
     },
-    "tpot_token_p50_s": 0.0124624,
-    "tpot_token_p95_s": 0.01798544,
-    "tpot_token_p99_s": 0.02288912,
+    "tpot_token_p50_s": 0.0124784,
+    "tpot_token_p95_s": 0.01786544,
+    "tpot_token_p99_s": 0.02293904,
     "slo_met": 9973,
     "slo_attainment": 0.9947137442649112,
     "slo_goodput_rps": 0.6648666666666667,
@@ -6143,7 +6144,7 @@
      "kv_occupancy": 0.19327212505678112,
      "mean_decode_batch": 3.8630135919608475
     },
-    "scheduler_us_per_call": 1.103850873934692,
+    "scheduler_us_per_call": 1.1432827213198837,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 4173594624,
@@ -6155,7 +6156,7 @@
      "gpu_busy_s": 16784.885764480103,
      "iterations": 1284215,
      "scheduler_calls": 79074,
-     "scheduler_seconds": 0.08728590400551184,
+     "scheduler_seconds": 0.09040393790564849,
      "scheduler_max_candidates": 7,
      "staging_peak_bytes": 1257504768,
      "write_backlog_peak_bytes": 6452674560,
@@ -6164,7 +6165,7 @@
      "kv_token_seconds": 259524043.24291068
     }
    },
-   "wall_seconds": 6.9
+   "wall_seconds": 6.7
   },
   {
    "working_point": "A-light",
@@ -6227,9 +6228,9 @@
      "p99": 1.579626400009147,
      "max": 12.268868053328333
     },
-    "tpot_token_p50_s": 0.0124624,
-    "tpot_token_p95_s": 0.01798544,
-    "tpot_token_p99_s": 0.02288912,
+    "tpot_token_p50_s": 0.0124784,
+    "tpot_token_p95_s": 0.01786544,
+    "tpot_token_p99_s": 0.02293856,
     "slo_met": 9971,
     "slo_attainment": 0.9945142629164173,
     "slo_goodput_rps": 0.6647333333333333,
@@ -6253,7 +6254,7 @@
      "kv_occupancy": 0.1932719902507862,
      "mean_decode_batch": 3.8630135919608475
     },
-    "scheduler_us_per_call": 1.080898386498045,
+    "scheduler_us_per_call": 0.9865016951939617,
     "counters": {
      "ssd_read_bytes": 1263483224064,
      "ssd_prefetch_read_bytes": 4173594624,
@@ -6265,7 +6266,7 @@
      "gpu_busy_s": 16784.8857644801,
      "iterations": 1284215,
      "scheduler_calls": 79074,
-     "scheduler_seconds": 0.08547095901394641,
+     "scheduler_seconds": 0.07800663504576733,
      "scheduler_max_candidates": 7,
      "staging_peak_bytes": 1257504768,
      "write_backlog_peak_bytes": 6452674560,
@@ -6274,17 +6275,17 @@
      "kv_token_seconds": 259523862.22665265
     }
    },
-   "wall_seconds": 6.6
+   "wall_seconds": 6.0
   }
  ],
  "manifest": {
-  "commit": "7fc80609905c8064b5a2e6485b3870042523cf5f",
-  "worktree_dirty": true,
+  "commit": "86dc9b5063765312357a4192383e4939641cfab8",
+  "worktree_dirty": false,
   "config": "configs/sim_p1.toml",
-  "config_sha256": "907f0531bc213dedf5ea099e624739d44bbe0807f10e2fba79f0383b7dae0ff8",
+  "config_sha256": "4031d36c4074166804f8b990433a89e894760460c3456cb58d022c52366b7f38",
   "python": "3.13.18",
   "platform": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
-  "command": "run_sim.py tune --trace A --output results/local/tune_A.json",
+  "command": "run_sim.py tune --trace A --output results/local/rerun/tune_A.json",
   "seed": "none (deterministic, no random draws)"
  }
 }
