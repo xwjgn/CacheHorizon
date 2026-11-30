@@ -45,6 +45,7 @@ Not thread-safe: one serial caller, completions obtained by polling.
 
 from __future__ import annotations
 
+from collections import deque
 from collections.abc import Callable, Hashable, Iterable, Mapping
 from dataclasses import dataclass
 import time
@@ -54,7 +55,7 @@ from .identity import BlockHandle, CoreError, Namespace
 from .lifecycle import (BlockTable, BusyError, LifecycleError, OwnershipError, ReadLease, TierAccount,
                         Transfer, TransferState)
 from .metadata import BlockInfo, ReplicaInfo, ReplicaState
-from .tiers import AddressableTier, Owner, Reservation, Tier, TierBackend
+from .tiers import AddressableTier, Completion, Owner, Reservation, Tier, TierBackend
 
 __all__ = ["Allocator", "AllocatorError", "Placement"]
 
@@ -94,6 +95,7 @@ class Allocator:
         self._backends: dict[Tier, TierBackend] = dict(backends)
         self._ops: dict[Placement, int] = {}   # submitted operation -> transfer id
         self._placements: dict[int, Placement] = {}  # transfer id -> its operation
+        self._backlog: deque[tuple[Tier, Completion]] = deque()  # polled, not yet applied
 
     # ------------------------------------------------------------------ blocks
 
@@ -120,7 +122,12 @@ class Allocator:
         except BaseException:
             backend.release(reservation)
             raise
-        self.table.add_replica(handle, tier=tier, owner=backend.owner, reservation=reservation)
+        try:
+            self.table.add_replica(handle, tier=tier, owner=backend.owner, reservation=reservation)
+        except BaseException:
+            self.table.release(handle)  # still empty: the block goes away at once
+            backend.release(reservation)
+            raise
         return handle
 
     def create_block(self, namespace: Namespace, *, capacity_tokens: int, bytes_per_token: int,
@@ -295,7 +302,10 @@ class Allocator:
         done (steps 5-6). ``source`` picks the source tier (default: the
         nearest tier with a current copy). A framework-owned source (mode A's
         vLLM CPU primary) is read from ``source_buffer``, which the adapter
-        keeps valid until the transfer completes.
+        keeps valid until the transfer completes. It must support the buffer
+        protocol (bytes, bytearray, memoryview, a NumPy array); a torch tensor
+        does not, so pass ``tensor.numpy()`` for a CPU tensor or a view built
+        with ``proj21_storage.cpu_pool.memoryview_at``.
 
         Each tier holds at most one copy: a tier that already has a readable
         copy (current or lagging) or one being filled is refused; bring a
@@ -351,18 +361,28 @@ class Allocator:
     def poll_completions(self) -> list[Transfer]:
         """Collect finished I/O from every backend and advance the matching
         transfers (verify, publish or discard), then release whatever became
-        reclaimable. Returns the transfers that ended, in completion order."""
+        reclaimable. Returns the transfers that ended, in completion order.
+
+        Completions are taken from all backends before any is applied. If
+        applying one raises (a bug: the state is then suspect), the ones not
+        yet applied stay queued and the next call applies them first, so no
+        transfer is left waiting for a completion its backend already gave.
+        Each backend's poll runs whatever I/O it executes synchronously
+        (P1's ``SsdBackend``); budgeting that is the I/O scheduler's job.
+        """
         ended: list[Transfer] = []
         strays = []
         for tier, backend in self._backends.items():
-            for completion in backend.poll_completions():
-                placement = Placement(tier, completion.op_id)
-                tid = self._ops.pop(placement, None)
-                if tid is None:
-                    strays.append(placement)
-                    continue
-                del self._placements[tid]
-                ended.append(self.table.complete_from(tid, completion))
+            self._backlog.extend((tier, completion) for completion in backend.poll_completions())
+        while self._backlog:
+            tier, completion = self._backlog.popleft()
+            placement = Placement(tier, completion.op_id)
+            tid = self._ops.pop(placement, None)
+            if tid is None:
+                strays.append(placement)
+                continue
+            del self._placements[tid]
+            ended.append(self.table.complete_from(tid, completion))
         self._settle()
         if strays:
             raise AllocatorError(f"completions for operations the allocator did not submit: {strays}")

@@ -457,6 +457,47 @@ class AllocatorTests(unittest.TestCase):
             self.alloc.poll_completions()
         self.cpu.release(reservation)
 
+    def test_completions_not_yet_applied_survive_a_failure(self):
+        first, second = self.fill(seed=1), self.fill(seed=2)
+        self.alloc.submit_migration(first, to=Tier.SSD)
+        self.alloc.submit_migration(second, to=Tier.SSD)
+        self.clock.advance(5)
+        table_complete = self.alloc.table.complete_from
+        calls = []
+
+        def broken_once(tid, completion, **kwargs):
+            calls.append(tid)
+            if len(calls) == 1:
+                raise RuntimeError("bug while applying a completion")
+            return table_complete(tid, completion, **kwargs)
+
+        self.alloc.table.complete_from = broken_once
+        with self.assertRaises(RuntimeError):
+            self.alloc.poll_completions()
+        # The second completion was polled from the backend but not applied: it is kept.
+        [done] = self.alloc.poll_completions()
+        self.assertEqual(done.state, TransferState.PUBLISHED)
+        self.assertEqual(self.alloc.info(second).current(Tier.SSD)[0].tier, Tier.SSD)
+        # The first transfer lost its completion to the bug, which the checks report.
+        with self.assertRaises(AllocatorError):
+            self.alloc.check_invariants()
+        del self.alloc.table.complete_from
+        self.alloc.table.complete(calls[0])
+        self.alloc.poll_completions()
+        self.alloc.release(first)
+        self.alloc.release(second)
+
+    def test_refused_replica_releases_the_reservation(self):
+        def refuse(*args, **kwargs):
+            raise LifecycleError("refused")
+
+        self.alloc.table.add_replica = refuse
+        with self.assertRaises(LifecycleError):
+            self.alloc.allocate(NS, tier=Tier.CPU, capacity_tokens=CAP, bytes_per_token=BPT)
+        del self.alloc.table.add_replica
+        self.assertEqual(self.used(Tier.CPU), 0)
+        self.assertEqual(len(self.alloc.table), 0)
+
     def test_check_invariants_compares_backend_usage(self):
         reservation = self.ssd.reserve(BLOCK)
         with self.assertRaises(AllocatorError):
