@@ -1,4 +1,4 @@
-"""``TieredCache`` B0 to B2 on a real CUDA device (skipped without one).
+"""``TieredCache`` B0 to B3 on a real CUDA device (skipped without one).
 
 Pending GPU acceptance (DEVELOPMENT.md section 7): run on the target machine
 with ``python -m unittest tests.gpu.test_hf_tiered_cuda -v``. Each update
@@ -32,14 +32,16 @@ ANCHOR_SLACK = 1e-3  # seconds: CUDA event times are read against a host-clock a
 @unittest.skipUnless(HAS_CUDA, "needs a CUDA device and Transformers with CacheLayerMixin")
 class TieredCuda(unittest.TestCase):
     def run_level(self, level, dtype, block, record=False):
+        resident = (1, 3) if level == "B3" else ()
         cache = make_cache(level, layers=4, block=block, cpu_bytes=64 * MIB, slot_bytes=16 * MIB,
-                           device="cuda", record=record)
+                           device="cuda", record=record, resident=resident,
+                           resident_bytes=16 * MIB if resident else 0)
         self.assertTrue(cache.allocator.backend(Tier.CPU).pool.arena.pinned)  # the master copy is pinned
         history = drive(self, cache, SCHEDULE, heads=8, head_dim=128, dtype=dtype, device="cuda")
         return cache, history
 
     def test_levels_return_exact_kv(self):
-        for level in ("B0", "B1", "B2"):
+        for level in ("B0", "B1", "B2", "B3"):
             for dtype in (torch.float32, torch.bfloat16, torch.float16):
                 for block in (16, 7):
                     with self.subTest(level=level, dtype=str(dtype), block=block):
@@ -65,6 +67,23 @@ class TieredCuda(unittest.TestCase):
         print(f"\nB2 bf16: {len(loads)} prefetched loads, {early} finished on the device before "
               f"their update asked; mean wait {stats.wait_seconds / stats.demands * 1e6:.1f} us; "
               f"wasted {stats.wasted_prefetch_bytes} B")
+        check_released(self, cache)
+
+    def test_b3_plan_bytes_on_cuda(self):
+        """The planner's bytes are what the device moved (bf16, 4 layers)."""
+        from proj21_hf.residency import Geometry, chunks, choose, make_cache as plan_cache
+
+        geometry = Geometry(layers=4, bytes_per_token=2 * 8 * 128 * 2, block_tokens=16)
+        prompt, new = 300, 25
+        layer = geometry.blocks(prompt + new - 1) * geometry.block_bytes
+        plan = choose(geometry, prompt, new, {64: 3 * layer, 128: 2 * layer})
+        cache = plan_cache(plan, geometry, device="cuda")
+        schedule = [([0, 1, 2, 3], size) for size in chunks(prompt, plan.chunk)] + [([0, 1, 2, 3], 1)] * (new - 1)
+        history = drive(self, cache, schedule, heads=8, head_dim=128, dtype=torch.bfloat16, device="cuda")
+        check_master(self, cache, history)
+        cache.flush()
+        stats = cache.stats()
+        self.assertEqual((stats.load_bytes, stats.writeback_bytes), (plan.traffic.h2d, plan.traffic.d2h))
         check_released(self, cache)
 
 

@@ -22,12 +22,15 @@ if HAS_HF:
 
     from proj21_core.tiers import Tier
     from proj21_hf.cache import TieredCache, TieredCacheError
+    from proj21_hf.residency import Geometry, chunks, traffic
     from tests.integration.hf.driver import check_master, check_released, drive, make_cache
 
 REGULAR = [([0, 1, 2], 9), ([0, 1, 2], 1), ([0, 1, 2], 1), ([0, 1, 2], 6), ([0, 1, 2], 1)]
 IRREGULAR = [([0, 1, 2], 5), ([2, 0], 3), ([1], 4), ([0, 2, 1], 1), ([1, 1, 0], 2), ([2, 1, 0], 7)]
 VARIANTS = [("B0", {}), ("B1", {}), ("B2", {}), ("B2", {"run_on_poll": True}),
-            ("B2", {"asynchronous": False})]
+            ("B2", {"asynchronous": False}), ("B3", {"resident": (1,)}),
+            ("B3", {"resident": (0, 2), "run_on_poll": True}), ("B3", {"resident": (0, 1, 2)}),
+            ("B3", {})]
 
 
 @unittest.skipUnless(HAS_HF, "needs torch and Transformers with CacheLayerMixin")
@@ -150,7 +153,13 @@ class TieredDirect(unittest.TestCase):
             options = rng.choice([{}, {"run_on_poll": True}, {"asynchronous": False}])
             block = rng.choice([1, 2, 5, 8])
             with self.subTest(trial=trial, layers=layers, block=block, **options):
-                cache = make_cache("B2", layers=layers, block=block, slot_bytes=256 * 1024, **options)
+                level, resident = "B2", ()
+                if rng.random() < 0.5:
+                    level = "B3"
+                    resident = tuple(i for i in range(layers) if rng.random() < 0.4)
+                cache = make_cache(level, layers=layers, block=block, slot_bytes=256 * 1024,
+                                   resident=resident, resident_bytes=256 * 1024 if resident else 0,
+                                   **options)
                 history = {}
                 for _ in range(rng.randint(1, 6)):
                     if rng.random() < 0.15:
@@ -182,6 +191,74 @@ class TieredDirect(unittest.TestCase):
         self.assertGreaterEqual(stats.device_wait_seconds, 0)
         self.assertLessEqual(stats.device_wait_seconds, stats.wait_seconds)
         check_released(self, cache)
+
+    def test_b3_resident_layers_move_nothing(self):
+        b1 = make_cache("B1")
+        drive(self, b1, REGULAR)
+        b3 = make_cache("B3", resident=(1,), record=True)
+        drive(self, b3, REGULAR)
+        b3.flush()
+        for index in range(3):
+            one, three = b1.layers[index].stats, b3.layers[index].stats
+            self.assertEqual(three.demands, one.demands)
+            if index == 1:
+                self.assertEqual((three.loads, three.writebacks, three.wasted_prefetches), (0, 0, 0))
+            else:  # streaming layers: B1's bytes, every load prefetched by the other one
+                self.assertEqual((three.load_bytes, three.writeback_bytes),
+                                 (one.load_bytes, one.writeback_bytes))
+                self.assertEqual(three.prefetch_bytes, three.load_bytes)
+        self.assertEqual({r.layer for r in b3.records}, {0, 2})
+        self.assertEqual(b3.allocator.backend(Tier.CPU).usage().allocated_bytes > 0, True)
+        check_released(self, b1)
+        check_released(self, b3)
+
+    def test_b3_prefetch_skips_resident_layers(self):
+        cache = make_cache("B3", layers=4, resident=(1, 3))
+        self.assertEqual([cache.next_layer(i) for i in range(4)], [2, 2, 0, 0])
+        cache.release()
+        cache = make_cache("B3", layers=3, resident=(0, 2))
+        self.assertEqual([cache.next_layer(i) for i in range(3)], [1, None, 1])
+        drive(self, cache, REGULAR)  # the lone streaming layer is prefetched by a resident one
+        stats = cache.layers[1].stats
+        self.assertEqual(stats.prefetch_bytes, stats.load_bytes)
+        self.assertGreater(stats.load_bytes, 0)
+        check_released(self, cache)
+        cache = make_cache("B3", layers=3, resident=(0, 1, 2))
+        self.assertEqual([cache.next_layer(i) for i in range(3)], [None, None, None])
+        cache.release()
+
+    def test_b3_needs_a_resident_region(self):
+        cache = make_cache("B2")
+        with self.assertRaises(ValueError):
+            TieredCache(3, cache.allocator, level="B3", resident=(1,))
+        with self.assertRaises(ValueError):
+            TieredCache(3, cache.allocator, level="B2", resident=(1,))
+        cache.release()
+
+    def test_resident_region_full(self):
+        cache = make_cache("B3", resident=(1,), resident_bytes=1024, block=4)  # 8 tokens of 128 B
+        with self.assertRaises(TieredCacheError):
+            drive(self, cache, [([0, 1, 2], 6), ([0, 1, 2], 6)])
+        self.assertEqual(cache.allocator.table.transfers(), [])
+        cache.release()
+        cache.allocator.check_invariants()
+        self.assertEqual(len(cache.allocator.table), 0)
+
+    def test_planner_bytes_match_the_cache(self):
+        """``residency.traffic`` predicts exactly what the B3 cache moves."""
+        geometry = Geometry(layers=4, bytes_per_token=2 * 2 * 8 * 4, block_tokens=4)
+        for prompt, chunk, new, resident in ((19, 7, 6, (1,)), (19, 19, 6, ()), (20, 5, 1, (0, 3)),
+                                             (9, 4, 11, (0, 1, 2, 3)), (13, 1, 3, (2,))):
+            with self.subTest(prompt=prompt, chunk=chunk, new=new, resident=resident):
+                cache = make_cache("B3", layers=4, resident=resident)
+                schedule = [([0, 1, 2, 3], size) for size in chunks(prompt, chunk)]
+                schedule += [([0, 1, 2, 3], 1)] * (new - 1)
+                drive(self, cache, schedule)
+                cache.flush()
+                want = traffic(geometry, prompt, new, chunk, len(resident))
+                got = cache.stats()
+                self.assertEqual((got.load_bytes, got.writeback_bytes), (want.h2d, want.d2h))
+                check_released(self, cache)
 
     def test_single_layer_b2(self):
         cache = make_cache("B2", layers=1)

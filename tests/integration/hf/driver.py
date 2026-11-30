@@ -14,16 +14,31 @@ MIB = 1024 * 1024
 
 
 def make_cache(level, *, layers=3, block=4, cpu_bytes=MIB, slot_bytes=None, device="cpu",
-               asynchronous=None, run_on_poll=False, record=False):
-    slots = 2 if level == "B2" else 1
+               asynchronous=None, run_on_poll=False, record=False, resident=(), resident_bytes=None):
+    slots = 2 if level in ("B2", "B3") else 1
     if asynchronous is None:
-        asynchronous = level == "B2"
+        asynchronous = slots == 2
     if slot_bytes is None:
         slot_bytes = 64 * 1024 * slots
+    if resident_bytes is None:
+        resident_bytes = 64 * 1024 * len(resident)
     allocator = build_allocator(cpu_bytes=cpu_bytes, slot_bytes=slot_bytes, device=device,
                                 slab_bytes=min(cpu_bytes, 64 * 1024), slots=slots,
-                                asynchronous=asynchronous, run_on_poll=run_on_poll)
-    return TieredCache(layers, allocator, level=level, block_tokens=block, record=record)
+                                resident_bytes=resident_bytes, asynchronous=asynchronous,
+                                run_on_poll=run_on_poll)
+    return TieredCache(layers, allocator, level=level, block_tokens=block, record=record,
+                       resident=resident)
+
+
+def resident_bytes_in_use(cache):
+    """GPU bytes held by B3's resident layers (their only copy)."""
+    total = 0
+    for layer in cache.tiered_layers:
+        if layer.resident:
+            for handle in layer.blocks:
+                [replica] = cache.allocator.info(handle).current(Tier.GPU)
+                total += replica.location.nbytes
+    return total
 
 
 def drive(test, cache, schedule, *, heads=2, head_dim=8, dtype=torch.float32, device="cpu", seed=0,
@@ -61,11 +76,11 @@ def check_master(test, cache, history):
 
 
 def check_released(test, cache):
-    """``flush`` empties the slots; ``release`` frees everything."""
+    """``flush`` empties the slots (resident layers stay); ``release`` frees everything."""
     allocator = cache.allocator
     cache.flush()
     allocator.check_invariants()
-    test.assertEqual(allocator.backend(Tier.GPU).usage().allocated_bytes, 0)
+    test.assertEqual(allocator.backend(Tier.GPU).usage().allocated_bytes, resident_bytes_in_use(cache))
     test.assertEqual(allocator.table.transfers(), [])
     cache.release()
     allocator.check_invariants()

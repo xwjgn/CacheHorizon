@@ -3,10 +3,12 @@
 ``LayerSlotBackend`` implements ``proj21_core.tiers.TierBackend`` over one
 device byte buffer, with ``Owner.HF_LAYER_SLOTS`` (docs/ARCHITECTURE.md
 section 3: HF's GPU layer slots belong to ``proj21_hf``). The buffer is split
-into ``slots`` equal slots, each with its own ``ExtentAllocator``; ``reserve``
-takes space from the slot chosen with ``using`` (B0/B1 use one slot, B2 two:
-the layer being computed and the next one). The allocator's ``reserve`` /
-``release`` rules and ``usage()`` work as for every other tier.
+into ``slots`` equal slots, each with its own ``ExtentAllocator``, plus an
+optional resident region of ``resident_bytes`` (B3's resident layers, index
+``resident_slot``); ``reserve`` takes space from the region chosen with
+``using`` (B0/B1 use one slot, B2/B3 two: the layer being computed and the
+next one). The allocator's ``reserve`` / ``release`` rules and ``usage()``
+work as for every other tier.
 
 The backend is deliberately not host-addressable: the allocator then hands it
 a host view of the CPU master copy and it performs the H2D (``submit_write``)
@@ -122,21 +124,26 @@ class LayerSlotBackend:
     owner = Owner.HF_LAYER_SLOTS
 
     def __init__(self, capacity_bytes: int, *, device: str | torch.device = "cuda",
-                 slots: int = 1, asynchronous: bool = False, run_on_poll: bool = False,
-                 alignment: int = 256, clock: Callable[[], float] = default_clock) -> None:
+                 slots: int = 1, resident_bytes: int = 0, asynchronous: bool = False,
+                 run_on_poll: bool = False, alignment: int = 256,
+                 clock: Callable[[], float] = default_clock) -> None:
         if slots < 1:
             raise ValueError("slots must be at least 1")
         slot_bytes = capacity_bytes // slots // alignment * alignment
         if slot_bytes <= 0:
             raise ValueError(f"{capacity_bytes} bytes cannot hold {slots} slots of {alignment}-byte units")
-        self.buffer = torch.zeros(slot_bytes * slots, dtype=torch.uint8, device=torch.device(device))
+        resident_bytes = resident_bytes // alignment * alignment
+        sizes = [slot_bytes] * slots + ([resident_bytes] if resident_bytes > 0 else [])
+        self.buffer = torch.zeros(sum(sizes), dtype=torch.uint8, device=torch.device(device))
         self.device = self.buffer.device  # concrete, e.g. cuda:0 rather than cuda
         self.slot_bytes = slot_bytes
         self.slot_count = slots
+        self.resident_slot: int | None = slots if resident_bytes > 0 else None
         self.asynchronous = asynchronous
         self.run_on_poll = run_on_poll
         self.active = 0
-        self._slots = [ExtentAllocator(slot_bytes, alignment=alignment) for _ in range(slots)]
+        self._bases = [i * slot_bytes for i in range(len(sizes))]
+        self._slots = [ExtentAllocator(size, alignment=alignment) for size in sizes]
         self._clock = clock
         self._live: dict[int, tuple[int, Extent]] = {}  # global offset -> (slot, extent)
         self._ready: deque[Completion] = deque()
@@ -160,13 +167,13 @@ class LayerSlotBackend:
         extent = self._slots[self.active].allocate(nbytes)
         if extent is None:
             return None
-        location = self.active * self.slot_bytes + extent.offset
+        location = self._bases[self.active] + extent.offset
         self._live[location] = (self.active, extent)
         return Reservation(location=location, nbytes=extent.length, serial=extent.serial)
 
     def release(self, reservation: Reservation) -> None:
         slot, extent = self._extent(reservation, "release")
-        start = slot * self.slot_bytes + extent.offset
+        start = self._bases[slot] + extent.offset
         if self._cuda_async:
             self._fence(start, extent.length)
         self._slots[slot].free(extent)
@@ -252,9 +259,10 @@ class LayerSlotBackend:
 
     @contextmanager
     def using(self, slot: int) -> Iterator[None]:
-        """Make ``reserve`` take space from ``slot`` inside the block."""
-        if not 0 <= slot < self.slot_count:
-            raise ValueError(f"slot {slot} out of range [0, {self.slot_count})")
+        """Make ``reserve`` take space from ``slot`` (a slot index or
+        ``resident_slot``) inside the block."""
+        if not 0 <= slot < len(self._slots):
+            raise ValueError(f"slot {slot} out of range [0, {len(self._slots)})")
         previous, self.active = self.active, slot
         try:
             yield
