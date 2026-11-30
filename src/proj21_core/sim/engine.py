@@ -281,14 +281,14 @@ class Simulator:
             room = hw.staging_bytes - self.staging_used
             prefetch_room = min(room, self.prefetch_cap - self.prefetch_used)
             candidates = []
-            for state in self.ssd_pending.values():
-                nbytes = state.ssd_chunks[0]
-                view = state.view
+            for pending in self.ssd_pending.values():
+                nbytes = pending.ssd_chunks[0]
+                view = pending.view
                 if view.dispatched:
                     if nbytes <= room:
                         candidates.append(view)
                 elif nbytes <= prefetch_room:
-                    view.queue_position = state.index - self.n_dispatched
+                    view.queue_position = pending.index - self.n_dispatched
                     candidates.append(view)
             state = self._pick(Link.SSD_READ, candidates) if candidates else None
             if state is None and candidates:

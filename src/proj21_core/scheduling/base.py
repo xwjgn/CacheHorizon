@@ -84,6 +84,13 @@ class RecoveryScheduler(ABC):
         """Called once before the first decision."""
         self.estimates = estimates
 
+    @property
+    def bound_estimates(self) -> Estimates:
+        """The estimates given to ``bind``; an error before it was called."""
+        if self.estimates is None:
+            raise RuntimeError(f"{self.name}: bind() must be called before the first decision")
+        return self.estimates
+
     @abstractmethod
     def pick(self, link: Link, candidates: Sequence[RecoveryView], now: float) -> RecoveryView | None:
         """Choose the request whose next chunk moves on ``link`` now.
