@@ -57,13 +57,12 @@ from collections.abc import Callable, Hashable, Iterable, Iterator
 from dataclasses import dataclass, replace
 from enum import Enum
 import itertools
-import time
 
 from .identity import BlockHandle, CoreError, HandleTable, Namespace
 from .metadata import (
     RECLAIMABLE_STATES, BlockInfo, BlockMeta, InvariantError, Replica, ReplicaState,
 )
-from .tiers import Completion, IoStatus, Owner, Reservation, Tier
+from .tiers import Completion, IoStatus, Owner, Reservation, Tier, default_clock
 
 __all__ = [
     "TRANSITIONS", "LifecycleError", "InvalidTransitionError", "BusyError", "SharedBlockError",
@@ -217,7 +216,7 @@ class TierAccount:
 class BlockTable:
     """Authoritative table of logical blocks, replicas, references and transfers."""
 
-    def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
+    def __init__(self, clock: Callable[[], float] = default_clock) -> None:
         self._clock = clock
         self._blocks: HandleTable[BlockMeta] = HandleTable()
         self._index: dict[str, BlockHandle] = {}

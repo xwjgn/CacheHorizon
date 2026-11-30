@@ -58,7 +58,6 @@ from collections import deque
 from contextlib import contextmanager
 from dataclasses import dataclass
 import itertools
-import time
 from typing import Any, Callable, Iterator
 
 import torch
@@ -73,6 +72,7 @@ from proj21_core.tiers import (
     Tier,
     TierError,
     TierUsage,
+    default_clock,
 )
 from proj21_storage.extent import Extent, ExtentAllocator
 
@@ -123,7 +123,7 @@ class LayerSlotBackend:
 
     def __init__(self, capacity_bytes: int, *, device: str | torch.device = "cuda",
                  slots: int = 1, asynchronous: bool = False, run_on_poll: bool = False,
-                 alignment: int = 256, clock: Callable[[], float] = time.monotonic) -> None:
+                 alignment: int = 256, clock: Callable[[], float] = default_clock) -> None:
         if slots < 1:
             raise ValueError("slots must be at least 1")
         slot_bytes = capacity_bytes // slots // alignment * alignment

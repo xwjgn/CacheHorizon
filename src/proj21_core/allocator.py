@@ -48,14 +48,13 @@ from __future__ import annotations
 from collections import deque
 from collections.abc import Callable, Hashable, Iterable, Mapping
 from dataclasses import dataclass
-import time
 from typing import Any
 
 from .identity import BlockHandle, CoreError, Namespace
 from .lifecycle import (BlockTable, BusyError, LifecycleError, OwnershipError, ReadLease, TierAccount,
                         Transfer, TransferState)
 from .metadata import BlockInfo, ReplicaInfo, ReplicaState
-from .tiers import AddressableTier, Completion, Owner, Reservation, Tier, TierBackend
+from .tiers import AddressableTier, Completion, Owner, Reservation, Tier, TierBackend, default_clock
 
 __all__ = ["Allocator", "AllocatorError", "Placement"]
 
@@ -81,7 +80,7 @@ class Allocator:
     """
 
     def __init__(self, backends: Mapping[Tier, TierBackend], *,
-                 clock: Callable[[], float] = time.monotonic) -> None:
+                 clock: Callable[[], float] = default_clock) -> None:
         for tier, backend in backends.items():
             if not isinstance(backend, TierBackend):
                 raise TypeError(f"{backend!r} does not implement TierBackend")

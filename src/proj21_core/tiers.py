@@ -36,14 +36,23 @@ from __future__ import annotations
 from collections.abc import Hashable
 from dataclasses import dataclass
 from enum import Enum, IntEnum
-from typing import Any, Protocol, runtime_checkable
+import time
+from typing import Any, Callable, Protocol, runtime_checkable
 
 from .identity import CoreError
 
 __all__ = [
     "Tier", "Owner", "Reservation", "IoKind", "IoStatus", "Completion", "TierUsage",
-    "TierBackend", "AddressableTier", "TierError", "StaleReservationError",
+    "TierBackend", "AddressableTier", "TierError", "StaleReservationError", "default_clock",
 ]
+
+#: The default clock of the block table and of every tier backend. They must
+#: share one time base so a backend's ``done_time`` compares with the table's
+#: submit and ready times. ``perf_counter`` is CLOCK_MONOTONIC on Linux and
+#: QueryPerformanceCounter (100 ns) on Windows, where ``time.monotonic`` only
+#: advances in 15.6 ms ticks. Injected clocks (tests, simulation) replace it
+#: everywhere at once.
+default_clock: Callable[[], float] = time.perf_counter
 
 
 class Tier(IntEnum):

@@ -41,7 +41,6 @@ from collections import deque
 from dataclasses import dataclass
 import heapq
 import threading
-import time
 from typing import Any, Callable
 
 from proj21_core.tiers import (
@@ -54,6 +53,7 @@ from proj21_core.tiers import (
     Tier,
     TierError,
     TierUsage,
+    default_clock,
 )
 
 from ._buffers import as_bytes
@@ -160,7 +160,7 @@ class MemoryBackend:
         *,
         tier: Tier = Tier.CPU,
         alignment: int = 64,
-        clock: Callable[[], float] = time.monotonic,
+        clock: Callable[[], float] = default_clock,
         latency: Latency | None = None,
         fail: FailurePredicate | None = None,
         can_cancel: CancelPredicate | None = None,

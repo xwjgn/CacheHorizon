@@ -51,7 +51,6 @@ reordering and cropping are refused rather than approximated.
 
 from __future__ import annotations
 
-import time
 from typing import Any, Callable
 
 import torch
@@ -59,7 +58,7 @@ from transformers.cache_utils import Cache, CacheLayerMixin
 
 from proj21_core.allocator import Allocator
 from proj21_core.identity import BlockHandle, Namespace
-from proj21_core.tiers import Tier
+from proj21_core.tiers import Tier, default_clock
 
 from .layer_slots import LayerSlotBackend
 from .transfer import LayerStats, TieredCacheError, TransferEngine, TransferRecord
@@ -327,7 +326,7 @@ class TieredCache(Cache):
 def build_allocator(*, cpu_bytes: int, slot_bytes: int, device: str | torch.device,
                     slab_bytes: int = 2 * 1024 * 1024, pinned: bool | None = None, slots: int = 1,
                     asynchronous: bool = False, run_on_poll: bool = False,
-                    clock: Callable[[], float] = time.monotonic) -> Allocator:
+                    clock: Callable[[], float] = default_clock) -> Allocator:
     """An allocator with a CPU page pool (the master copy) and GPU layer slots.
 
     ``cpu_bytes`` must be a multiple of ``slab_bytes``. ``pinned`` picks the
