@@ -94,7 +94,7 @@ proj21_hf ────┘
 | `metadata.py` | 逻辑块元数据：有效 token 范围、有效字节与分配字节、副本表（一个逻辑块可有多个物理副本）、引用与 pin 计数 | §3.1、§3.2 | P1 |
 | `lifecycle.py` | 副本状态（就绪、在途、失败/取消、可回收）与迁移六步：预留 → 提交 → 完成并校验代次 → 发布 → 等待读者与在途操作结束 → 回收 | §3.2 | P1 |
 | `tiers.py` | `TierBackend` 协议（预留、提交读写、轮询完成、释放），由 storage 和两个适配器分别实现 | §3.1 | P1 |
-| `allocator.py` | 统一逻辑接口 `allocate / append / lookup / retain / release / pin / unpin / submit_migration / poll_completions`；docstring 写明调用者、所有权、失败语义与释放责任 | §3.1 | P1 |
+| `allocator.py` | 统一逻辑接口 `allocate / append / lookup / retain / release / pin / unpin / submit_migration / poll_completions`；docstring 写明调用者、所有权、失败语义与释放责任。它是后端 `reserve/release` 的唯一调用者：空间不足返回 `None` 且不改状态，逻辑上被拒抛 `LifecycleError` 且不改状态，后端与记账不一致抛 `AllocatorError`。每层最多一份副本（同层只能显式 `move` 搬迁）；拷贝至少一侧可主机寻址，不可寻址的一侧（SSD）执行 I/O，GPU↔SSD 经 CPU；框架拥有的源由适配器以 `source_buffer` 交出 | §3.1 | P1 |
 | `telemetry.py` | 统一事件结构与 off / benchmark / debug 三档记录（见第 5 节）；人工 touch 刷新是单独的事件类型，不计入访问和命中 | T1、§4.2 | P1 |
 | `hotness.py` | 可解释热度（最近真实访问、复用次数）；在线更新，也能从完整日志复算 | T1 | P1 |
 | `metrics.py` | 四项核心指标与补充指标；回放、仿真、真机共用同一份计算代码，输出注明结果类别 | §7.1、§6.2 | P1 |
@@ -119,6 +119,8 @@ proj21_hf ────┘
 | `size_class.py` | CPU 大小类别页池记账；持续增长或释放造成类别失衡时调整或回收 | P1–P2 |
 | `cpu_pool.py` | CPU 物理页池与有界 pinned staging 池；装了 torch 用 pinned tensor，没装时用 bytearray，分配器测试在任何机器上都能跑 | P1–P2 |
 | `ssd_file.py` | SSD 文件后端：预分配文件、按 extent 读写；Linux 用 `os.pread`/`os.pwrite`，Windows 开发机用 seek 后备实现；可注入短读写、I/O 错误、磁盘写满 | P1–P2 |
+| `cpu_backend.py` | `CpuPoolBackend`：基于 `cpu_pool` 的 CPU 层 `AddressableTier`，所有者 `STORAGE_CPU_POOL`（模式 B 的 CPU 主副本）；主机拷贝在 `submit_*` 内同步完成，下次轮询报告，`cancel` 恒为 `False`；预留与 I/O 覆盖整个槽位 | P1 |
+| `ssd_backend.py` | `SsdBackend`：基于 `ssd_file` 的 SSD 层 `TierBackend`，所有者 `STORAGE_EXTENT`，不可寻址；P1 中 `submit_*` 只排队，I/O 在 `poll_completions` 里按提交顺序同步执行，排队中的操作可取消；`OSError` 变成一条 `FAILED` 完成记录；真正异步的版本是 `aio.py` | P1 |
 | `errors.py` | 存储层共用异常与失败语义：容量不足返回 `None` 不抛异常；重复、过期或外来句柄的释放抛 `InvalidFreeError` 且不改状态；经失效句柄访问数据抛 `StaleAllocationError` | P1 |
 | `aio.py` | 异步 I/O：提交立即返回任务号，完成通过队列轮询；按调用方给出的优先级与在途预算发出；已提交的 I/O 不保证可取消，关闭时等待完成或安全回收 | P2 |
 

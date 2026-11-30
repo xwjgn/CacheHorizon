@@ -56,6 +56,7 @@ from proj21_core.tiers import (
     TierUsage,
 )
 
+from ._buffers import as_bytes
 from .extent import Extent, ExtentAllocator
 
 POISON = 0xDB
@@ -148,11 +149,6 @@ class MemoryBackendStats:
     bytes_written: int
 
 
-def _as_bytes(data: Any) -> memoryview:
-    view = memoryview(data)
-    return view if view.format == "B" and view.ndim == 1 else view.cast("B")
-
-
 class MemoryBackend:
     """``TierBackend`` over a ``bytearray``; see the module docstring for the model."""
 
@@ -208,13 +204,13 @@ class MemoryBackend:
             del self._live[extent.offset]
 
     def submit_write(self, reservation: Reservation, src: Any, offset: int = 0) -> int:
-        source = _as_bytes(src)
+        source = as_bytes(src)
         return self._submit(IoKind.WRITE, reservation, source, offset, source.nbytes)
 
     def submit_read(
         self, reservation: Reservation, dst: Any, offset: int = 0, nbytes: int | None = None
     ) -> int:
-        target = _as_bytes(dst)
+        target = as_bytes(dst)
         if target.readonly:
             raise TypeError("the read destination must be writable")
         if nbytes is None:
@@ -252,6 +248,7 @@ class MemoryBackend:
             capacity_bytes=stats.capacity,
             allocated_bytes=stats.allocated_bytes,
             free_bytes=stats.free_bytes,
+            largest_free=stats.largest_free,
         )
 
     def close(self) -> None:
