@@ -7,6 +7,7 @@ master copy must match, B2's side-stream copies must keep the ordering rules
 of layer_slots.py, and the four times of every transfer must be ordered.
 """
 
+import gc
 import importlib.util
 import unittest
 
@@ -92,6 +93,13 @@ class TieredCuda(unittest.TestCase):
         gather_bytes (bf16, 3 layers, one of them resident, 1000-token history)."""
         from proj21_hf.residency import Geometry, cache_bytes, choose, gather_bytes, make_cache as plan_cache
 
+        # Start from a cold allocator. Earlier tests' caches live in reference
+        # cycles until collected, and their cached segments would hold this
+        # cache's slot buffer; a gather tensor carved from the rest of such a
+        # segment gets the whole free block when the remainder is under 1 MiB,
+        # and memory_allocated counts the whole block (+385024 B after B2).
+        gc.collect()
+        torch.cuda.empty_cache()
         heads, head_dim = 8, 128
         geometry = Geometry(layers=3, bytes_per_token=2 * heads * head_dim * 2, block_tokens=16)
         prompt, new = 1000, 2
@@ -110,6 +118,7 @@ class TieredCuda(unittest.TestCase):
         for index in range(3):  # the decode update: the request's longest layer
             keys, values = kv(1)
             torch.cuda.synchronize()
+            torch.cuda.empty_cache()  # each update measured from the same cold state
             base = torch.cuda.memory_allocated()
             torch.cuda.reset_peak_memory_stats()
             out_k, out_v = cache.layers[index].update(keys, values)
