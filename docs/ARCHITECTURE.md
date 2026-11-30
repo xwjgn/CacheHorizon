@@ -94,7 +94,7 @@ proj21_hf ────┘
 | `metadata.py` | 逻辑块元数据：有效 token 范围、有效字节与分配字节、副本表（一个逻辑块可有多个物理副本）、引用与 pin 计数 | §3.1、§3.2 | P1 |
 | `lifecycle.py` | 副本状态（就绪、在途、失败/取消、可回收）与迁移六步：预留 → 提交 → 完成并校验代次 → 发布 → 等待读者与在途操作结束 → 回收 | §3.2 | P1 |
 | `tiers.py` | `TierBackend` 协议（预留、提交读写、轮询完成、释放），由 storage 和两个适配器分别实现 | §3.1 | P1 |
-| `allocator.py` | 统一逻辑接口 `allocate / append / lookup / retain / release / pin / unpin / submit_migration / poll_completions`；docstring 写明调用者、所有权、失败语义与释放责任 | §3.1 | P1 |
+| `allocator.py` | 统一逻辑接口 `allocate / append / lookup / retain / release / pin / unpin / submit_migration / poll_completions`；docstring 写明调用者、所有权、失败语义与释放责任。它是后端 `reserve/release` 的唯一调用者：空间不足返回 `None` 且不改状态，逻辑上被拒抛 `LifecycleError` 且不改状态，后端与记账不一致抛 `AllocatorError`。每层最多一份副本（同层只能显式 `move` 搬迁）；拷贝至少一侧可主机寻址，不可寻址的一侧（SSD）执行 I/O，GPU↔SSD 经 CPU；框架拥有的源由适配器以 `source_buffer` 交出 | §3.1 | P1 |
 | `telemetry.py` | 统一事件结构与 off / benchmark / debug 三档记录（见第 5 节）；人工 touch 刷新是单独的事件类型，不计入访问和命中 | T1、§4.2 | P1 |
 | `hotness.py` | 可解释热度（最近真实访问、复用次数）；在线更新，也能从完整日志复算 | T1 | P1 |
 | `metrics.py` | 四项核心指标与补充指标；回放、仿真、真机共用同一份计算代码，输出注明结果类别 | §7.1、§6.2 | P1 |
