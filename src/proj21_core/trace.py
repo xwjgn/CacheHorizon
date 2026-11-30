@@ -404,10 +404,11 @@ def replay_tiers(
     measured_requests = len(requests) - warmup
 
     def ratios(table: dict[str, Counter[str]]) -> dict[str, dict]:
-        out = {}
+        out: dict[str, dict] = {}
         for label, row in sorted(table.items()):
-            out[label] = dict(row)
-            out[label]["prefix_reuse_ratio"] = row["reused"] / row["blocks"] if row["blocks"] else 0.0
+            entry: dict[str, float] = dict(row)
+            entry["prefix_reuse_ratio"] = row["reused"] / row["blocks"] if row["blocks"] else 0.0
+            out[label] = entry
         return out
 
     return {

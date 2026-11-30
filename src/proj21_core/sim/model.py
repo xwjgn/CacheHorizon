@@ -10,6 +10,7 @@ each result manifest.
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, fields, replace
+from typing import Any
 
 __all__ = ["GiB", "HardwareProfile", "SloSpec", "SimRequest"]
 
@@ -93,12 +94,14 @@ class HardwareProfile:
         TOML writes large sizes as floats (``8e9``); integral floats are
         accepted for integer fields, anything else is rejected.
         """
+        values: dict[str, Any] = {}
         for name, value in changes.items():
             if name in self.INT_FIELDS and isinstance(value, float):
                 if not value.is_integer():
                     raise ValueError(f"HardwareProfile.{name} must be an integer, got {value}")
-                changes[name] = int(value)
-        return replace(self, **changes)
+                value = int(value)
+            values[name] = value
+        return replace(self, **values)
 
     @property
     def block_bytes(self) -> int:

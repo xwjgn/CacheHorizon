@@ -61,39 +61,41 @@ class DeadlineScheduler(RecoveryScheduler):
         self._last_dispatch = now
 
     def _recovery_s(self, view: RecoveryView) -> float:
-        est = self.estimates
+        est = self.bound_estimates
         return (view.ssd_unread_bytes / est.ssd_read_bytes_per_s
                 + view.not_on_gpu_bytes / est.h2d_bytes_per_s)
 
     def demand_slack(self, view: RecoveryView, now: float) -> float:
-        prefill = view.prefill_tokens / self.estimates.prefill_tokens_per_s
+        prefill = view.prefill_tokens / self.bound_estimates.prefill_tokens_per_s
         return view.due - now - self._recovery_s(view) - prefill
 
     def predicted_dispatch(self, view: RecoveryView, now: float) -> float | None:
-        """``None`` until two dispatches have given a rate estimate."""
-        if self._gap is None:
+        """``None`` until two dispatches have given a rate estimate, and
+        for a request that is no longer queued."""
+        if self._gap is None or view.queue_position is None:
             return None
         return now + view.queue_position * self._gap
 
     def pick(self, link: Link, candidates: Sequence[RecoveryView], now: float) -> RecoveryView | None:
         demand = [v for v in candidates if v.dispatched]
         if demand:
-            def key(v: RecoveryView) -> tuple:
+            def demand_key(v: RecoveryView) -> tuple:
                 slack = self.demand_slack(v, now)
                 hopeless = slack < -self.hopeless_s
                 # Hopeless requests keep FIFO order among themselves.
                 return (hopeless, v.dispatch_time if hopeless else slack, v.rid)
-            return min(demand, key=key)
+            return min(demand, key=demand_key)
         if link is not Link.SSD_READ:
             return None
         if self._gap is None:
             # No dispatch rate yet: prefetch in queue order.
             return min(candidates, key=lambda v: (v.queue_position, v.rid))
-        best, best_key = None, None
-        ssd_bw = self.estimates.ssd_read_bytes_per_s
+        best: RecoveryView | None = None
+        best_key: tuple[float, int] | None = None
+        ssd_bw = self.bound_estimates.ssd_read_bytes_per_s
         for v in candidates:
             eta = self.predicted_dispatch(v, now)
-            if eta - now > self.horizon_s:
+            if eta is None or eta - now > self.horizon_s:
                 continue
             key = (eta - now - v.ssd_unread_bytes / ssd_bw, v.rid)
             if best_key is None or key < best_key:
