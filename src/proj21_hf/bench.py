@@ -543,8 +543,10 @@ def run_point(point: Point) -> dict[str, Any]:
             free, total = torch.cuda.mem_get_info(device)
             result.update(device_free_bytes_at_start=free, device_total_bytes=total)
         if cuda and point.budget_bytes is not None:
-            total = torch.cuda.get_device_properties(device).total_memory
-            torch.cuda.set_per_process_memory_fraction(min(1.0, point.budget_bytes / total), device)
+            index = device.index if device.index is not None else torch.cuda.current_device()
+            total = torch.cuda.get_device_properties(index).total_memory
+            # an index, not torch.device("cuda"): torch 2.8 refuses a device without one
+            torch.cuda.set_per_process_memory_fraction(min(1.0, point.budget_bytes / total), index)
         model = build_model(point)
         if cuda:
             torch.cuda.synchronize(device)
