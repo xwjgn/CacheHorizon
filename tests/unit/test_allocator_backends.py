@@ -126,9 +126,6 @@ class RealBackends(unittest.TestCase):
         alloc.check_invariants()
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class CpuPoolCompaction(unittest.TestCase):
     """Drain a sparse slab of the page pool and relocate its pages with
@@ -205,3 +202,7 @@ class CpuPoolCompaction(unittest.TestCase):
         for reservation in filler:
             self.cpu.release(reservation)
         self.check_data()
+
+
+if __name__ == "__main__":
+    unittest.main()

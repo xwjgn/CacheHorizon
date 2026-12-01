@@ -22,6 +22,8 @@ it; the caller relocates each one with a same-tier move
 (``Allocator.submit_migration(handle, to=Tier.CPU, source=Tier.CPU,
 move=True)``), and the slab returns to the shared pool once the last old
 reservation is released. ``compaction_candidates`` lists the slabs worth it.
+Drain one slab at a time (or keep a fuller slab of the class in service), so
+the relocated pages have a partial slab to go to instead of needing fresh ones.
 
 Thread safety: one internal lock; copies run under it.
 """
