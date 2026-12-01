@@ -47,6 +47,16 @@ also hold the prefetched next layer and blocks still being written back;
 keeps its layers), and ``master()`` waits for the layer's write-backs before
 reading the CPU copy (a resident layer's copy is read from the GPU).
 
+Cost accounting. Every ``update`` adds its host time to the layer's
+``LayerStats.host_seconds`` and the part blocked on the device to
+``blocked_seconds``. With ``profile=True`` on CUDA it also records events on
+the compute stream around the two stretches where the GPU can only wait for
+the host: from entry until the layer's loads are ready (submission, metadata
+and the wait), and from the gathered KV until ``update`` returns (write-back
+and prefetch submission). The elapsed time between each pair is compute
+stream idle time caused by the cache; ``stats()`` resolves it into
+``stall_seconds``. Four events per layer and forward: off by default.
+
 Errors. A ``TieredCacheError`` (a tier ran out of space, a transfer failed)
 leaves the cache unusable: every transfer already submitted is waited for, so
 nothing is in flight, but a layer may be half updated (in B0 a block whose
@@ -60,6 +70,7 @@ reordering and cropping are refused rather than approximated.
 
 from __future__ import annotations
 
+import time
 from typing import Any, Callable, Iterable
 import weakref
 
@@ -119,6 +130,15 @@ class TieredLayer(CacheLayerMixin):
 
     def update(self, key_states: torch.Tensor, value_states: torch.Tensor, *args: Any,
                **kwargs: Any) -> tuple[torch.Tensor, torch.Tensor]:
+        cache = self.cache
+        begin, blocked = time.perf_counter(), cache.engine.blocked
+        result = self._update(cache, key_states, value_states)
+        self.stats.host_seconds += time.perf_counter() - begin
+        self.stats.blocked_seconds += cache.engine.blocked - blocked
+        return result
+
+    def _update(self, cache: TieredCache, key_states: torch.Tensor,
+                value_states: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
         if not self.is_initialized:
             self.lazy_initialization(key_states, value_states)
         assert self.shape is not None
@@ -128,16 +148,19 @@ class TieredLayer(CacheLayerMixin):
         if key_states.device != self.cache.slots.device:
             raise ValueError(f"layer {self.layer_index}: KV on {key_states.device}, "
                              f"slots on {self.cache.slots.device}")
-        engine, index, level = self.cache.engine, self.layer_index, self.cache.level
-        following = self.cache.next_layer(index)
+        engine, index, level = cache.engine, self.layer_index, cache.level
+        following = cache.next_layer(index)
         if self.resident:  # B3: the KV lives in the resident region only
             engine.resident_demand(index)
-            assert self.cache.slots.resident_slot is not None
-            self._append(key_states, value_states, self.cache.slots.resident_slot)
+            assert cache.slots.resident_slot is not None
+            self._append(key_states, value_states, cache.slots.resident_slot)
             keys, values = self._gather()
+            gathered = cache._mark()
             if following is not None:  # normally already prefetched by the streaming layer before
-                engine.prefetch(following, self.cache.tiered_layers[following].blocks, engine.last_slot)
+                engine.prefetch(following, cache.tiered_layers[following].blocks, engine.last_slot)
+            cache._stall(index, gathered)
             return keys, values
+        entered = cache._mark()
         demand = engine.now()
         asynchronous = level in ASYNC_LEVELS
         if asynchronous:
@@ -145,11 +168,14 @@ class TieredLayer(CacheLayerMixin):
         else:
             slot = 0
             engine.load(index, self.blocks, demand)
+        cache._stall(index, entered)
         self._append(key_states, value_states, slot)
         keys, values = self._gather()
+        gathered = cache._mark()
         engine.write_back(index, self.blocks, level, slot=slot, wait=not asynchronous)
         if asynchronous and following is not None:
-            engine.prefetch(following, self.cache.tiered_layers[following].blocks, slot)
+            engine.prefetch(following, cache.tiered_layers[following].blocks, slot)
+        cache._stall(index, gathered)
         return keys, values
 
     def get_mask_sizes(self, query_length: int | torch.Tensor) -> tuple[int, int]:
@@ -318,7 +344,7 @@ class TieredCache(Cache):
 
     def __init__(self, num_layers: int, allocator: Allocator, *, level: str = "B0",
                  block_tokens: int = 16, resident: Iterable[int] = (), record: bool = False,
-                 model: str = "unknown", weights_revision: str = "unknown",
+                 profile: bool = False, model: str = "unknown", weights_revision: str = "unknown",
                  tokenizer: str = "unknown") -> None:
         if level not in LEVELS:
             raise ValueError(f"level must be one of {LEVELS}")
@@ -342,6 +368,8 @@ class TieredCache(Cache):
         self.level = level
         self.block_tokens = block_tokens
         self.identity = (model, weights_revision, tokenizer)
+        self.profile = profile and slots.device.type == "cuda"
+        self._stalls: list[tuple[int, Any, Any]] = []  # layer, start event, end event
         self.tiered_layers = layers = [TieredLayer(self, i) for i in range(num_layers)]
         # the engine reaches the layers, not the cache: no reference cycle, so dropping
         # the cache frees the GPU slots and the pinned pool at once, without gc
@@ -384,10 +412,38 @@ class TieredCache(Cache):
         self.allocator.poll_completions()  # settle anything still finishing
 
     def stats(self) -> LayerStats:
+        """The sum over layers (resolving profiled stalls first: this waits
+        for the device to reach the events recorded so far)."""
+        self._resolve_stalls()
         total = LayerStats()
         for layer in self.tiered_layers:
             total.add(layer.stats)
         return total
+
+
+    # ------------------------------------------------------------ profiling
+
+    def _mark(self) -> Any:
+        """A timing event on the current (compute) stream, if profiling."""
+        if not self.profile:
+            return None
+        event = torch.cuda.Event(enable_timing=True)
+        event.record()
+        return event
+
+    def _stall(self, layer: int, start: Any) -> None:
+        """Close a stretch opened by ``_mark``: the compute stream idles from
+        reaching ``start`` until the host records the end event."""
+        if start is not None:
+            self._stalls.append((layer, start, self._mark()))
+
+    def _resolve_stalls(self) -> None:
+        if not self._stalls:
+            return
+        self._stalls[-1][2].synchronize()
+        for layer, start, end in self._stalls:
+            self.tiered_layers[layer].stats.stall_seconds += start.elapsed_time(end) / 1e3
+        self._stalls.clear()
 
 
 def build_allocator(*, cpu_bytes: int, slot_bytes: int, device: str | torch.device,

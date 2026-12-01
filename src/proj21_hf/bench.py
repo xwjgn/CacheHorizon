@@ -11,8 +11,14 @@ returns what the experiment design records:
   ``TieredCache.stats()``, split at the first token into prefill and decode,
   and the exact bytes ``residency.traffic_of`` predicts for the forwards
   that actually ran;
+* for the tiered methods, the cost of copying per block (``decode_step``,
+  ``transfer_cost``): copies per decode step and their mean size, CUDA
+  events, host time in the cache split into blocked on the device and
+  submission plus metadata, and with ``profile`` the compute stream's idle
+  time inside the cache (``stall_seconds``);
 * optionally the time of every decoder layer call (CUDA events, which do
-  not synchronize), with its chunk length and history, for calibration;
+  not synchronize), with its chunk length and history, for calibration,
+  also summed per forward (``layer_forwards``);
 * the outcome: ``ok``, ``oom`` (the CUDA allocator ran out under the
   budget) or ``error``.
 
@@ -28,6 +34,7 @@ or a leaked buffer cannot affect the next point.
 
 from __future__ import annotations
 
+import contextlib
 import ctypes
 import gc
 import hashlib
@@ -38,7 +45,7 @@ import sys
 import time
 import traceback
 from dataclasses import asdict, dataclass, field
-from typing import Any
+from typing import Any, Mapping, Sequence
 
 import torch
 
@@ -48,6 +55,7 @@ from .cache import TieredCache, TieredCacheError, build_allocator
 from .residency import Geometry, cache_bytes, host_bytes, layout, make_cache, spread, traffic_of
 from .transfer import LayerStats
 
+SDPA_BACKENDS = ("auto", "efficient", "math", "flash", "cudnn")
 METHODS = ("native", "offloaded", "B0", "B1", "B2", "B3")
 TIERED = ("B0", "B1", "B2", "B3")
 GIB = 1 << 30
@@ -78,12 +86,14 @@ class Point:
     block_tokens: int = 1024        # 4 MiB blocks for Qwen3 bf16: few transfers per layer at long contexts
     dtype: str = "bfloat16"
     attn: str = "sdpa"
+    sdpa_backend: str = "auto"      # pin one SDPA kernel: "efficient", "math", "flash", "cudnn"; "auto" lets torch pick
     budget_bytes: int | None = None  # cap on the CUDA caching allocator
     device: str = "cuda"
     seed: int = 0
     repeats: int = 1
     warmup: bool = True
     layer_events: bool = False
+    profile: bool = False           # tiered methods: compute stream stalls (TieredCache profile=True)
     label: str = ""                 # free text carried into the results (e.g. "grid+adaptive")
 
     def __post_init__(self) -> None:
@@ -95,6 +105,8 @@ class Point:
             raise ValueError("prompt, new and chunk must be positive")
         if self.resident and self.method != "B3":
             raise ValueError("a resident set needs method B3")
+        if self.sdpa_backend not in SDPA_BACKENDS:
+            raise ValueError(f"sdpa_backend must be one of {SDPA_BACKENDS}")
 
 
 def resident_layers(spec: str, layers: int) -> tuple[int, ...]:
@@ -171,7 +183,7 @@ def make_kv_cache(point: Point, model: Any) -> tuple[Any, dict[str, Any], Geomet
     slab = 64 * 1024 * 1024 if point.device != "cpu" else 2 * 1024 * 1024
     if point.method == "B3":
         plan = layout(geometry, point.prompt, point.new, chunk, resident_layers(point.resident, geometry.layers))
-        cache = make_cache(plan, geometry, device=point.device, slab_bytes=slab)
+        cache = make_cache(plan, geometry, device=point.device, slab_bytes=slab, profile=point.profile)
         streaming = geometry.layers - len(plan.resident)
         info = dict(resident=list(plan.resident), slot_bytes=plan.slot_bytes, resident_bytes=plan.resident_bytes,
                     buffer_bytes=plan.buffer_bytes, gather_bytes=plan.gather_bytes)
@@ -181,7 +193,8 @@ def make_kv_cache(point: Point, model: Any) -> tuple[Any, dict[str, Any], Geomet
         allocator = build_allocator(cpu_bytes=host_bytes(geometry, geometry.layers, slot, slab),
                                     slot_bytes=slots * slot, device=point.device, slab_bytes=slab, slots=slots,
                                     asynchronous=slots == 2, alignment=geometry.alignment)
-        cache = TieredCache(geometry.layers, allocator, level=point.method, block_tokens=point.block_tokens)
+        cache = TieredCache(geometry.layers, allocator, level=point.method, block_tokens=point.block_tokens,
+                            profile=point.profile)
         plan = layout(geometry, point.prompt, point.new, chunk, ())
         streaming = geometry.layers
         info = dict(resident=[], slot_bytes=slot, resident_bytes=0, buffer_bytes=slots * slot,
@@ -220,6 +233,7 @@ class _Clock:
         self.times: list[float] = []
         self.prefill_forwards: int | None = None
         self.prefill_stats: LayerStats | None = None
+        self.prefill_counters: dict[str, int] | None = None
 
     def __call__(self, input_ids: torch.Tensor, scores: torch.Tensor) -> torch.Tensor:
         if self.device.type == "cuda":
@@ -229,6 +243,7 @@ class _Clock:
             self.prefill_forwards = len(self.forwards.lengths)
             if isinstance(self.cache, TieredCache):
                 self.prefill_stats = self.cache.stats()
+                self.prefill_counters = self.cache.slots.counters()
         return scores
 
 
@@ -282,11 +297,25 @@ class _LayerEvents:
         return rows
 
 
+def _sdpa_kernel(point: Point) -> Any:
+    """Pin the SDPA kernel. With ``"auto"`` torch picks per call and may fall
+    back to the math kernel, which materializes the whole score matrix (heads
+    x chunk x positions): one 8K-token prefill of the 4B model then needs
+    tens of GiB. A pinned kernel that cannot run a shape raises instead."""
+    if point.sdpa_backend == "auto" or point.attn != "sdpa":
+        return contextlib.nullcontext()
+    from torch.nn.attention import SDPBackend, sdpa_kernel
+
+    return sdpa_kernel([dict(efficient=SDPBackend.EFFICIENT_ATTENTION, math=SDPBackend.MATH,
+                             flash=SDPBackend.FLASH_ATTENTION,
+                             cudnn=SDPBackend.CUDNN_ATTENTION)[point.sdpa_backend]])
+
+
 def _generate(model: Any, ids: torch.Tensor, cache: Any, point: Point, processors: list[Any]) -> torch.Tensor:
     from transformers import LogitsProcessorList
 
     keyword = "cache" if _uses_cache_keyword(model) else "past_key_values"
-    with torch.inference_mode():
+    with torch.inference_mode(), _sdpa_kernel(point):
         output = model.generate(input_ids=ids, attention_mask=torch.ones_like(ids), **{keyword: cache},
                                 prefill_chunk_size=point.chunk, disable_compile=True, use_cache=True,
                                 do_sample=False, num_beams=1, max_new_tokens=point.new,
@@ -333,6 +362,7 @@ def measure_once(model: Any, point: Point, ids: torch.Tensor) -> dict[str, Any]:
         flush = None
         final_stats = None
         if isinstance(cache, TieredCache):
+            decode_stats, decode_counters = cache.stats(), cache.slots.counters()  # before the flush
             flush_start = default_clock()
             cache.flush()
             flush = default_clock() - flush_start
@@ -368,13 +398,82 @@ def measure_once(model: Any, point: Point, ids: torch.Tensor) -> dict[str, Any]:
         result.update(base_allocated_bytes=base, device_free_bytes=free,
                       peak_allocated_bytes=torch.cuda.max_memory_allocated(device),
                       peak_reserved_bytes=torch.cuda.max_memory_reserved(device))
+    if cuda:
+        result["host_locked_bytes"] = host_locked_bytes(cache)
     if final_stats is not None:
         prefill = clock.prefill_stats or LayerStats()
         result.update(stats_prefill=_stats_dict(prefill), stats_decode=_stats_dict(_difference(final_stats, prefill)),
                       stats_total=_stats_dict(final_stats))
+        before = clock.prefill_counters or {name: 0 for name in decode_counters}
+        steps = len(forwards.lengths) - clock.prefill_forwards
+        result.update(counters_prefill=before, counters_total=cache.slots.counters(),
+                      decode_step=transfer_cost(_difference(decode_stats, prefill),
+                                                {k: decode_counters[k] - before[k] for k in decode_counters}, steps))
     if layer_rows is not None:
         result["layer_calls"] = layer_rows
+        result["layer_forwards"] = layer_forwards(layer_rows)
     return result
+
+
+def host_locked_bytes(cache: Any) -> int | None:
+    """Page-locked host memory held by this process (WDDM counts it in the
+    process's shared GPU memory, next to any device memory that spilled):
+    the tiered cache's registered pool plus the peak of PyTorch's caching
+    host allocator (pinned tensors, HF offloading's copies, a pool that fell
+    back to ``pin_memory``). ``None`` if that allocator reports nothing."""
+    from proj21_core.tiers import Tier
+
+    locked = 0
+    arena = None
+    if isinstance(cache, TieredCache):
+        arena = cache.allocator.backend(Tier.CPU).pool.arena  # type: ignore[attr-defined]
+        if getattr(arena, "pin_method", None) == "register":
+            locked += int(arena.locked_bytes)
+    try:
+        stats = torch.cuda.host_memory_stats()  # type: ignore[attr-defined]
+        return locked + int(stats.get("reserved_bytes.peak", stats.get("reserved_bytes.current", 0)))
+    except (AttributeError, RuntimeError):
+        if arena is not None and arena.pinned and getattr(arena, "pin_method", None) != "register":
+            return locked + (1 << (arena.nbytes - 1).bit_length())
+        return locked if arena is not None else None
+
+
+def transfer_cost(stats: LayerStats, counters: Mapping[str, int], steps: int) -> dict[str, Any] | None:
+    """Per decode step: copies, their mean size, CUDA events, host time in
+    the cache, the part blocked on the device, the rest (submission and
+    metadata), compute stream stalls and the host-measured load wait
+    (the review of 2026-12-01; see transfer.py and cache.py)."""
+    if steps <= 0:
+        return None
+    copies = counters["copies_h2d"] + counters["copies_d2h"]
+    moved = counters["bytes_h2d"] + counters["bytes_d2h"]
+    return dict(steps=steps, copies=copies / steps, copies_h2d=counters["copies_h2d"] / steps,
+                copies_d2h=counters["copies_d2h"] / steps, mean_copy_bytes=moved / copies if copies else None,
+                events=counters["events"] / steps, host_seconds=stats.host_seconds / steps,
+                blocked_seconds=stats.blocked_seconds / steps,
+                submit_seconds=(stats.host_seconds - stats.blocked_seconds) / steps,
+                stall_seconds=stats.stall_seconds / steps, wait_seconds=stats.wait_seconds / steps,
+                device_wait_seconds=stats.device_wait_seconds / steps)
+
+
+def layer_forwards(calls: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """``layer_calls`` summed per forward: what the planner's calibration
+    needs (and what is sent back from a device that cannot push the raw
+    per-layer rows). Calls of one forward share ``history`` and ``chunk``."""
+    rows: list[dict[str, Any]] = []
+    key = None
+    for call in calls:
+        if (call["chunk"], call["history"]) != key:
+            key = (call["chunk"], call["history"])
+            rows.append(dict(chunk=call["chunk"], history=call["history"], layers=0, seconds=0.0,
+                             min_seconds=call["seconds"], max_seconds=call["seconds"],
+                             first_seconds=call["seconds"]))
+        row = rows[-1]
+        row["layers"] += 1
+        row["seconds"] += call["seconds"]
+        row["min_seconds"] = min(row["min_seconds"], call["seconds"])
+        row["max_seconds"] = max(row["max_seconds"], call["seconds"])
+    return rows
 
 
 def host_memory_bytes() -> int | None:
@@ -432,6 +531,7 @@ def run_point(point: Point) -> dict[str, Any]:
         if point.warmup:  # kernels, cuBLAS handles; not measured
             small = Point(**{**asdict(point), "prompt": min(point.prompt, 64), "new": 2,
                              "chunk": min(point.chunk or 64, 32), "layer_events": False, "warmup": False,
+                             "profile": False,
                              "resident": point.resident})
             measure_once(model, small, ids[:, :small.prompt])
         for _ in range(point.repeats):

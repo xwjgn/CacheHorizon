@@ -12,6 +12,7 @@ Commands:
   plan      the adaptive choice for prompts and budgets, and the evaluation
             points (written as a TOML phase to measure with sweep)
   check     predicted vs measured time and peak memory for B2/B3 results
+  cost      per decode step copies, copy size, events, host and stall time
 
 Every result line carries a manifest (commit, dirty worktree, config hash,
 command). Results go to results/local/ (not in Git) unless told otherwise.
@@ -29,6 +30,7 @@ command). Results go to results/local/ (not in Git) unless told otherwise.
     python scripts/b3_bench.py plan --fit results/local/b3_fit.json --budget-gib 12 \\
         --prompt 65536 131072 --emit results/local/b3_evaluation.toml
     python scripts/b3_bench.py check --fit results/local/b3_fit.json --results results/local/b3_baseline.jsonl
+    python scripts/b3_bench.py cost --results results/local/b3_granularity.jsonl
 """
 
 from __future__ import annotations
@@ -155,7 +157,8 @@ def fit_command(args: argparse.Namespace) -> None:
     link_rows = json.loads(args.link.read_text(encoding="utf-8"))["link"]
     first = next(r for r in rows if r.get("outcome") == "ok" and r["runs"] and "layout" in r["runs"][0]
                  and r["runs"][0]["layout"].get("block_bytes"))
-    calibration = calibrate(rows, link_from(link_rows, first["runs"][0]["layout"]["block_bytes"]))
+    duplex = dict(auto=None, full=True, half=False)[args.duplex]
+    calibration = calibrate(rows, link_from(link_rows, first["runs"][0]["layout"]["block_bytes"], duplex=duplex))
     data = calibration.to_dict()
     data["manifest"] = manifest(None)
     data["inputs"] = [str(p) for p in args.results] + [str(args.link)]
@@ -210,16 +213,18 @@ def plan_command(args: argparse.Namespace) -> None:
 
 
 def check_command(args: argparse.Namespace) -> None:
-    from proj21_hf.planner import evaluate
+    from proj21_hf.planner import evaluate, spilled
     from proj21_hf.residency import Geometry
 
     calibration = load_fit(args.fit)
     errors: dict[str, list[float]] = {"ttft": [], "tpot": [], "e2e": [], "peak": []}
     for row in read_rows(args.results):
         point = row["point"]
-        if row.get("outcome") != "ok" or point["method"] not in ("B2", "B3"):
+        if row.get("outcome") != "ok" or point["method"] not in ("B2", "B3") or spilled(row):
             continue
         for run in row["runs"]:
+            if spilled(run):
+                continue
             info = run["layout"]
             geometry = Geometry(calibration.geometry.layers, info["bytes_per_token"], point["block_tokens"])
             memory = calibration.memory(point.get("budget_bytes") or 0)
@@ -241,6 +246,32 @@ def check_command(args: argparse.Namespace) -> None:
             worst = max(values, key=abs)
             mean = sum(abs(v) for v in values) / len(values)
             print(f"{name}: {len(values)} runs, mean |error| {mean:.1%}, worst {worst:+.1%}")
+
+
+def cost_command(args: argparse.Namespace) -> None:
+    """Per decode step cost of the tiered methods (bench.transfer_cost),
+    median over a point's runs: is the time in the link or in the copies?"""
+    import statistics
+
+    names = ["copies", "mean_copy_bytes", "events", "host_seconds", "blocked_seconds", "submit_seconds",
+             "stall_seconds", "tpot_seconds"]
+    print("method model T C block r | copies/step mean_copy_MiB events/step host_ms blocked_ms submit_ms "
+          "stall_ms tpot_ms")
+    for row in read_rows(args.results):
+        point = row["point"]
+        runs = [r for r in row.get("runs", []) if r.get("decode_step")]
+        if row.get("outcome") != "ok" or not runs:
+            continue
+        values = {}
+        for name in names:
+            got = [(r["tpot_seconds"] if name == "tpot_seconds" else r["decode_step"][name]) for r in runs]
+            got = [g for g in got if g is not None]
+            values[name] = statistics.median(got) if got else float("nan")
+        print(f"{point['method']} {point['model']} {point['prompt']} {point['chunk']} {point['block_tokens']} "
+              f"{len(runs[0]['layout']['resident'])} | {values['copies']:.0f} "
+              f"{values['mean_copy_bytes'] / 2**20:.3f} {values['events']:.0f} "
+              + " ".join(f"{values[n] * 1e3:.2f}" for n in names[3:])
+              + (" SPILLED" if row.get("shared_usage_bytes_peak", 0) and row["shared_usage_bytes_peak"] > 2**28 else ""))
 
 
 def load_phase(path: Path, name: str) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -267,6 +298,7 @@ def main() -> None:
     one.add_argument("--device", default="cuda")
     one.add_argument("--repeats", type=int, default=1)
     one.add_argument("--layer-events", action="store_true")
+    one.add_argument("--profile", action="store_true", help="compute stream stalls of the tiered cache")
     one.add_argument("--output", type=Path)
     for name in ("sweep", "capacity"):
         many = sub.add_parser(name)
@@ -278,6 +310,8 @@ def main() -> None:
     fit.add_argument("--results", type=Path, nargs="+", required=True, help="calibration JSONL files")
     fit.add_argument("--link", type=Path, required=True)
     fit.add_argument("--output", type=Path)
+    fit.add_argument("--duplex", choices=["auto", "full", "half"], default="auto",
+                     help="link model: auto decides from the link file's concurrent measurement")
     plan = sub.add_parser("plan")
     plan.add_argument("--fit", type=Path, required=True)
     plan.add_argument("--budget-gib", type=float, nargs="+", required=True)
@@ -290,10 +324,12 @@ def main() -> None:
     check = sub.add_parser("check")
     check.add_argument("--fit", type=Path, required=True)
     check.add_argument("--results", type=Path, nargs="+", required=True)
+    cost = sub.add_parser("cost")
+    cost.add_argument("--results", type=Path, nargs="+", required=True)
     args = parser.parse_args()
 
-    if args.command in ("fit", "plan", "check"):
-        dict(fit=fit_command, plan=plan_command, check=check_command)[args.command](args)
+    if args.command in ("fit", "plan", "check", "cost"):
+        dict(fit=fit_command, plan=plan_command, check=check_command, cost=cost_command)[args.command](args)
         return
 
     if args.command == "env":
@@ -318,7 +354,7 @@ def main() -> None:
             point = point_from(dict(method=args.method, model=args.model, prompt=args.prompt, new=args.new,
                                     chunk=args.chunk, resident=args.resident, block_tokens=args.block_tokens,
                                     budget_gib=args.budget_gib, device=args.device, repeats=args.repeats,
-                                    layer_events=args.layer_events))
+                                    layer_events=args.layer_events, profile=args.profile))
         row = run_point(point)
         text = json.dumps(row)
         if args.output:

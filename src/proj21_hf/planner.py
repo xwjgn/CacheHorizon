@@ -11,7 +11,8 @@ tokens ``D``), a GPU budget ``M`` and a model's KV geometry:
    is the best number for that ``C``: a resident layer only removes loads
    and write-backs, it never adds work.
 2. ``simulate`` replays B3's schedule for that ``(R, C)``: one H2D and one
-   D2H stream, two slots, the next streaming layer prefetched when the
+   D2H stream (sharing one channel when the link is not full duplex, as
+   measured on the RTX 5060 Ti's PCIe 4.0 x8 link), two slots, the next streaming layer prefetched when the
    current one updates, a slot reloaded only after its previous user's
    compute and write-back. Per-layer compute (``Compute``) and the link
    (``Link``) are fitted on calibration runs. It gives every token's time,
@@ -25,7 +26,12 @@ tokens ``D``), a GPU budget ``M`` and a model's KV geometry:
 the workspace from all-resident B3 runs (which move nothing: peak minus
 weights, buffers and gather copies), per-layer compute from their layer
 events, per-forward overheads from their token times, and the per-transfer
-cost from B2 runs on the same calibration points.
+cost from B2 runs on the same calibration points. Layer times are read from
+per-call rows (``layer_calls``) or per-forward sums (``layer_forwards``);
+runs that spilled into shared system memory (``shared_usage_bytes_peak``
+more than ``SPILL_BYTES`` above the page-locked host memory, which WDDM also
+counts as shared: it falls back to system memory silently instead of
+failing) are left out.
 
 Standard library only.
 """
@@ -37,7 +43,7 @@ import statistics
 from dataclasses import asdict, dataclass, field, replace
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
-from .residency import Geometry, Plan, cache_bytes, chunks, gather_bytes, layout, spread, traffic_of
+from .residency import Geometry, Plan, cache_bytes, chunks, gather_bytes, host_bytes, layout, spread, traffic_of
 
 # ------------------------------------------------------------------ models
 
@@ -70,27 +76,33 @@ class Workspace:
 @dataclass(frozen=True)
 class Compute:
     """Seconds of one decoder layer for ``chunk`` tokens over ``length``
-    positions, ``b0 + b1·C + b2·C·S``, and the per-forward time outside the
-    layers (embedding, final norm, logits, sampling, host synchronization)."""
+    positions, ``b0 + b1·C + b2·C·S + b3·S``, and the per-forward time
+    outside the layers (embedding, final norm, logits, sampling, host
+    synchronization). ``b2`` is attention's arithmetic (every query against
+    every position); ``b3`` is reading and copying the layer's whole KV once
+    per forward (memory bound, so it dominates decode, where ``C = 1``)."""
 
     b0: float
     b1: float
     b2: float
     prefill_overhead: float = 0.0
     decode_overhead: float = 0.0
+    b3: float = 0.0
 
     def layer(self, chunk: int, length: int) -> float:
-        return max(0.0, self.b0 + self.b1 * chunk + self.b2 * chunk * length)
+        return max(0.0, self.b0 + self.b1 * chunk + self.b2 * chunk * length + self.b3 * length)
 
 
 @dataclass(frozen=True)
 class Link:
     """Measured pinned copy bandwidths and the fixed cost of one block
-    transfer (submission and bookkeeping)."""
+    transfer (submission and bookkeeping). ``duplex=False``: H2D and D2H
+    share one channel, each copy running alone at its own bandwidth."""
 
     h2d_bytes_per_s: float
     d2h_bytes_per_s: float
     seconds_per_transfer: float = 0.0
+    duplex: bool = True
 
 
 @dataclass(frozen=True)
@@ -170,7 +182,9 @@ def simulate(geometry: Geometry, lengths: Sequence[int], prefill: int, resident:
         updates.extend((forward, layer, history) for layer in streaming)
         history += size
 
-    clock = h2d_free = d2h_free = 0.0
+    clock = 0.0
+    free = [0.0, 0.0]  # when the H2D and D2H channels are next free (one channel if not duplex)
+    h2d, d2h = 0, 1 if link.duplex else 0
     slot_free = [0.0, 0.0]
     written: dict[int, float] = {}  # layer -> when its latest write-back ends
     ready: dict[int, float] = {}    # update index -> when its load ends
@@ -180,15 +194,15 @@ def simulate(geometry: Geometry, lengths: Sequence[int], prefill: int, resident:
     tokens: list[float] = []
 
     def load(index: int, at: float) -> None:
-        nonlocal h2d_free, h2d_bytes
+        nonlocal h2d_bytes
         forward, layer, past = updates[index]
         at = max(at, written.get(layer, 0.0) if forward > 0 else 0.0)  # its CPU copy must be complete
         if past == 0:
             ready[index] = at
             return
-        start = max(at, h2d_free, slot_free[index % 2])
-        h2d_free = start + past * q / link.h2d_bytes_per_s + geometry.blocks(past) * link.seconds_per_transfer
-        ready[index] = h2d_free
+        start = max(at, free[h2d], slot_free[index % 2])
+        free[h2d] = start + past * q / link.h2d_bytes_per_s + geometry.blocks(past) * link.seconds_per_transfer
+        ready[index] = free[h2d]
         h2d_bytes += past * q
 
     index = 0
@@ -209,17 +223,17 @@ def simulate(geometry: Geometry, lengths: Sequence[int], prefill: int, resident:
                 load(index, demand)
             start = max(demand, ready.pop(index))
             waits[decode] += start - demand
-            write = max(start, d2h_free)  # the new tokens, once appended
-            d2h_free = write + size * q / link.d2h_bytes_per_s + \
+            write = max(start, free[d2h])  # the new tokens, once appended
+            free[d2h] = write + size * q / link.d2h_bytes_per_s + \
                 blocks_touched(history, size) * link.seconds_per_transfer
             d2h_bytes += size * q
-            written[layer] = d2h_free
+            written[layer] = free[d2h]
             if index + 1 < len(updates):
                 load(index + 1, start)  # prefetch into the other slot
             step = compute.layer(size, length)
             clock = start + step
             busy += step
-            slot_free[index % 2] = max(clock, d2h_free)
+            slot_free[index % 2] = max(clock, written[layer])
             index += 1
         clock += compute.decode_overhead if decode else compute.prefill_overhead
         history = length
@@ -246,7 +260,7 @@ class Choice:
         return self.plan.resident
 
 
-def candidate_chunks(prompt: int, smallest: int = 256) -> list[int | None]:
+def candidate_chunks(prompt: int, smallest: int = 512) -> list[int | None]:
     """Powers of two from ``smallest`` below ``prompt``, then the whole prompt."""
     sizes: list[int | None] = []
     size = smallest
@@ -367,10 +381,19 @@ def fit_compute(points: Iterable[tuple[int, int, float]], *, prefill_overhead: f
     """Fit one layer's time to (chunk, length, seconds) points, minimizing
     relative errors (short and long forwards count alike)."""
     data = list(points)
-    rows, scales = _scaled([[1.0, c, c * s] for c, s, _ in data])
+    rows, scales = _scaled([[1.0, c, c * s, s] for c, s, _ in data])
     weights = [1.0 / max(t, 1e-9) ** 2 for _, _, t in data]
     coef = [v / s for v, s in zip(least_squares(rows, [t for _, _, t in data], weights), scales)]
-    return Compute(coef[0], coef[1], coef[2], prefill_overhead=prefill_overhead, decode_overhead=decode_overhead)
+    return Compute(coef[0], coef[1], coef[2], prefill_overhead=prefill_overhead, decode_overhead=decode_overhead,
+                   b3=coef[3])
+
+
+def relative_errors(model: Callable[[int, int], float], points: Iterable[tuple[int, int, float]]) -> dict[str, float]:
+    """Mean and worst ``model / measured - 1`` over (chunk, length, value) points."""
+    errors = [model(c, s) / v - 1 for c, s, v in points if v]
+    if not errors:
+        return {}
+    return dict(mean_abs=sum(abs(e) for e in errors) / len(errors), worst=max(errors, key=abs))
 
 
 @dataclass(frozen=True)
@@ -399,16 +422,69 @@ class Calibration:
                    data["last_token_apart"], dict(data.get("sources", {})))
 
 
+SPILL_BYTES = 256 << 20  # shared memory beyond the page-locked host memory above which a run spilled
+POOL_SLAB = 64 << 20     # the bench's CPU pool slab on CUDA
+
+
+def locked_bytes(run: Mapping[str, Any]) -> int:
+    """Page-locked host memory of a run: WDDM counts it in the process's
+    shared usage. ``host_locked_bytes`` when the bench recorded it; for
+    older results, the tiered cache's CPU pool rounded up to a power of two
+    (PyTorch's caching host allocator) and nothing for the other methods."""
+    if run.get("host_locked_bytes") is not None:
+        return int(run["host_locked_bytes"])
+    info = run.get("layout") or {}
+    if not info.get("slot_bytes"):
+        return 0
+    pool = host_bytes(Geometry(1, info["bytes_per_token"], info["block_bytes"] // info["bytes_per_token"]),
+                      info["streaming_layers"], info["slot_bytes"], POOL_SLAB)
+    return 1 << (pool - 1).bit_length()
+
+
+def spilled(record: Mapping[str, Any]) -> bool:
+    """Whether a result row or run used more than ``SPILL_BYTES`` of shared
+    memory beyond its page-locked host memory (``shared_usage_bytes_peak``,
+    recorded on Windows by the device's sampler; absent elsewhere). Under
+    WDDM that excess is device memory that fell back to system memory."""
+    shared = record.get("shared_usage_bytes_peak")
+    if not shared:
+        return False
+    runs = record.get("runs")
+    locked = max((locked_bytes(r) for r in runs), default=0) if runs is not None else locked_bytes(record)
+    return shared - locked > SPILL_BYTES
+
+
 def _ok_runs(rows: Iterable[Mapping[str, Any]], keep: Callable[[Mapping[str, Any]], bool]
              ) -> list[tuple[Mapping[str, Any], Mapping[str, Any]]]:
-    return [(row["point"], run) for row in rows if row.get("outcome") == "ok" and keep(row["point"])
-            for run in row["runs"]]
+    return [(row["point"], run) for row in rows
+            if row.get("outcome") == "ok" and keep(row["point"]) and not spilled(row)
+            for run in row["runs"] if not spilled(run)]
 
 
-def link_from(rows: Sequence[Mapping[str, Any]], block_bytes: int) -> Link:
-    """Bandwidths of ``b3_bench.py link`` at the size closest to a block."""
+def link_from(rows: Sequence[Mapping[str, Any]], block_bytes: int, *, duplex: bool | None = None) -> Link:
+    """Bandwidths of ``b3_bench.py link`` at the size closest to a block.
+    ``duplex=None`` decides from the concurrent measurement: full duplex if
+    both directions together move at least 1.5 times one direction alone."""
     best = min(rows, key=lambda r: abs(math.log(r["bytes"] / block_bytes)))
-    return Link(best["h2d_bytes_per_s"], best["d2h_bytes_per_s"])
+    if duplex is None:
+        both = best.get("duplex_bytes_per_s")
+        duplex = both is None or both >= 1.5 * max(best["h2d_bytes_per_s"], best["d2h_bytes_per_s"])
+    return Link(best["h2d_bytes_per_s"], best["d2h_bytes_per_s"], duplex=duplex)
+
+
+def forward_times(run: Mapping[str, Any]) -> list[tuple[int, int, int, float]]:
+    """``(chunk, history, layers, seconds)`` per forward, from per-call rows
+    or per-forward sums."""
+    if run.get("layer_calls"):
+        out: list[tuple[int, int, int, float]] = []
+        for call in run["layer_calls"]:
+            if out and out[-1][:2] == (call["chunk"], call["history"]):
+                chunk, history, layers, seconds = out[-1]
+                out[-1] = (chunk, history, layers + 1, seconds + call["seconds"])
+            else:
+                out.append((call["chunk"], call["history"], 1, call["seconds"]))
+        return out
+    return [(f["chunk"], f["history"], f["layers"], f["seconds"]) for f in run.get("layer_forwards") or []]
 
 
 def calibrate(rows: Iterable[Mapping[str, Any]], link: Link, *, transfer_costs: Sequence[float] = (
@@ -438,21 +514,26 @@ def calibrate(rows: Iterable[Mapping[str, Any]], link: Link, *, transfer_costs: 
     prefill_over, decode_over = [], []
     for point, run in allres:
         info = run["layout"]
-        space.append((point["chunk"] or point["prompt"], point["prompt"],
-                      run["peak_allocated_bytes"] - run["base_allocated_bytes"] - info["buffer_bytes"]
+        widest_at, history = (0, 0), 0
+        for size in info["forwards"]:  # the peak comes from the forward with the most query x key pairs
+            history += size
+            if size * history > widest_at[0] * widest_at[1]:
+                widest_at = (size, history)
+        space.append((*widest_at, run["peak_allocated_bytes"] - run["base_allocated_bytes"] - info["buffer_bytes"]
                       - info["gather_bytes"]))
-        calls = run.get("layer_calls") or []
-        for call in calls:
-            times.setdefault((call["chunk"], call["history"] + call["chunk"]), []).append(call["seconds"])
-        if calls:
-            prefill_calls = sum(c["seconds"] for c in calls[: layers * info["prefill_forwards"]])
-            decode_calls = sum(c["seconds"] for c in calls[layers * info["prefill_forwards"]:])
+        forwards = forward_times(run)
+        for chunk, history, count, seconds in forwards:
+            times.setdefault((chunk, history + chunk), []).append(seconds / count)
+        if forwards:
+            prefill_calls = sum(f[3] for f in forwards[: info["prefill_forwards"]])
+            decode_calls = sum(f[3] for f in forwards[info["prefill_forwards"]:])
             prefill_over.append((run["ttft_seconds"] - prefill_calls) / info["prefill_forwards"])
             steps = len(info["forwards"]) - info["prefill_forwards"]
             if steps:
                 decode_over.append((run["decode_seconds"] - decode_calls) / steps)
     workspace = fit_workspace(space)
-    compute = fit_compute([(c, s, statistics.median(v)) for (c, s), v in times.items()],
+    layer_points = [(c, s, statistics.median(v)) for (c, s), v in times.items()]
+    compute = fit_compute(layer_points,
                           prefill_overhead=max(0.0, statistics.median(prefill_over)) if prefill_over else 0.0,
                           decode_overhead=max(0.0, statistics.median(decode_over)) if decode_over else 0.0)
     streamed = _ok_runs(rows, lambda p: p["method"] == "B2")
@@ -470,7 +551,10 @@ def calibrate(rows: Iterable[Mapping[str, Any]], link: Link, *, transfer_costs: 
         cost = min(transfer_costs, key=error)
     return Calibration(geometry, weights, slack, workspace, compute, replace(link, seconds_per_transfer=cost),
                        last_token_apart, dict(resident_runs=len(allres), streaming_runs=len(streamed),
-                                              workspace_points=len(space), compute_points=len(times)))
+                                              workspace_points=len(space), compute_points=len(times),
+                                              compute_errors=relative_errors(compute.layer, layer_points),
+                                              workspace_errors=relative_errors(
+                                                  lambda c, n: workspace.bytes(c, n) - workspace.margin, space)))
 
 
 # -------------------------------------------------------------- evaluation

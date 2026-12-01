@@ -92,6 +92,43 @@ class Bench(unittest.TestCase):
         self.assertEqual(sorted((c["chunk"], c["history"]) for c in calls),
                          sorted((n, h) for n, h in zip(lengths, starts) for _ in range(3)))
         self.assertTrue(all(c["seconds"] >= 0 for c in calls))
+        forwards = run["layer_forwards"]  # what the device sends back instead of every call
+        self.assertEqual([(f["chunk"], f["history"], f["layers"]) for f in forwards],
+                         [(n, h, 3) for n, h in zip(lengths, starts)])
+        self.assertAlmostEqual(sum(f["seconds"] for f in forwards), sum(c["seconds"] for c in calls))
+        self.assertTrue(all(f["min_seconds"] <= f["first_seconds"] <= f["max_seconds"] for f in forwards))
+
+    def test_copy_costs_are_counted(self):
+        """Copies, bytes and host time per decode step (the per-block copy
+        cost the GPU runs report); on the CPU there are no events or stalls."""
+        for method, resident in (("B0", ""), ("B1", ""), ("B2", ""), ("B3", "spread:1")):
+            with self.subTest(method=method):
+                run = self.run_ok(tiny(method, resident=resident, profile=True))["runs"][0]
+                stats, counters = run["stats_total"], run["counters_total"]
+                self.assertEqual(counters["copies_h2d"], stats["loads"] + stats["wasted_prefetches"])
+                self.assertEqual(counters["bytes_h2d"], stats["load_bytes"] + stats["wasted_prefetch_bytes"])
+                self.assertEqual(counters["copies_d2h"], stats["writebacks"])
+                self.assertEqual(counters["bytes_d2h"], stats["writeback_bytes"])
+                self.assertEqual(counters["events"], 0)
+                step = run["decode_step"]
+                self.assertEqual(step["steps"], NEW - 1)
+                self.assertGreater(step["copies_h2d"], 0)
+                self.assertGreater(step["mean_copy_bytes"], 0)
+                self.assertGreaterEqual(step["host_seconds"], step["blocked_seconds"])
+                self.assertGreaterEqual(step["blocked_seconds"], 0)
+                self.assertEqual(step["stall_seconds"], 0)
+                prefill = run["counters_prefill"]
+                self.assertLessEqual(prefill["copies_h2d"], counters["copies_h2d"])
+                self.assertGreater(stats["host_seconds"], 0)
+
+    def test_a_pinned_sdpa_kernel(self):
+        """``sdpa_backend`` pins one kernel for the whole generation (the CPU
+        runs the math kernel); the tokens do not change."""
+        pinned = self.run_ok(tiny("B2", attn="sdpa", sdpa_backend="math"))["runs"][0]
+        free = self.run_ok(tiny("B2", attn="sdpa"))["runs"][0]
+        self.assertEqual(pinned["tokens_sha256"], free["tokens_sha256"])
+        with self.assertRaises(ValueError):
+            tiny("B2", sdpa_backend="fastest")
 
     def test_errors_are_reported_not_raised(self):
         row = run_point(tiny("B3", resident="7,8"))  # layers outside the model
@@ -189,6 +226,8 @@ class Script(unittest.TestCase):
             for r in rows:
                 by_chunk.setdefault(r["point"]["chunk"], set()).add(r["runs"][0]["tokens_sha256"])
             self.assertTrue(all(len(h) == 1 for h in by_chunk.values()))
+            table = self.run_script("cost", "--results", str(out))
+            self.assertEqual(len(table.splitlines()), 3)  # header and the two B2 points
             out = Path(folder) / "cap.jsonl"
             self.run_script("capacity", "--config", str(config), "--phase", "cap", "--output", str(out))
             rows = [json.loads(line) for line in out.read_text(encoding="utf-8").splitlines()]
