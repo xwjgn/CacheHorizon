@@ -100,7 +100,8 @@ def run_child(point: Any, timeout: float | None) -> dict[str, Any]:
         command = [sys.executable, str(Path(__file__).resolve()), "point",
                    "--point-json", json.dumps(dataclasses.asdict(point)), "--output", str(out)]
         try:
-            done = subprocess.run(command, capture_output=True, text=True, timeout=timeout)
+            done = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                                  timeout=timeout)  # not the locale: GBK on Chinese Windows
         except subprocess.TimeoutExpired:
             return dict(point=dataclasses.asdict(point), outcome="timeout", runs=[])
         if out.exists():

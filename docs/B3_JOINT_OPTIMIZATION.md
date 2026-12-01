@@ -86,7 +86,7 @@ A(C, S) = a0 + a1·C + a2·S + a3·C·S
 ### 4.3 工作点
 
 - 单条请求，greedy，固定输出 `D = 32`，`T + D ≤ 262144`（4B 的原生上下文）；0.6B 只用于冒烟。
-- 输入长度：8K、16K、32K（原生可运行，比较速度）；64K、96K、128K、192K、256K − D（容量区，按主机内存实际可达截断：4B 每 token 144 KiB，128K 需要约 18 GiB 锁页主存）。
+- 输入长度：8K、16K、32K（原生可运行，比较速度）；64K、96K、128K、192K、256K − D（容量区，按主机内存实际可达截断：4B 每 token 144 KiB，128K 的主副本约 18 GiB；但页池目前用一次 `torch.empty(pin_memory=True)` 分配，PyTorch 的锁页分配器把它取整到 2 的幂，实际锁页约 32 GiB，存储层改为精确锁页之前按此上限安排）。
 - GPU 预算 `M`：4B 取 12 GiB 与 14 GiB 两档（权重约 7.5 GiB，16 GB 卡在 Windows 下需给桌面留余量），所有方法同一上限（`torch.cuda.set_per_process_memory_fraction`）。
 - 块大小固定 1024 token（Qwen3 bf16 下每块 4 MiB）；在一个点上对比 256 token 作为敏感性检查。
 
@@ -118,7 +118,7 @@ A(C, S) = a0 + a1·C + a2·S + a3·C·S
 
 ### 4.6 运行步骤
 
-`configs/b3_bench.toml` 的阶段：`smoke`（0.6B，全部方法 token 一致、字节等于预测）→ `link`（带宽）→ `calibration`（只供拟合）→ `baseline`（12 个速度点 × 各方法，3 次重复）→ `capacity`（阶梯搜索）→ `fit` 拟合 → `plan --emit` 生成评估点（自适应、只看字节、网格、原生与 HF offloaded 各 `C`）→ 用 `sweep` 测评估点 → `check` 报预测误差。每个点一个新进程（OOM 不影响下一点），先在小输入上预热；速度点报中位数与最小/最大值；容量点单次，临界成功点复测一次。结果写 `results/local/`，选定的原始结果与清单再入库。
+`configs/b3_bench.toml` 的阶段：`smoke`（0.6B，全部方法 token 一致、字节等于预测）→ `link`（带宽）→ `calibration`（只供拟合，45 个点）→ `baseline`（48 个点，各 3 次重复）→ `capacity`（阶梯搜索）→ `fit` 拟合 → `plan --emit` 生成评估点（自适应、只看字节、网格、原生与 HF offloaded 各 `C`）→ 用 `sweep` 测评估点 → `check` 报预测误差。每个点一个新进程（OOM 不影响下一点），先在小输入上预热；每个点开始时记录 `torch.cuda.mem_get_info()` 的空闲与总量（Windows WDDM 下桌面也占显存，用来区分撞到预算与 `cudaMalloc` 本身失败）；速度点报中位数与最小/最大值；容量点单次，临界成功点复测一次。结果写 `results/local/`，选定的原始结果与清单再入库。
 
 数据划分：标定点（`T ≤ 16K`）只用于拟合 `A`、`t` 与链路参数；评估点（`T ≥ 32K`）不参与任何参数选择。规划的候选集合与目标在评估前固定。
 

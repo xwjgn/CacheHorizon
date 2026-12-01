@@ -319,6 +319,7 @@ def measure_once(model: Any, point: Point, ids: torch.Tensor) -> dict[str, Any]:
         torch.cuda.empty_cache()
         torch.cuda.reset_peak_memory_stats(device)
     base = torch.cuda.memory_allocated(device) if cuda else None
+    free = torch.cuda.mem_get_info(device)[0] if cuda else None
     setup_start = default_clock()
     cache, info, geometry = make_kv_cache(point, model)
     setup = default_clock() - setup_start
@@ -364,7 +365,8 @@ def measure_once(model: Any, point: Point, ids: torch.Tensor) -> dict[str, Any]:
         layout=info,
     )
     if cuda:
-        result.update(base_allocated_bytes=base, peak_allocated_bytes=torch.cuda.max_memory_allocated(device),
+        result.update(base_allocated_bytes=base, device_free_bytes=free,
+                      peak_allocated_bytes=torch.cuda.max_memory_allocated(device),
                       peak_reserved_bytes=torch.cuda.max_memory_reserved(device))
     if final_stats is not None:
         prefill = clock.prefill_stats or LayerStats()
@@ -414,6 +416,9 @@ def run_point(point: Point) -> dict[str, Any]:
     cuda = device.type == "cuda"
     result: dict[str, Any] = dict(point=asdict(point), env=environment(point.device), runs=[])
     try:
+        if cuda:  # under WDDM the desktop holds device memory too: an "oom" below the budget is cudaMalloc's
+            free, total = torch.cuda.mem_get_info(device)
+            result.update(device_free_bytes_at_start=free, device_total_bytes=total)
         if cuda and point.budget_bytes is not None:
             total = torch.cuda.get_device_properties(device).total_memory
             torch.cuda.set_per_process_memory_fraction(min(1.0, point.budget_bytes / total), device)
