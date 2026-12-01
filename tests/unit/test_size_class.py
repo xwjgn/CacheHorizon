@@ -155,6 +155,73 @@ class Rebalancing(unittest.TestCase):
         self.assertEqual(allocator.handles_in_slab(3 * SLAB), [])
 
 
+class Draining(unittest.TestCase):
+    def setUp(self):
+        self.allocator = make(slabs=4, keep_empty_slabs=1)
+        self.handles = [self.allocator.allocate(16 * KIB) for _ in range(8)]  # slabs 0 and 1, full
+        for handle in self.handles[:3]:
+            self.allocator.free(handle)  # slab 0 keeps one live slot
+
+    def test_without_drain_relocation_returns_to_the_sparse_slab(self):
+        # The bug drain fixes: the lowest-addressed partial slab wins again.
+        moved = self.allocator.allocate(16 * KIB)
+        self.assertEqual(moved.offset // SLAB, 0)
+
+    def test_drained_slab_gets_no_new_slots_and_frees_itself(self):
+        allocator = self.allocator
+        self.assertEqual(allocator.compaction_candidates(0.25), [(0, 2, 1, 4)])
+        self.assertEqual(allocator.drain(0), [self.handles[3]])
+        self.assertEqual(allocator.draining(), [0])
+        self.assertEqual(allocator.compaction_candidates(0.25), [])
+        self.assertEqual(allocator.stats().classes[2].draining_slabs, 1)
+        allocator.check_invariants()
+        moved = allocator.allocate(16 * KIB)  # relocation target
+        self.assertNotEqual(moved.offset // SLAB, 0)
+        free_slabs = allocator.stats().free_slabs
+        allocator.free(self.handles[3])  # last live slot of the drained slab
+        # Back to the shared pool, not to the class's empty-slab cache.
+        self.assertEqual(allocator.stats().free_slabs, free_slabs + 1)
+        self.assertEqual(allocator.draining(), [])
+        self.assertEqual(allocator.stats().classes[2].empty_slabs, 0)
+        allocator.check_invariants()
+
+    def test_drain_is_idempotent_and_undrain_restores_service(self):
+        allocator = self.allocator
+        allocator.drain(0)
+        self.assertEqual(allocator.drain(0), [self.handles[3]])
+        allocator.undrain(0)
+        allocator.undrain(0)  # no-op
+        self.assertEqual(allocator.draining(), [])
+        self.assertEqual(allocator.allocate(16 * KIB).offset // SLAB, 0)
+        allocator.check_invariants()
+
+    def test_full_slab_can_drain(self):
+        allocator = self.allocator
+        self.assertEqual(len(allocator.drain(SLAB)), 4)
+        for handle in self.handles[4:7]:
+            allocator.free(handle)
+        allocator.check_invariants()  # never rejoins the partial list
+        self.assertEqual(allocator.compaction_candidates(1.0), [(0, 2, 1, 4)])
+        allocator.undrain(SLAB)
+        self.assertEqual(allocator.compaction_candidates(0.25), [(0, 2, 1, 4), (SLAB, 2, 1, 4)])
+        allocator.check_invariants()
+
+    def test_drain_needs_a_slab_with_live_slots(self):
+        allocator = self.allocator
+        with self.assertRaises(ValueError):
+            allocator.drain(3 * SLAB)  # free in the slab pool
+        large = allocator.allocate(2 * SLAB)
+        with self.assertRaises(ValueError):
+            allocator.drain(large.offset)  # a large allocation, not a class slab
+        for handle in self.handles[3:]:
+            allocator.free(handle)
+        cached = allocator.stats().classes[2].empty_slabs
+        self.assertEqual(cached, 1)
+        with self.assertRaises(ValueError):
+            allocator.drain(0)  # cached empty slab: nothing to relocate
+        allocator.check_invariants()
+
+
 class LargeAllocation(unittest.TestCase):
     def test_large_requests_take_contiguous_slabs(self):
         allocator = make(slabs=4)

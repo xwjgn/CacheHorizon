@@ -22,13 +22,19 @@ in the wrong class. Three rules keep this bounded:
 * when a class or a large request finds no free slab, every cached empty slab
   of every class is reclaimed first and the allocation is retried.
 
-Live pages are never moved here. ``compaction_candidates`` and
-``handles_in_slab`` report sparsely used slabs so that the core migration
-transaction can relocate their pages and free whole slabs.
+Compaction. Live pages are never moved here. ``compaction_candidates``
+reports sparsely used slabs; ``drain`` takes one out of service: it gets no
+new slots, and when its last live slot is freed it goes straight back to the
+shared slab pool. The core migration transaction then relocates its pages
+(a same-tier move) and frees the old handles, which releases the whole slab.
+Without ``drain`` the relocated pages would land in the same slab again,
+because allocation prefers the lowest-addressed partial slab. ``undrain``
+puts a slab back in service (for example when relocation ran out of room).
 
 Invariants (``check_invariants``): slot use counts match the slot tables;
 every slab is held by exactly one class or one large allocation or is free in
-the slab pool; byte counters match; a slot is freed at most once
+the slab pool; a draining slab is in use and in neither the partial nor the
+empty list; byte counters match; a slot is freed at most once
 (``InvalidFreeError``). One internal lock makes every public method atomic.
 """
 
@@ -81,6 +87,7 @@ class ClassStats:
     slots: int
     used_slots: int
     requested_bytes: int
+    draining_slabs: int = 0
 
     @property
     def allocated_bytes(self) -> int:
@@ -146,14 +153,15 @@ class _Slab:
 
 
 class _Class:
-    __slots__ = ("slot_bytes", "nslots", "slabs", "partial", "empty", "requested")
+    __slots__ = ("slot_bytes", "nslots", "slabs", "partial", "empty", "draining", "requested")
 
     def __init__(self, slot_bytes: int, slab_bytes: int) -> None:
         self.slot_bytes = slot_bytes
         self.nslots = slab_bytes // slot_bytes
         self.slabs: dict[int, _Slab] = {}
-        self.partial: list[int] = []  # offsets of slabs with 0 < used < nslots
+        self.partial: list[int] = []  # offsets of slabs with 0 < used < nslots, not draining
         self.empty: list[int] = []  # offsets of cached slabs with used == 0
+        self.draining: set[int] = set()  # offsets of slabs that get no new slots
         self.requested = 0
 
 
@@ -331,8 +339,9 @@ class SizeClassAllocator:
         """Partly used slabs at or below ``max_occupancy``, sparsest first.
 
         Each entry is ``(slab_offset, size_class, used_slots, slots)``.
-        Relocating their pages (through the core migration transaction) and
-        freeing the old handles releases the whole slab.
+        ``drain`` a candidate first, then relocate its pages (through the core
+        migration transaction) and free the old handles: that releases the
+        whole slab. Draining slabs are not listed.
         """
         with self._lock:
             found = []
@@ -347,22 +356,45 @@ class SizeClassAllocator:
     def handles_in_slab(self, slab_offset: int) -> list[PageHandle]:
         """Live handles stored in the slab at ``slab_offset`` (for compaction)."""
         with self._lock:
-            for index, cls in enumerate(self._classes):
+            for cls in self._classes:
                 slab = cls.slabs.get(slab_offset)
-                if slab is None:
-                    continue
-                return [
-                    PageHandle(
-                        slab_offset + slot * cls.slot_bytes,
-                        cls.slot_bytes,
-                        slab.requested[slot],
-                        index,
-                        serial,
-                    )
-                    for slot, serial in enumerate(slab.serial)
-                    if serial
-                ]
+                if slab is not None:
+                    return self._slab_handles(cls, slab)
             return []
+
+    def drain(self, slab_offset: int) -> list[PageHandle]:
+        """Take the slab at ``slab_offset`` out of service for compaction.
+
+        The slab gets no new slots; once its last live slot is freed it goes
+        back to the shared slab pool instead of the class's empty-slab cache.
+        Returns its live handles, which the caller relocates (allocating the
+        new pages now lands elsewhere) and then frees. Draining a slab that is
+        already draining just returns its handles again. ``ValueError`` if no
+        size class holds a slab with live slots at ``slab_offset``.
+        """
+        with self._lock:
+            cls, slab = self._class_slab(slab_offset)
+            if slab.used == 0:
+                raise ValueError(f"slab {slab_offset} holds no live slots")
+            if slab_offset not in cls.draining:
+                if slab.used < cls.nslots:
+                    cls.partial.remove(slab_offset)
+                cls.draining.add(slab_offset)
+            return self._slab_handles(cls, slab)
+
+    def undrain(self, slab_offset: int) -> None:
+        """Put a draining slab back in service (no-op if it is not draining)."""
+        with self._lock:
+            cls, slab = self._class_slab(slab_offset)
+            if slab_offset in cls.draining:
+                cls.draining.discard(slab_offset)
+                if slab.used < cls.nslots:
+                    insort(cls.partial, slab_offset)
+
+    def draining(self) -> list[int]:
+        """Offsets of the slabs currently draining, in address order."""
+        with self._lock:
+            return sorted(offset for cls in self._classes for offset in cls.draining)
 
     def stats(self) -> SizeClassStats:
         with self._lock:
@@ -374,6 +406,7 @@ class SizeClassAllocator:
                     slots=len(cls.slabs) * cls.nslots,
                     used_slots=sum(slab.used for slab in cls.slabs.values()),
                     requested_bytes=cls.requested,
+                    draining_slabs=len(cls.draining),
                 )
                 for cls in self._classes
             )
@@ -418,7 +451,7 @@ class SizeClassAllocator:
                         if not slab.serial[slot] and size:
                             raise InvariantError(f"slab {offset} free slot {slot} has a payload")
                         requested += size
-                    expect_partial = 0 < slab.used < cls.nslots
+                    expect_partial = 0 < slab.used < cls.nslots and offset not in cls.draining
                     if expect_partial != (offset in cls.partial):
                         raise InvariantError(f"slab {offset} partial-list membership is wrong")
                     if (slab.used == 0) != (offset in cls.empty):
@@ -426,8 +459,10 @@ class SizeClassAllocator:
                     held[offset] = slab.extent
                 if cls.partial != sorted(cls.partial) or cls.empty != sorted(cls.empty):
                     raise InvariantError(f"class {index} slab lists are not address ordered")
-                if not set(cls.partial) | set(cls.empty) <= cls.slabs.keys():
+                if not set(cls.partial) | set(cls.empty) | cls.draining <= cls.slabs.keys():
                     raise InvariantError(f"class {index} lists a slab it does not own")
+                if any(cls.slabs[offset].used == 0 for offset in cls.draining):
+                    raise InvariantError(f"class {index} keeps an empty draining slab")
                 if len(cls.empty) > self.keep_empty_slabs:
                     raise InvariantError(f"class {index} caches too many empty slabs")
                 if requested != cls.requested:
@@ -496,6 +531,12 @@ class SizeClassAllocator:
         slab.requested[slot] = 0
         slab.free.append(slot)
         slab.used -= 1
+        if offset in cls.draining:
+            if slab.used == 0:
+                cls.draining.discard(offset)
+                del cls.slabs[offset]
+                self._slab_pool.free(slab.extent)
+            return
         if slab.used == 0:
             if not was_full:
                 cls.partial.remove(offset)
@@ -516,6 +557,23 @@ class SizeClassAllocator:
             cls.empty.clear()
         self._reclaimed += released
         return released
+
+    def _class_slab(self, slab_offset: int) -> tuple[_Class, _Slab]:
+        for cls in self._classes:
+            slab = cls.slabs.get(slab_offset)
+            if slab is not None:
+                return cls, slab
+        raise ValueError(f"no size class holds a slab at {slab_offset}")
+
+    @staticmethod
+    def _slab_handles(cls: _Class, slab: _Slab) -> list[PageHandle]:
+        base = slab.extent.offset
+        return [
+            PageHandle(base + slot * cls.slot_bytes, cls.slot_bytes, slab.requested[slot],
+                       slab.size_class, serial)
+            for slot, serial in enumerate(slab.serial)
+            if serial
+        ]
 
     def _large_handle(self, extent: Extent) -> PageHandle:
         return PageHandle(extent.offset, extent.length, extent.requested, LARGE, extent.serial)

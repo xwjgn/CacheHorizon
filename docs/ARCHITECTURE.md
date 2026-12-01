@@ -116,10 +116,10 @@ proj21_hf ────┘
 |---|---|---|
 | `memory.py` | 纯内存 `TierBackend`，可注入延迟、失败、取消；先用它验证统一分配接口与迁移事务，再换真实 CPU/SSD 后端 | P1 |
 | `extent.py` | SSD extent 空闲表：分配、相邻合并、回收。不变量：空闲区间不重叠、容量守恒、同一 extent 不重复释放 | P1–P2 |
-| `size_class.py` | CPU 大小类别页池记账；持续增长或释放造成类别失衡时调整或回收 | P1–P2 |
+| `size_class.py` | CPU 大小类别页池记账；持续增长或释放造成类别失衡时调整或回收；碎片整理时 `drain` 让稀疏 slab 停止接收新页，页迁走后整块还给共享池 | P1–P2 |
 | `cpu_pool.py` | CPU 物理页池与有界 pinned staging 池；装了 torch 用 pinned tensor，没装时用 bytearray，分配器测试在任何机器上都能跑 | P1–P2 |
 | `ssd_file.py` | SSD 文件后端：预分配文件、按 extent 读写；Linux 用 `os.pread`/`os.pwrite`，Windows 开发机用 seek 后备实现；可注入短读写、I/O 错误、磁盘写满 | P1–P2 |
-| `cpu_backend.py` | `CpuPoolBackend`：基于 `cpu_pool` 的 CPU 层 `AddressableTier`，所有者 `STORAGE_CPU_POOL`（模式 B 的 CPU 主副本）；主机拷贝在 `submit_*` 内同步完成，下次轮询报告，`cancel` 恒为 `False`；预留与 I/O 覆盖整个槽位 | P1 |
+| `cpu_backend.py` | `CpuPoolBackend`：基于 `cpu_pool` 的 CPU 层 `AddressableTier`，所有者 `STORAGE_CPU_POOL`（模式 B 的 CPU 主副本）；主机拷贝在 `submit_*` 内同步完成，下次轮询报告，`cancel` 恒为 `False`；预留与 I/O 覆盖整个槽位；`drain_slab` 返回稀疏 slab 中的预留，调用方用同层 move 迁走即可释放该 slab | P1 |
 | `ssd_backend.py` | `SsdBackend`：基于 `ssd_file` 的 SSD 层 `TierBackend`，所有者 `STORAGE_EXTENT`，不可寻址；P1 中 `submit_*` 只排队，I/O 在 `poll_completions` 里按提交顺序同步执行，排队中的操作可取消；`OSError` 变成一条 `FAILED` 完成记录；真正异步的版本是 `aio.py` | P1 |
 | `errors.py` | 存储层共用异常与失败语义：容量不足返回 `None` 不抛异常；重复、过期或外来句柄的释放抛 `InvalidFreeError` 且不改状态；经失效句柄访问数据抛 `StaleAllocationError` | P1 |
 | `aio.py` | 异步 I/O：提交立即返回任务号，完成通过队列轮询；按调用方给出的优先级与在途预算发出；已提交的 I/O 不保证可取消，关闭时等待完成或安全回收 | P2 |
