@@ -84,6 +84,7 @@ class Point:
     repeats: int = 1
     warmup: bool = True
     layer_events: bool = False
+    label: str = ""                 # free text carried into the results (e.g. "grid+adaptive")
 
     def __post_init__(self) -> None:
         if self.method not in METHODS:

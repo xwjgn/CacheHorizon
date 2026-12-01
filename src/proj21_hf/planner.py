@@ -1,0 +1,531 @@
+"""B3's adaptive choice of the resident layers and the prefill chunk size.
+
+docs/B3_JOINT_OPTIMIZATION.md section 3. For a request (prompt ``T``, new
+tokens ``D``), a GPU budget ``M`` and a model's KV geometry:
+
+1. For every candidate chunk size ``C``, the memory it leaves for resident
+   layers is ``M`` minus the weights and framework (``Memory``), the
+   workspace peak over the forwards of that schedule (``Workspace``, fitted
+   on calibration runs), the two slots, the gather copies and the allocator
+   slack. ``C`` fixes everything else, so the most resident layers that fit
+   is the best number for that ``C``: a resident layer only removes loads
+   and write-backs, it never adds work.
+2. ``simulate`` replays B3's schedule for that ``(R, C)``: one H2D and one
+   D2H stream, two slots, the next streaming layer prefetched when the
+   current one updates, a slot reloaded only after its previous user's
+   compute and write-back. Per-layer compute (``Compute``) and the link
+   (``Link``) are fitted on calibration runs. It gives every token's time,
+   so TTFT, TPOT and the waits, which bytes alone cannot rank: a transfer
+   hidden under compute costs nothing, and every extra forward re-reads the
+   weights and pays its fixed overhead.
+3. ``decide`` keeps the candidate with the smallest end-to-end time, or the
+   smallest TTFT under a TPOT limit.
+
+``calibrate`` turns ``scripts/b3_bench.py`` results into the fitted models:
+the workspace from all-resident B3 runs (which move nothing: peak minus
+weights, buffers and gather copies), per-layer compute from their layer
+events, per-forward overheads from their token times, and the per-transfer
+cost from B2 runs on the same calibration points.
+
+Standard library only.
+"""
+
+from __future__ import annotations
+
+import math
+import statistics
+from dataclasses import asdict, dataclass, field, replace
+from typing import Any, Callable, Iterable, Mapping, Sequence
+
+from .residency import Geometry, Plan, cache_bytes, chunks, gather_bytes, layout, spread, traffic_of
+
+# ------------------------------------------------------------------ models
+
+
+@dataclass(frozen=True)
+class Workspace:
+    """Activation and attention workspace of one forward of ``chunk`` tokens
+    over ``length`` positions, without any KV storage or KV copies:
+    ``a0 + a1·C + a2·S + a3·C·S`` bytes, plus ``margin``."""
+
+    a0: float
+    a1: float
+    a2: float
+    a3: float
+    margin: int = 0
+
+    def bytes(self, chunk: int, length: int) -> int:
+        value = self.a0 + self.a1 * chunk + self.a2 * length + self.a3 * chunk * length
+        return max(0, math.ceil(value)) + self.margin
+
+    def peak(self, lengths: Sequence[int]) -> int:
+        """The largest workspace over a schedule's forwards."""
+        history = best = 0
+        for size in lengths:
+            history += size
+            best = max(best, self.bytes(size, history))
+        return best
+
+
+@dataclass(frozen=True)
+class Compute:
+    """Seconds of one decoder layer for ``chunk`` tokens over ``length``
+    positions, ``b0 + b1·C + b2·C·S``, and the per-forward time outside the
+    layers (embedding, final norm, logits, sampling, host synchronization)."""
+
+    b0: float
+    b1: float
+    b2: float
+    prefill_overhead: float = 0.0
+    decode_overhead: float = 0.0
+
+    def layer(self, chunk: int, length: int) -> float:
+        return max(0.0, self.b0 + self.b1 * chunk + self.b2 * chunk * length)
+
+
+@dataclass(frozen=True)
+class Link:
+    """Measured pinned copy bandwidths and the fixed cost of one block
+    transfer (submission and bookkeeping)."""
+
+    h2d_bytes_per_s: float
+    d2h_bytes_per_s: float
+    seconds_per_transfer: float = 0.0
+
+
+@dataclass(frozen=True)
+class Memory:
+    """The GPU budget (the caching allocator's cap), what is allocated before
+    the request (weights, framework buffers) and the allocator's slack
+    (rounding and fragmentation between allocated and reserved)."""
+
+    budget_bytes: int
+    weights_bytes: int
+    slack_bytes: int = 0
+
+
+def schedule(prompt: int, new: int, chunk: int | None, *,
+             last_token_apart: bool = False) -> tuple[list[int], int]:
+    """Forward lengths of ``generate`` and how many come before the first
+    token. ``chunk=None`` prefills the prompt at once. Transformers 4.5x
+    (``last_token_apart``) prefills all but the last prompt token in chunks
+    and runs that token alone; Transformers 5 chunks the whole prompt."""
+    if prompt < 1 or new < 1:
+        raise ValueError("prompt and new must be positive")
+    if chunk is None:
+        prefill = [prompt]
+    elif last_token_apart:
+        prefill = (chunks(prompt - 1, chunk) if prompt > 1 else []) + [1]
+    else:
+        prefill = chunks(prompt, chunk)
+    return prefill + [1] * (new - 1), len(prefill)
+
+
+# -------------------------------------------------------------- simulation
+
+
+@dataclass(frozen=True)
+class Timeline:
+    """A simulated request: every token's completion time from the start,
+    the waits of the streaming updates (ready - demand) and the bytes."""
+
+    token_seconds: tuple[float, ...]
+    wait_prefill: float
+    wait_decode: float
+    h2d_bytes: int
+    d2h_bytes: int
+    compute_seconds: float
+
+    @property
+    def ttft(self) -> float:
+        return self.token_seconds[0]
+
+    @property
+    def e2e(self) -> float:
+        return self.token_seconds[-1]
+
+    @property
+    def tpot(self) -> float | None:
+        steps = len(self.token_seconds) - 1
+        return (self.e2e - self.ttft) / steps if steps else None
+
+
+def simulate(geometry: Geometry, lengths: Sequence[int], prefill: int, resident: Iterable[int],
+             compute: Compute, link: Link) -> Timeline:
+    """Replay B3's schedule (see the module docstring) for explicit forward
+    ``lengths``, the first ``prefill`` of which precede the first token."""
+    if not 0 < prefill <= len(lengths):
+        raise ValueError("need 0 < prefill <= len(lengths)")
+    layers, q, block = geometry.layers, geometry.bytes_per_token, geometry.block_tokens
+    held = frozenset(resident)
+    streaming = [layer for layer in range(layers) if layer not in held]
+
+    def blocks_touched(start: int, tokens: int) -> int:
+        return (start + tokens - 1) // block - start // block + 1 if tokens else 0
+
+    # every streaming update in order: (forward, layer, history before that forward)
+    updates: list[tuple[int, int, int]] = []
+    history = 0
+    for forward, size in enumerate(lengths):
+        updates.extend((forward, layer, history) for layer in streaming)
+        history += size
+
+    clock = h2d_free = d2h_free = 0.0
+    slot_free = [0.0, 0.0]
+    written: dict[int, float] = {}  # layer -> when its latest write-back ends
+    ready: dict[int, float] = {}    # update index -> when its load ends
+    h2d_bytes = d2h_bytes = 0
+    waits = [0.0, 0.0]
+    busy = 0.0
+    tokens: list[float] = []
+
+    def load(index: int, at: float) -> None:
+        nonlocal h2d_free, h2d_bytes
+        forward, layer, past = updates[index]
+        at = max(at, written.get(layer, 0.0) if forward > 0 else 0.0)  # its CPU copy must be complete
+        if past == 0:
+            ready[index] = at
+            return
+        start = max(at, h2d_free, slot_free[index % 2])
+        h2d_free = start + past * q / link.h2d_bytes_per_s + geometry.blocks(past) * link.seconds_per_transfer
+        ready[index] = h2d_free
+        h2d_bytes += past * q
+
+    index = 0
+    history = 0
+    for forward, size in enumerate(lengths):
+        length = history + size
+        decode = forward >= prefill
+        for layer in range(layers):
+            if layer in held:
+                if index < len(updates) and index not in ready:
+                    load(index, clock)  # a resident layer's update prefetches the next streaming layer
+                step = compute.layer(size, length)
+                clock += step
+                busy += step
+                continue
+            demand = clock
+            if index not in ready:
+                load(index, demand)
+            start = max(demand, ready.pop(index))
+            waits[decode] += start - demand
+            write = max(start, d2h_free)  # the new tokens, once appended
+            d2h_free = write + size * q / link.d2h_bytes_per_s + \
+                blocks_touched(history, size) * link.seconds_per_transfer
+            d2h_bytes += size * q
+            written[layer] = d2h_free
+            if index + 1 < len(updates):
+                load(index + 1, start)  # prefetch into the other slot
+            step = compute.layer(size, length)
+            clock = start + step
+            busy += step
+            slot_free[index % 2] = max(clock, d2h_free)
+            index += 1
+        clock += compute.decode_overhead if decode else compute.prefill_overhead
+        history = length
+        if forward >= prefill - 1:
+            tokens.append(clock)
+    return Timeline(tuple(tokens), waits[0], waits[1], h2d_bytes, d2h_bytes, busy)
+
+
+# ---------------------------------------------------------------- decision
+
+
+@dataclass(frozen=True)
+class Choice:
+    """One candidate: its plan, simulated timeline and predicted GPU peak."""
+
+    chunk: int | None
+    plan: Plan
+    timeline: Timeline
+    gpu_bytes: int       # weights + workspace peak + buffers + gather copies + slack
+    workspace_bytes: int
+
+    @property
+    def resident(self) -> tuple[int, ...]:
+        return self.plan.resident
+
+
+def candidate_chunks(prompt: int, smallest: int = 256) -> list[int | None]:
+    """Powers of two from ``smallest`` below ``prompt``, then the whole prompt."""
+    sizes: list[int | None] = []
+    size = smallest
+    while size < prompt:
+        sizes.append(size)
+        size *= 2
+    return sizes + [None]
+
+
+def evaluate(geometry: Geometry, prompt: int, new: int, chunk: int | None, resident: Iterable[int],
+             memory: Memory, workspace: Workspace, compute: Compute, link: Link, *,
+             last_token_apart: bool = False) -> Choice:
+    """Predict one fixed configuration (baselines, the oracle grid)."""
+    lengths, prefill = schedule(prompt, new, chunk, last_token_apart=last_token_apart)
+    plan = layout(geometry, prompt, new, chunk or prompt, resident)
+    timeline = simulate(geometry, lengths, prefill, plan.resident, compute, link)
+    peak = workspace.peak(lengths)
+    gpu = memory.weights_bytes + peak + plan.gpu_bytes + memory.slack_bytes
+    return Choice(chunk, plan, timeline, gpu, peak)
+
+
+def most_resident(geometry: Geometry, prompt: int, new: int, room: int) -> int | None:
+    """The most resident layers whose slots and region fit ``room`` bytes
+    (gather copies excluded), or ``None`` if not even two slots fit."""
+    for count in range(geometry.layers, -1, -1):
+        slot, region = cache_bytes(geometry, prompt, new, count)
+        if 2 * slot + region <= room:
+            return count
+    return None
+
+
+def decide(geometry: Geometry, prompt: int, new: int, memory: Memory, workspace: Workspace,
+           compute: Compute, link: Link, *, chunk_sizes: Sequence[int | None] | None = None,
+           objective: str = "e2e", tpot_limit: float | None = None,
+           last_token_apart: bool = False) -> tuple[Choice, list[Choice]]:
+    """The adaptive choice and every feasible candidate (one per chunk size,
+    each with the most resident layers it leaves room for, spread evenly).
+
+    ``objective``: ``"e2e"`` (end-to-end time) or ``"ttft"``; with
+    ``tpot_limit`` only candidates whose simulated TPOT stays within it.
+    Ties go to the larger chunk. Raises ``ValueError`` if nothing fits."""
+    if objective not in ("e2e", "ttft"):
+        raise ValueError("objective must be 'e2e' or 'ttft'")
+    gather = gather_bytes(geometry, prompt, new)
+    candidates: list[Choice] = []
+    for chunk in chunk_sizes if chunk_sizes is not None else candidate_chunks(prompt):
+        lengths, _ = schedule(prompt, new, chunk, last_token_apart=last_token_apart)
+        room = (memory.budget_bytes - memory.weights_bytes - memory.slack_bytes - workspace.peak(lengths)
+                - gather)
+        count = most_resident(geometry, prompt, new, room)
+        if count is None:
+            continue
+        choice = evaluate(geometry, prompt, new, chunk, spread(geometry.layers, count), memory, workspace,
+                          compute, link, last_token_apart=last_token_apart)
+        tpot = choice.timeline.tpot
+        if tpot_limit is not None and tpot is not None and tpot > tpot_limit:
+            continue
+        candidates.append(choice)
+    if not candidates:
+        raise ValueError("no chunk size leaves room for two slots and the gather copies under the budget "
+                         "(beyond the first version's range), or none meets the TPOT limit")
+
+    def key(choice: Choice) -> tuple[float, int]:
+        cost = choice.timeline.e2e if objective == "e2e" else choice.timeline.ttft
+        return cost, -(choice.chunk or prompt)
+
+    return min(candidates, key=key), candidates
+
+
+# ------------------------------------------------------------- calibration
+
+
+def least_squares(rows: Sequence[Sequence[float]], targets: Sequence[float],
+                  weights: Sequence[float] | None = None) -> list[float]:
+    """Weighted linear least squares by the normal equations (few unknowns)."""
+    if not rows or len(rows) != len(targets):
+        raise ValueError("need as many rows as targets, at least one")
+    size = len(rows[0])
+    weights = weights or [1.0] * len(rows)
+    matrix = [[sum(w * r[i] * r[j] for r, w in zip(rows, weights)) for j in range(size)] for i in range(size)]
+    vector = [sum(w * r[i] * t for r, t, w in zip(rows, targets, weights)) for i in range(size)]
+    for i in range(size):  # Gaussian elimination, partial pivoting
+        pivot = max(range(i, size), key=lambda k: abs(matrix[k][i]))
+        if abs(matrix[pivot][i]) < 1e-300:
+            raise ValueError("calibration points do not determine the model (add other chunk sizes or lengths)")
+        matrix[i], matrix[pivot] = matrix[pivot], matrix[i]
+        vector[i], vector[pivot] = vector[pivot], vector[i]
+        for k in range(i + 1, size):
+            factor = matrix[k][i] / matrix[i][i]
+            for j in range(i, size):
+                matrix[k][j] -= factor * matrix[i][j]
+            vector[k] -= factor * vector[i]
+    solution = [0.0] * size
+    for i in reversed(range(size)):
+        solution[i] = (vector[i] - sum(matrix[i][j] * solution[j] for j in range(i + 1, size))) / matrix[i][i]
+    return solution
+
+
+def _scaled(rows: list[list[float]]) -> tuple[list[list[float]], list[float]]:
+    """Column scaling keeps the normal equations well conditioned."""
+    scales = [max(abs(r[i]) for r in rows) or 1.0 for i in range(len(rows[0]))]
+    return [[v / s for v, s in zip(r, scales)] for r in rows], scales
+
+
+def fit_workspace(points: Iterable[tuple[int, int, float]], *, minimum_margin: int = 256 << 20) -> Workspace:
+    """Fit ``A(C, S)`` to (chunk, length, bytes) points; the margin is the
+    largest underestimate on them, and at least ``minimum_margin``."""
+    data = list(points)
+    rows, scales = _scaled([[1.0, c, s, c * s] for c, s, _ in data])
+    coef = [v / s for v, s in zip(least_squares(rows, [b for _, _, b in data]), scales)]
+    model = Workspace(coef[0], coef[1], coef[2], coef[3])
+    under = max((b - model.bytes(c, s) for c, s, b in data), default=0)
+    return replace(model, margin=max(minimum_margin, math.ceil(under)))
+
+
+def fit_compute(points: Iterable[tuple[int, int, float]], *, prefill_overhead: float = 0.0,
+                decode_overhead: float = 0.0) -> Compute:
+    """Fit one layer's time to (chunk, length, seconds) points, minimizing
+    relative errors (short and long forwards count alike)."""
+    data = list(points)
+    rows, scales = _scaled([[1.0, c, c * s] for c, s, _ in data])
+    weights = [1.0 / max(t, 1e-9) ** 2 for _, _, t in data]
+    coef = [v / s for v, s in zip(least_squares(rows, [t for _, _, t in data], weights), scales)]
+    return Compute(coef[0], coef[1], coef[2], prefill_overhead=prefill_overhead, decode_overhead=decode_overhead)
+
+
+@dataclass(frozen=True)
+class Calibration:
+    """Everything ``decide`` needs from measurements, with what it came from."""
+
+    geometry: Geometry
+    weights_bytes: int
+    slack_bytes: int
+    workspace: Workspace
+    compute: Compute
+    link: Link
+    last_token_apart: bool
+    sources: dict[str, Any] = field(default_factory=dict)
+
+    def memory(self, budget_bytes: int) -> Memory:
+        return Memory(budget_bytes, self.weights_bytes, self.slack_bytes)
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> Calibration:
+        return cls(Geometry(**data["geometry"]), data["weights_bytes"], data["slack_bytes"],
+                   Workspace(**data["workspace"]), Compute(**data["compute"]), Link(**data["link"]),
+                   data["last_token_apart"], dict(data.get("sources", {})))
+
+
+def _ok_runs(rows: Iterable[Mapping[str, Any]], keep: Callable[[Mapping[str, Any]], bool]
+             ) -> list[tuple[Mapping[str, Any], Mapping[str, Any]]]:
+    return [(row["point"], run) for row in rows if row.get("outcome") == "ok" and keep(row["point"])
+            for run in row["runs"]]
+
+
+def link_from(rows: Sequence[Mapping[str, Any]], block_bytes: int) -> Link:
+    """Bandwidths of ``b3_bench.py link`` at the size closest to a block."""
+    best = min(rows, key=lambda r: abs(math.log(r["bytes"] / block_bytes)))
+    return Link(best["h2d_bytes_per_s"], best["d2h_bytes_per_s"])
+
+
+def calibrate(rows: Iterable[Mapping[str, Any]], link: Link, *, transfer_costs: Sequence[float] = (
+        0.0, 5e-6, 1e-5, 2e-5, 5e-5, 1e-4, 2e-4, 5e-4)) -> Calibration:
+    """Fit the models to calibration results of one model, device and
+    software stack (see the module docstring). ``link`` gives bandwidths;
+    the per-transfer cost is the candidate in ``transfer_costs`` whose
+    simulation best matches the B2 runs' end-to-end times."""
+    rows = list(rows)
+    allres = [(p, r) for p, r in _ok_runs(rows, lambda p: p["method"] == "B3")
+              if r["layout"]["streaming_layers"] == 0]
+    if not allres:
+        raise ValueError("calibration needs B3 runs with every layer resident")
+    first = allres[0][1]["layout"]
+    layers = len(first["resident"])
+    geometry = Geometry(layers, first["bytes_per_token"], allres[0][0]["block_tokens"])
+    last_token_apart = False  # which schedule generate ran: Transformers 4.5x or 5
+    for point, run in allres:
+        observed = (list(run["layout"]["forwards"]), run["layout"]["prefill_forwards"])
+        apart = schedule(point["prompt"], point["new"], point["chunk"], last_token_apart=True)
+        if observed == apart and apart != schedule(point["prompt"], point["new"], point["chunk"]):
+            last_token_apart = True
+    weights = int(statistics.median(r["base_allocated_bytes"] for _, r in allres))
+    slack = max(r["peak_reserved_bytes"] - r["peak_allocated_bytes"] for _, r in allres)
+    space = []
+    times: dict[tuple[int, int], list[float]] = {}
+    prefill_over, decode_over = [], []
+    for point, run in allres:
+        info = run["layout"]
+        space.append((point["chunk"] or point["prompt"], point["prompt"],
+                      run["peak_allocated_bytes"] - run["base_allocated_bytes"] - info["buffer_bytes"]
+                      - info["gather_bytes"]))
+        calls = run.get("layer_calls") or []
+        for call in calls:
+            times.setdefault((call["chunk"], call["history"] + call["chunk"]), []).append(call["seconds"])
+        if calls:
+            prefill_calls = sum(c["seconds"] for c in calls[: layers * info["prefill_forwards"]])
+            decode_calls = sum(c["seconds"] for c in calls[layers * info["prefill_forwards"]:])
+            prefill_over.append((run["ttft_seconds"] - prefill_calls) / info["prefill_forwards"])
+            steps = len(info["forwards"]) - info["prefill_forwards"]
+            if steps:
+                decode_over.append((run["decode_seconds"] - decode_calls) / steps)
+    workspace = fit_workspace(space)
+    compute = fit_compute([(c, s, statistics.median(v)) for (c, s), v in times.items()],
+                          prefill_overhead=max(0.0, statistics.median(prefill_over)) if prefill_over else 0.0,
+                          decode_overhead=max(0.0, statistics.median(decode_over)) if decode_over else 0.0)
+    streamed = _ok_runs(rows, lambda p: p["method"] == "B2")
+    cost = 0.0
+    if streamed:
+        def error(per_transfer: float) -> float:
+            candidate = replace(link, seconds_per_transfer=per_transfer)
+            total = 0.0
+            for _, run in streamed:
+                info = run["layout"]
+                timeline = simulate(geometry, info["forwards"], info["prefill_forwards"], (), compute, candidate)
+                total += (timeline.e2e / run["e2e_seconds"] - 1) ** 2
+            return total
+
+        cost = min(transfer_costs, key=error)
+    return Calibration(geometry, weights, slack, workspace, compute, replace(link, seconds_per_transfer=cost),
+                       last_token_apart, dict(resident_runs=len(allres), streaming_runs=len(streamed),
+                                              workspace_points=len(space), compute_points=len(times)))
+
+
+# -------------------------------------------------------------- evaluation
+
+
+def bytes_choice(calibration: Calibration, prompt: int, new: int, budget_bytes: int,
+                 chunk_sizes: Sequence[int | None]) -> Plan:
+    """B3-J: ``residency.choose`` (fewest bytes moved) with the cache budget
+    each chunk size leaves under the same memory model."""
+    from .residency import choose
+
+    memory = calibration.memory(budget_bytes)
+    budgets = {}
+    for chunk in chunk_sizes:
+        lengths, _ = schedule(prompt, new, chunk, last_token_apart=calibration.last_token_apart)
+        budgets[chunk or prompt] = (memory.budget_bytes - memory.weights_bytes - memory.slack_bytes
+                                    - calibration.workspace.peak(lengths))
+    return choose(calibration.geometry, prompt, new, budgets)
+
+
+def evaluation_points(calibration: Calibration, prompt: int, new: int, budget_bytes: int, *,
+                      chunk_sizes: Sequence[int | None] | None = None) -> list[dict[str, Any]]:
+    """The measurement points of docs/B3_JOINT_OPTIMIZATION.md section 4.4 for
+    one (prompt, budget): for every chunk size that fits, B3 with no, half
+    and the most resident layers (the oracle grid, which contains B3-C's and
+    B3-R's options), labelled with the adaptive choice and the bytes-only
+    choice; plus native and HF offloaded with every chunk size."""
+    sizes = list(chunk_sizes) if chunk_sizes is not None else candidate_chunks(prompt)
+    memory = calibration.memory(budget_bytes)
+    model = calibration.geometry
+    best, candidates = decide(model, prompt, new, memory, calibration.workspace, calibration.compute,
+                              calibration.link, chunk_sizes=sizes, last_token_apart=calibration.last_token_apart)
+    try:
+        frugal: Plan | None = bytes_choice(calibration, prompt, new, budget_bytes, sizes)
+    except ValueError:
+        frugal = None
+    points: list[dict[str, Any]] = []
+    for choice in candidates:
+        top = len(choice.resident)
+        for count in sorted({0, top // 2, top}):
+            resident = spread(model.layers, count)
+            labels = ["grid"]
+            if choice.chunk == best.chunk and resident == best.resident:
+                labels.append("adaptive")
+            if frugal is not None and (choice.chunk or prompt) == frugal.chunk and resident == frugal.resident:
+                labels.append("bytes")
+            predicted = evaluate(model, prompt, new, choice.chunk, resident, memory, calibration.workspace,
+                                 calibration.compute, calibration.link,
+                                 last_token_apart=calibration.last_token_apart)
+            points.append(dict(method="B3", prompt=prompt, new=new, chunk=choice.chunk,
+                               resident=",".join(map(str, resident)), budget_bytes=budget_bytes,
+                               label="+".join(labels), predicted_e2e=predicted.timeline.e2e,
+                               predicted_ttft=predicted.timeline.ttft, predicted_gpu_bytes=predicted.gpu_bytes))
+    for method in ("native", "offloaded"):
+        for chunk in sizes:
+            points.append(dict(method=method, prompt=prompt, new=new, chunk=chunk, resident="",
+                               budget_bytes=budget_bytes, label=method))
+    return points
