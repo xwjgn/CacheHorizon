@@ -1,3 +1,4 @@
+import math
 import unittest
 
 from proj21_core.scheduling import (
@@ -217,6 +218,27 @@ class WriteBack(unittest.TestCase):
         self.assertIn((0.1, 5 * MB, 0), seen)
         self.assertEqual(sim.write_inflow, 0)
         self.assertEqual(res.counters["ssd_write_bytes"], 5 * MB)
+
+    def test_deadline_bw_with_its_mechanisms_off_is_round_one_deadline(self):
+        # Requests queue for KV space (prefetch while queued), demand reads
+        # and write-back share the SSD, and the 8 MB buffer overflows.
+        work = [req(i, 0.05 * i, input_tokens=320, output=4, segments=[(1, 2), (2, 8 + i % 3)],
+                    writes=6 if i % 2 else 0) for i in range(12)]
+        hw = HW.with_overrides(writeback_buffer_bytes=8 * MB)
+
+        def outcome(scheduler):
+            res = simulate(work, scheduler, hw, SLO)
+            counters = {k: v for k, v in res.counters.items() if k != "scheduler_seconds"}
+            return [(r.rid, r.dispatch, r.ready, r.first_token, r.finish, r.prefetched_bytes)
+                    for r in res.records], counters
+
+        records, counters = outcome(DeadlineScheduler())
+        self.assertGreater(counters["ssd_prefetch_read_bytes"], 0)
+        self.assertGreater(counters["ssd_forced_write_ops"], 0)
+        off = BandwidthBudgetScheduler(write_guard=math.inf, prefetch_yield=1.0, prefetch_budget=1.0)
+        self.assertEqual(outcome(off), (records, counters))
+        on = BandwidthBudgetScheduler(write_guard=1.0, prefetch_yield=0.5, prefetch_budget=0.5)
+        self.assertNotEqual(outcome(on)[0], records)  # the comparison can tell them apart
 
     def test_a_write_needs_a_backlog(self):
         class Writer(EDFScheduler):

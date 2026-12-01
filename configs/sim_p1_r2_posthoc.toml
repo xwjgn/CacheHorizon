@@ -6,6 +6,14 @@
 # bound:no_write_cap -- EDF with an unbounded write-back buffer: reads always
 # go first and write-back only uses idle SSD time. Compare with
 # bound:free_writes (write-back costs nothing) of the round-2 test.
+#
+# Added after the cross-review of PR #13: the round-2 test relaxed free
+# writes and unlimited staging one at a time, but the two stack.
+# bound:free_writes+unlimited_staging relaxes both for EDF (the strongest
+# baseline at every gate point); bound:deadline+free_writes+unlimited_staging
+# does the same for the round-1 deadline read order. They are ceilings for
+# these read orders with the SSD and staging constraints removed, not strict
+# bounds for every possible scheduler.
 
 [placement]
 policy = "lru"
@@ -95,4 +103,6 @@ hardware = { ssd_read_bytes_per_s = 3.0e9 }
 [test]
 schedulers = [
   { name = "edf", label = "bound:no_write_cap", hardware = { writeback_buffer_bytes = 1e15 } },
+  { name = "edf", label = "bound:free_writes+unlimited_staging", hardware = { ssd_write_bytes_per_s = 1e15, staging_bytes = 1e15, prefetch_staging_fraction = 1.0 } },
+  { name = "deadline", params = { hopeless_s = 0.0 }, label = "bound:deadline+free_writes+unlimited_staging", hardware = { ssd_write_bytes_per_s = 1e15, staging_bytes = 1e15, prefetch_staging_fraction = 1.0 } },
 ]

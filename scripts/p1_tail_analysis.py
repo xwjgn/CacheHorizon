@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
 """Where the P99 recovery wait comes from (P1 round 2; tune segment by default).
 
-For one scheduler configuration and every gate point, simulate the segment,
-take the requests at or above the P99 recovery wait and split each one's
-``[dispatch, ready]`` by what the SSD was doing: reading this request, reading
-for other dispatched requests, prefetching for queued ones, or writing back.
+For one scheduler configuration and every gate point, simulate the segment
+and split each recovery's ``[dispatch, ready]`` by what the SSD was doing:
+reading this request, reading for other dispatched requests, prefetching for
+queued ones, or writing back. Two groups of requests are reported:
+
+* ``band`` -- recovery wait between the P98.5 and P99.5 values: the requests
+  that set the P99 itself;
+* ``tail`` -- at or above the P99 value: the extreme tail, which can be
+  dominated by a few outliers (e.g. requests queued for minutes).
+
 Also reports two what-ifs that no recovery order can reach:
 
 * hybrid recompute (Cake-style): the GPU recomputes part of the SSD-resident
@@ -53,6 +59,40 @@ class TracedSimulator(engine.Simulator):
         super()._push(when, kind, data)
 
 
+def describe_group(group, ops, starts):
+    """Means over ``group`` and its SSD time split (seconds per request)."""
+    split = defaultdict(float)
+    for r in group:
+        i = max(0, bisect.bisect_left(starts, r.dispatch) - 1)
+        while i < len(ops) and ops[i][0] < r.ready:
+            s, e, kind, rid, demand = ops[i]
+            overlap = min(e, r.ready) - max(s, r.dispatch)
+            if overlap > 0:
+                key = ("write" if kind == "write" else "own_read" if rid == r.rid
+                       else "other_demand_read" if demand else "other_prefetch_read")
+                split[key] += overlap
+            i += 1
+    n = len(group)
+    wait = sum(r.recovery_wait for r in group)
+    queue = [r.dispatch - r.arrival for r in group]
+    ssd_bytes = sum(r.ssd_bytes for r in group)
+    return {
+        "requests": n,
+        "mean_recovery_wait_s": wait / n,
+        "mean_queue_wait_s": sum(queue) / n,
+        "median_queue_wait_s": percentile(queue, 50),
+        "queued_share": sum(q > 0 for q in queue) / n,
+        "mean_ssd_bytes": ssd_bytes / n,
+        "mean_cpu_bytes": sum(r.cpu_bytes for r in group) / n,
+        "prefetched_share": sum(r.prefetched_bytes for r in group) / ssd_bytes if ssd_bytes else 0.0,
+        # Seconds of each request's recovery during which the SSD did X, and
+        # the shares of the recovery wait.
+        "ssd_seconds_mean": {k: v / n for k, v in sorted(split.items())},
+        "ssd_idle_or_h2d_seconds_mean": (wait - sum(split.values())) / n,
+        "wait_share": {k: v / wait for k, v in sorted(split.items())} if wait else {},
+    }
+
+
 def analyse(point, config, rows, segment, sched):
     hw = run_sim.hardware_for(config, point)
     slo = SloSpec(**config["slo"])
@@ -68,39 +108,20 @@ def analyse(point, config, rows, segment, sched):
            "requests_with_recovery": len(recs)}
     if not recs:
         return {**row, "p99_recovery_wait_s": None, "tail": None, "what_if": None}
-    p99 = percentile([r.recovery_wait for r in recs], 99)
+    waits = [r.recovery_wait for r in recs]
+    p99 = percentile(waits, 99)
+    low, high = percentile(waits, 98.5), percentile(waits, 99.5)
     tail = [r for r in recs if r.recovery_wait >= p99]
-    split = defaultdict(float)
-    for r in tail:
-        i = max(0, bisect.bisect_left(starts, r.dispatch) - 1)
-        while i < len(ops) and ops[i][0] < r.ready:
-            s, e, kind, rid, demand = ops[i]
-            overlap = min(e, r.ready) - max(s, r.dispatch)
-            if overlap > 0:
-                key = ("write" if kind == "write" else "own_read" if rid == r.rid
-                       else "other_demand_read" if demand else "other_prefetch_read")
-                split[key] += overlap
-            i += 1
-    n = len(tail)
+    band = [r for r in recs if low <= r.recovery_wait <= high]
     load_tokens_s = hw.ssd_read_bytes_per_s / hw.kv_bytes_per_token
     hybrid = load_tokens_s / (load_tokens_s + hw.prefill_tokens_per_s)
-    wait = sum(r.recovery_wait for r in tail)
-    ssd_busy = sum(split.values())
     chunk_bytes = hw.chunk_blocks * hw.block_bytes
     return {
         **row, "p99_recovery_wait_s": p99,
         "p99_recovery_floor_s": percentile([r.recovery_floor for r in recs], 99),
-        "tail": {
-            "requests": n,
-            "mean_recovery_wait_s": wait / n,
-            "mean_queue_wait_s": sum(r.dispatch - r.arrival for r in tail) / n,
-            "mean_ssd_bytes": sum(r.ssd_bytes for r in tail) / n,
-            "mean_cpu_bytes": sum(r.cpu_bytes for r in tail) / n,
-            "prefetched_share": (sum(r.prefetched_bytes for r in tail) / s) if (s := sum(r.ssd_bytes for r in tail)) else 0.0,
-            # Seconds of each tail request's recovery during which the SSD did X.
-            "ssd_seconds_mean": {k: v / n for k, v in sorted(split.items())},
-            "ssd_idle_or_h2d_seconds_mean": (wait - ssd_busy) / n,
-        },
+        "band_p98_5_to_p99_5_s": [low, high],
+        "band": describe_group(band, ops, starts),
+        "tail": describe_group(tail, ops, starts),
         "what_if": {
             "hybrid_recompute_ssd_time_factor": hybrid,
             # Every reused block in host memory: one H2D operation per chunk
@@ -130,16 +151,20 @@ def main():
             if point["trace"] == trace and point.get("gate"):
                 row = analyse(point, config, rows, args.segment, sched)
                 out.append(row)
-                t = row["tail"]
-                if t is None:
+                if row["tail"] is None:
                     print(f"{row['working_point']:<9} no request needed recovery in this segment", flush=True)
                     continue
-                print(f"{row['working_point']:<9} p99={row['p99_recovery_wait_s']:.3f} floor_p99={row['p99_recovery_floor_s']:.3f} "
-                      f"tail n={t['requests']} wait={t['mean_recovery_wait_s']:.3f}s queue={t['mean_queue_wait_s']:.2f}s "
-                      f"ssd={t['mean_ssd_bytes'] / 1e9:.2f}GB prefetched={t['prefetched_share']:.0%} "
-                      f"ssd_s={ {k: round(v, 3) for k, v in t['ssd_seconds_mean'].items()} } "
+                print(f"{row['working_point']:<9} p99={row['p99_recovery_wait_s']:.3f} "
+                      f"floor_p99={row['p99_recovery_floor_s']:.3f} "
                       f"hybrid_x={row['what_if']['hybrid_recompute_ssd_time_factor']:.2f} "
                       f"cpu_p99={row['what_if']['cpu_placement_p99_s']:.3f}", flush=True)
+                for group in ("band", "tail"):
+                    t = row[group]
+                    print(f"  {group:<4} n={t['requests']} wait={t['mean_recovery_wait_s']:.3f}s "
+                          f"queue mean={t['mean_queue_wait_s']:.2f}s median={t['median_queue_wait_s']:.2f}s "
+                          f"queued={t['queued_share']:.0%} ssd={t['mean_ssd_bytes'] / 1e9:.2f}GB "
+                          f"prefetched={t['prefetched_share']:.0%} "
+                          f"share={ {k: round(v, 3) for k, v in t['wait_share'].items()} }", flush=True)
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     dirty = bool(subprocess.run(["git", "status", "--porcelain", "src", "configs", "scripts"], cwd=ROOT,
                                 capture_output=True, text=True).stdout.strip())

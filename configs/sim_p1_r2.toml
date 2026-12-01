@@ -134,7 +134,8 @@ schedulers = [
 # results (scripts/p1_decision.py select), before any round-2 test run:
 # * every baseline family keeps reads_first: each static write policy
 #   (watermark, share) raised the mean relative P99 (best: share:0.25,
-#   +7 to +8 %);
+#   +7 to +8 %; +13 to +17 % after the pre-merge fix of the share
+#   accounting, which left the selection unchanged);
 # * deadline_bw: write_guard=inf, prefetch_yield=1.0, prefetch_budget=0.5.
 #   The selection switched the write-side mechanisms off (the overflow guard
 #   at 1.0 / 0.75 / 0.5 of the buffer raised the mean relative P99 by 17 /
