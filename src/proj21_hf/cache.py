@@ -57,6 +57,15 @@ and prefetch submission). The elapsed time between each pair is compute
 stream idle time caused by the cache; ``stats()`` resolves it into
 ``stall_seconds``. Four events per layer and forward: off by default.
 
+Heat and cold blocks (optional, ``tiering.py``). With ``tiering=`` a
+``HotnessTiering`` sees every ``update`` (which blocks attention read, which
+tokens were written, counted in forwards) and, when the allocator also has an
+SSD tier, keeps the warm blocks' master copy in the CPU tier and moves the
+cold ones to the SSD (levels B1-B3; B0 rewrites every layer to the CPU and is
+kept as the plain reference). A cold block is staged back to the CPU for its
+load and dropped from the CPU after the update. Without ``tiering`` the cost
+is one attribute check per ``update``.
+
 Errors. A ``TieredCacheError`` (a tier ran out of space, a transfer failed)
 leaves the cache unusable: every transfer already submitted is waited for, so
 nothing is in flight, but a layer may be half updated (in B0 a block whose
@@ -71,7 +80,7 @@ reordering and cropping are refused rather than approximated.
 from __future__ import annotations
 
 import time
-from typing import Any, Callable, Iterable
+from typing import TYPE_CHECKING, Any, Callable, Iterable
 import weakref
 
 import torch
@@ -83,6 +92,9 @@ from proj21_core.tiers import Tier, default_clock
 
 from .layer_slots import LayerSlotBackend
 from .transfer import LayerStats, TieredCacheError, TransferEngine, TransferRecord
+
+if TYPE_CHECKING:
+    from .tiering import HotnessTiering
 
 __all__ = ["LEVELS", "LayerStats", "TieredCache", "TieredCacheError", "TieredLayer", "TransferRecord",
            "build_allocator"]
@@ -132,10 +144,19 @@ class TieredLayer(CacheLayerMixin):
                **kwargs: Any) -> tuple[torch.Tensor, torch.Tensor]:
         cache = self.cache
         begin, blocked = time.perf_counter(), cache.engine.blocked
-        result = self._update(cache, key_states, value_states)
+        tiering = cache.tiering
+        if tiering is not None:
+            result = tiering.update(self, key_states, value_states)
+        else:
+            result = self._update(cache, key_states, value_states)
         self.stats.host_seconds += time.perf_counter() - begin
         self.stats.blocked_seconds += cache.engine.blocked - blocked
         return result
+
+    def update_layer(self, key_states: torch.Tensor,
+                     value_states: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        """``update`` without the tiering hook (the tiering calls it)."""
+        return self._update(self.cache, key_states, value_states)
 
     def _update(self, cache: TieredCache, key_states: torch.Tensor,
                 value_states: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
@@ -198,6 +219,8 @@ class TieredLayer(CacheLayerMixin):
     def reset(self) -> None:
         """Drop every block; the layer becomes empty (its geometry is kept)."""
         self.cache.engine.forget(self.layer_index)
+        if self.cache.tiering is not None:
+            self.cache.tiering.forget(self.layer_index)
         self.release()
 
     def reorder_cache(self, beam_idx: torch.LongTensor) -> None:
@@ -251,7 +274,10 @@ class TieredLayer(CacheLayerMixin):
                 slot, start, end = self._slot_tokens(handle)
                 parts.append(slot[: end - start].clone().cpu())
             return self._to_hf(parts, torch.device("cpu"))
-        self.cache.engine.settle(self.layer_index)
+        engine = self.cache.engine
+        engine.settle(self.layer_index)
+        if engine.ssd:  # cold blocks: read them through a staged CPU copy
+            engine.stage(self.layer_index, self.blocks)
         alloc = self.cache.allocator
         parts = []
         for handle in self.blocks:
@@ -263,6 +289,8 @@ class TieredLayer(CacheLayerMixin):
             raw = alloc.view(handle, tier=Tier.CPU, token_start=info.token_start,
                              token_end=info.token_end)
             parts.append(self._tokens(torch.frombuffer(raw, dtype=torch.uint8), filled).clone())
+        if engine.ssd:
+            engine.release_staged(self.layer_index)
         return self._to_hf(parts, torch.device("cpu"))
 
     # -------------------------------------------------------------- internals
@@ -338,14 +366,16 @@ class TieredCache(Cache):
     ``LayerSlotBackend`` on the compute device (two slots for B2/B3, and a
     resident region for B3's ``resident`` layers); ``build_allocator`` makes
     one. ``record=True`` keeps a ``TransferRecord`` per transfer in
-    ``records``. The caller owns the cache and calls ``release()`` when done
-    with it.
+    ``records``. ``tiering`` (a ``tiering.HotnessTiering``, used by one cache
+    only) adds heat monitoring and, with an SSD tier in the allocator, cold
+    blocks on the SSD; it needs level B1-B3. The caller owns the cache and
+    calls ``release()`` when done with it.
     """
 
     def __init__(self, num_layers: int, allocator: Allocator, *, level: str = "B0",
                  block_tokens: int = 16, resident: Iterable[int] = (), record: bool = False,
                  profile: bool = False, model: str = "unknown", weights_revision: str = "unknown",
-                 tokenizer: str = "unknown") -> None:
+                 tokenizer: str = "unknown", tiering: HotnessTiering | None = None) -> None:
         if level not in LEVELS:
             raise ValueError(f"level must be one of {LEVELS}")
         if block_tokens <= 0:
@@ -375,6 +405,11 @@ class TieredCache(Cache):
         # the cache frees the GPU slots and the pinned pool at once, without gc
         self.engine = TransferEngine(allocator, slots, [layer.stats for layer in layers],
                                      lambda i: layers[i].blocks, record=record)
+        self.tiering = tiering
+        if tiering is not None:
+            if level == "B0":
+                raise ValueError("tiering needs level B1-B3 (B0 rewrites every layer to the CPU)")
+            tiering.bind(self.engine, block_tokens)
         super().__init__(layers=list(self.tiered_layers), offloading=False)
 
     def namespace_for(self, layer: int, dtype: torch.dtype, shape: tuple[int, int, int]) -> Namespace:
@@ -407,6 +442,8 @@ class TieredCache(Cache):
         """Drop every block reference held by the cache; also the way out after
         a ``TieredCacheError``. Space comes back once nothing reads it."""
         self.engine.reset()
+        if self.tiering is not None:
+            self.tiering.forget()
         for layer in self.tiered_layers:
             layer.release()
         self.allocator.poll_completions()  # settle anything still finishing
@@ -449,14 +486,19 @@ class TieredCache(Cache):
 def build_allocator(*, cpu_bytes: int, slot_bytes: int, device: str | torch.device,
                     slab_bytes: int = 2 * 1024 * 1024, pinned: bool | None = None, slots: int = 1,
                     resident_bytes: int = 0, asynchronous: bool = False, run_on_poll: bool = False,
-                    alignment: int = 256, clock: Callable[[], float] = default_clock) -> Allocator:
+                    alignment: int = 256, ssd_path: Any = None, ssd_bytes: int = 0,
+                    ssd_options: dict[str, Any] | None = None,
+                    clock: Callable[[], float] = default_clock) -> Allocator:
     """An allocator with a CPU page pool (the master copy) and GPU layer slots.
 
     ``cpu_bytes`` must be a multiple of ``slab_bytes``. ``pinned`` picks the
     host arena: pinned memory when CUDA is used (default), plain memory else.
     ``slot_bytes`` is split into ``slots`` slots (B2/B3: two, asynchronous;
     see ``LayerSlotBackend`` for ``run_on_poll``); ``resident_bytes`` is B3's
-    resident region. All parts share ``clock``.
+    resident region. ``ssd_path`` and ``ssd_bytes`` add an SSD tier (a
+    preallocated file of that size, ``proj21_storage.ssd_backend``) for cold
+    blocks; see ``tiering.py``; ``ssd_options`` go to ``SsdExtentStore``
+    (for example ``delete_on_close=True``). All parts share ``clock``.
     """
     from proj21_storage.cpu_backend import CpuPoolBackend
 
@@ -468,4 +510,11 @@ def build_allocator(*, cpu_bytes: int, slot_bytes: int, device: str | torch.devi
     gpu = LayerSlotBackend(slot_bytes, device=device, slots=slots, resident_bytes=resident_bytes,
                            asynchronous=asynchronous, run_on_poll=run_on_poll, alignment=alignment,
                            clock=clock)
-    return Allocator({Tier.CPU: cpu, Tier.GPU: gpu}, clock=clock)
+    backends: dict[Tier, Any] = {Tier.CPU: cpu, Tier.GPU: gpu}
+    if ssd_path is not None:
+        from proj21_storage.ssd_backend import SsdBackend
+
+        if ssd_bytes <= 0:
+            raise ValueError("an SSD tier needs ssd_bytes > 0")
+        backends[Tier.SSD] = SsdBackend.create(ssd_path, ssd_bytes, clock=clock, **(ssd_options or {}))
+    return Allocator(backends, clock=clock)

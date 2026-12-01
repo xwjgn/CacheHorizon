@@ -42,6 +42,22 @@ cache adds to ``LayerStats`` the host time spent in each update
 submission and metadata work. ``stall_seconds`` is filled by the cache's
 profiling (cache.py).
 
+SSD tier (optional, ``tiering.py``). When the allocator also has an SSD
+backend, a full block may live only on the SSD (cold). Before such a block is
+loaded the engine stages it SSD -> CPU (``stage``), loads it from the staged
+copy and drops the staged copy after the layer's update (``release_staged``),
+so the SSD copy stays the only one. A B2/B3 prefetch only submits the stages
+of the next layer and prefetches its warm blocks; that layer's ``acquire``
+waits for the stages (``LayerStats.stage_wait_seconds``) and then loads the
+cold blocks, so the SSD reads overlap the current layer's compute instead of
+delaying it. P1's SSD backend runs its I/O when polled, so on the host the
+reads happen in whichever ``poll`` comes next. ``migrate`` moves a block's home between CPU and
+SSD (``spill``: CPU -> SSD, ``promote``: SSD -> CPU); both are submitted
+without waiting, and a write-back or a stage that finds the CPU tier full
+first waits for the spills in flight. Without an SSD backend none of this
+runs (one attribute check per load), and with one a layer that has no cold
+block costs one replica lookup per block, without a poll.
+
 Failure. A ``TieredCacheError`` is raised only after every submitted copy has
 ended, so nothing is left in flight; the cache is then unusable except for
 ``release``.
@@ -53,7 +69,7 @@ from dataclasses import dataclass, field
 import time
 from typing import Callable, Iterable
 
-from proj21_core.allocator import Allocator
+from proj21_core.allocator import Allocator, AllocatorError
 from proj21_core.identity import BlockHandle, Namespace
 from proj21_core.lifecycle import Transfer, TransferState
 from proj21_core.metadata import ReplicaState
@@ -86,6 +102,13 @@ class LayerStats:
     host_seconds: float = 0.0       # host time inside the layer's updates (perf_counter)
     blocked_seconds: float = 0.0    # of which blocked waiting for the device to finish copies
     stall_seconds: float = 0.0      # compute stream idle inside updates (TieredCache profile=True, CUDA)
+    stages: int = 0                 # SSD -> CPU copies of cold blocks before their load
+    stage_bytes: int = 0
+    stage_wait_seconds: float = 0.0  # host seconds blocked waiting for stages (acquire, load)
+    spills: int = 0                 # CPU -> SSD moves (block becomes cold)
+    spill_bytes: int = 0
+    promotions: int = 0             # SSD -> CPU moves (block becomes warm again)
+    promotion_bytes: int = 0
 
     def add(self, other: LayerStats) -> None:
         for name in self.__dataclass_fields__:
@@ -101,7 +124,7 @@ class TransferRecord:
     are ``None`` if the transfer did not get that far."""
 
     layer: int
-    kind: str  # "load" or "writeback"
+    kind: str  # "load", "writeback", "stage", "spill" or "promote"
     tid: int
     nbytes: int
     prefetched: bool
@@ -149,6 +172,15 @@ class TransferEngine:
         self._failed: dict[int, Transfer] = {}
         self._slots = _Slots([None] * slots.slot_count)
         self.blocked = 0.0  # host seconds spent blocked on the device in wait()
+        try:
+            allocator.backend(Tier.SSD)
+        except AllocatorError:
+            self.ssd = False
+        else:
+            self.ssd = True
+        self._staged: dict[int, list[BlockHandle]] = {}     # layer -> blocks staged from SSD
+        self.moved: list[tuple[BlockHandle, str, bool]] = []  # ended spills/promotions, for tiering
+        self.on_record: Callable[[TransferRecord], None] | None = None  # telemetry sink
 
     def now(self) -> float:
         return self.allocator.clock()
@@ -202,11 +234,14 @@ class TransferEngine:
         for layer in list(self._slots.of_layer):
             self._drop(layer)
         self._slots.last = None
+        for layer in list(self._staged):
+            self.release_staged(layer)
 
     def forget(self, layer: int) -> None:
         """Before one layer drops its blocks: nothing in flight, no slot."""
         self.quiesce()
         self._drop(layer)
+        self.release_staged(layer)
 
     def reset(self) -> None:
         """Before the cache drops its blocks: nothing in flight, no ownership."""
@@ -216,11 +251,15 @@ class TransferEngine:
         self._ended.clear()
         self._failed.clear()
         self._slots = _Slots([None] * self.slots.slot_count)
+        self._staged.clear()
+        self.moved.clear()
 
     # -------------------------------------------------------- B0 / B1 steps
 
     def load(self, layer: int, blocks: list[BlockHandle], demand: float) -> None:
         """Copy every block of the layer into slot 0 and wait (B0/B1)."""
+        if self.ssd:
+            self.stage(layer, blocks)
         for handle in blocks:
             if self._submit_load(layer, handle, prefetched=False) is None:
                 self.quiesce()
@@ -249,6 +288,8 @@ class TransferEngine:
             slot = (free or others)[0]
             self._claim(slot, layer)
         self.settle(layer)
+        if self.ssd:
+            self.stage(layer, [h for h in blocks if not self._has_gpu(h)])
         with self.slots.using(slot):
             for handle in blocks:
                 if not self._has_gpu(handle) and not self._load_with_room(layer, handle, slot, False):
@@ -266,9 +307,15 @@ class TransferEngine:
         target = next(s for s in range(self.slots.slot_count) if s != current)
         self._claim(target, layer)
         self.settle(layer)  # its write-backs date from the previous step: normally done
+        if self.ssd:
+            self.stage(layer, [h for h in blocks if not self._has_gpu(h)], required=False, wait=False)
         with self.slots.using(target):
             for handle in blocks:
-                if not self._has_gpu(handle) and not self._load_with_room(layer, handle, target, True):
+                if self._has_gpu(handle):
+                    continue
+                if self.ssd and not self.allocator.current(handle, Tier.CPU):
+                    continue  # being staged: acquire waits for it, then loads it
+                if not self._load_with_room(layer, handle, target, True):
                     return
 
     # ---------------------------------------------------------- both levels
@@ -304,13 +351,15 @@ class TransferEngine:
                 if cpu:
                     alloc.evict(handle, Tier.CPU)
                 tid = alloc.submit_migration(handle, to=Tier.CPU, source=Tier.GPU, move=True)
-            elif alloc.current(handle, Tier.CPU):
-                alloc.evict(handle, Tier.GPU)  # unchanged: nothing to write
+            elif any(r.tier != Tier.GPU for r in alloc.current(handle)):
+                alloc.evict(handle, Tier.GPU)  # unchanged (CPU or SSD copy current): nothing to write
                 continue
             elif cpu:
                 tid = alloc.submit_writeback(handle, to=Tier.CPU, source=Tier.GPU)
                 extend = True
             else:
+                tid = alloc.submit_migration(handle, to=Tier.CPU, source=Tier.GPU, move=True)
+            if tid is None and not extend and self._wait_spills():  # spills free CPU space
                 tid = alloc.submit_migration(handle, to=Tier.CPU, source=Tier.GPU, move=True)
             if tid is None:
                 self.quiesce()
@@ -321,7 +370,106 @@ class TransferEngine:
         if wait:
             self.wait(tids)
 
+    # ------------------------------------------------------------- SSD tier
+
+    def stage(self, layer: int, blocks: Iterable[BlockHandle], *, required: bool = True,
+              wait: bool = True) -> None:
+        """Copy the blocks that live only on the SSD back to the CPU tier.
+        With ``wait`` block until they (and stages of these blocks already in
+        flight) are done, counting the time in ``stage_wait_seconds``; a
+        prefetch passes ``wait=False`` and ``required=False``: it only
+        submits, and stops quietly when the CPU tier has no room (otherwise
+        that raises ``TieredCacheError``, after which only ``release`` is
+        possible; the stages submitted so far stay listed for it)."""
+        alloc = self.allocator
+        blocks = list(blocks)
+        wanted = set(blocks)
+        moving, staging = [], []
+        for tid, p in self._pending.items():
+            if p.handle in wanted:
+                if p.kind in ("spill", "promote"):
+                    moving.append(tid)
+                elif p.kind == "stage":
+                    staging.append(tid)
+        if moving and wait:  # let their home settle first (a spill may drop the CPU copy)
+            self.wait(moving, strict=False)
+            moving = []
+        # a prefetch leaves blocks being moved alone: a spill's source stays
+        # readable until the load is done, a promoted block is loaded on demand
+        busy = {self._pending[tid].handle for tid in staging + moving if tid in self._pending}
+        demand = self.now()
+        tids = []
+        for handle in blocks:
+            if handle in busy or alloc.current(handle, Tier.CPU) or not alloc.current(handle, Tier.SSD):
+                continue
+            tid = alloc.submit_migration(handle, to=Tier.CPU, source=Tier.SSD, move=False)
+            if tid is None and self._wait_spills():
+                tid = alloc.submit_migration(handle, to=Tier.CPU, source=Tier.SSD, move=False)
+            if tid is None:
+                if not required:
+                    break
+                self.quiesce()
+                raise TieredCacheError(f"no CPU room to stage a cold block of layer {layer}")
+            self._pending[tid] = _Pending(layer, "stage", handle, -1, demand=demand)
+            self._staged.setdefault(layer, []).append(handle)
+            tids.append(tid)
+        if wait and (tids or staging):
+            begin = time.perf_counter()
+            self.wait(staging + tids)
+            self.stats[layer].stage_wait_seconds += time.perf_counter() - begin
+
+    def release_staged(self, layer: int) -> None:
+        """Drop the CPU copies staged for ``layer`` whose SSD copy is still
+        current (a block promoted meanwhile keeps its CPU copy). Stages still
+        in flight (submitted by a prefetch) are waited for first."""
+        alloc = self.allocator
+        staged = self._staged.pop(layer, [])
+        if staged:
+            wanted = set(staged)
+            self.wait([tid for tid, p in self._pending.items() if p.kind == "stage" and p.handle in wanted],
+                      strict=False)
+        for handle in staged:
+            if not alloc.table.is_live(handle):
+                continue
+            info = alloc.info(handle)
+            if info.current(Tier.SSD) and any(r.tier == Tier.CPU and r.state is ReplicaState.READY
+                                              and r.version == info.version for r in info.replicas):
+                alloc.evict(handle, Tier.CPU)
+
+    def migrate(self, layer: int, handle: BlockHandle, src: Tier, dst: Tier) -> int | None:
+        """Move a block's home between CPU and SSD without waiting. Returns the
+        transfer id, ``0`` when no copy was needed (the destination already
+        holds a current copy, e.g. a staged one: the source is dropped), or
+        ``None`` when the destination has no room."""
+        if {src, dst} != {Tier.CPU, Tier.SSD}:
+            raise ValueError("the engine moves homes between CPU and SSD only")
+        alloc = self.allocator
+        if alloc.info(handle).current(dst):
+            alloc.evict(handle, src)
+            if dst == Tier.CPU:
+                for staged in self._staged.values():
+                    if handle in staged:
+                        staged.remove(handle)
+            return 0
+        tid = alloc.submit_migration(handle, to=dst, source=src, move=True)
+        if tid is not None:
+            kind = "spill" if dst == Tier.SSD else "promote"
+            self._pending[tid] = _Pending(layer, kind, handle, -1, demand=self.now())
+        return tid
+
+    def in_flight(self) -> set[BlockHandle]:
+        """Blocks whose home copy is being written, staged or moved. A load in
+        flight only reads the home copy and does not count: moving the home
+        meanwhile is safe (the old copy is reclaimed after the load)."""
+        return {p.handle for p in self._pending.values() if p.kind != "load"}
+
     # -------------------------------------------------------------- internals
+
+    def _wait_spills(self) -> bool:
+        """Wait for the spills in flight (they free CPU space); ``True`` if any."""
+        tids = [tid for tid, p in self._pending.items() if p.kind == "spill"]
+        self.wait(tids, strict=False)
+        return bool(tids)
 
     def _has_gpu(self, handle: BlockHandle) -> bool:
         return any(r.state in LIVE for r in self.allocator.replicas(handle, Tier.GPU))
@@ -412,6 +560,9 @@ class TransferEngine:
         if pending.kind == "load":
             self._ended[transfer.tid] = transfer  # accounted when used or dropped
             return
+        if pending.kind != "writeback":
+            self._other_ended(pending, transfer, published)
+            return
         self._writebacks[pending.layer].discard(transfer.tid)
         if published:
             stats = self.stats[pending.layer]
@@ -421,8 +572,31 @@ class TransferEngine:
                 self.allocator.evict(pending.handle, Tier.GPU)
         self._record(pending, transfer, pending.demand)
 
+    def _other_ended(self, pending: _Pending, transfer: Transfer, published: bool) -> None:
+        """A stage, spill or promotion ended."""
+        stats = self.stats[pending.layer]
+        if published:
+            if pending.kind == "stage":
+                stats.stages += 1
+                stats.stage_bytes += transfer.nbytes
+            elif pending.kind == "spill":
+                stats.spills += 1
+                stats.spill_bytes += transfer.nbytes
+            else:
+                stats.promotions += 1
+                stats.promotion_bytes += transfer.nbytes
+        if pending.kind != "stage":
+            self._failed.pop(transfer.tid, None)  # not waited for: the tiering re-plans instead
+            self.moved.append((pending.handle, pending.kind, published))
+        self._record(pending, transfer, pending.demand)
+
     def _record(self, pending: _Pending, transfer: Transfer, demand: float | None) -> None:
+        if self.records is None and self.on_record is None:
+            return
+        record = TransferRecord(
+            pending.layer, pending.kind, transfer.tid, transfer.nbytes, pending.prefetched, demand,
+            transfer.submitted_at, transfer.done_at, transfer.ready_at, transfer.state.name)
         if self.records is not None:
-            self.records.append(TransferRecord(
-                pending.layer, pending.kind, transfer.tid, transfer.nbytes, pending.prefetched, demand,
-                transfer.submitted_at, transfer.done_at, transfer.ready_at, transfer.state.name))
+            self.records.append(record)
+        if self.on_record is not None:
+            self.on_record(record)

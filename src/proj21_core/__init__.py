@@ -11,6 +11,10 @@ Modules so far:
 * ``policy``    -- replacement policies (LRU, LFU, ARC)
 * ``scheduling`` -- recovery schedulers (demand_first, fixed_window, edf, deadline)
 * ``sim``       -- the P1 discrete-event simulation of KV recovery
+* ``telemetry`` -- one event structure, off / benchmark / debug recording
+* ``hotness``   -- explainable heat of KV blocks per layer and head (T1)
+* ``placement`` -- heat-ranked GPU/CPU/SSD placement plans (T2 policy)
+* ``migration`` -- carrying a placement plan out through the allocator
 
 This package has no dependency on torch, Transformers, vLLM, or a GPU runtime.
 It records logical state and decides when physical space may be reclaimed;
