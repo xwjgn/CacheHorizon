@@ -12,7 +12,12 @@ Memory backends (``backend=``):
 ``"bytearray"``  plain Python memory; needs nothing, so allocator tests run
                  on any machine.
 ``"torch"``      one ``torch.uint8`` CPU tensor, not pinned.
-``"pinned"``     one page-locked ``torch.uint8`` tensor (needs CUDA).
+``"pinned"``     one page-locked ``torch.uint8`` tensor (needs CUDA): plain
+                 host memory registered with ``cudaHostRegister``, so exactly
+                 the arena's pages are locked. (``pin_memory=True`` goes
+                 through PyTorch's caching host allocator, which rounds every
+                 allocation up to a power of two: a 4.75 GiB arena would lock
+                 8 GiB.) If registration fails, it falls back to that.
 ``"auto"``       ``"pinned"`` when torch sees CUDA, ``"torch"`` when only torch
                  is installed, otherwise ``"bytearray"``.
 
@@ -31,8 +36,10 @@ from __future__ import annotations
 from contextlib import contextmanager
 import ctypes
 from dataclasses import dataclass
+import mmap
 import threading
 from typing import Any, Iterator
+import weakref
 
 from ._buffers import as_bytes
 from .errors import InvalidFreeError, StaleAllocationError
@@ -74,8 +81,68 @@ def memoryview_at(address: int, nbytes: int, owner: Any = None) -> memoryview:
     return memoryview(array).cast("B")
 
 
+def _cudart() -> Any:
+    import torch
+
+    return torch.cuda.cudart()
+
+
+def _clear_cuda_error() -> None:
+    """Consume the error a failed runtime call left as the thread's last
+    error; otherwise the next kernel launch check would raise it. (torch
+    exposes no ``cudaGetLastError``; a launch check calls it.)"""
+    import torch
+
+    try:
+        torch.empty(1, device="cuda").zero_()
+    except RuntimeError:
+        pass
+
+
+def _unregister(raw: Any, address: int) -> None:
+    """Unlock a registered range once its arena is gone (``weakref.finalize``
+    keeps ``raw``, the memory, alive until this returns). Copies still in
+    flight may read the range, so the device is synchronized first."""
+    try:
+        import torch
+
+        torch.cuda.synchronize()
+    except Exception:  # noqa: BLE001 - CUDA already gone (interpreter shutdown)
+        pass
+    try:
+        if int(_cudart().cudaHostUnregister(address)) != 0:
+            _clear_cuda_error()
+    except Exception:  # noqa: BLE001 - nothing left to unlock
+        pass
+
+
+def _registered_tensor(torch: Any, nbytes: int) -> tuple[Any, Any, int, int] | None:
+    """``nbytes`` of plain host memory, page-locked with ``cudaHostRegister``:
+    (tensor, its backing allocation, registered address, registered bytes),
+    or ``None`` if registration is unavailable or refused. The registered
+    range is whole pages inside an allocation of its own, so it never
+    overlaps another registered range."""
+    page = mmap.PAGESIZE
+    length = -(-nbytes // page) * page
+    raw = torch.empty(length + page, dtype=torch.uint8)
+    start = -raw.data_ptr() % page
+    address = raw.data_ptr() + start
+    try:
+        status = int(_cudart().cudaHostRegister(address, length, 0))
+    except Exception:  # noqa: BLE001 - no CUDA runtime: let pin_memory report it
+        return None
+    if status != 0:
+        _clear_cuda_error()
+        return None
+    return raw.narrow(0, start, nbytes), raw, address, length
+
+
 class HostArena:
-    """One contiguous host buffer exposed as a ``memoryview`` (and a tensor)."""
+    """One contiguous host buffer exposed as a ``memoryview`` (and a tensor).
+
+    ``locked_bytes`` is the page-locked memory the arena holds: 0 when not
+    pinned, its pages when registered, the next power of two when it fell
+    back to PyTorch's caching host allocator (``pin_method``)."""
 
     def __init__(self, nbytes: int, backend: str = "auto") -> None:
         if nbytes <= 0:
@@ -83,15 +150,25 @@ class HostArena:
         self.nbytes = nbytes
         self.backend = resolve_backend(backend)
         self.tensor: Any = None
+        self.pin_method: str | None = None
+        self.locked_bytes = 0
         if self.backend == "bytearray":
             self.memory = memoryview(bytearray(nbytes))
-        else:
-            import torch
+            return
+        import torch
 
-            self.tensor = torch.empty(
-                nbytes, dtype=torch.uint8, pin_memory=self.backend == "pinned"
-            )
-            self.memory = memoryview_at(self.tensor.data_ptr(), nbytes, self.tensor)
+        registered = _registered_tensor(torch, nbytes) if self.backend == "pinned" else None
+        if registered is not None:
+            self.tensor, raw, address, self.locked_bytes = registered
+            self.pin_method = "register"
+            weakref.finalize(self, _unregister, raw, address)
+        elif self.backend == "pinned":
+            self.tensor = torch.empty(nbytes, dtype=torch.uint8, pin_memory=True)
+            self.pin_method = "caching"
+            self.locked_bytes = 1 << (nbytes - 1).bit_length()
+        else:
+            self.tensor = torch.empty(nbytes, dtype=torch.uint8)
+        self.memory = memoryview_at(self.tensor.data_ptr(), nbytes, self.tensor)
 
     @property
     def pinned(self) -> bool:
