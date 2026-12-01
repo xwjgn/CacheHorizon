@@ -130,6 +130,19 @@ class Bench(unittest.TestCase):
         with self.assertRaises(ValueError):
             tiny("B2", sdpa_backend="fastest")
 
+    def test_pinned_kernel_expands_kv_heads_first(self):
+        """With a kernel pinned, Transformers must not ask SDPA for GQA (only
+        flash takes it); the patch is undone after the generation."""
+        from proj21_hf.bench import _sdpa_kernel
+        from transformers.integrations import sdpa_attention
+
+        original = sdpa_attention.use_gqa_in_sdpa
+        with _sdpa_kernel(tiny("B2", attn="sdpa", sdpa_backend="math")):
+            self.assertFalse(sdpa_attention.use_gqa_in_sdpa(None, torch.zeros(1), torch.zeros(1)))
+        self.assertIs(sdpa_attention.use_gqa_in_sdpa, original)
+        with _sdpa_kernel(tiny("B2", attn="sdpa")):  # "auto" changes nothing
+            self.assertIs(sdpa_attention.use_gqa_in_sdpa, original)
+
     def test_errors_are_reported_not_raised(self):
         row = run_point(tiny("B3", resident="7,8"))  # layers outside the model
         self.assertEqual(row["outcome"], "error")

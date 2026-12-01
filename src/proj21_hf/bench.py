@@ -45,7 +45,7 @@ import sys
 import time
 import traceback
 from dataclasses import asdict, dataclass, field
-from typing import Any, Mapping, Sequence
+from typing import Any, Iterator, Mapping, Sequence
 
 import torch
 
@@ -297,18 +297,42 @@ class _LayerEvents:
         return rows
 
 
-def _sdpa_kernel(point: Point) -> Any:
+@contextlib.contextmanager
+def _sdpa_kernel(point: Point) -> Iterator[None]:
     """Pin the SDPA kernel. With ``"auto"`` torch picks per call and may fall
     back to the math kernel, which materializes the whole score matrix (heads
     x chunk x positions): one 8K-token prefill of the 4B model then needs
-    tens of GiB. A pinned kernel that cannot run a shape raises instead."""
+    tens of GiB. A pinned kernel that cannot run a shape raises instead.
+
+    Transformers asks SDPA for ``enable_gqa=True`` whenever the attention
+    mask is ``None`` (the first chunk, a whole-prompt prefill, decode). Only
+    the flash kernel accepts that, and the Windows build of torch has none,
+    so those calls ended in the math kernel. With another kernel pinned,
+    Transformers' ``use_gqa_in_sdpa`` is made to answer ``False`` for the
+    generation: the KV heads are expanded with ``repeat_kv`` first, as for
+    every masked call (a transient of the expanded keys and values)."""
     if point.sdpa_backend == "auto" or point.attn != "sdpa":
-        return contextlib.nullcontext()
+        yield
+        return
     from torch.nn.attention import SDPBackend, sdpa_kernel
 
-    return sdpa_kernel([dict(efficient=SDPBackend.EFFICIENT_ATTENTION, math=SDPBackend.MATH,
-                             flash=SDPBackend.FLASH_ATTENTION,
-                             cudnn=SDPBackend.CUDNN_ATTENTION)[point.sdpa_backend]])
+    backend = dict(efficient=SDPBackend.EFFICIENT_ATTENTION, math=SDPBackend.MATH,
+                   flash=SDPBackend.FLASH_ATTENTION, cudnn=SDPBackend.CUDNN_ATTENTION)[point.sdpa_backend]
+    module: Any = None
+    if point.sdpa_backend != "flash":
+        try:
+            import transformers.integrations.sdpa_attention as module
+        except ImportError:
+            module = None
+    original = getattr(module, "use_gqa_in_sdpa", None)
+    if original is not None:
+        module.use_gqa_in_sdpa = lambda *args, **kwargs: False
+    try:
+        with sdpa_kernel([backend]):
+            yield
+    finally:
+        if original is not None:
+            module.use_gqa_in_sdpa = original
 
 
 def _generate(model: Any, ids: torch.Tensor, cache: Any, point: Point, processors: list[Any]) -> torch.Tensor:
