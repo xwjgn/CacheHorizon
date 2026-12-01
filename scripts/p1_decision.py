@@ -19,8 +19,9 @@ reported alongside.
 The method is the config's ``[gate] method`` scheduler (``deadline`` in the
 first round, ``deadline_bw`` in the second). Every run of a baseline family
 (any parameters, any write policy) competes for "strongest baseline"; runs
-of other schedulers (e.g. the first-round ``deadline`` kept as a reference)
-and ``bound:`` rows are reported only.
+of other schedulers (e.g. the first-round ``deadline`` kept as a reference),
+``bound:`` rows and ``ablation:`` rows (the method with one mechanism
+changed) are reported only.
 """
 
 import argparse
@@ -97,9 +98,12 @@ def gate(args):
     method = gate_method(args.config)
     by_point = defaultdict(dict)
     bounds = defaultdict(dict)
+    ablations = defaultdict(dict)
     for r in rows:
         if r["label"].startswith("bound:"):
             bounds[r["working_point"]][r["label"]] = r["metrics"]
+        elif r["label"].startswith("ablation:"):
+            ablations[r["working_point"]][r["label"]] = r["metrics"]
         else:
             by_point[r["working_point"]][r["label"]] = r
     report = {"points": {}, "method": method, "rule": __doc__.split("Gate")[1].strip()}
@@ -133,6 +137,11 @@ def gate(args):
         entry["strongest_baseline"] = strongest
         entry["passes"] = ok
         entry["bounds"] = bounds.get(wp, {})
+        entry["ablations"] = ablations.get(wp, {})
+        best = runs[strongest]["metrics"]["recovery_wait_s"]["p99"]
+        entry["references_p99_change_pct"] = {
+            label: pct(m["recovery_wait_s"]["p99"], best)
+            for label, m in {**entry["bounds"], **entry["ablations"]}.items()}
         passed += ok and wp in gates
         report["points"][wp] = entry
         def show(value, digits):
@@ -142,6 +151,8 @@ def gate(args):
               f"P99 rw {show(v['recovery_wait_p99_change_pct'], 1)}  "
               f"goodput {show(v['slo_goodput_change_pct'], 2)}  "
               f"TPOT95 {show(v['tpot_p95_change_pct'], 2)}  -> {'pass' if ok else 'fail'}")
+        for label, change in entry["references_p99_change_pct"].items():
+            print(f"{'':<9} {label:<48} P99 rw vs strongest {show(change, 1)}")
     report["gate_points_passed"] = passed
     report["decision_rule_met"] = passed >= 2
     print(f"method {method}: gate points passed: {passed} (need >= 2) -> {'GO' if passed >= 2 else 'NO-GO'}")

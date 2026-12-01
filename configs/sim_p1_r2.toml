@@ -129,3 +129,33 @@ schedulers = [
   { name = "edf", label = "bound:free_writes", hardware = { ssd_write_bytes_per_s = 1e15 } },
   { name = "edf", label = "bound:unlimited_staging", hardware = { staging_bytes = 1e15, prefetch_staging_fraction = 1.0 } },
 ]
+
+# Frozen for the test segment on 2026-12-01 (Beijing time) from the tune
+# results (scripts/p1_decision.py select), before any round-2 test run:
+# * every baseline family keeps reads_first: each static write policy
+#   (watermark, share) raised the mean relative P99 (best: share:0.25,
+#   +7 to +8 %);
+# * deadline_bw: write_guard=inf, prefetch_yield=1.0, prefetch_budget=0.5.
+#   The selection switched the write-side mechanisms off (the overflow guard
+#   at 1.0 / 0.75 / 0.5 of the buffer raised the mean relative P99 by 17 /
+#   54 / 88 %; prefetch yielding by 0.6 to 1.2 %). The budget never changed
+#   a P99 on the tune segment; 0.5 wins the tie on SLO attainment. With
+#   all three off, deadline_bw reproduces round-1 deadline exactly.
+# References (not in the gate): round-1 deadline; edf with its best static
+# write policy; ablation: rows switch one deadline_bw mechanism back on at
+# its best tuned level; bound: rows are ceilings for EDF.
+[test]
+schedulers = [
+  { name = "demand_first" },
+  { name = "fixed_window", params = { window = 256 }, label = "fixed_window[window=256]" },
+  { name = "fixed_window", params = { window = 4 }, label = "fixed_window[window=4]" },
+  { name = "edf" },
+  { name = "edf", params = { writes = "share:0.25" }, label = "edf[writes=share:0.25]" },
+  { name = "deadline", params = { hopeless_s = 0.0 }, label = "deadline[hopeless_s=0.0]" },
+  { name = "deadline_bw", params = { hopeless_s = 0.0, write_guard = inf, prefetch_yield = 1.0, prefetch_budget = 0.5 }, label = "deadline_bw[write_guard=inf,prefetch_yield=1.0,prefetch_budget=0.5]" },
+  { name = "deadline_bw", params = { hopeless_s = 0.0, write_guard = 1.0, prefetch_yield = 1.0, prefetch_budget = 0.5 }, label = "ablation:deadline_bw+write_guard=1.0" },
+  { name = "deadline_bw", params = { hopeless_s = 0.0, write_guard = inf, prefetch_yield = 0.5, prefetch_budget = 0.5 }, label = "ablation:deadline_bw+prefetch_yield=0.5" },
+  { name = "demand_first", label = "bound:instant_io", hardware = { ssd_read_bytes_per_s = 1e15, ssd_write_bytes_per_s = 1e15, h2d_bytes_per_s = 1e15, ssd_op_latency_s = 1e-9, h2d_op_latency_s = 1e-9 } },
+  { name = "edf", label = "bound:free_writes", hardware = { ssd_write_bytes_per_s = 1e15 } },
+  { name = "edf", label = "bound:unlimited_staging", hardware = { staging_bytes = 1e15, prefetch_staging_fraction = 1.0 } },
+]
