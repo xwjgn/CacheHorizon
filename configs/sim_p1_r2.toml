@@ -1,0 +1,131 @@
+# P1 round 2: the SSD bandwidth budget (research plan 2.1; scripts/run_sim.py
+# --config configs/sim_p1_r2.toml). Result class: simulation.
+#
+# Round 1 (configs/sim_p1.toml) swapped only the order of recovery reads;
+# the read/write split on the SSD was one fixed rule for every scheduler
+# (reads first until the write-back backlog reaches the buffer). Round 2 lets
+# each scheduler decide every SSD operation below that hard limit:
+#   * baselines get static write policies (``writes``): reads_first (round 1),
+#     watermark:F (writes first once the backlog reaches F of the buffer) and
+#     share:F (writes get at least F of the SSD time while a backlog exists);
+#   * the method, deadline_bw, adds deadline-aware write-back yielding, an
+#     overflow guard that uses the write-back announced at dispatch, prefetch
+#     that yields to write-back, and a prefetch budget.
+#
+# Everything from [placement] to the working points is copied unchanged
+# from configs/sim_p1.toml (tests/unit/test_sim_config.py checks this), so
+# both rounds use the same placement, segments, SLO, hardware and gate
+# points. The test segment is the one round 1 already used: its second use,
+# disclosed in the report.
+
+[placement]
+policy = "lru"
+capacities = [2048, 16384, 262144]   # GPU 4.5 GiB, CPU 36 GiB, SSD 576 GiB of 2.25 MiB blocks
+admit_order = "prefix"
+namespace = "qwen-trace{trace}-layout-unverified"
+
+[segments]
+# Same time split as the policy replay. Lead-in requests are simulated to
+# fill queues but not measured.
+tune = [1800.0, 3600.0]
+test = [3600.0, 7200.0]
+lead_in_s = 300.0
+
+[slo]
+ttft_base_s = 1.0
+ttft_per_token_s = 3.0e-4
+tpot_s = 0.25
+
+[hardware]
+
+# Working points. rate_factor scales the trace's arrival rate (0.2 = a fifth
+# of the original rate) so that one simulated 24 GB GPU is loaded but not
+# overloaded. Chosen on the tune segment with demand_first only
+# (results/2026-12-01-p1-sim/explore_*.json): A at 0.2 and B at 0.3 are the
+# highest tried rates with SLO attainment >= 0.93; the next step up (A 0.25,
+# B 0.4) drops to 0.79 / 0.59. The KV space (80k tokens at 144 KiB/token),
+# not prefill compute, is what saturates first.
+#
+# gate = true marks the pre-specified points of the P1 decision (research
+# plan 2.2). They need recovery pressure, fixed before tuning as: demand_first
+# P99 recovery wait >= 0.1 s on the tune segment. The other points only check
+# for regressions in other conditions.
+
+[[working_points]]
+name = "A-ssd3"
+trace = "A"
+gate = true
+rate_factor = 0.2
+hardware = { ssd_read_bytes_per_s = 3.0e9 }
+
+[[working_points]]
+name = "A-ssd1.5"
+trace = "A"
+gate = true
+rate_factor = 0.2
+hardware = { ssd_read_bytes_per_s = 1.5e9, ssd_write_bytes_per_s = 1.0e9 }
+
+[[working_points]]
+name = "A-ssd6"
+trace = "A"
+rate_factor = 0.2
+hardware = { ssd_read_bytes_per_s = 6.0e9, ssd_write_bytes_per_s = 4.0e9 }
+
+[[working_points]]
+name = "A-light"
+trace = "A"
+rate_factor = 0.12
+hardware = { ssd_read_bytes_per_s = 3.0e9 }
+
+[[working_points]]
+name = "B-ssd3"
+trace = "B"
+gate = true
+rate_factor = 0.3
+hardware = { ssd_read_bytes_per_s = 3.0e9 }
+
+[[working_points]]
+name = "B-ssd1.5"
+trace = "B"
+gate = true
+rate_factor = 0.3
+hardware = { ssd_read_bytes_per_s = 1.5e9, ssd_write_bytes_per_s = 1.0e9 }
+
+[[working_points]]
+name = "B-ssd6"
+trace = "B"
+rate_factor = 0.3
+hardware = { ssd_read_bytes_per_s = 6.0e9, ssd_write_bytes_per_s = 4.0e9 }
+
+[[working_points]]
+name = "B-light"
+trace = "B"
+rate_factor = 0.2
+hardware = { ssd_read_bytes_per_s = 3.0e9 }
+
+# Round 2 decision: the same rule as round 1 (scripts/p1_decision.py), with
+# deadline_bw as the method. Every configuration of demand_first,
+# fixed_window and edf, any write policy, competes for strongest baseline.
+[gate]
+method = "deadline_bw"
+
+# Tuning: every entry below runs on the tune segment of every working point.
+# Selection rule (unchanged from round 1, fixed before tuning): each
+# scheduler family keeps ONE configuration for all points, the one with the
+# lowest mean over gate points of P99 recovery wait relative to
+# demand_first (round-1 rule); ties go to higher SLO attainment. bound: rows
+# are references, never selected.
+[tune]
+schedulers = [
+  { name = "demand_first" },
+  { name = "demand_first", grid = { writes = ["watermark:0.25", "watermark:0.5", "watermark:0.75", "share:0.25", "share:0.5", "share:0.75"] } },
+  { name = "fixed_window", grid = { window = [4, 256] } },
+  { name = "fixed_window", grid = { window = [4, 256], writes = ["watermark:0.25", "watermark:0.5", "watermark:0.75", "share:0.25", "share:0.5", "share:0.75"] } },
+  { name = "edf" },
+  { name = "edf", grid = { writes = ["watermark:0.25", "watermark:0.5", "watermark:0.75", "share:0.25", "share:0.5", "share:0.75"] } },
+  { name = "deadline_bw", params = { hopeless_s = 0.0 }, grid = { write_guard = [0.5, 0.75, 1.0, inf], prefetch_yield = [0.25, 0.5, 1.0], prefetch_budget = [0.5, 1.0] } },
+  # Ceilings for the strongest round-1 baseline (EDF): no cost for write-back
+  # at all, and staging without limit (any prefetch budget).
+  { name = "edf", label = "bound:free_writes", hardware = { ssd_write_bytes_per_s = 1e15 } },
+  { name = "edf", label = "bound:unlimited_staging", hardware = { staging_bytes = 1e15, prefetch_staging_fraction = 1.0 } },
+]

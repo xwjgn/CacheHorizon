@@ -44,8 +44,8 @@ class DeadlineScheduler(RecoveryScheduler):
     name = "deadline"
 
     def __init__(self, hopeless_s: float = 0.0, horizon_s: float = math.inf,
-                 rate_halflife: int = 32) -> None:
-        super().__init__()
+                 rate_halflife: int = 32, writes: str = "reads_first") -> None:
+        super().__init__(writes)
         if hopeless_s < 0 or horizon_s <= 0 or rate_halflife <= 0:
             raise ValueError("hopeless_s >= 0, horizon_s > 0 and rate_halflife > 0 required")
         self.hopeless_s = hopeless_s
@@ -76,17 +76,23 @@ class DeadlineScheduler(RecoveryScheduler):
             return None
         return now + view.queue_position * self._gap
 
+    def demand_key(self, view: RecoveryView, now: float) -> tuple:
+        """Order of dispatched requests: least slack first, hopeless last."""
+        slack = self.demand_slack(view, now)
+        hopeless = slack < -self.hopeless_s
+        # Hopeless requests keep FIFO order among themselves.
+        return (hopeless, view.dispatch_time if hopeless else slack, view.rid)
+
     def pick(self, link: Link, candidates: Sequence[RecoveryView], now: float) -> RecoveryView | None:
         demand = [v for v in candidates if v.dispatched]
         if demand:
-            def demand_key(v: RecoveryView) -> tuple:
-                slack = self.demand_slack(v, now)
-                hopeless = slack < -self.hopeless_s
-                # Hopeless requests keep FIFO order among themselves.
-                return (hopeless, v.dispatch_time if hopeless else slack, v.rid)
-            return min(demand, key=demand_key)
+            return min(demand, key=lambda v: self.demand_key(v, now))
         if link is not Link.SSD_READ:
             return None
+        return self.pick_prefetch(candidates, now)
+
+    def pick_prefetch(self, candidates: Sequence[RecoveryView], now: float) -> RecoveryView | None:
+        """Queued candidates only: least prefetch slack within the horizon."""
         if self._gap is None:
             # No dispatch rate yet: prefetch in queue order.
             return min(candidates, key=lambda v: (v.queue_position, v.rid))
@@ -103,5 +109,5 @@ class DeadlineScheduler(RecoveryScheduler):
         return best
 
     def describe(self) -> dict:
-        return {"name": self.name, "hopeless_s": self.hopeless_s,
+        return {**super().describe(), "hopeless_s": self.hopeless_s,
                 "horizon_s": None if math.isinf(self.horizon_s) else self.horizon_s}

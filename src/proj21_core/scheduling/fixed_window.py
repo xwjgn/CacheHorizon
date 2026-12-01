@@ -26,8 +26,8 @@ __all__ = ["FixedWindowScheduler"]
 class FixedWindowScheduler(RecoveryScheduler):
     name = "fixed_window"
 
-    def __init__(self, window: int = 4) -> None:
-        super().__init__()
+    def __init__(self, window: int = 4, writes: str = "reads_first") -> None:
+        super().__init__(writes)
         if isinstance(window, bool) or not isinstance(window, int) or window < 0:
             raise ValueError("window must be a non-negative int")
         self.window = window
@@ -42,4 +42,4 @@ class FixedWindowScheduler(RecoveryScheduler):
         return min(ahead, key=lambda v: (v.queue_position, v.rid)) if ahead else None
 
     def describe(self) -> dict:
-        return {"name": self.name, "window": self.window}
+        return {**super().describe(), "window": self.window}

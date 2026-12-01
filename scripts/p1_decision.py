@@ -11,10 +11,16 @@ to higher mean SLO attainment.
 
 Gate (research plan 2.2, internal screening threshold, not an official
 score): on at least two pre-specified gate points with recovery pressure,
-``deadline`` lowers P99 recovery wait by >= 10 % against the strongest
+the method lowers P99 recovery wait by >= 10 % against the strongest
 baseline at that point, while neither SLO goodput nor active-decode P95
 latency is more than 5 % worse. Prefetch bytes and the other points are
 reported alongside.
+
+The method is the config's ``[gate] method`` scheduler (``deadline`` in the
+first round, ``deadline_bw`` in the second). Every run of a baseline family
+(any parameters, any write policy) competes for "strongest baseline"; runs
+of other schedulers (e.g. the first-round ``deadline`` kept as a reference)
+and ``bound:`` rows are reported only.
 """
 
 import argparse
@@ -35,9 +41,16 @@ def load(paths):
     return rows
 
 
+def load_config(config_path):
+    return tomllib.loads(Path(config_path).read_text(encoding="utf-8"))
+
+
 def gate_points(config_path):
-    config = tomllib.loads(Path(config_path).read_text(encoding="utf-8"))
-    return {p["name"] for p in config["working_points"] if p.get("gate")}
+    return {p["name"] for p in load_config(config_path)["working_points"] if p.get("gate")}
+
+
+def gate_method(config_path):
+    return load_config(config_path).get("gate", {}).get("method", "deadline")
 
 
 def select(args):
@@ -81,6 +94,7 @@ def pct(new, old):
 def gate(args):
     rows = load(args.files)
     gates = gate_points(args.config)
+    method = gate_method(args.config)
     by_point = defaultdict(dict)
     bounds = defaultdict(dict)
     for r in rows:
@@ -88,13 +102,13 @@ def gate(args):
             bounds[r["working_point"]][r["label"]] = r["metrics"]
         else:
             by_point[r["working_point"]][r["label"]] = r
-    report = {"points": {}, "rule": __doc__.split("Gate")[1].strip()}
+    report = {"points": {}, "method": method, "rule": __doc__.split("Gate")[1].strip()}
     passed = 0
     for wp, runs in sorted(by_point.items()):
-        ours_label, = [label for label, r in runs.items() if r["scheduler"]["name"] == "deadline"]
+        ours_label, = [label for label, r in runs.items() if r["scheduler"]["name"] == method]
         ours = runs[ours_label]["metrics"]
         baselines = [label for label, r in runs.items() if r["scheduler"]["name"] in BASELINES]
-        entry = {"gate": wp in gates, "deadline_label": ours_label, "versus": {},
+        entry = {"gate": wp in gates, "method_label": ours_label, "versus": {},
                  "metrics": {label: r["metrics"] for label, r in runs.items()}}
         def p99_of(label):
             value = runs[label]["metrics"]["recovery_wait_s"]["p99"]
@@ -130,7 +144,7 @@ def gate(args):
               f"TPOT95 {show(v['tpot_p95_change_pct'], 2)}  -> {'pass' if ok else 'fail'}")
     report["gate_points_passed"] = passed
     report["decision_rule_met"] = passed >= 2
-    print(f"gate points passed: {passed} (need >= 2) -> {'GO' if passed >= 2 else 'NO-GO'}")
+    print(f"method {method}: gate points passed: {passed} (need >= 2) -> {'GO' if passed >= 2 else 'NO-GO'}")
     if args.output:
         Path(args.output).write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 

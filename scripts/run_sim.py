@@ -17,12 +17,16 @@ Modes:
   tune     -- every scheduler configuration of the tuning grid, tune segment
   test     -- the frozen scheduler configurations, test segment
 
+The first round uses configs/sim_p1.toml, the second (SSD bandwidth budget)
+configs/sim_p1_r2.toml; pass it with --config.
+
     python scripts/run_sim.py tune --trace A --output results/local/sim_tune_A.json
 """
 
 import argparse
 import copy
 import hashlib
+import itertools
 import json
 from pathlib import Path
 import platform
@@ -147,18 +151,23 @@ def run_point(rows, point, config, segment, schedulers, rate_factor=None, verbos
 
 
 def expand_grid(entries: list[dict]) -> list[dict]:
+    """One configuration per point of each entry's grid (cartesian product).
+
+    Labels name the grid values in grid order, e.g. ``fixed_window[window=4]``
+    or ``edf[writes=share:0.5]``; fixed ``params`` are not repeated.
+    """
     out = []
     for entry in entries:
         grid = entry.get("grid")
         if not grid:
             out.append(entry)
             continue
-        (param, values), = grid.items()
-        for value in values:
+        names = list(grid)
+        for values in itertools.product(*(grid[n] for n in names)):
             item = copy.deepcopy(entry)
             item.pop("grid")
-            item.setdefault("params", {})[param] = value
-            item["label"] = f"{entry['name']}[{param}={value}]"
+            item.setdefault("params", {}).update(zip(names, values))
+            item["label"] = f"{entry['name']}[{','.join(f'{n}={v}' for n, v in zip(names, values))}]"
             out.append(item)
     return out
 
