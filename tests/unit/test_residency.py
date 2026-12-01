@@ -4,7 +4,8 @@ import itertools
 import random
 import unittest
 
-from proj21_hf.residency import Geometry, Link, cache_bytes, choose, chunks, gather_bytes, spread, traffic
+from proj21_hf.residency import (Geometry, Link, cache_bytes, choose, chunks, gather_bytes, spread, traffic,
+                                 traffic_of)
 
 GIB = 1 << 30
 
@@ -46,6 +47,24 @@ class Formulas(unittest.TestCase):
             chunk, resident = rng.randint(1, 350), rng.randint(0, geometry.layers)
             flow = traffic(geometry, prompt, new, chunk, resident)
             self.assertEqual((flow.h2d, flow.d2h), brute_force(geometry, prompt, new, chunk, resident))
+
+    def test_explicit_schedules(self):
+        """Transformers 4.5x: chunks of all but the last prompt token, then that token alone."""
+        geometry = Geometry(layers=4, bytes_per_token=8, block_tokens=4)
+        rng = random.Random(11)
+        for _ in range(200):
+            prompt, new, chunk = rng.randint(2, 200), rng.randint(1, 9), rng.randint(1, 64)
+            resident = rng.randint(0, 4)
+            lengths = chunks(prompt - 1, chunk) + [1] * new
+            flow = traffic_of(geometry, lengths, len(lengths) - new + 1, resident)
+            h2d, d2h = brute_force(geometry, prompt - 1, new + 1, chunk, resident)
+            self.assertEqual((flow.h2d, flow.d2h), (h2d, d2h))
+            self.assertEqual(flow.d2h_prefill, prompt * (4 - resident) * 8)
+            self.assertEqual(flow.decode_steps, new - 1)
+        same = traffic(geometry, 50, 4, 16, 1)
+        self.assertEqual(traffic_of(geometry, [16, 16, 16, 2, 1, 1, 1], 4, 1), same)
+        with self.assertRaises(ValueError):
+            traffic_of(geometry, [4, 4], 0, 0)
 
     def test_chunks(self):
         self.assertEqual(chunks(19, 7), [7, 7, 5])

@@ -144,7 +144,11 @@ class TieredLayer(CacheLayerMixin):
             engine.prefetch(following, self.cache.tiered_layers[following].blocks, slot)
         return keys, values
 
-    def get_mask_sizes(self, query_length: int) -> tuple[int, int]:
+    def get_mask_sizes(self, query_length: int | torch.Tensor) -> tuple[int, int]:
+        """Transformers 5 passes the query length; 4.5x passes the query's
+        cache positions (one per query token)."""
+        if isinstance(query_length, torch.Tensor):
+            query_length = query_length.shape[0]
         return self.length + int(query_length), 0
 
     def get_seq_length(self) -> int:
