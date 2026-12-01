@@ -58,10 +58,14 @@ class GenerateCuda(unittest.TestCase):
     def run_point(self, p):
         return measure_once(self.model, p, self.ids[:, :p.prompt])
 
-    def check_bytes(self, run):
+    def check_bytes(self, run, method):
         flow, total = run["layout"]["traffic"], run["stats_total"]
         self.assertEqual(total["load_bytes"], flow["h2d_prefill"] + flow["h2d_decode"])
-        self.assertEqual(total["writeback_bytes"], flow["d2h_prefill"] + flow["d2h_decode"])
+        written = flow["d2h_prefill"] + flow["d2h_decode"]
+        if method == "B0":  # rewrites the whole layer every update: more than the new tokens
+            self.assertGreater(total["writeback_bytes"], written)
+        else:
+            self.assertEqual(total["writeback_bytes"], written)
 
     def test_tokens_match_native(self):
         for prompt in (4096, 16384):
@@ -73,13 +77,13 @@ class GenerateCuda(unittest.TestCase):
                 with self.subTest(prompt=prompt, method=method, resident=resident):
                     run = self.run_point(point(method, prompt, resident=resident))
                     self.assertEqual(run["tokens_sha256"], native["tokens_sha256"])
-                    self.check_bytes(run)
+                    self.check_bytes(run, method)
                     print(f"\n{method} {resident or '-'} T={prompt}: ttft {run['ttft_seconds']:.3f} s, "
                           f"tpot {run['tpot_seconds'] * 1e3:.1f} ms (native {native['tpot_seconds'] * 1e3:.1f})")
 
     def test_profiled_copy_costs(self):
         run = self.run_point(point("B2", 16384, profile=True))
-        self.check_bytes(run)
+        self.check_bytes(run, "B2")
         stats, counters, step = run["stats_total"], run["counters_total"], run["decode_step"]
         self.assertEqual(counters["copies_h2d"], stats["loads"] + stats["wasted_prefetches"])
         self.assertEqual(counters["copies_d2h"], stats["writebacks"])
