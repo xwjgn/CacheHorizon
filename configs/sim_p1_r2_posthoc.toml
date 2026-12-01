@@ -7,12 +7,6 @@
 # go first and write-back only uses idle SSD time. Compare with
 # bound:free_writes (write-back costs nothing) of the round-2 test.
 
-[placement] to the working points is copied unchanged
-# from configs/sim_p1.toml (tests/unit/test_sim_config.py checks this), so
-# both rounds use the same placement, segments, SLO, hardware and gate
-# points. The test segment is the one round 1 already used: its second use,
-# disclosed in the report.
-
 [placement]
 policy = "lru"
 capacities = [2048, 16384, 262144]   # GPU 4.5 GiB, CPU 36 GiB, SSD 576 GiB of 2.25 MiB blocks
