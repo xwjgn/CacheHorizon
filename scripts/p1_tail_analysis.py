@@ -21,6 +21,7 @@ import bisect
 from collections import defaultdict
 import json
 from pathlib import Path
+import subprocess
 import sys
 import tomllib
 
@@ -127,10 +128,17 @@ def main():
                       f"ssd_s={ {k: round(v, 3) for k, v in t['ssd_seconds_mean'].items()} } "
                       f"hybrid_x={row['what_if']['hybrid_recompute_ssd_time_factor']:.2f} "
                       f"cpu_p99={row['what_if']['cpu_placement_p99_s']:.3f}", flush=True)
+    commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    dirty = bool(subprocess.run(["git", "status", "--porcelain", "src", "configs", "scripts"], cwd=ROOT,
+                                capture_output=True, text=True).stdout.strip())
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps({"result_class": "discrete-event simulation (assumed hardware)",
-                                       "segment": args.segment, "scheduler": sched, "points": out},
-                                      indent=1) + "\n", encoding="utf-8")
+    args.output.write_text(json.dumps({
+        "result_class": "discrete-event simulation (assumed hardware)",
+        "segment": args.segment, "scheduler": sched, "points": out,
+        "manifest": {"commit": commit, "worktree_dirty": dirty,
+                     "config": str(args.config.resolve().relative_to(ROOT)),
+                     "command": " ".join([Path(sys.argv[0]).name] + sys.argv[1:])},
+    }, indent=1) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
