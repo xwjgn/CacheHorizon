@@ -179,6 +179,19 @@ class WriteBack(unittest.TestCase):
         self.assertAlmostEqual(roomy.records[1].recovery_wait, 0.01 + 0.04 + 0.004, places=6)
         self.assertEqual(roomy.counters["ssd_forced_write_ops"], 0)
 
+    def test_forced_writes_count_only_when_a_read_could_start(self):
+        # Request 1 (dispatched at 0) reads two 4 MB chunks into the 8 MB of
+        # staging by 0.08 s; the slow H2D (1 MB/s) keeps them there for 4 s,
+        # so its third chunk cannot start. The 20 MB of write-back arriving
+        # at 0.17 s hits the 8 MB limit four times while that read is pending
+        # but not startable: no forced write counts.
+        hw = HW.with_overrides(writeback_buffer_bytes=8 * MB, staging_bytes=8 * MB, h2d_bytes_per_s=MB)
+        work = [req(0, 0.0, input_tokens=160, output=1, writes=20),
+                req(1, 0.0, input_tokens=320, output=1, segments=[(2, 12)])]
+        res = simulate(work, EDFScheduler(), hw, SLO)
+        self.assertEqual(res.counters["ssd_write_bytes"], 20 * MB)
+        self.assertEqual(res.counters["ssd_forced_write_ops"], 0)
+
     def test_watermark_drains_before_reading(self):
         # 16 MB buffer: forced down to 12 MB by 0.25 s; reads first then reads at 0.25,
         # the 4 MB watermark keeps writing until the backlog is empty at 0.37.

@@ -200,8 +200,9 @@ class Simulator:
             "gpu_busy_s": 0.0, "iterations": 0, "scheduler_calls": 0, "scheduler_seconds": 0.0,
             "scheduler_max_candidates": 0, "staging_peak_bytes": 0, "write_backlog_peak_bytes": 0,
             "prefill_tokens": 0, "decode_tokens": 0, "kv_token_seconds": 0.0,
-            # Writes issued because the backlog reached the write-back buffer
-            # while SSD reads were pending (no scheduler could avoid them).
+            # Writes the hard limit issued (backlog at the write-back buffer)
+            # while a read candidate (one the staging limits allow) existed:
+            # no scheduler's choice at that moment could put the read first.
             "ssd_forced_write_ops": 0, "ssd_forced_write_s": 0.0,
         }
         for r in self.requests:
@@ -287,15 +288,11 @@ class Simulator:
             raise RuntimeError(f"{self.scheduler.name} picked a request that was not a candidate")
         return self.reqs[chosen.rid]
 
-    def _kick_ssd(self) -> None:
-        self.wake_ssd = False
-        hw = self.hw
-        if self.write_backlog >= hw.writeback_buffer_bytes:
-            # Hard limit: the buffer is full, write-back goes first.
-            self._write(forced=bool(self.ssd_pending))
-            return
-        candidates = []
+    def _ssd_candidates(self) -> list[RecoveryView]:
+        """Requests whose next SSD chunk fits the staging limits now."""
+        candidates: list[RecoveryView] = []
         if self.ssd_pending:
+            hw = self.hw
             room = hw.staging_bytes - self.staging_used
             prefetch_room = min(room, self.prefetch_cap - self.prefetch_used)
             for pending in self.ssd_pending.values():
@@ -307,9 +304,19 @@ class Simulator:
                 elif nbytes <= prefetch_room:
                     view.queue_position = pending.index - self.n_dispatched
                     candidates.append(view)
+        return candidates
+
+    def _kick_ssd(self) -> None:
+        self.wake_ssd = False
+        hw = self.hw
+        candidates = self._ssd_candidates()
+        if self.write_backlog >= hw.writeback_buffer_bytes:
+            # Hard limit: the buffer is full, write-back goes first.
+            self._write(forced=bool(candidates))
+            return
         if not candidates:
             if self.write_backlog > 0:
-                self._write(forced=False)
+                self._write()
             return
         c = self.counters
         c["scheduler_calls"] += 1
@@ -328,7 +335,7 @@ class Simulator:
         if choice == WRITE:
             if self.write_backlog == 0:
                 raise RuntimeError(f"{self.scheduler.name} chose a write with no write-back pending")
-            self._write(forced=False)
+            self._write()
             return
         assert isinstance(choice, RecoveryView)
         self._read(self._candidate(choice, candidates))
@@ -354,7 +361,9 @@ class Simulator:
         self.scheduler.on_ssd_op(False, duration, self.write_backlog)
         self._push(self.now + duration, _SSD_DONE, (state, nbytes))
 
-    def _write(self, forced: bool) -> None:
+    def _write(self, forced: bool = False) -> None:
+        """One write-back operation. ``forced``: the hard limit issued it while
+        a read candidate existed (counted in ``ssd_forced_write_*``)."""
         hw = self.hw
         nbytes = min(self.write_backlog, hw.chunk_blocks * hw.block_bytes)
         self.write_backlog -= nbytes

@@ -20,6 +20,7 @@ import argparse
 import bisect
 from collections import defaultdict
 import json
+import math
 from pathlib import Path
 import subprocess
 import sys
@@ -63,6 +64,10 @@ def analyse(point, config, rows, segment, sched):
     ops = sorted(sim.ops)
     starts = [o[0] for o in ops]
     recs = [r for r in result.records if m_from <= r.arrival < m_to and r.needs_recovery]
+    row = {"working_point": point["name"], "segment": segment, "scheduler": sched.get("label", sched["name"]),
+           "requests_with_recovery": len(recs)}
+    if not recs:
+        return {**row, "p99_recovery_wait_s": None, "tail": None, "what_if": None}
     p99 = percentile([r.recovery_wait for r in recs], 99)
     tail = [r for r in recs if r.recovery_wait >= p99]
     split = defaultdict(float)
@@ -81,9 +86,9 @@ def analyse(point, config, rows, segment, sched):
     hybrid = load_tokens_s / (load_tokens_s + hw.prefill_tokens_per_s)
     wait = sum(r.recovery_wait for r in tail)
     ssd_busy = sum(split.values())
+    chunk_bytes = hw.chunk_blocks * hw.block_bytes
     return {
-        "working_point": point["name"], "segment": segment, "scheduler": sched.get("label", sched["name"]),
-        "requests_with_recovery": len(recs), "p99_recovery_wait_s": p99,
+        **row, "p99_recovery_wait_s": p99,
         "p99_recovery_floor_s": percentile([r.recovery_floor for r in recs], 99),
         "tail": {
             "requests": n,
@@ -98,8 +103,12 @@ def analyse(point, config, rows, segment, sched):
         },
         "what_if": {
             "hybrid_recompute_ssd_time_factor": hybrid,
+            # Every reused block in host memory: one H2D operation per chunk
+            # (a lower bound on the engine's count, which also splits chunks
+            # where the prefix changes tier), at the H2D bandwidth.
             "cpu_placement_p99_s": percentile(
-                [hw.h2d_op_latency_s + (r.cpu_bytes + r.ssd_bytes) / hw.h2d_bytes_per_s for r in recs], 99),
+                [math.ceil((r.cpu_bytes + r.ssd_bytes) / chunk_bytes) * hw.h2d_op_latency_s
+                 + (r.cpu_bytes + r.ssd_bytes) / hw.h2d_bytes_per_s for r in recs], 99),
         },
     }
 
@@ -122,6 +131,9 @@ def main():
                 row = analyse(point, config, rows, args.segment, sched)
                 out.append(row)
                 t = row["tail"]
+                if t is None:
+                    print(f"{row['working_point']:<9} no request needed recovery in this segment", flush=True)
+                    continue
                 print(f"{row['working_point']:<9} p99={row['p99_recovery_wait_s']:.3f} floor_p99={row['p99_recovery_floor_s']:.3f} "
                       f"tail n={t['requests']} wait={t['mean_recovery_wait_s']:.3f}s queue={t['mean_queue_wait_s']:.2f}s "
                       f"ssd={t['mean_ssd_bytes'] / 1e9:.2f}GB prefetched={t['prefetched_share']:.0%} "
@@ -136,7 +148,7 @@ def main():
         "result_class": "discrete-event simulation (assumed hardware)",
         "segment": args.segment, "scheduler": sched, "points": out,
         "manifest": {"commit": commit, "worktree_dirty": dirty,
-                     "config": str(args.config.resolve().relative_to(ROOT)),
+                     "config": run_sim.repo_path(args.config),
                      "command": " ".join([Path(sys.argv[0]).name] + sys.argv[1:])},
     }, indent=1) + "\n", encoding="utf-8")
 

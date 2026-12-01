@@ -117,8 +117,10 @@ def parse_write_policy(spec: str) -> tuple[str, float | None]:
 
     * ``watermark:F`` -- writes go first once the backlog reaches F of the
       write-back buffer (eager write-back below the hard limit).
-    * ``share:F`` -- while a backlog exists, writes get at least F of the SSD
-      busy time (a static bandwidth split, like a weighted fair queue).
+    * ``share:F`` -- while the scheduler has a read it wants to issue and
+      write-back is pending, writes get at least F of the SSD time (a static
+      bandwidth split, like a weighted fair queue: time one class has the SSD
+      to itself, and writes the hard limit forces, do not count).
     """
     name, _, level = spec.partition(":")
     if name not in WRITE_POLICIES:
@@ -143,7 +145,8 @@ class RecoveryScheduler(ABC):
         self.estimates: Estimates | None = None
         self.writes = writes
         self._write_policy, self._write_level = parse_write_policy(writes)
-        self._write_s = self._read_s = 0.0  # SSD busy time of the current backlog period
+        self._write_s = self._read_s = 0.0  # contended SSD busy time of the current backlog period
+        self._contended_op = False  # the operation choose_ssd just returned had both classes waiting
 
     def bind(self, estimates: Estimates) -> None:
         """Called once before the first decision."""
@@ -170,15 +173,18 @@ class RecoveryScheduler(ABC):
         event).
 
         Called when the SSD is free, the backlog is below the hard limit and
-        at least one read candidate exists. ``WRITE`` needs a backlog.
+        at least one read candidate exists. ``WRITE`` needs a backlog. The
+        caller issues the returned operation at once and reports it through
+        ``on_ssd_op``.
         """
         backlog = ssd.write_backlog_bytes
+        read = self.pick(Link.SSD_READ, candidates, now)
+        self._contended_op = read is not None and bool(backlog)
+        if read is None:
+            return WRITE if backlog else None  # no read wanted: write-back has the SSD to itself
         if backlog and self._writes_first(ssd):
             return WRITE
-        read = self.pick(Link.SSD_READ, candidates, now)
-        if read is not None:
-            return read
-        return WRITE if backlog else None
+        return read
 
     def _writes_first(self, ssd: SsdState) -> bool:
         level = self._write_level
@@ -186,16 +192,23 @@ class RecoveryScheduler(ABC):
             return False
         if self._write_policy == "watermark":
             return ssd.write_backlog_bytes >= level * ssd.write_buffer_bytes
-        # share: writes are owed time while their share of this backlog
-        # period is below the level.
+        # share: writes are owed time while their share of the contended
+        # time in this backlog period is below the level.
         return self._write_s < level * (self._write_s + self._read_s)
 
     def on_ssd_op(self, write: bool, seconds: float, backlog_after: int) -> None:
-        """The caller started an SSD operation (any cause, forced writes too)."""
-        if write:
-            self._write_s += seconds
-        else:
-            self._read_s += seconds
+        """The caller started an SSD operation (any cause, forced writes too).
+
+        Only an operation that ``choose_ssd`` returned while it wanted a read
+        and write-back was pending counts toward the ``share`` split, so time
+        one class has the SSD to itself builds up no debt for the other.
+        """
+        if self._contended_op:
+            if write:
+                self._write_s += seconds
+            else:
+                self._read_s += seconds
+            self._contended_op = False
         if backlog_after == 0:
             self._write_s = self._read_s = 0.0
 

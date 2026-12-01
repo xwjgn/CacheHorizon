@@ -18,9 +18,10 @@ a fixed rule shared by every scheduler. ``deadline_bw`` keeps the
 2. *Prefetch only uses bandwidth the others leave*: once the backlog reaches
    ``prefetch_yield`` of the buffer, write-back goes before prefetch reads of
    queued requests.
-3. *Prefetch budget*: staged prefetch data stays below ``prefetch_budget`` of
-   the caller's hard prefetch share, and requests predicted to dispatch
-   later than ``horizon_s`` are not prefetched yet (as in round 1).
+3. *Prefetch budget*: a prefetch read starts only while staged prefetch data
+   is below ``prefetch_budget`` of the caller's hard prefetch share (so the
+   budget can be exceeded by at most one chunk), and requests predicted to
+   dispatch later than ``horizon_s`` are not prefetched yet (as in round 1).
 
 Only decision-time information is used: ``RecoveryView``, the SSD state the
 caller reports and observed dispatch times. The hard limits (staging, the
@@ -47,7 +48,11 @@ class BandwidthBudgetScheduler(DeadlineScheduler):
     name = "deadline_bw"
 
     def __init__(self, hopeless_s: float = 0.0, horizon_s: float = math.inf, rate_halflife: int = 32,
-                 write_guard: float = 1.0, prefetch_yield: float = 1.0, prefetch_budget: float = 1.0) -> None:
+                 write_guard: float = 1.0, prefetch_yield: float = 1.0, prefetch_budget: float = 1.0,
+                 writes: str = "reads_first") -> None:
+        if writes != "reads_first":
+            raise ValueError("deadline_bw arbitrates write-back itself (write_guard, prefetch_yield); "
+                             "the static write policies are for the baselines")
         super().__init__(hopeless_s, horizon_s, rate_halflife)
         if not write_guard > 0:
             raise ValueError("write_guard must be > 0 (inf turns the guard off)")

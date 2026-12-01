@@ -53,8 +53,9 @@ class Views(unittest.TestCase):
         for spec in ("bogus", "watermark", "watermark:0", "share:1.5", "share:x", "reads_first:0.5"):
             with self.assertRaises(ValueError, msg=spec):
                 EDFScheduler(writes=spec)
-        for kwargs in ({"write_guard": 0}, {"prefetch_yield": 0}, {"prefetch_budget": 1.5}):
-            with self.assertRaises(ValueError):
+        for kwargs in ({"write_guard": 0}, {"prefetch_yield": 0}, {"prefetch_budget": 1.5},
+                       {"writes": "share:0.25"}):
+            with self.assertRaises(ValueError, msg=kwargs):
                 BandwidthBudgetScheduler(**kwargs)
 
 
@@ -147,14 +148,33 @@ class WritePolicies(unittest.TestCase):
     def test_share_gives_writes_their_fraction_of_ssd_time(self):
         s = bound(EDFScheduler(writes="share:0.25"))
         demand = view(1, dispatched=True, dispatch_time=0.0, ssd=10)
-        self.assertIs(s.choose_ssd([demand], ssd(backlog=50), 0.0), demand)  # nothing owed yet
-        s.on_ssd_op(False, 0.3, 50)
-        self.assertEqual(s.choose_ssd([demand], ssd(backlog=50), 0.0), WRITE)  # 0 < 25 % of 0.3 s
-        s.on_ssd_op(True, 0.1, 40)
-        self.assertIs(s.choose_ssd([demand], ssd(backlog=40), 0.0), demand)  # 0.1 s = 25 % of 0.4 s
-        s.on_ssd_op(True, 0.1, 0)  # backlog drained: a new period starts
-        s.on_ssd_op(False, 0.3, 10)
-        self.assertEqual(s.choose_ssd([demand], ssd(backlog=10), 0.0), WRITE)
+        def run(choice_expected, backlog, write, seconds, backlog_after):
+            choice = s.choose_ssd([demand], ssd(backlog=backlog), 0.0)
+            if choice_expected == WRITE:
+                self.assertEqual(choice, WRITE)
+            else:
+                self.assertIs(choice, demand)
+            s.on_ssd_op(write, seconds, backlog_after)  # the caller issues the choice
+
+        run(demand, 50, False, 0.3, 50)   # nothing owed yet
+        run(WRITE, 50, True, 0.1, 40)     # 0 < 25 % of 0.3 s
+        run(demand, 40, False, 0.3, 40)   # 0.1 s = 25 % of 0.4 s
+        run(WRITE, 40, True, 0.1, 0)      # 0.1 < 25 % of 0.7 s; then drained: a new period
+        run(demand, 10, False, 0.3, 10)
+
+    def test_share_ignores_time_a_class_had_the_ssd_alone(self):
+        s = bound(DemandFirstScheduler(writes="share:0.25"))
+        queued = view(2, ssd=10)  # demand_first never prefetches it
+        demand = view(1, dispatched=True, dispatch_time=0.0, ssd=10)
+        # 10 s of write-back while no read was wanted, and a forced write the
+        # caller reports without asking, build up no debt for write-back.
+        for _ in range(10):
+            self.assertEqual(s.choose_ssd([queued], ssd(backlog=500), 0.0), WRITE)
+            s.on_ssd_op(True, 1.0, 500)
+        s.on_ssd_op(True, 1.0, 500)  # forced
+        self.assertIs(s.choose_ssd([demand], ssd(backlog=500), 0.0), demand)
+        s.on_ssd_op(False, 0.3, 500)
+        self.assertEqual(s.choose_ssd([demand], ssd(backlog=500), 0.0), WRITE)  # owed 25 % of 0.3 s
 
 
 class BandwidthBudget(unittest.TestCase):

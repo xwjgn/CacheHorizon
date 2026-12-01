@@ -1,6 +1,7 @@
 """The P1 simulation configurations and the run script's grid expansion."""
 
 import sys
+import tempfile
 import tomllib
 import unittest
 from pathlib import Path
@@ -48,6 +49,16 @@ class Configs(unittest.TestCase):
         self.assertEqual(entries[1]["params"], {"writes": "share:0.25", "window": 256})
         single = run_sim.expand_grid([{"name": "fixed_window", "grid": {"window": [4]}}])
         self.assertEqual(single[0]["label"], "fixed_window[window=4]")  # round-1 labels
+        # A label (e.g. an ablation: or bound: prefix) is kept in front of the grid values.
+        ablation = run_sim.expand_grid([{"name": "deadline_bw", "label": "ablation:guard",
+                                         "grid": {"write_guard": [0.5, 1.0]}}])
+        self.assertEqual([e["label"] for e in ablation],
+                         ["ablation:guard[write_guard=0.5]", "ablation:guard[write_guard=1.0]"])
+
+    def test_manifest_names_configs_outside_the_repository(self):
+        self.assertEqual(run_sim.repo_path(run_sim.ROOT / "configs" / "sim_p1.toml"), "configs/sim_p1.toml")
+        outside = Path(tempfile.gettempdir()).resolve() / "my.toml"
+        self.assertEqual(run_sim.repo_path(outside), str(outside))
 
 
 if __name__ == "__main__":
