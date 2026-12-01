@@ -181,6 +181,7 @@ def main():
     parser.add_argument("--rate-factors", type=float, nargs="*", help="explore mode")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    args.config = args.config.resolve()  # the manifest names it relative to the repository
     config = tomllib.loads(args.config.read_text(encoding="utf-8"))
     rows, meta = build_placement(args.trace, config)
     points = [p for p in config["working_points"] if p["trace"] == args.trace
