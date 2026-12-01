@@ -30,6 +30,10 @@ shared slab pool. The core migration transaction then relocates its pages
 Without ``drain`` the relocated pages would land in the same slab again,
 because allocation prefers the lowest-addressed partial slab. ``undrain``
 puts a slab back in service (for example when relocation ran out of room).
+Drain one slab at a time, or leave a fuller partial slab of the class in
+service as the relocation target: if every candidate is drained at once, the
+relocated pages need fresh slabs, and in a full pool relocation fails until a
+slab is undrained.
 
 Invariants (``check_invariants``): slot use counts match the slot tables;
 every slab is held by exactly one class or one large allocation or is free in
