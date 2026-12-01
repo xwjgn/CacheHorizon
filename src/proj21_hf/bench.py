@@ -313,7 +313,7 @@ def measure_once(model: Any, point: Point, ids: torch.Tensor) -> dict[str, Any]:
     """One generation with a fresh cache; the cache is released afterwards."""
     device = torch.device(point.device)
     cuda = device.type == "cuda"
-    gc.collect()  # an earlier TieredCache sits in reference cycles; free its slots and pinned pool first
+    gc.collect()  # whatever an earlier run left in reference cycles (Transformers objects) goes first
     if cuda:
         torch.cuda.synchronize(device)
         torch.cuda.empty_cache()

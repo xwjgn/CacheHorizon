@@ -102,6 +102,7 @@ class _Op:
     kind: IoKind
     nbytes: int
     submit_time: float
+    location: int                   # the reservation it copies into or out of
     run: Callable[[], None] | None  # CPU emulation: the copy still to run
     event: Any = None               # CUDA: completes when the copy has
     keep: Any = None                # host memory the copy uses, alive until done
@@ -146,6 +147,7 @@ class LayerSlotBackend:
         self._slots = [ExtentAllocator(size, alignment=alignment) for size in sizes]
         self._clock = clock
         self._live: dict[int, tuple[int, Extent]] = {}  # global offset -> (slot, extent)
+        self._inflight: dict[int, int] = {}  # global offset -> asynchronous copies not yet finished
         self._ready: deque[Completion] = deque()
         self._queues: dict[IoKind, deque[_Op]] = {IoKind.WRITE: deque(), IoKind.READ: deque()}
         self._fences: list[_Fence] = []
@@ -172,8 +174,15 @@ class LayerSlotBackend:
         return Reservation(location=location, nbytes=extent.length, serial=extent.serial)
 
     def release(self, reservation: Reservation) -> None:
+        """Free a reservation. ``TierError`` if a copy into or out of it has
+        not finished (TierBackend contract): its space must not be handed to
+        another owner while the copy can still write or read it."""
         slot, extent = self._extent(reservation, "release")
         start = self._bases[slot] + extent.offset
+        if self._inflight.get(start):
+            self._collect(run=False)  # CUDA: copies done on the device but not yet collected
+            if self._inflight.get(start):
+                raise TierError(f"cannot release {reservation!r}: {self._inflight[start]} copies in flight")
         if self._cuda_async:
             self._fence(start, extent.length)
         self._slots[slot].free(extent)
@@ -199,7 +208,7 @@ class LayerSlotBackend:
                 self.buffer[start:start + source.nbytes].copy_(_as_tensor(source), non_blocking=True)
 
         waits = [f.event for f in self._fences if f.start < start + source.nbytes and start < f.end]
-        return self._launch(IoKind.WRITE, source.nbytes, submitted, copy, source, waits)
+        return self._launch(IoKind.WRITE, source.nbytes, submitted, copy, source, waits, start - offset)
 
     def submit_read(self, reservation: Reservation, dst: Any, offset: int = 0,
                     nbytes: int | None = None) -> int:
@@ -229,7 +238,7 @@ class LayerSlotBackend:
             produced = torch.cuda.Event()
             produced.record(torch.cuda.current_stream(self.device))
             waits.append(produced)
-        return self._launch(IoKind.READ, nbytes, submitted, copy, target, waits)
+        return self._launch(IoKind.READ, nbytes, submitted, copy, target, waits, start - offset)
 
     def poll_completions(self, max_items: int | None = None) -> list[Completion]:
         if max_items is not None and max_items < 0:
@@ -325,8 +334,9 @@ class LayerSlotBackend:
     # ------------------------------------------------------------- internal
 
     def _launch(self, kind: IoKind, nbytes: int, submitted: float, copy: Callable[[], None],
-                keep: Any, waits: list[Any]) -> int:
-        op = _Op(next(self._op_ids), kind, nbytes, submitted, None, keep=keep)
+                keep: Any, waits: list[Any], location: int) -> int:
+        op = _Op(next(self._op_ids), kind, nbytes, submitted, location, None, keep=keep)
+        self._inflight[location] = self._inflight.get(location, 0) + 1
         if self._cuda_async:
             stream = self._streams[kind]
             with torch.cuda.stream(stream):
@@ -349,6 +359,11 @@ class LayerSlotBackend:
                 self._finish(queue.popleft())
 
     def _finish(self, op: _Op) -> None:
+        left = self._inflight[op.location] - 1
+        if left:
+            self._inflight[op.location] = left
+        else:
+            del self._inflight[op.location]
         if op.event is not None:
             op.event.synchronize()  # already complete when collected; cheap
             done = self._anchor_time + self._anchor.elapsed_time(op.event) / 1000.0

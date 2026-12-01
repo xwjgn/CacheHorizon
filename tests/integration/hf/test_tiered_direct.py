@@ -104,6 +104,34 @@ class TieredDirect(unittest.TestCase):
             TieredCache(3, cache.allocator, level="B2")
         cache.release()
 
+    def test_dropping_the_cache_frees_its_memory_without_gc(self):
+        """No reference cycle: the slot buffer and the pinned pool go as soon as
+        the last reference to the cache does (several caches per process in
+        the benchmarks)."""
+        import gc
+        import weakref
+
+        for level, resident in (("B1", ()), ("B2", ()), ("B3", (1,))):
+            with self.subTest(level=level):
+                cache = make_cache(level, resident=resident)
+                drive(self, cache, [([0, 1, 2], 6), ([0, 1, 2], 1)])
+                cache.flush()
+                cache.release()
+                watched = [weakref.ref(x) for x in (cache, cache.slots.buffer, cache.allocator,
+                                                    cache.tiered_layers[0])]
+                layer = cache.layers[0]
+                enabled = gc.isenabled()
+                gc.disable()
+                try:
+                    del cache
+                    self.assertEqual([w() is None for w in watched[:3]], [True, True, True])
+                    with self.assertRaises(ReferenceError):
+                        layer.cache  # a layer kept alone does not keep the cache alive
+                finally:
+                    if enabled:
+                        gc.enable()
+                del layer
+
     def test_reset_then_reuse(self):
         cache = make_cache("B2")
         drive(self, cache, REGULAR[:2])

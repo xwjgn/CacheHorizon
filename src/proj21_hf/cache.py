@@ -61,6 +61,7 @@ reordering and cropping are refused rather than approximated.
 from __future__ import annotations
 
 from typing import Any, Callable, Iterable
+import weakref
 
 import torch
 from transformers.cache_utils import Cache, CacheLayerMixin
@@ -88,7 +89,7 @@ class TieredLayer(CacheLayerMixin):
 
     def __init__(self, cache: TieredCache, layer_index: int) -> None:
         super().__init__()
-        self.cache = cache
+        self._cache = weakref.ref(cache)  # no cycle: the cache frees its slots and pool when dropped
         self.layer_index = layer_index
         self.blocks: list[BlockHandle] = []
         self.length = 0
@@ -96,6 +97,13 @@ class TieredLayer(CacheLayerMixin):
         self.namespace: Namespace | None = None
         self.shape: tuple[int, int, int] | None = None  # batch, kv_heads, head_dim
         self.dtype: torch.dtype | None = None
+
+    @property
+    def cache(self) -> TieredCache:
+        cache = self._cache()
+        if cache is None:
+            raise ReferenceError(f"the TieredCache of layer {self.layer_index} no longer exists")
+        return cache
 
     # ------------------------------------------------------- HF layer contract
 
@@ -223,8 +231,11 @@ class TieredLayer(CacheLayerMixin):
         for handle in self.blocks:
             info = alloc.info(handle)
             filled = info.token_end - info.token_start
+            # settle() above waited for every write-back of this layer, so the CPU
+            # replica holds all of [token_start, token_end); view() alone would not
+            # notice a replica still being extended (B1 keeps the old tokens readable)
             raw = alloc.view(handle, tier=Tier.CPU, token_start=info.token_start,
-                             token_end=info.token_end)  # the current CPU copy, or raises
+                             token_end=info.token_end)
             parts.append(self._tokens(torch.frombuffer(raw, dtype=torch.uint8), filled).clone())
         return self._to_hf(parts, torch.device("cpu"))
 
@@ -294,7 +305,7 @@ class TieredLayer(CacheLayerMixin):
 
 
 class TieredCache(Cache):
-    """Mode B cache: CPU master copy plus GPU layer slots, levels B0 to B2.
+    """Mode B cache: CPU master copy plus GPU layer slots, levels B0 to B3.
 
     ``allocator`` must place ``Tier.CPU`` in a core-managed CPU backend
     (``proj21_storage.cpu_backend.CpuPoolBackend``) and ``Tier.GPU`` in a
@@ -331,9 +342,11 @@ class TieredCache(Cache):
         self.level = level
         self.block_tokens = block_tokens
         self.identity = (model, weights_revision, tokenizer)
-        self.tiered_layers = [TieredLayer(self, i) for i in range(num_layers)]
-        self.engine = TransferEngine(allocator, slots, [layer.stats for layer in self.tiered_layers],
-                                     lambda i: self.tiered_layers[i].blocks, record=record)
+        self.tiered_layers = layers = [TieredLayer(self, i) for i in range(num_layers)]
+        # the engine reaches the layers, not the cache: no reference cycle, so dropping
+        # the cache frees the GPU slots and the pinned pool at once, without gc
+        self.engine = TransferEngine(allocator, slots, [layer.stats for layer in layers],
+                                     lambda i: layers[i].blocks, record=record)
         super().__init__(layers=list(self.tiered_layers), offloading=False)
 
     def namespace_for(self, layer: int, dtype: torch.dtype, shape: tuple[int, int, int]) -> Namespace:
