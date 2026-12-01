@@ -1,0 +1,518 @@
+"""Mode B experiments: one measured generation (docs/B3_JOINT_OPTIMIZATION.md).
+
+``run_point`` builds a model with the architecture of a preset and random
+weights (nothing is downloaded: speed, memory and capacity depend on the
+shapes, not on the values), runs ``generate`` with one KV method and
+returns what the experiment design records:
+
+* the time of every generated token (TTFT, TPOT, end to end, throughputs);
+* the peak GPU memory, allocated and reserved, and the weights' share;
+* for the tiered methods, the bytes moved and the waits of
+  ``TieredCache.stats()``, split at the first token into prefill and decode,
+  and the exact bytes ``residency.traffic_of`` predicts for the forwards
+  that actually ran;
+* optionally the time of every decoder layer call (CUDA events, which do
+  not synchronize), with its chunk length and history, for calibration;
+* the outcome: ``ok``, ``oom`` (the CUDA allocator ran out under the
+  budget) or ``error``.
+
+Methods: ``native`` (``DynamicCache``, the whole KV on the GPU), ``offloaded``
+(Transformers' own layer offloading, ``DynamicCache(offloading=True)``) and
+the tiered cache levels ``B0``-``B3`` (``B3`` with an explicit resident set).
+The GPU budget caps the CUDA caching allocator with
+``torch.cuda.set_per_process_memory_fraction`` for every method alike.
+
+``scripts/b3_bench.py`` runs each point in its own process, so that an OOM
+or a leaked buffer cannot affect the next point.
+"""
+
+from __future__ import annotations
+
+import ctypes
+import gc
+import hashlib
+import inspect
+import os
+import platform
+import sys
+import time
+import traceback
+from dataclasses import asdict, dataclass, field
+from typing import Any
+
+import torch
+
+from proj21_core.tiers import default_clock
+
+from .cache import TieredCache, TieredCacheError, build_allocator
+from .residency import Geometry, cache_bytes, host_bytes, layout, make_cache, spread, traffic_of
+from .transfer import LayerStats
+
+METHODS = ("native", "offloaded", "B0", "B1", "B2", "B3")
+TIERED = ("B0", "B1", "B2", "B3")
+GIB = 1 << 30
+
+# Architectures from the official config.json of each model (random weights).
+PRESETS: dict[str, dict[str, Any]] = {
+    "tiny": dict(vocab_size=97, hidden_size=32, intermediate_size=64, num_hidden_layers=3,
+                 num_attention_heads=4, num_key_value_heads=2, head_dim=8),
+    "qwen3-0.6b": dict(vocab_size=151936, hidden_size=1024, intermediate_size=3072, num_hidden_layers=28,
+                       num_attention_heads=16, num_key_value_heads=8, head_dim=128,
+                       tie_word_embeddings=True),
+    "qwen3-4b-2507": dict(vocab_size=151936, hidden_size=2560, intermediate_size=9728, num_hidden_layers=36,
+                          num_attention_heads=32, num_key_value_heads=8, head_dim=128,
+                          tie_word_embeddings=True),
+}
+
+
+@dataclass(frozen=True)
+class Point:
+    """One configuration to measure."""
+
+    method: str
+    model: str
+    prompt: int
+    new: int
+    chunk: int | None = None        # prefill_chunk_size; None prefills the prompt at once
+    resident: str = ""              # B3: "spread:N", "first:N", "last:N" or "1,5,9"
+    block_tokens: int = 1024        # 4 MiB blocks for Qwen3 bf16: few transfers per layer at long contexts
+    dtype: str = "bfloat16"
+    attn: str = "sdpa"
+    budget_bytes: int | None = None  # cap on the CUDA caching allocator
+    device: str = "cuda"
+    seed: int = 0
+    repeats: int = 1
+    warmup: bool = True
+    layer_events: bool = False
+
+    def __post_init__(self) -> None:
+        if self.method not in METHODS:
+            raise ValueError(f"method must be one of {METHODS}")
+        if self.model not in PRESETS:
+            raise ValueError(f"model must be one of {sorted(PRESETS)}")
+        if self.prompt < 1 or self.new < 1 or (self.chunk is not None and self.chunk < 1):
+            raise ValueError("prompt, new and chunk must be positive")
+        if self.resident and self.method != "B3":
+            raise ValueError("a resident set needs method B3")
+
+
+def resident_layers(spec: str, layers: int) -> tuple[int, ...]:
+    """Parse ``Point.resident``: ``spread:N`` (``residency.spread``),
+    ``first:N``, ``last:N`` or an explicit comma-separated list."""
+    spec = spec.strip()
+    if not spec:
+        return ()
+    if ":" in spec:
+        kind, _, count_text = spec.partition(":")
+        count = int(count_text)
+        if not 0 <= count <= layers:
+            raise ValueError(f"resident count {count} outside [0, {layers}]")
+        if kind == "spread":
+            return spread(layers, count)
+        if kind == "first":
+            return tuple(range(count))
+        if kind == "last":
+            return tuple(range(layers - count, layers))
+        raise ValueError(f"unknown resident spec {spec!r}")
+    chosen = tuple(sorted({int(part) for part in spec.split(",")}))
+    if not all(0 <= layer < layers for layer in chosen):
+        raise ValueError(f"resident layers {chosen} outside [0, {layers})")
+    return chosen
+
+
+def geometry_of(config: Any, dtype: torch.dtype, block_tokens: int) -> Geometry:
+    """KV geometry of a decoder config: keys and values of every KV head."""
+    head_dim = getattr(config, "head_dim", None) or config.hidden_size // config.num_attention_heads
+    kv_heads = getattr(config, "num_key_value_heads", None) or config.num_attention_heads
+    element = torch.empty((), dtype=dtype).element_size()
+    return Geometry(layers=config.num_hidden_layers, bytes_per_token=2 * kv_heads * head_dim * element,
+                    block_tokens=block_tokens)
+
+
+def build_model(point: Point) -> Any:
+    """A Qwen3 model with the preset's architecture and seeded random weights,
+    created directly on the device in the target dtype."""
+    from transformers import Qwen3Config, Qwen3ForCausalLM
+
+    config = Qwen3Config(**PRESETS[point.model], max_position_embeddings=max(4096, 2 * (point.prompt + point.new)),
+                         use_sliding_window=False, attention_dropout=0.0, bos_token_id=1, eos_token_id=None,
+                         pad_token_id=0, use_cache=True)
+    config._attn_implementation = point.attn
+    dtype = getattr(torch, point.dtype)
+    torch.manual_seed(point.seed)
+    previous = torch.get_default_dtype()
+    torch.set_default_dtype(dtype)
+    try:
+        with torch.device(point.device):
+            model = Qwen3ForCausalLM(config)
+    finally:
+        torch.set_default_dtype(previous)
+    return model.eval()
+
+
+def _uses_cache_keyword(model: Any) -> bool:
+    """Transformers 5 renamed ``past_key_values`` to ``cache``."""
+    return "cache" in inspect.signature(model.forward).parameters
+
+
+def make_kv_cache(point: Point, model: Any) -> tuple[Any, dict[str, Any], Geometry | None]:
+    """The KV cache object of ``point.method``, a description of its layout
+    and, for the tiered methods, its geometry."""
+    from transformers import DynamicCache
+
+    if point.method == "native":
+        return DynamicCache(config=model.config), {}, None
+    if point.method == "offloaded":
+        return DynamicCache(config=model.config, offloading=True), {}, None
+    dtype = getattr(torch, point.dtype)
+    geometry = geometry_of(model.config, dtype, point.block_tokens)
+    chunk = point.chunk or point.prompt
+    slab = 64 * 1024 * 1024 if point.device != "cpu" else 2 * 1024 * 1024
+    if point.method == "B3":
+        plan = layout(geometry, point.prompt, point.new, chunk, resident_layers(point.resident, geometry.layers))
+        cache = make_cache(plan, geometry, device=point.device, slab_bytes=slab)
+        streaming = geometry.layers - len(plan.resident)
+        info = dict(resident=list(plan.resident), slot_bytes=plan.slot_bytes, resident_bytes=plan.resident_bytes,
+                    buffer_bytes=plan.buffer_bytes, gather_bytes=plan.gather_bytes)
+    else:
+        slots = 2 if point.method == "B2" else 1
+        slot = cache_bytes(geometry, point.prompt, point.new, 0)[0]
+        allocator = build_allocator(cpu_bytes=host_bytes(geometry, geometry.layers, slot, slab),
+                                    slot_bytes=slots * slot, device=point.device, slab_bytes=slab, slots=slots,
+                                    asynchronous=slots == 2, alignment=geometry.alignment)
+        cache = TieredCache(geometry.layers, allocator, level=point.method, block_tokens=point.block_tokens)
+        plan = layout(geometry, point.prompt, point.new, chunk, ())
+        streaming = geometry.layers
+        info = dict(resident=[], slot_bytes=slot, resident_bytes=0, buffer_bytes=slots * slot,
+                    gather_bytes=plan.gather_bytes)
+    info.update(bytes_per_token=geometry.bytes_per_token, block_bytes=geometry.block_bytes,
+                streaming_layers=streaming)
+    return cache, info, geometry
+
+
+class _Forwards:
+    """Records the length of every model forward ``generate`` runs. The
+    schedule differs between versions: Transformers 4.5x prefills all but the
+    last prompt token in chunks and runs that token alone."""
+
+    def __init__(self, model: Any) -> None:
+        self.lengths: list[int] = []
+        self._handle = model.model.register_forward_pre_hook(self._record, with_kwargs=True)
+
+    def _record(self, module: Any, args: Any, kwargs: Any) -> None:
+        ids = kwargs.get("input_ids", args[0] if args else None)
+        self.lengths.append(int(ids.shape[-1]))
+
+    def close(self) -> None:
+        self._handle.remove()
+
+
+class _Clock:
+    """Logits processor that timestamps every generated token after the
+    device finished its forward, and notes at the first token (the end of the
+    prefill) how many forwards ran and the tiered cache's statistics."""
+
+    def __init__(self, device: torch.device, cache: Any, forwards: _Forwards) -> None:
+        self.device = device
+        self.cache = cache
+        self.forwards = forwards
+        self.times: list[float] = []
+        self.prefill_forwards: int | None = None
+        self.prefill_stats: LayerStats | None = None
+
+    def __call__(self, input_ids: torch.Tensor, scores: torch.Tensor) -> torch.Tensor:
+        if self.device.type == "cuda":
+            torch.cuda.synchronize(self.device)
+        self.times.append(default_clock())
+        if self.prefill_forwards is None:
+            self.prefill_forwards = len(self.forwards.lengths)
+            if isinstance(self.cache, TieredCache):
+                self.prefill_stats = self.cache.stats()
+        return scores
+
+
+class _LayerEvents:
+    """Times every decoder layer call: CUDA events on the compute stream
+    (no synchronization), or the host clock on the CPU."""
+
+    def __init__(self, model: Any, device: torch.device) -> None:
+        self.cuda = device.type == "cuda"
+        self.history = 0
+        self.calls: list[tuple[int, int, int, Any, Any]] = []  # layer, chunk, history, start, end
+        self._handles = [model.model.register_forward_pre_hook(self._forward, with_kwargs=True)]
+        for index, layer in enumerate(model.model.layers):
+            self._handles.append(layer.register_forward_pre_hook(self._pre(index)))
+            self._handles.append(layer.register_forward_hook(self._post(index)))
+        self._pending: dict[int, tuple[int, Any]] = {}
+        self._length = 0
+
+    def _stamp(self) -> Any:
+        if self.cuda:
+            event = torch.cuda.Event(enable_timing=True)
+            event.record()
+            return event
+        return default_clock()
+
+    def _forward(self, module: Any, args: Any, kwargs: Any) -> None:
+        ids = kwargs.get("input_ids", args[0] if args else None)
+        self.history += self._length
+        self._length = int(ids.shape[-1])
+
+    def _pre(self, index: int) -> Any:
+        def hook(module: Any, args: Any) -> None:
+            self._pending[index] = (self._length, self._stamp())
+        return hook
+
+    def _post(self, index: int) -> Any:
+        def hook(module: Any, args: Any, output: Any) -> None:
+            length, start = self._pending.pop(index)
+            self.calls.append((index, length, self.history, start, self._stamp()))
+        return hook
+
+    def close(self) -> list[dict[str, Any]]:
+        for handle in self._handles:
+            handle.remove()
+        if self.cuda:
+            torch.cuda.synchronize()
+        rows = []
+        for index, length, history, start, end in self.calls:
+            seconds = start.elapsed_time(end) / 1e3 if self.cuda else end - start
+            rows.append(dict(layer=index, chunk=length, history=history, seconds=seconds))
+        return rows
+
+
+def _generate(model: Any, ids: torch.Tensor, cache: Any, point: Point, processors: list[Any]) -> torch.Tensor:
+    from transformers import LogitsProcessorList
+
+    keyword = "cache" if _uses_cache_keyword(model) else "past_key_values"
+    with torch.inference_mode():
+        output = model.generate(input_ids=ids, attention_mask=torch.ones_like(ids), **{keyword: cache},
+                                prefill_chunk_size=point.chunk, disable_compile=True, use_cache=True,
+                                do_sample=False, num_beams=1, max_new_tokens=point.new,
+                                eos_token_id=None, pad_token_id=0,
+                                logits_processor=LogitsProcessorList(processors))
+    return output[0, ids.shape[-1]:]
+
+
+def _release(cache: Any) -> None:
+    if isinstance(cache, TieredCache):
+        cache.release()
+
+
+def _stats_dict(stats: LayerStats | None) -> dict[str, Any] | None:
+    return None if stats is None else asdict(stats)
+
+
+def _difference(after: LayerStats, before: LayerStats) -> LayerStats:
+    return LayerStats(**{name: getattr(after, name) - getattr(before, name)
+                         for name in LayerStats.__dataclass_fields__})
+
+
+def measure_once(model: Any, point: Point, ids: torch.Tensor) -> dict[str, Any]:
+    """One generation with a fresh cache; the cache is released afterwards."""
+    device = torch.device(point.device)
+    cuda = device.type == "cuda"
+    gc.collect()  # an earlier TieredCache sits in reference cycles; free its slots and pinned pool first
+    if cuda:
+        torch.cuda.synchronize(device)
+        torch.cuda.empty_cache()
+        torch.cuda.reset_peak_memory_stats(device)
+    base = torch.cuda.memory_allocated(device) if cuda else None
+    setup_start = default_clock()
+    cache, info, geometry = make_kv_cache(point, model)
+    setup = default_clock() - setup_start
+    forwards = _Forwards(model)
+    clock = _Clock(device, cache, forwards)
+    events = _LayerEvents(model, device) if point.layer_events else None
+    try:
+        start = default_clock()
+        tokens = _generate(model, ids, cache, point, [clock])
+        end = clock.times[-1]
+        flush = None
+        final_stats = None
+        if isinstance(cache, TieredCache):
+            flush_start = default_clock()
+            cache.flush()
+            flush = default_clock() - flush_start
+            final_stats = cache.stats()
+        if cuda:
+            torch.cuda.synchronize(device)
+        layer_rows = events.close() if events is not None else None
+        events = None
+    finally:
+        forwards.close()
+        if events is not None:
+            events.close()
+        _release(cache)
+    assert clock.prefill_forwards is not None
+    info.update(forwards=forwards.lengths, prefill_forwards=clock.prefill_forwards)
+    if geometry is not None:  # the exact bytes for the schedule that actually ran
+        info["traffic"] = asdict(traffic_of(geometry, forwards.lengths, clock.prefill_forwards,
+                                            len(info["resident"])))
+    times = [t - start for t in clock.times]
+    ttft = times[0]
+    decode = times[-1] - times[0]
+    result: dict[str, Any] = dict(
+        setup_seconds=setup, ttft_seconds=ttft, e2e_seconds=end - start, decode_seconds=decode,
+        tpot_seconds=decode / (point.new - 1) if point.new > 1 else None,
+        token_seconds=times, flush_seconds=flush,
+        prefill_tokens_per_s=point.prompt / ttft,
+        decode_tokens_per_s=(point.new - 1) / decode if point.new > 1 and decode > 0 else None,
+        generated_tokens_per_s=point.new / (end - start),
+        tokens_sha256=hashlib.sha256(str(tokens.cpu().tolist()).encode()).hexdigest(),
+        layout=info,
+    )
+    if cuda:
+        result.update(base_allocated_bytes=base, peak_allocated_bytes=torch.cuda.max_memory_allocated(device),
+                      peak_reserved_bytes=torch.cuda.max_memory_reserved(device))
+    if final_stats is not None:
+        prefill = clock.prefill_stats or LayerStats()
+        result.update(stats_prefill=_stats_dict(prefill), stats_decode=_stats_dict(_difference(final_stats, prefill)),
+                      stats_total=_stats_dict(final_stats))
+    if layer_rows is not None:
+        result["layer_calls"] = layer_rows
+    return result
+
+
+def host_memory_bytes() -> int | None:
+    """Physical memory of the host (the pinned master copies live there)."""
+    try:
+        if sys.platform == "win32":
+            class Status(ctypes.Structure):
+                _fields_ = [("length", ctypes.c_ulong), ("load", ctypes.c_ulong)] + [
+                    (name, ctypes.c_ulonglong) for name in ("total", "available", "page_total", "page_available",
+                                                            "virtual_total", "virtual_available", "extended")]
+
+            status = Status()
+            status.length = ctypes.sizeof(Status)
+            getattr(ctypes, "windll").kernel32.GlobalMemoryStatusEx(ctypes.byref(status))
+            return int(status.total)
+        return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def environment(device: str = "cuda") -> dict[str, Any]:
+    """Versions and the device, for the manifest of every result."""
+    import transformers
+
+    info: dict[str, Any] = dict(python=sys.version.split()[0], platform=platform.platform(),
+                                torch=torch.__version__, transformers=transformers.__version__,
+                                cuda=torch.version.cuda, cuda_available=torch.cuda.is_available(),
+                                host_memory_bytes=host_memory_bytes())
+    if device != "cpu" and torch.cuda.is_available():
+        props = torch.cuda.get_device_properties(torch.device(device))
+        info.update(gpu=props.name, gpu_total_bytes=props.total_memory,
+                    capability=f"{props.major}.{props.minor}", multiprocessors=props.multi_processor_count)
+    return info
+
+
+def run_point(point: Point) -> dict[str, Any]:
+    """Build the model, optionally warm up, measure ``point.repeats`` times."""
+    device = torch.device(point.device)
+    cuda = device.type == "cuda"
+    result: dict[str, Any] = dict(point=asdict(point), env=environment(point.device), runs=[])
+    try:
+        if cuda and point.budget_bytes is not None:
+            total = torch.cuda.get_device_properties(device).total_memory
+            torch.cuda.set_per_process_memory_fraction(min(1.0, point.budget_bytes / total), device)
+        model = build_model(point)
+        if cuda:
+            torch.cuda.synchronize(device)
+        result["weights_bytes"] = torch.cuda.memory_allocated(device) if cuda else None
+        generator = torch.Generator(device="cpu").manual_seed(point.seed + 1)
+        vocab = model.config.vocab_size
+        ids = torch.randint(3, vocab, (1, point.prompt), generator=generator).to(device)
+        if point.warmup:  # kernels, cuBLAS handles; not measured
+            small = Point(**{**asdict(point), "prompt": min(point.prompt, 64), "new": 2,
+                             "chunk": min(point.chunk or 64, 32), "layer_events": False, "warmup": False,
+                             "resident": point.resident})
+            measure_once(model, small, ids[:, :small.prompt])
+        for _ in range(point.repeats):
+            result["runs"].append(measure_once(model, point, ids))
+        result["outcome"] = "ok"
+    except torch.cuda.OutOfMemoryError as error:  # the CUDA caching allocator, under the budget
+        result.update(outcome="oom", error=str(error).splitlines()[0])
+    except (TieredCacheError, RuntimeError, ValueError) as error:  # host memory, tiers, anything else
+        result.update(outcome="error", error=f"{type(error).__name__}: {error}"[:2000],
+                      traceback=traceback.format_exc(limit=12))
+    return result
+
+
+@dataclass
+class Ladder:
+    """Capacity search state: the largest verified prompt length."""
+
+    verified: int | None = None
+    failed: int | None = None
+    probes: list[tuple[int, str]] = field(default_factory=list)
+
+
+def ladder_lengths(start: int, step: int, limit: int) -> list[int]:
+    """Coarse lengths ``start, start + step, ...`` up to ``limit``."""
+    if start < 1 or step < 1:
+        raise ValueError("start and step must be positive")
+    return list(range(start, limit + 1, step))
+
+
+def search_capacity(probe: Any, start: int, step: int, limit: int, refine: int | None = None) -> Ladder:
+    """Largest prompt length for which ``probe(length)`` returns ``"ok"``:
+    coarse steps until the first failure, then (``refine``) finer steps in
+    between, then the largest success is probed again (EXECUTION_PLAN 5.2)."""
+    ladder = Ladder()
+
+    def check(length: int) -> bool:
+        outcome = probe(length)
+        ladder.probes.append((length, outcome))
+        return outcome == "ok"
+
+    for length in ladder_lengths(start, step, limit):
+        if check(length):
+            ladder.verified = length
+        else:
+            ladder.failed = length
+            break
+    if refine and ladder.failed is not None:
+        low = ladder.verified or 0
+        for length in range(low + refine, ladder.failed, refine):
+            if check(length):
+                ladder.verified = length
+            else:
+                ladder.failed = length
+                break
+    if ladder.verified is not None and not check(ladder.verified):
+        ladder.failed, ladder.verified = ladder.verified, None  # not reproducible: report no verified length
+    return ladder
+
+
+def link_bandwidth(device: str = "cuda", sizes: tuple[int, ...] = (1 << 16, 1 << 20, 1 << 24, 1 << 26),
+                   repeats: int = 20) -> list[dict[str, Any]]:
+    """Pinned host <-> device copy bandwidth per size: H2D alone, D2H alone,
+    and both at once on two streams (bytes per second)."""
+    target = torch.device(device)
+    rows = []
+    for size in sizes:
+        host = torch.empty(size, dtype=torch.uint8, pin_memory=True)
+        back = torch.empty(size, dtype=torch.uint8, pin_memory=True)
+        gpu = torch.empty(size, dtype=torch.uint8, device=target)
+        gpu2 = torch.empty(size, dtype=torch.uint8, device=target)
+        h2d_stream, d2h_stream = torch.cuda.Stream(target), torch.cuda.Stream(target)
+
+        def timed(copies: list[tuple[Any, Any, Any]]) -> float:
+            torch.cuda.synchronize(target)
+            begin = time.perf_counter()
+            for _ in range(repeats):
+                for stream, dst, src in copies:
+                    with torch.cuda.stream(stream):
+                        dst.copy_(src, non_blocking=True)
+            torch.cuda.synchronize(target)
+            return (time.perf_counter() - begin) / repeats
+
+        timed([(h2d_stream, gpu, host)])  # warm up
+        h2d = timed([(h2d_stream, gpu, host)])
+        d2h = timed([(d2h_stream, back, gpu2)])
+        both = timed([(h2d_stream, gpu, host), (d2h_stream, back, gpu2)])
+        rows.append(dict(bytes=size, h2d_bytes_per_s=size / h2d, d2h_bytes_per_s=size / d2h,
+                         duplex_bytes_per_s=2 * size / both))
+        del host, back, gpu, gpu2
+    return rows

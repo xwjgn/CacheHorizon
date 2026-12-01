@@ -1,0 +1,92 @@
+# B3 measurements: docs/B3_JOINT_OPTIMIZATION.md section 4.
+# Run with scripts/b3_bench.py sweep|capacity --phase <name>. A list value
+# expands into one point per element (Cartesian product within a block).
+# Models have the official architecture and random bf16 weights (no download).
+
+[defaults]
+model = "qwen3-4b-2507"
+new = 32
+block_tokens = 1024
+dtype = "bfloat16"
+attn = "sdpa"
+device = "cuda"
+repeats = 1
+seed = 0
+
+# 1. Correctness at scale on the small model: every method must generate the
+#    same tokens as native with the same chunk, and the tiered methods must
+#    move exactly the predicted bytes (layout.traffic vs stats_total).
+[phases.smoke]
+model = "qwen3-0.6b"
+new = 16
+
+[[phases.smoke.points]]
+method = ["native", "offloaded", "B0", "B1", "B2"]
+prompt = 4096
+chunk = 1024
+
+[[phases.smoke.points]]
+method = "B3"
+prompt = 4096
+chunk = 1024
+resident = ["spread:7", "first:7", "spread:28"]
+
+# 2. Calibration (fitting data for the planner, never evaluation points):
+#    all layers resident moves nothing, so its peak minus weights, buffers and
+#    gather copies is the workspace A(C, S), and its layer spans are compute
+#    t(C, S). Native gives the same without this cache. B2 adds the streaming
+#    spans at the same points.
+[phases.calibration]
+new = 8
+layer_events = true
+
+[[phases.calibration.points]]
+method = ["B3"]
+resident = "spread:36"
+prompt = [4096, 8192, 16384]
+chunk = [512, 1024, 2048, 4096, 8192]
+
+[[phases.calibration.points]]
+method = ["native", "B2"]
+prompt = [4096, 8192, 16384]
+chunk = [512, 1024, 2048, 4096, 8192]
+
+# 3. Speed at common points under one budget, three repeats: the mechanism
+#    chain (B0 whole write-back, B1 incremental, B2 double buffering), HF's own
+#    offloading, and B3 with fixed resident counts.
+[phases.baseline]
+budget_gib = 14.0
+repeats = 3
+
+[[phases.baseline.points]]
+method = ["native", "offloaded", "B0", "B1", "B2"]
+prompt = [8192, 16384, 32768]
+chunk = [2048, 8192]
+
+[[phases.baseline.points]]
+method = "B3"
+prompt = [8192, 16384, 32768]
+chunk = [2048, 8192]
+resident = ["spread:9", "spread:18", "spread:27"]
+
+# 4. Capacity under the budget: largest prompt (T + D <= 262144) that
+#    completes prefill and decode. Coarse steps, then finer steps between the
+#    last success and the first failure, then the largest success again.
+[phases.capacity]
+budget_gib = 12.0
+
+[[phases.capacity.points]]
+method = "native"
+chunk = [512, 2048, 8192]
+start = 8192
+step = 8192
+limit = 262112
+refine = 2048
+
+[[phases.capacity.points]]
+method = ["offloaded", "B2"]
+chunk = [512, 2048]
+start = 32768
+step = 32768
+limit = 262112
+refine = 8192

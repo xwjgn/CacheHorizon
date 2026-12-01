@@ -57,8 +57,8 @@ Standard library only; ``make_cache`` imports the cache when called.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, Mapping
+from dataclasses import dataclass, replace
+from typing import TYPE_CHECKING, Any, Iterable, Mapping, Sequence
 
 if TYPE_CHECKING:
     from .cache import TieredCache
@@ -147,19 +147,34 @@ def traffic(geometry: Geometry, prompt: int, new: int, chunk: int, resident: int
     """Exact bytes for ``prompt`` tokens prefilled in chunks of ``chunk``, then
     ``new`` generated tokens (``new - 1`` decode forwards), with ``resident``
     resident layers. Each streaming layer loads its whole history and writes
-    back only the new tokens at every update."""
-    if new < 1 or not 0 <= resident <= geometry.layers:
-        raise ValueError("new must be at least 1 and resident within [0, layers]")
+    back only the new tokens at every update. This is Transformers 5's
+    schedule; ``traffic_of`` takes any other."""
+    if new < 1:
+        raise ValueError("new must be at least 1")
+    prefill = chunks(prompt, chunk)
+    return traffic_of(geometry, prefill + [1] * (new - 1), len(prefill), resident)
+
+
+def traffic_of(geometry: Geometry, lengths: Sequence[int], prefill: int, resident: int) -> Traffic:
+    """Exact bytes for explicit forward ``lengths``, the first ``prefill`` of
+    which come before the first generated token. (Transformers 4.5x prefills
+    all but the last prompt token in chunks and runs that token alone.)"""
+    if not 0 < prefill <= len(lengths) or min(lengths) < 1:
+        raise ValueError("need positive lengths and 0 < prefill <= len(lengths)")
+    if not 0 <= resident <= geometry.layers:
+        raise ValueError("resident must be within [0, layers]")
     streaming = (geometry.layers - resident) * geometry.bytes_per_token
-    history = h2d_prefill = 0
-    for size in chunks(prompt, chunk):
-        h2d_prefill += history
+    h2d, d2h = [0, 0], [0, 0]
+    history = last = 0
+    for index, size in enumerate(lengths):
+        part = int(index >= prefill)
+        h2d[part] += history  # the history loaded before this forward
+        d2h[part] += size     # its new tokens written back
+        if part:
+            last = history
         history += size
-    steps = new - 1
-    h2d_decode = sum(prompt + step for step in range(steps))  # the history before each step
-    last = prompt + steps - 1 if steps else 0
-    return Traffic(h2d_prefill * streaming, h2d_decode * streaming, prompt * streaming,
-                   steps * streaming, steps, last * streaming)
+    return Traffic(h2d[0] * streaming, h2d[1] * streaming, d2h[0] * streaming, d2h[1] * streaming,
+                   len(lengths) - prefill, last * streaming)
 
 
 def cache_bytes(geometry: Geometry, prompt: int, new: int, resident: int) -> tuple[int, int]:
@@ -219,6 +234,30 @@ def choose(geometry: Geometry, prompt: int, new: int, budgets: Mapping[int, int]
     return best[1]
 
 
+def layout(geometry: Geometry, prompt: int, new: int, chunk: int, resident: Iterable[int]) -> Plan:
+    """The plan for an explicit resident set, any layers (``choose`` spreads
+    them; an ablation may keep the first ones instead). Its ``budget`` is its
+    own ``gpu_bytes``."""
+    chosen = tuple(sorted(set(resident)))
+    if not all(0 <= layer < geometry.layers for layer in chosen):
+        raise ValueError(f"resident layers {chosen} outside [0, {geometry.layers})")
+    slot, region = cache_bytes(geometry, prompt, new, len(chosen))
+    transient = gather_bytes(geometry, prompt, new)
+    buffers = 2 * slot + region
+    return Plan(chunk, chosen, slot, region, buffers, transient, buffers + transient,
+                buffers + transient, traffic(geometry, prompt, new, chunk, len(chosen)))
+
+
+def host_bytes(geometry: Geometry, streaming: int, slot_bytes: int,
+               slab_bytes: int = 2 * 1024 * 1024) -> int:
+    """CPU page-pool bytes for the master copies of ``streaming`` layers of
+    ``slot_bytes`` each: blocks at power-of-two size classes (the pool's
+    rounding), plus one slab."""
+    size_class = max(256, 1 << (geometry.block_tokens * geometry.bytes_per_token - 1).bit_length())
+    blocks = streaming * (slot_bytes // geometry.block_bytes)
+    return (-(-blocks * size_class // slab_bytes) + 1) * slab_bytes
+
+
 def _fit(geometry: Geometry, prompt: int, new: int, chunk: int, budget: int,
          link: Link | None) -> Plan | None:
     """The plan with the most resident layers that fits ``budget``, if any."""
@@ -226,16 +265,15 @@ def _fit(geometry: Geometry, prompt: int, new: int, chunk: int, budget: int,
     for resident in range(geometry.layers, -1, -1):
         slot, region = cache_bytes(geometry, prompt, new, resident)
         if 2 * slot + region + transient <= budget:
-            flow = traffic(geometry, prompt, new, chunk, resident)
+            plan = layout(geometry, prompt, new, chunk, spread(geometry.layers, resident))
             prefill = step = None
             if link is not None:
+                flow = plan.traffic
                 prefill = flow.h2d_prefill / link.h2d_bytes_per_s + flow.d2h_prefill / link.d2h_bytes_per_s
                 per_token = (geometry.layers - resident) * geometry.bytes_per_token
                 step = (flow.h2d_last_step / link.h2d_bytes_per_s + per_token / link.d2h_bytes_per_s
                         if flow.decode_steps else 0.0)
-            buffers = 2 * slot + region
-            return Plan(chunk, spread(geometry.layers, resident), slot, region, buffers, transient,
-                        buffers + transient, budget, flow, prefill, step)
+            return replace(plan, budget=budget, prefill_seconds=prefill, step_seconds=step)
     return None
 
 
@@ -249,9 +287,7 @@ def make_cache(plan: Plan, geometry: Geometry, *, device: Any, cpu_bytes: int | 
     from .cache import TieredCache, build_allocator
 
     if cpu_bytes is None:
-        size_class = max(256, 1 << (geometry.block_tokens * geometry.bytes_per_token - 1).bit_length())
-        blocks = (geometry.layers - len(plan.resident)) * plan.slot_bytes // geometry.block_bytes
-        cpu_bytes = (-(-blocks * size_class // slab_bytes) + 1) * slab_bytes
+        cpu_bytes = host_bytes(geometry, geometry.layers - len(plan.resident), plan.slot_bytes, slab_bytes)
     cache_keys = {"record", "model", "weights_revision", "tokenizer"}
     cache_options = {k: v for k, v in options.items() if k in cache_keys}
     alloc_options = {k: v for k, v in options.items() if k not in cache_keys}
