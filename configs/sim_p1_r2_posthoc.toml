@@ -1,0 +1,104 @@
+# P1 round 2, post-hoc explanation run (NOT part of the gate): added after
+# the round-2 gate (configs/sim_p1_r2.toml) was decided, to explain where
+# the write interference at B-ssd1.5 comes from. Same conditions as
+# configs/sim_p1_r2.toml (tests/unit/test_sim_config.py checks it).
+#
+# bound:no_write_cap -- EDF with an unbounded write-back buffer: reads always
+# go first and write-back only uses idle SSD time. Compare with
+# bound:free_writes (write-back costs nothing) of the round-2 test.
+
+[placement] to the working points is copied unchanged
+# from configs/sim_p1.toml (tests/unit/test_sim_config.py checks this), so
+# both rounds use the same placement, segments, SLO, hardware and gate
+# points. The test segment is the one round 1 already used: its second use,
+# disclosed in the report.
+
+[placement]
+policy = "lru"
+capacities = [2048, 16384, 262144]   # GPU 4.5 GiB, CPU 36 GiB, SSD 576 GiB of 2.25 MiB blocks
+admit_order = "prefix"
+namespace = "qwen-trace{trace}-layout-unverified"
+
+[segments]
+# Same time split as the policy replay. Lead-in requests are simulated to
+# fill queues but not measured.
+tune = [1800.0, 3600.0]
+test = [3600.0, 7200.0]
+lead_in_s = 300.0
+
+[slo]
+ttft_base_s = 1.0
+ttft_per_token_s = 3.0e-4
+tpot_s = 0.25
+
+[hardware]
+
+# Working points. rate_factor scales the trace's arrival rate (0.2 = a fifth
+# of the original rate) so that one simulated 24 GB GPU is loaded but not
+# overloaded. Chosen on the tune segment with demand_first only
+# (results/2026-12-01-p1-sim/explore_*.json): A at 0.2 and B at 0.3 are the
+# highest tried rates with SLO attainment >= 0.93; the next step up (A 0.25,
+# B 0.4) drops to 0.79 / 0.59. The KV space (80k tokens at 144 KiB/token),
+# not prefill compute, is what saturates first.
+#
+# gate = true marks the pre-specified points of the P1 decision (research
+# plan 2.2). They need recovery pressure, fixed before tuning as: demand_first
+# P99 recovery wait >= 0.1 s on the tune segment. The other points only check
+# for regressions in other conditions.
+
+[[working_points]]
+name = "A-ssd3"
+trace = "A"
+gate = true
+rate_factor = 0.2
+hardware = { ssd_read_bytes_per_s = 3.0e9 }
+
+[[working_points]]
+name = "A-ssd1.5"
+trace = "A"
+gate = true
+rate_factor = 0.2
+hardware = { ssd_read_bytes_per_s = 1.5e9, ssd_write_bytes_per_s = 1.0e9 }
+
+[[working_points]]
+name = "A-ssd6"
+trace = "A"
+rate_factor = 0.2
+hardware = { ssd_read_bytes_per_s = 6.0e9, ssd_write_bytes_per_s = 4.0e9 }
+
+[[working_points]]
+name = "A-light"
+trace = "A"
+rate_factor = 0.12
+hardware = { ssd_read_bytes_per_s = 3.0e9 }
+
+[[working_points]]
+name = "B-ssd3"
+trace = "B"
+gate = true
+rate_factor = 0.3
+hardware = { ssd_read_bytes_per_s = 3.0e9 }
+
+[[working_points]]
+name = "B-ssd1.5"
+trace = "B"
+gate = true
+rate_factor = 0.3
+hardware = { ssd_read_bytes_per_s = 1.5e9, ssd_write_bytes_per_s = 1.0e9 }
+
+[[working_points]]
+name = "B-ssd6"
+trace = "B"
+rate_factor = 0.3
+hardware = { ssd_read_bytes_per_s = 6.0e9, ssd_write_bytes_per_s = 4.0e9 }
+
+[[working_points]]
+name = "B-light"
+trace = "B"
+rate_factor = 0.2
+hardware = { ssd_read_bytes_per_s = 3.0e9 }
+
+[test]
+schedulers = [
+  { name = "edf", label = "bound:no_write_cap", hardware = { writeback_buffer_bytes = 1e15 } },
+]

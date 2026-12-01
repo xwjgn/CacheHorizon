@@ -21,14 +21,15 @@ def load(name):
 
 class Configs(unittest.TestCase):
     def test_round_two_keeps_round_one_conditions(self):
-        r1, r2 = load("sim_p1.toml"), load("sim_p1_r2.toml")
+        r1, r2, posthoc = load("sim_p1.toml"), load("sim_p1_r2.toml"), load("sim_p1_r2_posthoc.toml")
         for section in SHARED:
             self.assertEqual(r1[section], r2[section], section)
+            self.assertEqual(r1[section], posthoc[section], section)
         self.assertEqual(r2["gate"]["method"], "deadline_bw")
         self.assertNotIn("gate", r1)  # round 1 defaults to deadline
 
     def test_every_configuration_builds(self):
-        for name in ("sim_p1.toml", "sim_p1_r2.toml"):
+        for name in ("sim_p1.toml", "sim_p1_r2.toml", "sim_p1_r2_posthoc.toml"):
             config = load(name)
             for mode in ("tune", "test"):
                 if mode not in config:
