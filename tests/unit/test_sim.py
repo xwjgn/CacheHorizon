@@ -1,10 +1,12 @@
+import math
 import unittest
 
 from proj21_core.scheduling import (
-    DeadlineScheduler, DemandFirstScheduler, EDFScheduler, FixedWindowScheduler, Link, RecoveryScheduler,
+    WRITE, BandwidthBudgetScheduler, DeadlineScheduler, DemandFirstScheduler, EDFScheduler,
+    FixedWindowScheduler, Link, RecoveryScheduler,
 )
 from proj21_core.sim import (
-    HardwareProfile, SimRequest, SloSpec, percentile, simulate, summarize, weighted_percentile,
+    HardwareProfile, SimRequest, Simulator, SloSpec, percentile, simulate, summarize, weighted_percentile,
 )
 
 MB = 1_000_000
@@ -100,8 +102,14 @@ class Accounting(unittest.TestCase):
 
     def test_bytes_and_completion_are_conserved(self):
         work = self.workload()
-        for scheduler in (DemandFirstScheduler(), FixedWindowScheduler(), EDFScheduler(), DeadlineScheduler()):
-            res = simulate(work, scheduler, HW, SLO)
+        small_buffer = HW.with_overrides(writeback_buffer_bytes=3 * MB)
+        for scheduler, hw in ((DemandFirstScheduler(), HW), (FixedWindowScheduler(), HW), (EDFScheduler(), HW),
+                              (DeadlineScheduler(), HW), (BandwidthBudgetScheduler(), HW),
+                              (EDFScheduler(writes="watermark:0.5"), small_buffer),
+                              (FixedWindowScheduler(writes="share:0.5"), small_buffer),
+                              (BandwidthBudgetScheduler(write_guard=0.5, prefetch_yield=0.25,
+                                                        prefetch_budget=0.5), small_buffer)):
+            res = simulate(work, scheduler, hw, SLO)
             ssd = sum(b for r in work for t, b in r.segments if t == 2) * HW.block_bytes
             cpu = sum(b for r in work for t, b in r.segments if t == 1) * HW.block_bytes
             c = res.counters
@@ -150,6 +158,95 @@ class Accounting(unittest.TestCase):
     def test_oversized_request_still_runs_alone(self):
         res = simulate([req(0, 0.0, input_tokens=5000, output=1)], DemandFirstScheduler(), HW, SLO)
         self.assertGreater(res.records[0].finish, 0)
+
+
+def write_then_read(scheduler, buffer_mb):
+    """Request 0 demotes 20 MB at its first token (0.17 s); request 1 needs 4 MB from SSD at 0.2 s."""
+    first = req(0, 0.0, input_tokens=160, output=1, writes=20)
+    second = req(1, 0.2, input_tokens=160, output=1, segments=[(2, 4)])
+    hw = HW.with_overrides(writeback_buffer_bytes=buffer_mb * MB)
+    return simulate([first, second], scheduler, hw, SLO)
+
+
+class WriteBack(unittest.TestCase):
+    def test_full_buffer_forces_writes_for_every_scheduler(self):
+        # Writes of 4 MB take 0.04 s. With a 8 MB buffer the backlog must fall below 8 MB
+        # before any read: writes at 0.17, 0.21, 0.25, 0.29, then the read at 0.33.
+        for scheduler in (DemandFirstScheduler(), EDFScheduler(), BandwidthBudgetScheduler()):
+            res = write_then_read(scheduler, 8)
+            self.assertAlmostEqual(res.records[1].recovery_wait, 0.13 + 0.04 + 0.004, places=6)
+            self.assertEqual(res.counters["ssd_forced_write_ops"], 3)  # those while a read waited
+        roomy = write_then_read(EDFScheduler(), 1 << 20)
+        self.assertAlmostEqual(roomy.records[1].recovery_wait, 0.01 + 0.04 + 0.004, places=6)
+        self.assertEqual(roomy.counters["ssd_forced_write_ops"], 0)
+
+    def test_forced_writes_count_only_when_a_read_could_start(self):
+        # Request 1 (dispatched at 0) reads two 4 MB chunks into the 8 MB of
+        # staging by 0.08 s; the slow H2D (1 MB/s) keeps them there for 4 s,
+        # so its third chunk cannot start. The 20 MB of write-back arriving
+        # at 0.17 s hits the 8 MB limit four times while that read is pending
+        # but not startable: no forced write counts.
+        hw = HW.with_overrides(writeback_buffer_bytes=8 * MB, staging_bytes=8 * MB, h2d_bytes_per_s=MB)
+        work = [req(0, 0.0, input_tokens=160, output=1, writes=20),
+                req(1, 0.0, input_tokens=320, output=1, segments=[(2, 12)])]
+        res = simulate(work, EDFScheduler(), hw, SLO)
+        self.assertEqual(res.counters["ssd_write_bytes"], 20 * MB)
+        self.assertEqual(res.counters["ssd_forced_write_ops"], 0)
+
+    def test_watermark_drains_before_reading(self):
+        # 16 MB buffer: forced down to 12 MB by 0.25 s; reads first then reads at 0.25,
+        # the 4 MB watermark keeps writing until the backlog is empty at 0.37.
+        eager = write_then_read(DemandFirstScheduler(writes="watermark:0.25"), 16).records[1]
+        lazy = write_then_read(DemandFirstScheduler(), 16).records[1]
+        self.assertAlmostEqual(lazy.recovery_wait, 0.05 + 0.04 + 0.004, places=6)
+        self.assertAlmostEqual(eager.recovery_wait, 0.17 + 0.04 + 0.004, places=6)
+
+    def test_announced_write_back_reaches_the_scheduler(self):
+        seen = []
+
+        class Spy(EDFScheduler):
+            def choose_ssd(self, candidates, ssd, now):
+                seen.append((now, ssd.write_inflow_bytes, ssd.write_backlog_bytes))
+                return super().choose_ssd(candidates, ssd, now)
+
+        # Request 0 holds 900 KV tokens and prefills for 0.91 s; its 5 MB of
+        # write-back is announced from its dispatch on.
+        work = [req(0, 0.0, input_tokens=900, output=1, writes=5),
+                req(1, 0.1, input_tokens=50, output=1, segments=[(2, 4)])]
+        sim = Simulator(work, Spy(), HW, SLO)
+        res = sim.run()
+        self.assertIn((0.1, 5 * MB, 0), seen)
+        self.assertEqual(sim.write_inflow, 0)
+        self.assertEqual(res.counters["ssd_write_bytes"], 5 * MB)
+
+    def test_deadline_bw_with_its_mechanisms_off_is_round_one_deadline(self):
+        # Requests queue for KV space (prefetch while queued), demand reads
+        # and write-back share the SSD, and the 8 MB buffer overflows.
+        work = [req(i, 0.05 * i, input_tokens=320, output=4, segments=[(1, 2), (2, 8 + i % 3)],
+                    writes=6 if i % 2 else 0) for i in range(12)]
+        hw = HW.with_overrides(writeback_buffer_bytes=8 * MB)
+
+        def outcome(scheduler):
+            res = simulate(work, scheduler, hw, SLO)
+            counters = {k: v for k, v in res.counters.items() if k != "scheduler_seconds"}
+            return [(r.rid, r.dispatch, r.ready, r.first_token, r.finish, r.prefetched_bytes)
+                    for r in res.records], counters
+
+        records, counters = outcome(DeadlineScheduler())
+        self.assertGreater(counters["ssd_prefetch_read_bytes"], 0)
+        self.assertGreater(counters["ssd_forced_write_ops"], 0)
+        off = BandwidthBudgetScheduler(write_guard=math.inf, prefetch_yield=1.0, prefetch_budget=1.0)
+        self.assertEqual(outcome(off), (records, counters))
+        on = BandwidthBudgetScheduler(write_guard=1.0, prefetch_yield=0.5, prefetch_budget=0.5)
+        self.assertNotEqual(outcome(on)[0], records)  # the comparison can tell them apart
+
+    def test_a_write_needs_a_backlog(self):
+        class Writer(EDFScheduler):
+            def choose_ssd(self, candidates, ssd, now):
+                return WRITE
+
+        with self.assertRaises(RuntimeError):
+            simulate([req(0, 0.0, segments=[(2, 1)])], Writer(), HW, SLO)
 
 
 class Metrics(unittest.TestCase):

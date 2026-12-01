@@ -22,11 +22,15 @@ Model, per request:
    prefill with a token budget, decodes first), then *decode* one token per
    iteration until the trace's output length.
 
-Resources: the SSD (one operation at a time; reads chosen by the scheduler,
-write-back of demoted blocks as background traffic), the H2D link (one
-operation at a time), host staging memory, GPU KV space and the GPU itself.
-The hard limits (staging, the prefetch share of staging, the write-back
-threshold, FCFS dispatch) are the same for every scheduler.
+Resources: the SSD (one operation at a time, shared by recovery reads and
+the write-back of demoted blocks), the H2D link (one operation at a time),
+host staging memory, GPU KV space and the GPU itself. The hard limits
+(staging, the prefetch share of staging, the write-back buffer, FCFS
+dispatch) are the same for every scheduler. Below the write-back buffer the
+scheduler decides each SSD operation (``choose_ssd``: a read, a write or
+idle); at or above it the simulator writes first, whatever the scheduler.
+A request's write-back joins the backlog when its prefill finishes; from its
+dispatch on, its size is announced to schedulers as ``write_inflow_bytes``.
 
 Not modelled (stated in every result): layer-wise overlap of H2D with
 compute, GPU memory taken by the GPU-tier prefix cache, preemption,
@@ -43,7 +47,7 @@ from dataclasses import dataclass, field
 import heapq
 import time
 
-from ..scheduling.base import Estimates, Link, RecoveryScheduler, RecoveryView
+from ..scheduling.base import WRITE, Estimates, Link, RecoveryScheduler, RecoveryView, SsdState
 from .model import HardwareProfile, SimRequest, SloSpec
 
 __all__ = ["RequestRecord", "SimResult", "Simulator", "simulate"]
@@ -154,7 +158,8 @@ class Simulator:
             raise ValueError("request ids must be unique")
         self.hw, self.slo, self.scheduler = hw, slo, scheduler
         scheduler.bind(estimates or Estimates(hw.ssd_read_bytes_per_s, hw.h2d_bytes_per_s,
-                                              hw.prefill_tokens_per_s))
+                                              hw.prefill_tokens_per_s, hw.ssd_write_bytes_per_s,
+                                              hw.ssd_op_latency_s))
 
     # ----------------------------------------------------------------- events
     def _push(self, when: float, kind: int, data=None) -> None:
@@ -177,6 +182,7 @@ class Simulator:
         self.staging_used = self.prefetch_used = 0
         self.prefetch_cap = int(hw.staging_bytes * hw.prefetch_staging_fraction)
         self.write_backlog = 0
+        self.write_inflow = 0
         self.ready_queue: deque[_Req] = deque()
         self.prefilling: deque[_Req] = deque()
         self.n_decode = 0
@@ -194,6 +200,10 @@ class Simulator:
             "gpu_busy_s": 0.0, "iterations": 0, "scheduler_calls": 0, "scheduler_seconds": 0.0,
             "scheduler_max_candidates": 0, "staging_peak_bytes": 0, "write_backlog_peak_bytes": 0,
             "prefill_tokens": 0, "decode_tokens": 0, "kv_token_seconds": 0.0,
+            # Writes the hard limit issued (backlog at the write-back buffer)
+            # while a read candidate (one the staging limits allow) existed:
+            # no scheduler's choice at that moment could put the read first.
+            "ssd_forced_write_ops": 0, "ssd_forced_write_s": 0.0,
         }
         for r in self.requests:
             self._push(r.arrival, _ARRIVAL, r)
@@ -246,6 +256,7 @@ class Simulator:
             view.dispatch_time = self.now
             view.queue_position = None
             head.rec.dispatch = self.now
+            self.write_inflow += head.req.ssd_write_blocks * self.hw.block_bytes
             self.prefetch_used -= head.prefetch_bytes
             head.prefetch_bytes = 0
             self.scheduler.on_dispatch(view, self.now)
@@ -270,17 +281,20 @@ class Simulator:
         c["scheduler_seconds"] += time.perf_counter() - started
         if chosen is None:
             return None
+        return self._candidate(chosen, candidates)
+
+    def _candidate(self, chosen: RecoveryView, candidates: list[RecoveryView]) -> _Req:
         if not any(chosen is v for v in candidates):
             raise RuntimeError(f"{self.scheduler.name} picked a request that was not a candidate")
         return self.reqs[chosen.rid]
 
-    def _kick_ssd(self) -> None:
-        self.wake_ssd = False
-        hw = self.hw
-        if self.ssd_pending and self.write_backlog < hw.writeback_buffer_bytes:
+    def _ssd_candidates(self) -> list[RecoveryView]:
+        """Requests whose next SSD chunk fits the staging limits now."""
+        candidates: list[RecoveryView] = []
+        if self.ssd_pending:
+            hw = self.hw
             room = hw.staging_bytes - self.staging_used
             prefetch_room = min(room, self.prefetch_cap - self.prefetch_used)
-            candidates = []
             for pending in self.ssd_pending.values():
                 nbytes = pending.ssd_chunks[0]
                 view = pending.view
@@ -290,36 +304,79 @@ class Simulator:
                 elif nbytes <= prefetch_room:
                     view.queue_position = pending.index - self.n_dispatched
                     candidates.append(view)
-            state = self._pick(Link.SSD_READ, candidates) if candidates else None
-            if state is None and candidates:
-                self.wake_ssd = True  # the scheduler held the link: ask again next event
-            if state is not None:
-                nbytes = state.ssd_chunks.popleft()
-                state.view.ssd_unread_bytes -= nbytes
-                if not state.ssd_chunks:
-                    del self.ssd_pending[state.req.rid]
-                self.staging_used += nbytes
-                c = self.counters
-                c["staging_peak_bytes"] = max(c["staging_peak_bytes"], self.staging_used)
-                c["ssd_read_bytes"] += nbytes
-                if not state.view.dispatched:
-                    self.prefetch_used += nbytes
-                    state.prefetch_bytes += nbytes
-                    state.rec.prefetched_bytes += nbytes
-                    c["ssd_prefetch_read_bytes"] += nbytes
-                duration = hw.ssd_op_latency_s + nbytes / hw.ssd_read_bytes_per_s
-                c["ssd_read_busy_s"] += duration
-                self.ssd_busy = True
-                self._push(self.now + duration, _SSD_DONE, (state, nbytes))
-                return
-        if self.write_backlog > 0:
-            nbytes = min(self.write_backlog, hw.chunk_blocks * hw.block_bytes)
-            self.write_backlog -= nbytes
-            duration = hw.ssd_op_latency_s + nbytes / hw.ssd_write_bytes_per_s
-            self.counters["ssd_write_bytes"] += nbytes
-            self.counters["ssd_write_busy_s"] += duration
-            self.ssd_busy = True
-            self._push(self.now + duration, _SSD_DONE, None)
+        return candidates
+
+    def _kick_ssd(self) -> None:
+        self.wake_ssd = False
+        hw = self.hw
+        candidates = self._ssd_candidates()
+        if self.write_backlog >= hw.writeback_buffer_bytes:
+            # Hard limit: the buffer is full, write-back goes first.
+            self._write(forced=bool(candidates))
+            return
+        if not candidates:
+            if self.write_backlog > 0:
+                self._write()
+            return
+        c = self.counters
+        c["scheduler_calls"] += 1
+        c["scheduler_max_candidates"] = max(c["scheduler_max_candidates"], len(candidates))
+        ssd = SsdState(
+            write_backlog_bytes=self.write_backlog, write_buffer_bytes=hw.writeback_buffer_bytes,
+            write_op_bytes=min(self.write_backlog, hw.chunk_blocks * hw.block_bytes),
+            write_inflow_bytes=self.write_inflow, prefetch_staged_bytes=self.prefetch_used,
+            prefetch_limit_bytes=self.prefetch_cap)
+        started = time.perf_counter()
+        choice = self.scheduler.choose_ssd(candidates, ssd, self.now)
+        c["scheduler_seconds"] += time.perf_counter() - started
+        if choice is None:
+            self.wake_ssd = True  # the scheduler held the link: ask again next event
+            return
+        if choice == WRITE:
+            if self.write_backlog == 0:
+                raise RuntimeError(f"{self.scheduler.name} chose a write with no write-back pending")
+            self._write()
+            return
+        assert isinstance(choice, RecoveryView)
+        self._read(self._candidate(choice, candidates))
+
+    def _read(self, state: _Req) -> None:
+        hw = self.hw
+        nbytes = state.ssd_chunks.popleft()
+        state.view.ssd_unread_bytes -= nbytes
+        if not state.ssd_chunks:
+            del self.ssd_pending[state.req.rid]
+        self.staging_used += nbytes
+        c = self.counters
+        c["staging_peak_bytes"] = max(c["staging_peak_bytes"], self.staging_used)
+        c["ssd_read_bytes"] += nbytes
+        if not state.view.dispatched:
+            self.prefetch_used += nbytes
+            state.prefetch_bytes += nbytes
+            state.rec.prefetched_bytes += nbytes
+            c["ssd_prefetch_read_bytes"] += nbytes
+        duration = hw.ssd_op_latency_s + nbytes / hw.ssd_read_bytes_per_s
+        c["ssd_read_busy_s"] += duration
+        self.ssd_busy = True
+        self.scheduler.on_ssd_op(False, duration, self.write_backlog)
+        self._push(self.now + duration, _SSD_DONE, (state, nbytes))
+
+    def _write(self, forced: bool = False) -> None:
+        """One write-back operation. ``forced``: the hard limit issued it while
+        a read candidate existed (counted in ``ssd_forced_write_*``)."""
+        hw = self.hw
+        nbytes = min(self.write_backlog, hw.chunk_blocks * hw.block_bytes)
+        self.write_backlog -= nbytes
+        duration = hw.ssd_op_latency_s + nbytes / hw.ssd_write_bytes_per_s
+        c = self.counters
+        c["ssd_write_bytes"] += nbytes
+        c["ssd_write_busy_s"] += duration
+        if forced:
+            c["ssd_forced_write_ops"] += 1
+            c["ssd_forced_write_s"] += duration
+        self.ssd_busy = True
+        self.scheduler.on_ssd_op(True, duration, self.write_backlog)
+        self._push(self.now + duration, _SSD_DONE, None)
 
     def _ssd_done(self, data) -> None:
         self.ssd_busy = False
@@ -419,7 +476,9 @@ class Simulator:
             state.rec.first_token = self.now
             self.kv_used += 1
             if state.req.ssd_write_blocks:
-                self.write_backlog += state.req.ssd_write_blocks * self.hw.block_bytes
+                written = state.req.ssd_write_blocks * self.hw.block_bytes
+                self.write_inflow -= written
+                self.write_backlog += written
                 self.wake_ssd = True
             c = self.counters
             c["write_backlog_peak_bytes"] = max(c["write_backlog_peak_bytes"], self.write_backlog)

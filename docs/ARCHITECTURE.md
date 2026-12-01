@@ -99,7 +99,7 @@ proj21_hf ────┘
 | `hotness.py` | 可解释热度（最近真实访问、复用次数）；在线更新，也能从完整日志复算 | T1 | P1 |
 | `metrics.py` | 四项核心指标与补充指标；回放、仿真、真机共用同一份计算代码，输出注明结果类别 | §7.1、§6.2 | P1 |
 | `policy/` | 替换策略：`base`、`lru`、`lfu`、`arc` | §6.4 | P1 |
-| `scheduling/` | 恢复调度：`base`、`demand_first`、`fixed_window`（PCR 固定窗口机制移植）、`edf`、`deadline`（截止时间与带宽预算感知，主攻） | 研究计划 §2 | P1 起 |
+| `scheduling/` | 恢复调度：`base`（含 SSD 读/写回/空闲的选择接口与基线静态写策略）、`demand_first`、`fixed_window`（PCR 固定窗口机制移植）、`edf`、`deadline`（主攻第一轮：截止时间感知的读顺序）、`budget`（`deadline_bw`，主攻完整版：再加 SSD 带宽预算） | 研究计划 §2 | P1 起 |
 | `sim/` | 离散事件仿真：请求到达、链路带宽与排队、staging 上限、I/O 完成、需求就绪、活跃 decode 预算；每个带宽与时延参数标注来源或标为“假设” | §6.2、研究计划 §2.2 | P1 |
 
 主攻的 `deadline` 分三步推进，不等到 P5 才开始：

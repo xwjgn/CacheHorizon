@@ -17,12 +17,16 @@ Modes:
   tune     -- every scheduler configuration of the tuning grid, tune segment
   test     -- the frozen scheduler configurations, test segment
 
+The first round uses configs/sim_p1.toml, the second (SSD bandwidth budget)
+configs/sim_p1_r2.toml; pass it with --config.
+
     python scripts/run_sim.py tune --trace A --output results/local/sim_tune_A.json
 """
 
 import argparse
 import copy
 import hashlib
+import itertools
 import json
 from pathlib import Path
 import platform
@@ -147,20 +151,34 @@ def run_point(rows, point, config, segment, schedulers, rate_factor=None, verbos
 
 
 def expand_grid(entries: list[dict]) -> list[dict]:
+    """One configuration per point of each entry's grid (cartesian product).
+
+    Labels name the grid values in grid order, e.g. ``fixed_window[window=4]``
+    or ``edf[writes=share:0.5]``; fixed ``params`` are not repeated. An
+    explicit ``label`` takes the name's place in front of the brackets, so a
+    ``bound:``/``ablation:`` prefix survives (``ablation:x[write_guard=0.5]``).
+    """
     out = []
     for entry in entries:
         grid = entry.get("grid")
         if not grid:
             out.append(entry)
             continue
-        (param, values), = grid.items()
-        for value in values:
+        names = list(grid)
+        for values in itertools.product(*(grid[n] for n in names)):
             item = copy.deepcopy(entry)
             item.pop("grid")
-            item.setdefault("params", {})[param] = value
-            item["label"] = f"{entry['name']}[{param}={value}]"
+            item.setdefault("params", {}).update(zip(names, values))
+            item["label"] = (f"{entry.get('label', entry['name'])}"
+                             f"[{','.join(f'{n}={v}' for n, v in zip(names, values))}]")
             out.append(item)
     return out
+
+
+def repo_path(path: Path) -> str:
+    """``path`` relative to the repository when it lies inside, else absolute."""
+    path = path.resolve()
+    return str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path)
 
 
 def main():
@@ -172,7 +190,9 @@ def main():
     parser.add_argument("--rate-factors", type=float, nargs="*", help="explore mode")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    config = tomllib.loads(args.config.read_text(encoding="utf-8"))
+    config_name = repo_path(args.config)  # for the manifest; computed before hours of simulation
+    config_bytes = args.config.read_bytes()
+    config = tomllib.loads(config_bytes.decode("utf-8"))
     rows, meta = build_placement(args.trace, config)
     points = [p for p in config["working_points"] if p["trace"] == args.trace
               and (not args.points or p["name"] in args.points)]
@@ -202,8 +222,8 @@ def main():
         "results": results,
         "manifest": {
             "commit": commit, "worktree_dirty": dirty,
-            "config": str(args.config.relative_to(ROOT)),
-            "config_sha256": hashlib.sha256(args.config.read_bytes()).hexdigest(),
+            "config": config_name,
+            "config_sha256": hashlib.sha256(config_bytes).hexdigest(),
             "python": platform.python_version(), "platform": platform.platform(),
             "command": " ".join([Path(sys.argv[0]).name] + sys.argv[1:]),
             "seed": "none (deterministic, no random draws)",

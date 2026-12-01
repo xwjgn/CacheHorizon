@@ -38,8 +38,10 @@ class HardwareProfile:
     # requests not yet dispatched may hold at most this share of staging, so
     # demand reads of dispatched requests can always make progress.
     prefetch_staging_fraction: float = 0.5
-    # SSD write-back (blocks demoted from CPU to SSD). Reads go first until the
-    # pending write backlog reaches this size; then writes go first.
+    # SSD write-back (blocks demoted from CPU to SSD). Hard limit, the same for
+    # every scheduler: once the pending write backlog reaches this size, writes
+    # go first. Below it the scheduler's write policy decides (default: reads
+    # first, the first P1 round's rule).
     writeback_buffer_bytes: int = 4 * GiB
     # GPU iteration model (vLLM-style continuous batching, chunked prefill):
     # time = step_base + prefill_tokens / prefill_rate + decode_context * cost.
