@@ -1,0 +1,124 @@
+{
+ "result_class": "discrete-event simulation (assumed hardware)",
+ "segment": "tune",
+ "scheduler": {
+  "name": "edf",
+  "params": {}
+ },
+ "points": [
+  {
+   "working_point": "A-ssd3",
+   "segment": "tune",
+   "scheduler": "edf",
+   "requests_with_recovery": 5892,
+   "p99_recovery_wait_s": 0.5961955071975353,
+   "p99_recovery_floor_s": 0.6036093248000001,
+   "tail": {
+    "requests": 59,
+    "mean_recovery_wait_s": 0.7675920125792515,
+    "mean_queue_wait_s": 0.0,
+    "mean_ssd_bytes": 2147039336.1355932,
+    "mean_cpu_bytes": 5558341.423728813,
+    "prefetched_share": 0.0,
+    "ssd_seconds_mean": {
+     "other_demand_read": 0.04313904108454862,
+     "other_prefetch_read": 0.001129203416940843,
+     "own_read": 0.7214170668444316,
+     "write": 0.0014838446638651029
+    },
+    "ssd_idle_or_h2d_seconds_mean": 0.00042285656946521575
+   },
+   "what_if": {
+    "hybrid_recompute_ssd_time_factor": 0.6704569834799399,
+    "cpu_placement_p99_s": 0.09061696640000001
+   }
+  },
+  {
+   "working_point": "A-ssd1.5",
+   "segment": "tune",
+   "scheduler": "edf",
+   "requests_with_recovery": 5892,
+   "p99_recovery_wait_s": 1.2725110015949213,
+   "p99_recovery_floor_s": 1.2005112127999997,
+   "tail": {
+    "requests": 59,
+    "mean_recovery_wait_s": 1.6422491960335441,
+    "mean_queue_wait_s": 0.01046728677992779,
+    "mean_ssd_bytes": 2139401615.1864407,
+    "mean_cpu_bytes": 8757386.847457627,
+    "prefetched_share": 0.0074764957664342725,
+    "ssd_seconds_mean": {
+     "other_demand_read": 0.20211259183478647,
+     "other_prefetch_read": 0.012448211416917961,
+     "own_read": 1.4215174058295292,
+     "write": 0.005978015779411658
+    },
+    "ssd_idle_or_h2d_seconds_mean": 0.00019297117289894785
+   },
+   "what_if": {
+    "hybrid_recompute_ssd_time_factor": 0.5042762627077618,
+    "cpu_placement_p99_s": 0.09061696640000001
+   }
+  },
+  {
+   "working_point": "B-ssd3",
+   "segment": "tune",
+   "scheduler": "edf",
+   "requests_with_recovery": 23497,
+   "p99_recovery_wait_s": 0.1061052799996105,
+   "p99_recovery_floor_s": 0.10740289280000001,
+   "tail": {
+    "requests": 253,
+    "mean_recovery_wait_s": 0.1874448674878433,
+    "mean_queue_wait_s": 0.0579660033353601,
+    "mean_ssd_bytes": 523344074.3715415,
+    "mean_cpu_bytes": 2881511.7154150195,
+    "prefetched_share": 0.002209511591026532,
+    "ssd_seconds_mean": {
+     "other_demand_read": 0.0074727857245046325,
+     "other_prefetch_read": 5.674219762936571e-05,
+     "own_read": 0.17552051389653253,
+     "write": 0.004110622994072732
+    },
+    "ssd_idle_or_h2d_seconds_mean": 0.00028420267510404005
+   },
+   "what_if": {
+    "hybrid_recompute_ssd_time_factor": 0.6704569834799399,
+    "cpu_placement_p99_s": 0.0238488896
+   }
+  },
+  {
+   "working_point": "B-ssd1.5",
+   "segment": "tune",
+   "scheduler": "edf",
+   "requests_with_recovery": 23497,
+   "p99_recovery_wait_s": 0.2993525780793789,
+   "p99_recovery_floor_s": 0.2119983488,
+   "tail": {
+    "requests": 235,
+    "mean_recovery_wait_s": 0.8956511038543195,
+    "mean_queue_wait_s": 0.05620698200820524,
+    "mean_ssd_bytes": 426068778.4851064,
+    "mean_cpu_bytes": 5943418.008510638,
+    "prefetched_share": 0.005278163952967789,
+    "ssd_seconds_mean": {
+     "other_demand_read": 0.07006073403817646,
+     "other_prefetch_read": 0.0003340709038068181,
+     "own_read": 0.2837591569691414,
+     "write": 0.5414711155397933
+    },
+    "ssd_idle_or_h2d_seconds_mean": 2.6026403401509867e-05
+   },
+   "what_if": {
+    "hybrid_recompute_ssd_time_factor": 0.5042762627077618,
+    "cpu_placement_p99_s": 0.0238488896
+   }
+  }
+ ],
+ "manifest": {
+  "commit": "b685a7ebdd56e3fe95b9398f081c441bd40c977d",
+  "worktree_dirty": false,
+  "config": "configs/sim_p1_r2.toml",
+  "command": "p1_tail_analysis.py --config configs/sim_p1_r2.toml --segment tune --scheduler edf --output results/2026-12-01-p1-r2/tail_tune_edf.json"
+ }
+}
