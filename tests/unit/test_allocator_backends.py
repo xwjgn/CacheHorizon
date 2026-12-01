@@ -128,3 +128,80 @@ class RealBackends(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CpuPoolCompaction(unittest.TestCase):
+    """Drain a sparse slab of the page pool and relocate its pages with
+    same-tier moves: the slab goes back to the pool and the data survives."""
+
+    def setUp(self):
+        self.clock = ManualClock()
+        self.cpu = CpuPoolBackend.create(4 * 4 * BLOCK, clock=self.clock, backend="bytearray",
+                                         slab_bytes=4 * BLOCK, min_class=BLOCK, keep_empty_slabs=0)
+        self.alloc = Allocator({Tier.CPU: self.cpu}, clock=self.clock)
+        self.handles = []
+        for seed in range(8):  # two full slabs of four blocks
+            handle = self.alloc.allocate(NS, tier=Tier.CPU, capacity_tokens=CAP, bytes_per_token=BPT)
+            self.alloc.view(handle, tier=Tier.CPU, token_start=0, token_end=CAP)[:] = tokens(seed, 0, CAP)
+            self.alloc.append(handle, CAP, tier=Tier.CPU)
+            self.handles.append(handle)
+        for handle in self.handles[0:3] + self.handles[4:6]:
+            self.alloc.release(handle)
+        self.live = {seed: self.handles[seed] for seed in (3, 6, 7)}
+
+    def slab_of(self, handle):
+        [replica] = self.alloc.info(handle).current(Tier.CPU)
+        return replica.location.location // (4 * BLOCK)
+
+    def relocate(self, slab):
+        reservations = set(self.cpu.drain_slab(slab * 4 * BLOCK))
+        moved = []
+        for handle in self.live.values():
+            [replica] = self.alloc.info(handle).current(Tier.CPU)
+            if replica.location in reservations:
+                tid = self.alloc.submit_migration(handle, to=Tier.CPU, source=Tier.CPU, move=True)
+                self.assertIsNotNone(tid)
+                moved.append(handle)
+        self.alloc.poll_completions()
+        return moved
+
+    def check_data(self):
+        for seed, handle in self.live.items():
+            self.assertEqual(bytes(self.alloc.view(handle, tier=Tier.CPU)), tokens(seed, 0, CAP))
+        self.alloc.check_invariants()
+        self.cpu.pool.check_invariants()
+
+    def test_relocating_a_drained_slab_frees_it(self):
+        self.assertEqual(self.cpu.compaction_candidates(0.25), [0])
+        free_before = self.cpu.pool.stats().free_slabs
+        moved = self.relocate(0)
+        self.assertEqual(moved, [self.live[3]])
+        self.assertEqual(self.slab_of(self.live[3]), 1)
+        self.assertEqual(self.cpu.pool.stats().free_slabs, free_before + 1)
+        self.assertEqual(self.cpu.pool.allocator.draining(), [])
+        self.check_data()
+
+    def test_a_reader_keeps_the_drained_slab_until_it_is_done(self):
+        lease = self.alloc.acquire_read(self.live[3], Tier.CPU)
+        free_before = self.cpu.pool.stats().free_slabs
+        self.relocate(0)
+        self.assertEqual(self.slab_of(self.live[3]), 1)  # the new copy is published
+        self.assertEqual(self.cpu.pool.stats().free_slabs, free_before)  # old one still read
+        self.assertEqual(self.cpu.pool.allocator.draining(), [0])
+        self.alloc.release_read(lease)
+        self.assertEqual(self.cpu.pool.stats().free_slabs, free_before + 1)
+        self.check_data()
+
+    def test_no_room_leaves_the_slab_to_undrain(self):
+        self.cpu.drain_slab(0)
+        filler = []  # take every other slot, outside the table
+        while (reservation := self.cpu.reserve(BLOCK)) is not None:
+            filler.append(reservation)
+        self.assertEqual(self.cpu.reserve(BLOCK), None)
+        self.assertIsNone(self.alloc.submit_migration(self.live[3], to=Tier.CPU, source=Tier.CPU,
+                                                      move=True))
+        self.cpu.undrain_slab(0)
+        self.assertEqual(self.cpu.pool.allocator.draining(), [])
+        for reservation in filler:
+            self.cpu.release(reservation)
+        self.check_data()

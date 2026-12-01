@@ -16,6 +16,13 @@ included, and core may fill all of it (``lifecycle`` checks fits against
 ``nbytes``). I/O and ``view`` therefore cover ``[0, nbytes)``; the pool still
 keeps the requested size for its internal-fragmentation statistics.
 
+Compaction. ``drain_slab`` takes a sparsely used slab of the page pool out of
+service (``SizeClassAllocator.drain``) and returns the reservations still in
+it; the caller relocates each one with a same-tier move
+(``Allocator.submit_migration(handle, to=Tier.CPU, source=Tier.CPU,
+move=True)``), and the slab returns to the shared pool once the last old
+reservation is released. ``compaction_candidates`` lists the slabs worth it.
+
 Thread safety: one internal lock; copies run under it.
 """
 
@@ -144,6 +151,25 @@ class CpuPoolBackend:
         """
         with self._lock:
             self._closed = True
+
+    # ------------------------------------------------------------ compaction
+
+    def compaction_candidates(self, max_occupancy: float = 0.5) -> list[int]:
+        """Offsets of partly used slabs at or below ``max_occupancy``, sparsest first."""
+        return [offset for offset, *_ in self.pool.allocator.compaction_candidates(max_occupancy)]
+
+    def drain_slab(self, slab_offset: int) -> list[Reservation]:
+        """Stop placing new reservations in the slab at ``slab_offset`` and
+        return the live reservations in it (see the module docstring)."""
+        with self._lock:
+            handles = self.pool.allocator.drain(slab_offset)
+            return [Reservation(location=h.offset, nbytes=h.capacity, serial=h.serial)
+                    for h in handles]
+
+    def undrain_slab(self, slab_offset: int) -> None:
+        """Put a draining slab back in service, e.g. when relocation ran out of room."""
+        with self._lock:
+            self.pool.allocator.undrain(slab_offset)
 
     # ---------------------------------------------------- AddressableTier API
 

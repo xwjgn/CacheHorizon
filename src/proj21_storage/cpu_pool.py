@@ -1,9 +1,11 @@
 """CPU physical page pool and bounded pinned staging pool.
 
 ``proj21_storage`` owns both (docs/ARCHITECTURE.md section 3). Mode B takes its
-CPU master copies from ``CpuPagePool``; H2D/D2H and SSD transfers bounce
-through ``StagingPool``. In mode A the CPU primary tier belongs to vLLM's CPU
-manager, and this pool does not allocate it.
+CPU master copies from ``CpuPagePool``. ``StagingPool`` is the bounded bounce
+buffer for transfers whose host side is not pinned pool memory; nothing uses
+it yet (mode B copies straight from its pinned pool, and the P1 SSD backend
+reads into the CPU pool directly). In mode A the CPU primary tier belongs to
+vLLM's CPU manager, and this pool does not allocate it.
 
 Memory backends (``backend=``):
 

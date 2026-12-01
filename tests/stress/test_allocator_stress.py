@@ -87,9 +87,23 @@ class SizeClassStress(unittest.TestCase):
                 phases = [[4 * KIB, 6 * KIB], [30 * KIB, 64 * KIB], [100 * KIB, 3000]]
                 for step in range(STEPS):
                     sizes = phases[(step * len(phases)) // STEPS]
-                    if rng.random() < 0.55 or not live:
+                    draw = rng.random()
+                    if draw < 0.04:  # compaction: drain a sparse slab, or give one back
+                        candidates = allocator.compaction_candidates(0.5)
+                        if candidates and rng.random() < 0.7:
+                            offset = rng.choice(candidates)[0]
+                            drained = allocator.drain(offset)
+                            self.assertEqual(set(drained), {
+                                h for h in live if h.offset - h.offset % (64 * KIB) == offset
+                                and h.size_class >= 0})
+                        elif allocator.draining():
+                            allocator.undrain(rng.choice(allocator.draining()))
+                    elif draw < 0.55 or not live:
                         handle = allocator.allocate(rng.choice(sizes))
                         if handle:
+                            # never placed in a slab that is being drained
+                            self.assertNotIn(handle.offset - handle.offset % (64 * KIB),
+                                             allocator.draining() if handle.size_class >= 0 else [])
                             live.append(handle)
                     elif rng.random() < 0.2:
                         index = rng.randrange(len(live))

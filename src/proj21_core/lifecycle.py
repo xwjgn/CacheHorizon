@@ -60,7 +60,7 @@ import itertools
 
 from .identity import BlockHandle, CoreError, HandleTable, Namespace
 from .metadata import (
-    RECLAIMABLE_STATES, BlockInfo, BlockMeta, InvariantError, Replica, ReplicaState,
+    BlockInfo, BlockMeta, InvariantError, Replica, ReplicaState,
 )
 from .tiers import Completion, IoStatus, Owner, Reservation, Tier, default_clock
 
