@@ -13,10 +13,39 @@
    "requests_with_recovery": 5892,
    "p99_recovery_wait_s": 0.5961955071975353,
    "p99_recovery_floor_s": 0.6036093248000001,
+   "band_p98_5_to_p99_5_s": [
+    0.5119584639978711,
+    0.7013912063953285
+   ],
+   "band": {
+    "requests": 60,
+    "mean_recovery_wait_s": 0.5968490297583836,
+    "mean_queue_wait_s": 0.0,
+    "median_queue_wait_s": 0.0,
+    "queued_share": 0.0,
+    "mean_ssd_bytes": 1707422515.2,
+    "mean_cpu_bytes": 8650752.0,
+    "prefetched_share": 0.0,
+    "ssd_seconds_mean": {
+     "other_demand_read": 0.020013898133174734,
+     "other_prefetch_read": 0.0014790516266657504,
+     "own_read": 0.5737175050642388,
+     "write": 0.0012751608542960942
+    },
+    "ssd_idle_or_h2d_seconds_mean": 0.00036341408000832115,
+    "wait_share": {
+     "other_demand_read": 0.033532597248715906,
+     "other_prefetch_read": 0.002478100077107439,
+     "own_read": 0.9612439267874675,
+     "write": 0.0021364881079094736
+    }
+   },
    "tail": {
     "requests": 59,
     "mean_recovery_wait_s": 0.7675920125792515,
     "mean_queue_wait_s": 0.0,
+    "median_queue_wait_s": 0.0,
+    "queued_share": 0.0,
     "mean_ssd_bytes": 2147039336.1355932,
     "mean_cpu_bytes": 5558341.423728813,
     "prefetched_share": 0.0,
@@ -26,11 +55,17 @@
      "own_read": 0.7214170668444316,
      "write": 0.0014838446638651029
     },
-    "ssd_idle_or_h2d_seconds_mean": 0.00042285656946521575
+    "ssd_idle_or_h2d_seconds_mean": 0.00042285656946521575,
+    "wait_share": {
+     "other_demand_read": 0.056200481997713145,
+     "other_prefetch_read": 0.0014710984460957457,
+     "own_read": 0.9398444160724609,
+     "write": 0.0019331163424683247
+    }
    },
    "what_if": {
     "hybrid_recompute_ssd_time_factor": 0.6704569834799399,
-    "cpu_placement_p99_s": 0.09061696640000001
+    "cpu_placement_p99_s": 0.09155696640000001
    }
   },
   {
@@ -40,10 +75,39 @@
    "requests_with_recovery": 5892,
    "p99_recovery_wait_s": 1.2725110015949213,
    "p99_recovery_floor_s": 1.2005112127999997,
+   "band_p98_5_to_p99_5_s": [
+    1.0935245375758313,
+    1.5299179455814738
+   ],
+   "band": {
+    "requests": 60,
+    "mean_recovery_wait_s": 1.269706852901239,
+    "mean_queue_wait_s": 0.010292832000262327,
+    "median_queue_wait_s": 0.0,
+    "queued_share": 0.016666666666666666,
+    "mean_ssd_bytes": 1716820377.6,
+    "mean_cpu_bytes": 8493465.6,
+    "prefetched_share": 0.009161494239710497,
+    "ssd_seconds_mean": {
+     "other_demand_read": 0.09961898837228016,
+     "other_prefetch_read": 0.005613209493306689,
+     "own_read": 1.1388540863992225,
+     "write": 0.025454073276394713
+    },
+    "ssd_idle_or_h2d_seconds_mean": 0.00016649536003493875,
+    "wait_share": {
+     "other_demand_read": 0.07845825841189563,
+     "other_prefetch_read": 0.004420870439881999,
+     "own_read": 0.8969425374030059,
+     "write": 0.020047204768748775
+    }
+   },
    "tail": {
     "requests": 59,
     "mean_recovery_wait_s": 1.6422491960335441,
     "mean_queue_wait_s": 0.01046728677992779,
+    "median_queue_wait_s": 0.0,
+    "queued_share": 0.01694915254237288,
     "mean_ssd_bytes": 2139401615.1864407,
     "mean_cpu_bytes": 8757386.847457627,
     "prefetched_share": 0.0074764957664342725,
@@ -53,11 +117,17 @@
      "own_read": 1.4215174058295292,
      "write": 0.005978015779411658
     },
-    "ssd_idle_or_h2d_seconds_mean": 0.00019297117289894785
+    "ssd_idle_or_h2d_seconds_mean": 0.00019297117289894785,
+    "wait_share": {
+     "other_demand_read": 0.12307059873918073,
+     "other_prefetch_read": 0.007579977172151221,
+     "own_read": 0.8655917806279709,
+     "write": 0.003640139263791457
+    }
    },
    "what_if": {
     "hybrid_recompute_ssd_time_factor": 0.5042762627077618,
-    "cpu_placement_p99_s": 0.09061696640000001
+    "cpu_placement_p99_s": 0.09155696640000001
    }
   },
   {
@@ -67,10 +137,39 @@
    "requests_with_recovery": 23497,
    "p99_recovery_wait_s": 0.1061052799996105,
    "p99_recovery_floor_s": 0.10740289280000001,
+   "band_p98_5_to_p99_5_s": [
+    0.08978342400041583,
+    0.14847930026371614
+   ],
+   "band": {
+    "requests": 236,
+    "mean_recovery_wait_s": 0.11214029588822476,
+    "mean_queue_wait_s": 0.24465119539148625,
+    "median_queue_wait_s": 0.0,
+    "queued_share": 0.029661016949152543,
+    "mean_ssd_bytes": 307528235.3898305,
+    "mean_cpu_bytes": 4708594.983050847,
+    "prefetched_share": 0.004843638254989922,
+    "ssd_seconds_mean": {
+     "other_demand_read": 0.0028605486101919964,
+     "other_prefetch_read": 7.088406780863899e-06,
+     "own_read": 0.1028599271860525,
+     "write": 0.005950774641119443
+    },
+    "ssd_idle_or_h2d_seconds_mean": 0.000461957044079955,
+    "wait_share": {
+     "other_demand_read": 0.025508659376494183,
+     "other_prefetch_read": 6.321016655716007e-05,
+     "own_read": 0.9172432297537148,
+     "write": 0.05306544444158455
+    }
+   },
    "tail": {
     "requests": 253,
     "mean_recovery_wait_s": 0.1874448674878433,
     "mean_queue_wait_s": 0.0579660033353601,
+    "median_queue_wait_s": 0.0,
+    "queued_share": 0.011857707509881422,
     "mean_ssd_bytes": 523344074.3715415,
     "mean_cpu_bytes": 2881511.7154150195,
     "prefetched_share": 0.002209511591026532,
@@ -80,11 +179,17 @@
      "own_read": 0.17552051389653253,
      "write": 0.004110622994072732
     },
-    "ssd_idle_or_h2d_seconds_mean": 0.00028420267510404005
+    "ssd_idle_or_h2d_seconds_mean": 0.00028420267510404005,
+    "wait_share": {
+     "other_demand_read": 0.039866579568999284,
+     "other_prefetch_read": 0.0003027140640863144,
+     "own_read": 0.9363847420784455,
+     "write": 0.021929770866301927
+    }
    },
    "what_if": {
     "hybrid_recompute_ssd_time_factor": 0.6704569834799399,
-    "cpu_placement_p99_s": 0.0238488896
+    "cpu_placement_p99_s": 0.0240888896
    }
   },
   {
@@ -94,10 +199,39 @@
    "requests_with_recovery": 23497,
    "p99_recovery_wait_s": 0.2993525780793789,
    "p99_recovery_floor_s": 0.2119983488,
+   "band_p98_5_to_p99_5_s": [
+    0.22195555626035457,
+    0.6234080640033426
+   ],
+   "band": {
+    "requests": 237,
+    "mean_recovery_wait_s": 0.3378370748485276,
+    "mean_queue_wait_s": 0.01277589435903888,
+    "median_queue_wait_s": 0.0,
+    "queued_share": 0.046413502109704644,
+    "mean_ssd_bytes": 362903526.0759494,
+    "mean_cpu_bytes": 4947553.215189873,
+    "prefetched_share": 0.0004388972706075984,
+    "ssd_seconds_mean": {
+     "other_demand_read": 0.035188545025374676,
+     "other_prefetch_read": 0.0001269413265850084,
+     "own_read": 0.242858571205801,
+     "write": 0.0595660162713555
+    },
+    "ssd_idle_or_h2d_seconds_mean": 9.700101941138668e-05,
+    "wait_share": {
+     "other_demand_read": 0.10415832851131507,
+     "other_prefetch_read": 0.0003757471752972161,
+     "own_read": 0.7188629942841204,
+     "write": 0.17631580636335573
+    }
+   },
    "tail": {
     "requests": 235,
     "mean_recovery_wait_s": 0.8956511038543195,
     "mean_queue_wait_s": 0.05620698200820524,
+    "median_queue_wait_s": 0.0,
+    "queued_share": 0.14468085106382977,
     "mean_ssd_bytes": 426068778.4851064,
     "mean_cpu_bytes": 5943418.008510638,
     "prefetched_share": 0.005278163952967789,
@@ -107,18 +241,24 @@
      "own_read": 0.2837591569691414,
      "write": 0.5414711155397933
     },
-    "ssd_idle_or_h2d_seconds_mean": 2.6026403401509867e-05
+    "ssd_idle_or_h2d_seconds_mean": 2.6026403401509867e-05,
+    "wait_share": {
+     "other_demand_read": 0.07822324310959825,
+     "other_prefetch_read": 0.00037299223142715597,
+     "own_read": 0.3168188547393291,
+     "write": 0.6045558512791889
+    }
    },
    "what_if": {
     "hybrid_recompute_ssd_time_factor": 0.5042762627077618,
-    "cpu_placement_p99_s": 0.0238488896
+    "cpu_placement_p99_s": 0.0240888896
    }
   }
  ],
  "manifest": {
-  "commit": "b685a7ebdd56e3fe95b9398f081c441bd40c977d",
+  "commit": "a2d4497f0202f94caec60299b88a195b071dabb4",
   "worktree_dirty": false,
   "config": "configs/sim_p1_r2.toml",
-  "command": "p1_tail_analysis.py --config configs/sim_p1_r2.toml --segment tune --scheduler edf --output results/2026-12-01-p1-r2/tail_tune_edf.json"
+  "command": "p1_tail_analysis.py --config configs/sim_p1_r2.toml --segment tune --scheduler edf --output results/local/r2b/tail_tune_edf.json"
  }
 }
