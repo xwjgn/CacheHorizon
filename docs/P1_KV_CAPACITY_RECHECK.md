@@ -25,7 +25,10 @@
 - 新增统计（`counters` 与 `summarize()["kv"]`）：`kv_peak_tokens`、`kv_overrun_episodes`、`kv_overrun_s`、`kv_overrun_token_s`（超出量对时间的积分）、`oversize_requests`（输入加输出大于容量的请求）、`preemptions`，以及抢占的代价 `readmit_ssd_bytes`、`readmit_cpu_bytes`、`readmit_prefill_tokens`。每个请求的 `RequestRecord` 还记录 `preemptions` 和 `readmit_recovery_s`。
 - 指标定义：恢复等待仍是**第一次**准入的 `ready − dispatch`，再次准入的恢复等待单独累计。TPOT 均值改为 `(finish − first_token) / (输出 − 1)`，包含抢占造成的停顿。恢复后的那个 token 记为一个间隔样本（停顿时长，1 个 token），计入 TPOT 分位数。
 
-**复查后的越界**：B 所有运行峰值都正好是 80,000，没有越界。A 的调参段也没有越界。A 测试段每次运行有 4 次越界，共约 60–80 s（占运行时长约 0.3%）。逐次检查（EDF，A-light / A-ssd3 / A-ssd1.5）发现，这 4 次全部来自 4 个 **prompt 本身就超过 80,000 token** 的请求：它们只在 GPU 空闲时单独准入，峰值 89,968。用这个 KV 预算部署的 vLLM 会直接拒绝这种请求。"最后一个运行请求长不下"的情况在实际运行中没有出现。
+**复查后的越界**：B 所有运行峰值都正好是 80,000，没有越界。A 的调参段也没有越界。A 测试段每次运行有 4 或 5 次越界，共约 60–80 s（占运行时长约 0.3%）。逐次核对（交叉审阅时在 A-light 上按越界开始点逐个记录，6 个调度器与存档结果逐项一致）：
+
+- 每次运行都有 4 次来自 4 个 **prompt 加输出超过 80,000 token**（`oversize_requests`）的请求。其中 3 个 prompt 本身就超过 80,000，只在 GPU 空闲时单独准入（峰值 89,968）；第 4 个 prompt 为 79,389，单独运行时增长到容量以上。用这个 KV 预算部署的 vLLM 会拒绝这种请求。
+- 另外，"最后一个运行请求长不下"的情况**确实出现过**：在 `kv_overrun_episodes` 比 `oversize_requests` 多 1 的运行里，就是这一次。例如 A-light 的 `demand_first`，一个 378 token 的请求单独运行，其余 79,621 token 被已准入、仍在恢复前缀的请求占着，它增长 1 token 就越界。出现这种情况的运行共 13 个：第一轮 `demand_first` 在 A-light 与 A-ssd1.5；第二轮 `demand_first`（A-light、A-ssd1.5），`deadline_bw`（A-light、A-ssd6），`edf[writes=share:0.25]`（A-ssd1.5），以及 `deadline_bw` 的消融（A-light、A-ssd1.5、A-ssd3、A-ssd6）。每个运行至多 1 次。门槛点上的最强基线 EDF 没有出现这类越界。这类越界持续时间短，不影响门槛判定。
 
 **抢占规模**（测试段，EDF）：A 压力点约 1,400–1,450 个请求被抢占（测量请求 24,764 个，约 6%）。它们重新从 SSD 读约 0.5 TB（占 SSD 读总量约 13%），重算约 2.8 M prefill token（占 8%）。B 压力点约 1,560–1,580 个（测量请求 90,890 个，约 1.7%），重读约 30 GB。A 压力点的 TTFT P99 从约 211–234 s 升到约 348–386 s。TTFT 尾部本来就由准入排队决定，被抢占的请求回到队首，加重了排队。
 
@@ -58,4 +61,6 @@ EDF 自身的 P99 恢复等待（原 → 现）：A-ssd3 0.571 → 0.556 s，A-s
 - 抢占后的前缀一律从 CPU/SSD 重新恢复。仿真不建模 GPU 前缀缓存，所以被释放的块不会被重新命中，这对被抢占的请求偏悲观。各调度器同样适用。
 - 仿真准入时为整段 prompt 一次分配，vLLM 是按 prefill chunk 分配。这偏保守（同时准入的请求更少），与原模型相同。
 - 空间按 token 计，不按块取整。
-- 最后一个运行请求不抢占，是为了保证仿真前进。vLLM 在这种情况下会抢占它自己。复查中这种情况没有发生，越界全部来自超容量的单个请求。
+- 最后一个运行请求不抢占，是为了保证仿真前进。vLLM 在这种情况下会抢占它自己。复查中这种情况在 13 个运行里各出现过 1 次（见 2.1），占用都来自正在恢复前缀的请求。单元测试 `test_preempted_request_reloads_its_prefix_and_resumes` 是一个小例子：一个请求刚重读完前缀就又被抢占，同时单独运行的另一个请求越界；vLLM 在这里会抢占正在增长的那个请求。
+- 再准入的请求，`RecoveryView.due` 仍是首 token 截止时间。已出过首 token 的请求，`deadline` / `deadline_bw` 会把它判为 hopeless 排到后面，EDF 则因为 `due` 早而把它排在最前。门槛指标只看第一次准入的恢复等待，不受影响，但 deadline 类与 EDF 的 goodput 和 TPOT 会因此有差异。
+- `DeadlineScheduler` 估计准入速度的 EWMA 也计入了再准入，预测的准入速度略偏快，影响很小。
