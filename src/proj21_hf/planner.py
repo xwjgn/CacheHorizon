@@ -234,11 +234,11 @@ def simulate(geometry: Geometry, lengths: Sequence[int], prefill: int, resident:
             start = max(demand, ready.pop(index))
             waits[decode] += start - demand
             appended = blocks_touched(history, size)
-            write = max(start, free[d2h])  # the new tokens, once appended
+            host = start + appended * link.submit_seconds  # the host submits the write-backs first
+            write = max(host, free[d2h])  # the new tokens, once appended and submitted
             free[d2h] = write + size * q / link.d2h_bytes_per_s + appended * link.seconds_per_transfer
             d2h_bytes += size * q
             written[layer] = free[d2h]
-            host = start + appended * link.submit_seconds
             if index + 1 < len(updates):
                 host += load(index + 1, host) * link.submit_seconds  # prefetch into the other slot
             step = compute.layer(size, length)
