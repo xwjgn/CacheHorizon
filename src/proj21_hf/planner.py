@@ -53,25 +53,54 @@ from .residency import Geometry, Plan, cache_bytes, chunks, gather_bytes, host_b
 class Workspace:
     """Activation and attention workspace of one forward of ``chunk`` tokens
     over ``length`` positions, without any KV storage or KV copies:
-    ``a0 + a1·C + a2·S + a3·C·S`` bytes, plus ``margin``."""
+    ``a0 + a1·C + a2·S + a3·C·S`` bytes, plus ``margin``.
+
+    Fragmentation. Under its cap the caching allocator frees its unused
+    cached segments and retries before raising OOM, but free space inside
+    segments still in use stays reserved. The largest single request of a
+    forward is its attention mask, ``C × S`` elements of ``mask_bytes``
+    (chunks after the first; the first runs causal SDPA without a mask), and
+    it needs a contiguous block. ``peak`` therefore also charges
+    ``fragmentation × mask − margin`` (when positive) for the largest mask
+    of the schedule: r4's evaluation ran out of memory at 16K, ``C = 8192``
+    asking for a 256 MiB mask with 313 MiB reserved but unusable, a point
+    the allocated peak alone predicted to fit (docs/B3_JOINT_OPTIMIZATION.md
+    4.11). ``mask_bytes = 0`` (fits made before) charges nothing."""
 
     a0: float
     a1: float
     a2: float
     a3: float
     margin: int = 0
+    mask_bytes: int = 0
+    fragmentation: float = 0.0
 
     def bytes(self, chunk: int, length: int) -> int:
         value = self.a0 + self.a1 * chunk + self.a2 * length + self.a3 * chunk * length
         return max(0, math.ceil(value)) + self.margin
 
+    def largest_mask(self, lengths: Sequence[int]) -> int:
+        """Bytes of the largest attention mask over a schedule's forwards."""
+        history = best = 0
+        for size in lengths:
+            if history:
+                best = max(best, size * (history + size) * self.mask_bytes)
+            history += size
+        return best
+
+    def fragmentation_bytes(self, lengths: Sequence[int]) -> int:
+        """Room kept free beyond the allocated peak for the largest mask to
+        find a contiguous block (the class docstring); part of ``peak``."""
+        return max(0, math.ceil(self.fragmentation * self.largest_mask(lengths)) - self.margin)
+
     def peak(self, lengths: Sequence[int]) -> int:
-        """The largest workspace over a schedule's forwards."""
+        """The largest workspace over a schedule's forwards, plus the
+        fragmentation allowance."""
         history = best = 0
         for size in lengths:
             history += size
             best = max(best, self.bytes(size, history))
-        return best
+        return best + self.fragmentation_bytes(lengths)
 
 
 @dataclass(frozen=True)
@@ -443,6 +472,15 @@ class Calibration:
                    data["last_token_apart"], dict(data.get("sources", {})))
 
 
+DTYPE_BYTES = {"bfloat16": 2, "float16": 2, "float32": 4}
+# Contiguous room kept for the largest attention mask, in masks (Workspace):
+# on the r3 and r4 B2/B3 runs (106 points) any factor in (1.20, 1.38] leaves
+# no OOM predicted to fit and no new run predicted not to; below it r4's one
+# false fit (16K, C = 8192, a 256 MiB mask) stays, above it 32K at C = 4096
+# with 4 resident layers, which ran, would be refused
+# (docs/B3_JOINT_OPTIMIZATION.md 4.11).
+FRAGMENTATION = 1.25
+
 SPILL_BYTES = 256 << 20  # shared memory beyond the page-locked host memory above which a run spilled
 POOL_SLAB = 64 << 20     # the bench's CPU pool slab on CUDA
 
@@ -590,7 +628,10 @@ def calibrate(rows: Iterable[Mapping[str, Any]], link: Link, *, transfer_costs: 
             steps = len(info["forwards"]) - info["prefill_forwards"]
             if steps:
                 decode_over.append((run["decode_seconds"] - decode_calls) / steps)
-    workspace = fit_workspace(space)
+    dtypes = {point.get("dtype", "bfloat16") for point, _ in allres}
+    if len(dtypes) != 1 or next(iter(dtypes)) not in DTYPE_BYTES:
+        raise ValueError(f"calibration runs need one known dtype, got {sorted(map(str, dtypes))}")
+    workspace = replace(fit_workspace(space), mask_bytes=DTYPE_BYTES[dtypes.pop()], fragmentation=FRAGMENTATION)
     layer_points = [(c, s, statistics.median(v)) for (c, s), v in times.items()]
     compute = fit_compute(layer_points,
                           prefill_overhead=max(0.0, statistics.median(prefill_over)) if prefill_over else 0.0,
