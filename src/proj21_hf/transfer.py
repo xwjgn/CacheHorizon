@@ -298,14 +298,13 @@ class TransferEngine:
         demand = self.now()
         tids: list[int] = []
         for handle in blocks:
-            info = alloc.info(handle)
-            cpu = [r for r in info.replicas if r.tier == Tier.CPU and r.state in LIVE]
+            cpu = [r for r in alloc.replicas(handle, Tier.CPU) if r.state in LIVE]
             extend = False
             if level == "B0":
                 if cpu:
                     alloc.evict(handle, Tier.CPU)
                 tid = alloc.submit_migration(handle, to=Tier.CPU, source=Tier.GPU, move=True)
-            elif info.current(Tier.CPU):
+            elif alloc.current(handle, Tier.CPU):
                 alloc.evict(handle, Tier.GPU)  # unchanged: nothing to write
                 continue
             elif cpu:
@@ -325,7 +324,7 @@ class TransferEngine:
     # -------------------------------------------------------------- internals
 
     def _has_gpu(self, handle: BlockHandle) -> bool:
-        return any(r.tier == Tier.GPU and r.state in LIVE for r in self.allocator.info(handle).replicas)
+        return any(r.state in LIVE for r in self.allocator.replicas(handle, Tier.GPU))
 
     def _submit_load(self, layer: int, handle: BlockHandle, *, prefetched: bool) -> int | None:
         tid = self.allocator.submit_migration(handle, to=Tier.GPU, source=Tier.CPU, move=False)
@@ -382,7 +381,7 @@ class TransferEngine:
         if self._discard_loads(layer):
             busy = {p.handle for p in self._pending.values() if p.kind == "writeback"}
             for handle in self._blocks_of(layer):
-                if handle not in busy and self.allocator.info(handle).current(Tier.GPU):
+                if handle not in busy and self.allocator.current(handle, Tier.GPU):
                     self.allocator.evict(handle, Tier.GPU)
         slot = self._slots.of_layer.pop(layer, None)
         if slot is not None and self._slots.owner[slot] == layer:
@@ -418,7 +417,7 @@ class TransferEngine:
             stats = self.stats[pending.layer]
             stats.writebacks += 1
             stats.writeback_bytes += transfer.nbytes
-            if pending.extend and self.allocator.info(pending.handle).current(Tier.GPU):
+            if pending.extend and self.allocator.current(pending.handle, Tier.GPU):
                 self.allocator.evict(pending.handle, Tier.GPU)
         self._record(pending, transfer, pending.demand)
 

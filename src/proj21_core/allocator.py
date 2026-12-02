@@ -48,12 +48,12 @@ from __future__ import annotations
 from collections import deque
 from collections.abc import Callable, Hashable, Iterable, Mapping
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 
 from .identity import BlockHandle, CoreError, Namespace
 from .lifecycle import (BlockTable, BusyError, LifecycleError, OwnershipError, ReadLease, TierAccount,
                         Transfer, TransferState)
-from .metadata import BlockInfo, ReplicaInfo, ReplicaState
+from .metadata import BlockInfo, BlockMeta, Replica, ReplicaInfo, ReplicaState
 from .tiers import AddressableTier, Completion, Owner, Reservation, Tier, TierBackend, default_clock
 
 __all__ = ["Allocator", "AllocatorError", "Placement"]
@@ -93,6 +93,8 @@ class Allocator:
         self.clock = clock  # the table's clock: transfer times and adapters' demand times
         self.table = BlockTable(clock=clock)
         self._backends: dict[Tier, TierBackend] = dict(backends)
+        # runtime Protocol checks cost microseconds each; the backends never change
+        self._addressable = {tier: isinstance(b, AddressableTier) for tier, b in self._backends.items()}
         self._ops: dict[Placement, int] = {}   # submitted operation -> transfer id
         self._placements: dict[int, Placement] = {}  # transfer id -> its operation
         self._backlog: deque[tuple[Tier, Completion]] = deque()  # polled, not yet applied
@@ -144,7 +146,7 @@ class Allocator:
         ``submit_writeback``. Refused when ``tier`` already has a copy.
         Returns the replica id, or ``None`` when ``tier`` has no room."""
         backend = self._backend(tier)
-        meta = self.table.info(handle)
+        meta = self.table.record(handle)
         self._check_no_copy_on(meta, tier)
         reservation = backend.reserve(meta.capacity_tokens * meta.bytes_per_token)
         if reservation is None:
@@ -161,14 +163,14 @@ class Allocator:
         replica on ``tier``. Other replicas keep their tokens and lag until a
         write-back. Raises ``SharedBlockError`` for a shared or sealed block
         (use ``cow``)."""
-        self.table.append(handle, self._on_tier(self.table.info(handle), tier, "current").rid, n_tokens)
+        self.table.append(handle, self._on_tier(self.table.record(handle), tier, "current").rid, n_tokens)
 
     def modify(self, handle: BlockHandle, *, tier: Tier) -> None:
         """Announce an in-place change of existing tokens in the current
         replica on ``tier``. Call it before overwriting: it refuses
         (``BusyError``) while that replica is read or transferred, and once it
         returns every other copy is stale and is reclaimed."""
-        self.table.modify(handle, self._on_tier(self.table.info(handle), tier, "current").rid)
+        self.table.modify(handle, self._on_tier(self.table.record(handle), tier, "current").rid)
         self._settle()
 
     def cow(self, handle: BlockHandle, *, tier: Tier, source: Tier | None = None) -> tuple[BlockHandle, int] | None:
@@ -182,7 +184,7 @@ class Allocator:
         of a sealed duplicate, which is then gone; ``lookup`` finds the
         indexed original).
         """
-        meta = self.table.info(handle)
+        meta = self.table.record(handle)
         src = self._pick_source(meta, tier, source, None)
         backend = self._backend(tier)
         reservation = backend.reserve(meta.capacity_tokens * meta.bytes_per_token)
@@ -211,6 +213,19 @@ class Allocator:
     def info(self, handle: BlockHandle) -> BlockInfo:
         return self.table.info(handle)
 
+    def replicas(self, handle: BlockHandle, tier: Tier | None = None) -> tuple[ReplicaInfo, ...]:
+        """``info(handle).replicas`` (on ``tier`` if given) without
+        snapshotting the whole block: adapters call it once per block moved."""
+        return self.table.replicas(handle, tier)
+
+    def current(self, handle: BlockHandle, tier: Tier | None = None) -> tuple[ReplicaInfo, ...]:
+        """``info(handle).current(tier)``, cheaper (see ``replicas``)."""
+        return self.table.current(handle, tier)
+
+    def token_range(self, handle: BlockHandle) -> tuple[int, int]:
+        """The block's valid tokens ``(token_start, token_end)``."""
+        return self.table.token_range(handle)
+
     def view(self, handle: BlockHandle, *, tier: Tier, token_start: int | None = None,
              token_end: int | None = None) -> memoryview:
         """Host view of tokens ``[token_start, token_end)`` of the replica on
@@ -220,11 +235,12 @@ class Allocator:
         or a read lease meanwhile. Never write tokens that other copies or
         transfers may hold: new tokens go past ``token_end`` before
         ``append``, in-place changes come after ``modify``."""
-        meta = self.table.info(handle)
+        meta = self.table.record(handle)
         replica = self._on_tier(meta, tier, "readable", managed=True)
-        backend = self._backend(tier)
-        if not isinstance(backend, AddressableTier):
+        if not self._addressable.get(tier, False):
+            self._backend(tier)  # raises when nothing places data in ``tier``
             raise AllocatorError(f"the {tier.name} backend is not host-addressable")
+        backend = cast(AddressableTier, self._backends[tier])
         start = meta.token_start if token_start is None else token_start
         end = meta.token_start + meta.capacity_tokens if token_end is None else token_end
         if not meta.token_start <= start <= end <= meta.token_start + meta.capacity_tokens:
@@ -260,16 +276,16 @@ class Allocator:
 
     def pin(self, handle: BlockHandle, tier: Tier) -> None:
         """Keep the readable replica on ``tier`` resident (needs a reference)."""
-        self.table.pin(handle, self._on_tier(self.table.info(handle), tier, "readable", managed=True).rid)
+        self.table.pin(handle, self._on_tier(self.table.record(handle), tier, "readable", managed=True).rid)
 
     def unpin(self, handle: BlockHandle, tier: Tier) -> None:
-        meta = self.table.info(handle)
+        meta = self.table.record(handle)
         self.table.unpin(handle, self._on_tier(meta, tier, "pinned").rid)
 
     def acquire_read(self, handle: BlockHandle, tier: Tier, upto: int | None = None) -> ReadLease:
         """Lease the replica on ``tier`` for reading; it is not reclaimed or
         modified until ``release_read``."""
-        meta = self.table.info(handle)
+        meta = self.table.record(handle)
         end = meta.token_end if upto is None else upto
         replica = self._on_tier(meta, tier, "readable", managed=True)
         if replica.token_end < end:
@@ -285,7 +301,7 @@ class Allocator:
         """Drop the copy on ``tier``. Refused for the last current copy of a
         referenced block; for an unreferenced cached block it evicts the block.
         The space is released once readers and transfers are done."""
-        meta = self.table.info(handle)
+        meta = self.table.record(handle)
         replica = self._on_tier(meta, tier, "readable", managed=True)
         self.table.retire(handle, replica.rid)
         self._settle()
@@ -316,7 +332,7 @@ class Allocator:
         Returns the transfer id, or ``None`` with nothing changed when ``to``
         has no room.
         """
-        meta = self.table.info(handle)
+        meta = self.table.record(handle)
         src = self._pick_source(meta, to, source, source_buffer)
         if source == to and not move:
             raise LifecycleError("a copy within one tier relocates the data; pass move=True")
@@ -341,7 +357,7 @@ class Allocator:
         Needs an existing replica on ``to`` (``allocate`` or ``add_replica``).
         Returns the transfer id, or ``None`` when that replica is already
         current."""
-        meta = self.table.info(handle)
+        meta = self.table.record(handle)
         target = self._on_tier(meta, to, "readable", managed=True)
         if target.token_end == meta.token_end:
             return None
@@ -444,18 +460,18 @@ class Allocator:
         return backend
 
     @staticmethod
-    def _on_tier(meta: BlockInfo, tier: Tier, want: str, *, managed: bool = False) -> ReplicaInfo:
+    def _on_tier(meta: BlockMeta, tier: Tier, want: str, *, managed: bool = False) -> Replica:
         """Resolve ``tier`` to one replica: ``want`` is "current" (all tokens),
         "readable" (current data version, possibly lagging) or "pinned".
         Core-managed copies come first, then lower replica ids; ``managed``
         excludes framework-owned ones."""
-        def accept(r: ReplicaInfo) -> bool:
+        def accept(r: Replica) -> bool:
             if want == "pinned":
                 return r.pins > 0
             ok = r.state is ReplicaState.READY and r.version == meta.version
             return ok and (want == "readable" or r.token_end == meta.token_end)
 
-        found = sorted((r for r in meta.replicas if r.tier == tier and accept(r)),
+        found = sorted((r for r in meta.replicas.values() if r.tier == tier and accept(r)),
                        key=lambda r: (r.framework_owned, r.rid))
         if found and managed and found[0].framework_owned:
             raise OwnershipError(f"the {want} copy of {meta.handle} on {tier.name} belongs to "
@@ -465,10 +481,10 @@ class Allocator:
         return found[0]
 
     @staticmethod
-    def _check_no_copy_on(meta: BlockInfo, tier: Tier, *, relocating: bool = False) -> None:
+    def _check_no_copy_on(meta: BlockMeta, tier: Tier, *, relocating: bool = False) -> None:
         """One copy per tier: refuse a tier with a readable copy (unless that
         copy is being relocated) or with a copy being filled."""
-        for r in meta.replicas:
+        for r in meta.replicas.values():
             if r.tier != tier:
                 continue
             if r.state in (ReplicaState.RESERVED, ReplicaState.INFLIGHT, ReplicaState.COMPLETED):
@@ -476,16 +492,16 @@ class Allocator:
             if r.state is ReplicaState.READY and r.version == meta.version and not relocating:
                 raise LifecycleError(f"{meta.handle} already has a copy on {tier.name}")
 
-    def _pick_source(self, meta: BlockInfo, target: Tier, source: Tier | None,
-                     source_buffer: Any) -> ReplicaInfo:
+    def _pick_source(self, meta: BlockMeta, target: Tier, source: Tier | None,
+                     source_buffer: Any) -> Replica:
         """The current replica to copy from, on ``source`` if given, else the
         one nearest to ``target`` (ties go to the faster tier). A framework-owned
         copy is used exactly when the caller passes ``source_buffer``, and the
         path to ``target`` must have a host-addressable side."""
         if source is None:
-            candidates = [r for r in meta.current() if r.tier != target]
+            candidates = [r for r in meta.current_replicas() if r.tier != target]
         else:
-            candidates = [r for r in meta.current() if r.tier == source]
+            candidates = [r for r in meta.current_replicas(source)]
         candidates = [r for r in candidates
                       if r.framework_owned == (source_buffer is not None)
                       and self._reachable(r, target)]
@@ -496,12 +512,15 @@ class Allocator:
                                  f"that can be copied to {target.name}")
         return min(candidates, key=lambda r: (abs(r.tier - target), r.tier, r.rid))
 
-    def _reachable(self, replica: ReplicaInfo, target: Tier) -> bool:
+    def _reachable(self, replica: Replica, target: Tier) -> bool:
         if replica.framework_owned:
             return True  # the adapter hands over a host buffer
-        src = self._backends.get(replica.tier)
-        return src is not None and (isinstance(src, AddressableTier)
-                                    or isinstance(self._backend(target), AddressableTier))
+        if replica.tier not in self._backends:
+            return False
+        if self._addressable[replica.tier]:
+            return True
+        self._backend(target)  # raises when nothing places data in ``target``
+        return self._addressable[target]
 
     def _start(self, tid: int, source_buffer: Any) -> None:
         """Step 2: submit the I/O of a recorded transfer. If the backend refuses,
@@ -519,10 +538,10 @@ class Allocator:
         self._placements[tid] = placement
 
     def _submit(self, transfer: Transfer, source_buffer: Any) -> Placement:
-        meta = self.table.info(transfer.block)
-        source_meta = meta if transfer.source_block == transfer.block else self.table.info(transfer.source_block)
-        src = next(r for r in source_meta.replicas if r.rid == transfer.source)
-        dst = next(r for r in meta.replicas if r.rid == transfer.target)
+        meta = self.table.record(transfer.block)
+        source_meta = meta if transfer.source_block == transfer.block else self.table.record(transfer.source_block)
+        src = source_meta.replicas[transfer.source]
+        dst = meta.replicas[transfer.target]
         offset = (transfer.token_start - meta.token_start) * meta.bytes_per_token
         nbytes = transfer.nbytes
         dst_backend = self._backend(dst.tier)
@@ -537,11 +556,13 @@ class Allocator:
             return Placement(dst.tier, op)
         src_backend = self._backend(src.tier)
         src_res = _reservation(src.location)
-        if isinstance(dst_backend, AddressableTier) and not isinstance(src_backend, AddressableTier):
-            op = src_backend.submit_read(src_res, dst_backend.view(dst_res, offset, nbytes), offset, nbytes)
+        if self._addressable[dst.tier] and not self._addressable[src.tier]:
+            op = src_backend.submit_read(src_res, cast(AddressableTier, dst_backend).view(dst_res, offset, nbytes),
+                                         offset, nbytes)
             return Placement(src.tier, op)
-        if isinstance(src_backend, AddressableTier):
-            op = dst_backend.submit_write(dst_res, src_backend.view(src_res, offset, nbytes), offset)
+        if self._addressable[src.tier]:
+            op = dst_backend.submit_write(dst_res, cast(AddressableTier, src_backend).view(src_res, offset, nbytes),
+                                          offset)
             return Placement(dst.tier, op)
         raise AllocatorError(f"no direct path {src.tier.name} -> {dst.tier.name}: "
                              "neither side is host-addressable; go through the CPU tier")

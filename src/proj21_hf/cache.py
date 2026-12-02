@@ -287,11 +287,11 @@ class TieredLayer(CacheLayerMixin):
 
     def _slot_tokens(self, handle: BlockHandle) -> tuple[torch.Tensor, int, int]:
         """The block's slot copy as token rows, with its token range."""
-        info = self.cache.allocator.info(handle)
-        [replica] = info.current(Tier.GPU)
+        alloc = self.cache.allocator
+        [replica] = alloc.current(handle, Tier.GPU)
         raw = self.cache.slots.tensor(replica.location)  # type: ignore[arg-type]
-        capacity = self.cache.block_tokens
-        return self._tokens(raw, capacity), info.token_start, info.token_end
+        start, end = alloc.token_range(handle)
+        return self._tokens(raw, self.cache.block_tokens), start, end
 
     def _append(self, keys: torch.Tensor, values: torch.Tensor, slot_index: int) -> None:
         """Write the new tokens into the slot copies, opening blocks in slot ``slot_index``."""

@@ -43,9 +43,11 @@ resident = ["spread:7", "first:7", "spread:28"]
 #    gather copies is the workspace A(C, S), and its layer spans are compute
 #    t(C, S). Native gives the same without this cache. B2 adds the streaming
 #    spans at the same points. Chunks up to half the prompt (a single-chunk
-#    prefill is not a planner candidate below 8K) and prompts up to 12K: with
-#    every layer resident, 16K needs 2.25 GiB of KV on top of 7.5 GiB of
-#    weights, over the 10 GiB cap. 36 points.
+#    prefill is not a planner candidate below 8K), plus the single 8K chunk
+#    (in r3 the largest chunk fitted was 4096 and the 8K-chunk TTFT came out
+#    56% too high), and prompts up to 12K: with every layer resident, 16K
+#    needs 2.25 GiB of KV on top of 7.5 GiB of weights, over the 10 GiB cap.
+#    39 points.
 [phases.calibration]
 new = 8
 layer_events = true
@@ -60,7 +62,7 @@ chunk = [512, 1024, 2048]
 method = "B3"
 resident = "spread:36"
 prompt = 8192
-chunk = [512, 1024, 2048, 4096]
+chunk = [512, 1024, 2048, 4096, 8192]
 
 [[phases.calibration.points]]
 method = "B3"
@@ -76,7 +78,7 @@ chunk = [512, 1024, 2048]
 [[phases.calibration.points]]
 method = ["native", "B2"]
 prompt = 8192
-chunk = [512, 1024, 2048, 4096]
+chunk = [512, 1024, 2048, 4096, 8192]
 
 [[phases.calibration.points]]
 method = ["native", "B2"]

@@ -150,6 +150,21 @@ class AllocatorTests(unittest.TestCase):
         self.assertEqual(self.used(Tier.SSD), 0)
         self.alloc.release(handle)
 
+    def test_per_tier_queries_match_the_block_snapshot(self):
+        handle = self.fill(tokens=3)
+        self.alloc.submit_migration(handle, to=Tier.GPU, move=False)
+        for settled in (False, True):  # with a copy in flight, then published
+            if settled:
+                self.settle()
+            info = self.alloc.info(handle)
+            for tier in (None, *Tier):
+                self.assertEqual(self.alloc.replicas(handle, tier),
+                                 tuple(r for r in info.replicas if tier is None or r.tier == tier))
+                self.assertEqual(self.alloc.current(handle, tier), info.current(tier))
+            self.assertEqual(self.alloc.token_range(handle), (info.token_start, info.token_end))
+        self.assertEqual(len(self.alloc.current(handle)), 2)
+        self.alloc.release(handle)
+
     def test_copy_keeps_the_source_and_takes_the_backend_done_time(self):
         handle = self.fill()
         self.clock.advance(0.5)

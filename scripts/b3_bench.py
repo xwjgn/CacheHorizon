@@ -132,6 +132,10 @@ def summary(row: dict[str, Any]) -> str:
 
 
 def read_rows(paths: list[Path]) -> list[dict[str, Any]]:
+    """Result rows of ``paths``, with compact-relay layouts expanded
+    (``planner.expand_rows``)."""
+    from proj21_hf.planner import expand_rows
+
     rows = []
     for path in paths:
         for line in path.read_text(encoding="utf-8").splitlines():
@@ -139,7 +143,7 @@ def read_rows(paths: list[Path]) -> list[dict[str, Any]]:
                 row = json.loads(line)
                 if "point" in row:  # skip capacity summaries
                     rows.append(row)
-    return rows
+    return expand_rows(rows)
 
 
 def toml_value(value: Any) -> str:
@@ -233,7 +237,8 @@ def check_command(args: argparse.Namespace) -> None:
                               last_token_apart=calibration.last_token_apart)
             t = choice.timeline
             pairs = dict(ttft=(t.ttft, run["ttft_seconds"]), tpot=(t.tpot, run["tpot_seconds"]),
-                         e2e=(t.e2e, run["e2e_seconds"]), peak=(choice.gpu_bytes, run.get("peak_allocated_bytes")))
+                         e2e=(t.e2e, run["e2e_seconds"]),
+                         peak=(choice.gpu_bytes, run.get("peak_reserved_bytes")))  # gpu_bytes includes the slack
             text = []
             for name, (predicted, measured) in pairs.items():
                 if predicted and measured:

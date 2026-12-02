@@ -26,7 +26,8 @@ tokens ``D``), a GPU budget ``M`` and a model's KV geometry:
 the workspace from all-resident B3 runs (which move nothing: peak minus
 weights, buffers and gather copies), per-layer compute from their layer
 events, per-forward overheads from their token times, and the per-transfer
-cost from B2 runs on the same calibration points. Layer times are read from
+and host costs of one block copy from B2 runs on the same calibration
+points. Layer times are read from
 per-call rows (``layer_calls``) or per-forward sums (``layer_forwards``);
 runs that spilled into shared system memory (``shared_usage_bytes_peak``
 more than ``SPILL_BYTES`` above the page-locked host memory, which WDDM also
@@ -95,14 +96,19 @@ class Compute:
 
 @dataclass(frozen=True)
 class Link:
-    """Measured pinned copy bandwidths and the fixed cost of one block
-    transfer (submission and bookkeeping). ``duplex=False``: H2D and D2H
-    share one channel, each copy running alone at its own bandwidth."""
+    """Measured pinned copy bandwidths and the fixed costs of one block
+    transfer. ``seconds_per_transfer`` occupies the copy channel (setup of
+    each copy on the device); ``submit_seconds`` is the host's time to submit
+    one copy (allocator bookkeeping, events), during which the same thread
+    cannot launch the layer's compute, so it delays the compute clock.
+    ``duplex=False``: H2D and D2H share one channel, each copy running alone
+    at its own bandwidth."""
 
     h2d_bytes_per_s: float
     d2h_bytes_per_s: float
     seconds_per_transfer: float = 0.0
     duplex: bool = True
+    submit_seconds: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -193,17 +199,20 @@ def simulate(geometry: Geometry, lengths: Sequence[int], prefill: int, resident:
     busy = 0.0
     tokens: list[float] = []
 
-    def load(index: int, at: float) -> None:
+    def load(index: int, at: float) -> int:
+        """Schedule an update's load; returns the copies the host submitted."""
         nonlocal h2d_bytes
         forward, layer, past = updates[index]
         at = max(at, written.get(layer, 0.0) if forward > 0 else 0.0)  # its CPU copy must be complete
         if past == 0:
             ready[index] = at
-            return
+            return 0
+        copies = geometry.blocks(past)
         start = max(at, free[h2d], slot_free[index % 2])
-        free[h2d] = start + past * q / link.h2d_bytes_per_s + geometry.blocks(past) * link.seconds_per_transfer
-        ready[index] = free[h2d]
+        free[h2d] = start + past * q / link.h2d_bytes_per_s + copies * link.seconds_per_transfer
+        ready[index] = max(free[h2d], at + copies * link.submit_seconds)
         h2d_bytes += past * q
+        return copies
 
     index = 0
     history = 0
@@ -213,7 +222,8 @@ def simulate(geometry: Geometry, lengths: Sequence[int], prefill: int, resident:
         for layer in range(layers):
             if layer in held:
                 if index < len(updates) and index not in ready:
-                    load(index, clock)  # a resident layer's update prefetches the next streaming layer
+                    # a resident layer's update prefetches the next streaming layer
+                    clock += load(index, clock) * link.submit_seconds
                 step = compute.layer(size, length)
                 clock += step
                 busy += step
@@ -223,15 +233,16 @@ def simulate(geometry: Geometry, lengths: Sequence[int], prefill: int, resident:
                 load(index, demand)
             start = max(demand, ready.pop(index))
             waits[decode] += start - demand
+            appended = blocks_touched(history, size)
             write = max(start, free[d2h])  # the new tokens, once appended
-            free[d2h] = write + size * q / link.d2h_bytes_per_s + \
-                blocks_touched(history, size) * link.seconds_per_transfer
+            free[d2h] = write + size * q / link.d2h_bytes_per_s + appended * link.seconds_per_transfer
             d2h_bytes += size * q
             written[layer] = free[d2h]
+            host = start + appended * link.submit_seconds
             if index + 1 < len(updates):
-                load(index + 1, start)  # prefetch into the other slot
+                host += load(index + 1, host) * link.submit_seconds  # prefetch into the other slot
             step = compute.layer(size, length)
-            clock = start + step
+            clock = host + step
             busy += step
             slot_free[index % 2] = max(clock, written[layer])
             index += 1
@@ -454,6 +465,32 @@ def spilled(record: Mapping[str, Any]) -> bool:
     return shared - locked > SPILL_BYTES
 
 
+def expand_rows(rows: Iterable[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """Rows as ``b3_bench.py`` writes them, also from a compact relay: a
+    layout's run-length ``forwards_rle`` ([[length, count], ...]) becomes
+    ``forwards``, and repeats sent without a layout (the same point, so the
+    same layout) take the first run's. The input is not changed."""
+    out = []
+    for row in rows:
+        row = dict(row)
+        runs, layout_seen = [], None
+        for run in row.get("runs") or []:
+            run = dict(run)
+            info = run.get("layout")
+            if info is not None and "forwards" not in info and "forwards_rle" in info:
+                info = dict(info)
+                info["forwards"] = [length for length, count in info.pop("forwards_rle") for _ in range(count)]
+                run["layout"] = info
+            if info is None and layout_seen is not None:
+                run["layout"] = layout_seen
+            layout_seen = run.get("layout") or layout_seen
+            runs.append(run)
+        if "runs" in row:
+            row["runs"] = runs
+        out.append(row)
+    return out
+
+
 def _ok_runs(rows: Iterable[Mapping[str, Any]], keep: Callable[[Mapping[str, Any]], bool]
              ) -> list[tuple[Mapping[str, Any], Mapping[str, Any]]]:
     return [(row["point"], run) for row in rows
@@ -488,12 +525,16 @@ def forward_times(run: Mapping[str, Any]) -> list[tuple[int, int, int, float]]:
 
 
 def calibrate(rows: Iterable[Mapping[str, Any]], link: Link, *, transfer_costs: Sequence[float] = (
-        0.0, 5e-6, 1e-5, 2e-5, 5e-5, 1e-4, 2e-4, 5e-4)) -> Calibration:
+        0.0, 5e-6, 1e-5, 2e-5, 5e-5, 1e-4, 1.5e-4, 2e-4, 3e-4, 5e-4), submit_costs: Sequence[float] = (
+        0.0, 1e-5, 2e-5, 5e-5, 1e-4, 1.5e-4, 2e-4, 3e-4, 5e-4)) -> Calibration:
     """Fit the models to calibration results of one model, device and
     software stack (see the module docstring). ``link`` gives bandwidths;
-    the per-transfer cost is the candidate in ``transfer_costs`` whose
-    simulation best matches the B2 runs' end-to-end times."""
-    rows = list(rows)
+    the per-copy channel and host costs are the pair from ``transfer_costs``
+    x ``submit_costs`` whose simulation best matches the B2 runs' TTFT and
+    TPOT (both: a channel cost hides under compute in long prefill forwards,
+    while host cost shows in decode, where each step re-submits every
+    streamed block)."""
+    rows = expand_rows(rows)
     allres = [(p, r) for p, r in _ok_runs(rows, lambda p: p["method"] == "B3")
               if r["layout"]["streaming_layers"] == 0]
     if not allres:
@@ -537,21 +578,30 @@ def calibrate(rows: Iterable[Mapping[str, Any]], link: Link, *, transfer_costs: 
                           prefill_overhead=max(0.0, statistics.median(prefill_over)) if prefill_over else 0.0,
                           decode_overhead=max(0.0, statistics.median(decode_over)) if decode_over else 0.0)
     streamed = _ok_runs(rows, lambda p: p["method"] == "B2")
-    cost = 0.0
+    fitted = replace(link, seconds_per_transfer=0.0, submit_seconds=0.0)
+    streaming_errors: dict[str, float] = {}
     if streamed:
-        def error(per_transfer: float) -> float:
-            candidate = replace(link, seconds_per_transfer=per_transfer)
-            total = 0.0
+        def errors(candidate: Link) -> dict[str, list[float]]:
+            out: dict[str, list[float]] = {"ttft": [], "tpot": []}
             for _, run in streamed:
                 info = run["layout"]
                 timeline = simulate(geometry, info["forwards"], info["prefill_forwards"], (), compute, candidate)
-                total += (timeline.e2e / run["e2e_seconds"] - 1) ** 2
-            return total
+                out["ttft"].append(timeline.ttft / run["ttft_seconds"] - 1)
+                if timeline.tpot and run.get("tpot_seconds"):
+                    out["tpot"].append(timeline.tpot / run["tpot_seconds"] - 1)
+            return out
 
-        cost = min(transfer_costs, key=error)
-    return Calibration(geometry, weights, slack, workspace, compute, replace(link, seconds_per_transfer=cost),
+        def loss(candidate: Link) -> float:
+            return sum(e * e for values in errors(candidate).values() for e in values)
+
+        fitted = min((replace(link, seconds_per_transfer=c, submit_seconds=h)
+                      for c in transfer_costs for h in submit_costs), key=loss)
+        streaming_errors = {name: sum(abs(e) for e in values) / len(values)
+                            for name, values in errors(fitted).items() if values}
+    return Calibration(geometry, weights, slack, workspace, compute, fitted,
                        last_token_apart, dict(resident_runs=len(allres), streaming_runs=len(streamed),
                                               workspace_points=len(space), compute_points=len(times),
+                                              streaming_errors=streaming_errors,
                                               compute_errors=relative_errors(compute.layer, layer_points),
                                               workspace_errors=relative_errors(
                                                   lambda c, n: workspace.bytes(c, n) - workspace.margin, space)))

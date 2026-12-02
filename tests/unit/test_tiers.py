@@ -72,6 +72,13 @@ class FakeBackend:
 
 
 class Ownership(unittest.TestCase):
+    def test_enum_hashes_agree_with_equality(self):
+        import pickle
+        self.assertEqual({0: "gpu"}[Tier.GPU], "gpu")  # a tier equals its int and hashes like it
+        self.assertEqual({Tier.CPU: 1}[Tier(1)], 1)
+        owner = pickle.loads(pickle.dumps(Owner.HF_LAYER_SLOTS))
+        self.assertEqual({Owner.HF_LAYER_SLOTS: 1}[owner], 1)
+
     def test_only_vllm_resources_are_framework_owned(self):
         self.assertEqual({o for o in Owner if o.framework_owned},
                          {Owner.VLLM_BLOCK_POOL, Owner.VLLM_CPU_MANAGER})

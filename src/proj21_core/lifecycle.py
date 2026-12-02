@@ -54,13 +54,14 @@ main loop) and feed it completions obtained by polling.
 from __future__ import annotations
 
 from collections.abc import Callable, Hashable, Iterable, Iterator
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, fields
 from enum import Enum
+from typing import Any
 import itertools
 
 from .identity import BlockHandle, CoreError, HandleTable, Namespace
 from .metadata import (
-    BlockInfo, BlockMeta, InvariantError, Replica, ReplicaState,
+    BlockInfo, BlockMeta, InvariantError, Replica, ReplicaInfo, ReplicaState,
 )
 from .tiers import Completion, IoStatus, Owner, Reservation, Tier, default_clock
 
@@ -182,6 +183,20 @@ class Transfer:
     reason: str | None = None
 
 
+_TRANSFER_FIELDS = tuple(f.name for f in fields(Transfer))
+_TRANSFER_FIELD_SET = frozenset(_TRANSFER_FIELDS)
+
+
+def _evolve(transfer: Transfer, **changes: Any) -> Transfer:
+    """``dataclasses.replace`` for ``Transfer``, without its per-call field
+    introspection (a transfer is updated four times on its way to publication,
+    once per block moved, so this sits on mode B's per-block host cost)."""
+    if not changes.keys() <= _TRANSFER_FIELD_SET:
+        raise TypeError(f"Transfer has no field {sorted(changes.keys() - _TRANSFER_FIELD_SET)}")
+    return Transfer(*[changes[name] if name in changes else getattr(transfer, name)
+                      for name in _TRANSFER_FIELDS])
+
+
 @dataclass(frozen=True, slots=True)
 class ReadLease:
     lease_id: int
@@ -278,6 +293,27 @@ class BlockTable:
 
     def info(self, handle: BlockHandle) -> BlockInfo:
         return self._block(handle).snapshot()
+
+    def replicas(self, handle: BlockHandle, tier: Tier | None = None) -> tuple[ReplicaInfo, ...]:
+        """Snapshots of the block's replicas (on ``tier`` if given), in any
+        state: ``info(handle).replicas`` without copying the whole block."""
+        return tuple(r.snapshot() for r in self._block(handle).replicas.values()
+                     if tier is None or r.tier == tier)
+
+    def current(self, handle: BlockHandle, tier: Tier | None = None) -> tuple[ReplicaInfo, ...]:
+        """``info(handle).current(tier)`` without copying the whole block."""
+        return tuple(r.snapshot() for r in self._block(handle).current_replicas(tier))
+
+    def token_range(self, handle: BlockHandle) -> tuple[int, int]:
+        """The block's valid tokens ``(token_start, token_end)``."""
+        meta = self._block(handle)
+        return meta.token_start, meta.token_end
+
+    def record(self, handle: BlockHandle) -> BlockMeta:
+        """The live record, for core's ``Allocator`` on its hot paths where a
+        snapshot per call costs more than the work. Read it at once and never
+        keep or mutate it: only this table changes it."""
+        return self._block(handle)
 
     def is_live(self, handle: BlockHandle) -> bool:
         return self._blocks.is_live(handle)
@@ -614,7 +650,7 @@ class BlockTable:
         if transfer.kind is TransferKind.COPY:
             meta = self._blocks.get(transfer.block)
             self._set_state(meta.replicas[transfer.target], S.INFLIGHT)
-        self._transfers[tid] = replace(transfer, state=TransferState.SUBMITTED, op_id=op_id,
+        self._transfers[tid] = _evolve(transfer, state=TransferState.SUBMITTED, op_id=op_id,
                                        submitted_at=self._clock() if at is None else at)
 
     def complete(self, tid: int, ok: bool = True, *, error: str | None = None,
@@ -634,20 +670,21 @@ class BlockTable:
         if transfer.state not in (TransferState.SUBMITTED, TransferState.CANCEL_REQUESTED):
             raise InvalidTransitionError(f"transfer {tid} is {transfer.state.name}; "
                                          "only submitted transfers complete")
-        transfer = replace(transfer, done_at=self._clock() if done_time is None else done_time)
+        done_at = self._clock() if done_time is None else done_time
         if transfer.state is TransferState.CANCEL_REQUESTED:
-            return self._finish(transfer, TransferState.CANCELLED, transfer.reason or "cancelled")
+            return self._finish(transfer, TransferState.CANCELLED, transfer.reason or "cancelled",
+                                done_at=done_at)
         if cancelled:
-            return self._finish(transfer, TransferState.CANCELLED, "cancelled_by_backend")
+            return self._finish(transfer, TransferState.CANCELLED, "cancelled_by_backend", done_at=done_at)
         if not ok:
-            return self._finish(transfer, TransferState.FAILED, error or "io_error")
+            return self._finish(transfer, TransferState.FAILED, error or "io_error", done_at=done_at)
         stale = self._staleness(transfer)
         if stale is not None:
-            return self._finish(transfer, TransferState.DISCARDED, stale)
+            return self._finish(transfer, TransferState.DISCARDED, stale, done_at=done_at)
         if transfer.kind is TransferKind.COPY:
             meta = self._blocks.get(transfer.block)
             self._set_state(meta.replicas[transfer.target], S.COMPLETED)
-        transfer = replace(transfer, state=TransferState.COMPLETED)
+        transfer = _evolve(transfer, state=TransferState.COMPLETED, done_at=done_at)
         self._transfers[tid] = transfer
         return self.publish(tid) if publish else transfer
 
@@ -671,7 +708,7 @@ class BlockTable:
         if transfer.kind is TransferKind.COPY:
             self._set_state(dst, S.READY)
         dst.token_end = transfer.token_end
-        return self._finish(replace(transfer, ready_at=self._clock()), TransferState.PUBLISHED, None)
+        return self._finish(transfer, TransferState.PUBLISHED, None, ready_at=self._clock())
 
     def cancel(self, tid: int, reason: str = "cancelled") -> bool:
         """Cancel a transfer. Returns True when it is finished now; False when it
@@ -682,7 +719,7 @@ class BlockTable:
             self._finish(transfer, TransferState.CANCELLED, reason)
             return True
         if transfer.state is TransferState.SUBMITTED:
-            self._transfers[tid] = replace(transfer, state=TransferState.CANCEL_REQUESTED, reason=reason)
+            self._transfers[tid] = _evolve(transfer, state=TransferState.CANCEL_REQUESTED, reason=reason)
             self._cancel_requests.append(tid)
         return False
 
@@ -918,8 +955,10 @@ class BlockTable:
                 return "target_changed"
         return None
 
-    def _finish(self, transfer: Transfer, state: TransferState, reason: str | None) -> Transfer:
-        """End a transfer: release its in-flight counts and settle both replicas."""
+    def _finish(self, transfer: Transfer, state: TransferState, reason: str | None,
+                **times: float | None) -> Transfer:
+        """End a transfer: release its in-flight counts and settle both replicas.
+        ``times`` (``done_at``, ``ready_at``) are recorded on the returned transfer."""
         meta = self._blocks.get(transfer.block)
         source_meta = self._blocks.get(transfer.source_block)
         dst = meta.replicas[transfer.target]
@@ -943,7 +982,7 @@ class BlockTable:
             raise InvariantError(f"published into destroyed {meta.handle}")  # _staleness prevents it
         self._maybe_retire_handle(source_meta)
         self._maybe_retire_handle(meta)
-        return replace(transfer, state=state, reason=reason)
+        return _evolve(transfer, state=state, reason=reason, **times)
 
     def _retire(self, meta: BlockMeta, replica: Replica, reason: str) -> None:
         self._set_state(replica, S.RETIRING)

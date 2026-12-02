@@ -672,5 +672,19 @@ class Destruction(LifecycleTest):
         self.assertEqual(len(self.table), 0)
 
 
+class TransferUpdates(unittest.TestCase):
+    def test_evolve_matches_dataclasses_replace(self):
+        from dataclasses import replace
+
+        from proj21_core.lifecycle import Transfer, _evolve
+        t = Transfer(7, TransferKind.COPY, None, 1, None, 2, 0, 16, 4096, 0, 0, True,
+                     TransferState.RESERVED, reserved_at=1.0)
+        changes = dict(state=TransferState.SUBMITTED, op_id=3, submitted_at=2.0)
+        self.assertEqual(_evolve(t, **changes), replace(t, **changes))
+        self.assertEqual(_evolve(t), t)
+        with self.assertRaises(TypeError):
+            _evolve(t, nope=1)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -12,6 +12,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from proj21_hf.planner import (Compute, Link, Memory, Workspace, calibrate, candidate_chunks, decide, evaluate,
+                               expand_rows,
                                fit_compute, fit_workspace, forward_times, least_squares, link_from, locked_bytes,
                                schedule, simulate, spilled)
 from proj21_hf.residency import Geometry, cache_bytes, gather_bytes, layout, spread, traffic_of
@@ -78,6 +79,19 @@ class Simulation(unittest.TestCase):
         self.assertGreaterEqual(costly.e2e - line.e2e, loads * 1e-4 - 1e-9)  # a slot also waits for write-backs
         self.assertLessEqual(costly.e2e - line.e2e, (loads + writes) * 1e-4 + 1e-9)
 
+    def test_host_submission_delays_the_compute(self):
+        """With an instant link and no compute, the host's submission of
+        every copy is the time: write-backs and the prefetch of the next
+        layer are submitted before the layer's compute is launched."""
+        lengths, prefill = schedule(8192, 9, 2048)
+        line = simulate(QWEN4B, lengths, prefill, (), ZERO, Link(1e18, 1e18, submit_seconds=1e-4))
+        loads = sum(QWEN4B.blocks(sum(lengths[:i])) for i in range(1, len(lengths))) * 36
+        writes = sum((start + size - 1) // 1024 - start // 1024 + 1
+                     for start, size in zip([sum(lengths[:i]) for i in range(len(lengths))], lengths)) * 36
+        self.assertAlmostEqual(line.e2e, (loads + writes) * 1e-4, delta=1e-6)
+        held = simulate(QWEN4B, lengths, prefill, range(36), ZERO, Link(1e18, 1e18, submit_seconds=1e-4))
+        self.assertEqual(held.e2e, 0.0)  # nothing to copy
+
     def test_a_half_duplex_link_is_one_channel(self):
         """Without compute, loads and write-backs take turns on the channel:
         the time is all bytes over the bandwidth, except the write-back of
@@ -109,7 +123,7 @@ class Simulation(unittest.TestCase):
             compute = Compute(rng.uniform(0, 1e-3), rng.uniform(0, 1e-6), rng.uniform(0, 1e-9),
                               rng.uniform(0, 1e-2), rng.uniform(0, 1e-3))
             link = Link(rng.uniform(5e9, 30e9), rng.uniform(5e9, 30e9), rng.choice([0.0, 2e-5]),
-                        duplex=rng.random() < 0.5)
+                        duplex=rng.random() < 0.5, submit_seconds=rng.choice([0.0, 5e-5]))
             times = [simulate(geometry, lengths, prefill, spread(geometry.layers, r), compute, link).e2e
                      for r in range(geometry.layers + 1)]
             for fewer, more in zip(times, times[1:]):
@@ -268,6 +282,7 @@ class Calibrating(unittest.TestCase):
         rows = fake_rows(geometry, workspace, compute, link, weights=3 * GIB)
         calibration = calibrate(rows, Link(link.h2d_bytes_per_s, link.d2h_bytes_per_s))
         self.assertEqual(calibration.geometry, geometry)
+        self.assertLess(max(calibration.sources["streaming_errors"].values()), 1e-9)
         self.assertTrue(calibration.last_token_apart)
         self.assertEqual((calibration.weights_bytes, calibration.slack_bytes), (3 * GIB, MIB))
         self.assertEqual(calibration.link.seconds_per_transfer, link.seconds_per_transfer)
@@ -283,6 +298,44 @@ class Calibrating(unittest.TestCase):
         self.assertEqual(memory.budget_bytes - memory.weights_bytes, 9 * GIB)
         with self.assertRaises(ValueError):
             calibrate([r for r in rows if r["point"]["method"] == "B2"], link)
+
+    def test_host_submission_cost(self):
+        """A host cost per copy shows in TPOT (each decode step re-submits every
+        streamed block); the fit finds it with the channel cost."""
+        geometry = Geometry(6, 4096, 256)
+        workspace, compute, link = models()
+        link = replace(link, seconds_per_transfer=0.0, submit_seconds=1.5e-4)
+        rows = fake_rows(geometry, workspace, compute, link, weights=3 * GIB)
+        calibration = calibrate(rows, Link(link.h2d_bytes_per_s, link.d2h_bytes_per_s))
+        self.assertEqual((calibration.link.seconds_per_transfer, calibration.link.submit_seconds), (0.0, 1.5e-4))
+        self.assertLess(max(calibration.sources["streaming_errors"].values()), 1e-9)
+
+    def test_compact_relay_rows(self):
+        """Rows relayed from the device in compact form (forwards run-length
+        encoded, repeats without a layout) fit the same models."""
+        geometry = Geometry(6, 4096, 256)
+        workspace, compute, link = models()
+        rows = fake_rows(geometry, workspace, compute, link, weights=3 * GIB)
+        reference = calibrate(rows, link)
+        compact = json.loads(json.dumps(rows))
+        for row in compact:
+            for run in row["runs"]:
+                forwards, rle = run["layout"].pop("forwards"), []
+                for size in forwards:
+                    if rle and rle[-1][0] == size:
+                        rle[-1][1] += 1
+                    else:
+                        rle.append([size, 1])
+                run["layout"]["forwards_rle"] = rle
+            if row["runs"]:
+                row["runs"].append({k: v for k, v in row["runs"][0].items() if k != "layout"})
+        expanded = expand_rows(compact)
+        self.assertEqual(expanded[0]["runs"][0]["layout"]["forwards"], rows[0]["runs"][0]["layout"]["forwards"])
+        self.assertEqual(expanded[0]["runs"][1]["layout"], expanded[0]["runs"][0]["layout"])
+        self.assertNotIn("forwards", compact[0]["runs"][0]["layout"])  # the input is left as it was
+        again = calibrate(compact, link)
+        self.assertEqual((again.compute, again.workspace, again.link), (reference.compute, reference.workspace,
+                                                                         reference.link))
 
     def test_per_forward_sums_and_spilled_runs(self):
         """Rows sent back with ``layer_forwards`` instead of every call fit the
