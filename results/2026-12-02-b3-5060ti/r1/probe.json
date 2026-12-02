@@ -1,0 +1,7 @@
+{"python": "3.12.16", "torch": "2.8.0+cu128", "cuda": "12.8", "gpu_free_bytes_mem_get_info": 15908995072, "gpu_total_bytes": 17102864384,
+ "note": "WDDM: mem_get_info does not subtract other processes; nvidia-smi showed ~4.8 GiB used",
+ "sdp_enabled": {"flash": true, "mem_efficient": true, "math": true, "cudnn": true},
+ "default_kernels": "unknown: CUPTI failed to initialize (CUPTI_ERROR_INVALID_DEVICE); torch built without flash attention",
+ "forced_backend": {"flash/*": "RuntimeError: No available kernel", "efficient/first_chunk_is_causal": "ok", "efficient/later_chunk_bool_mask": "ok", "efficient/decode_q1_no_mask": "ok", "cudnn/first_chunk_is_causal": "ok", "cudnn/later_chunk_bool_mask": "ok", "cudnn/decode_q1_no_mask": "No available kernel (sequence length 1 unsupported)", "math/*": "ok"},
+ "pinned_3MiB_plus_1": {"is_pinned": true, "host_allocated_bytes_current": 4194304, "host_reserved_bytes_current": 4194304},
+ "idle_cuda_process_wddm": {"dedicated_usage_bytes": 148389888, "shared_usage_bytes": 79691776}}

@@ -1,0 +1,47 @@
+{
+ "env": {
+  "python": "3.12.16",
+  "platform": "Windows-11-10.0.22631-SP0",
+  "torch": "2.8.0+cu128",
+  "transformers": "4.57.1",
+  "cuda": "12.8",
+  "cuda_available": true,
+  "host_memory_bytes": 33996709888,
+  "gpu": "NVIDIA GeForce RTX 5060 Ti",
+  "gpu_total_bytes": 17102864384,
+  "capability": "12.0",
+  "multiprocessors": 36
+ },
+ "link": [
+  {
+   "bytes": 65536,
+   "h2d_bytes_per_s": 4861720786.946043,
+   "d2h_bytes_per_s": 5601368063.456426,
+   "duplex_bytes_per_s": 5514177406.478383
+  },
+  {
+   "bytes": 1048576,
+   "h2d_bytes_per_s": 13865467843.72652,
+   "d2h_bytes_per_s": 13756326701.776178,
+   "duplex_bytes_per_s": 13820237895.534412
+  },
+  {
+   "bytes": 16777216,
+   "h2d_bytes_per_s": 14319123624.263565,
+   "d2h_bytes_per_s": 14263186711.389435,
+   "duplex_bytes_per_s": 14307461924.67897
+  },
+  {
+   "bytes": 67108864,
+   "h2d_bytes_per_s": 14347579032.35795,
+   "d2h_bytes_per_s": 14299261268.372137,
+   "duplex_bytes_per_s": 14335794377.562946
+  }
+ ],
+ "manifest": {
+  "commit": "6fa867c6f6ea05725bd5a74561a4230bad030981",
+  "worktree_dirty": false,
+  "command": "b3_bench.py link --output results\\local\\b3_link.json",
+  "time_utc": "2026-12-02T04:56:10Z"
+ }
+}
