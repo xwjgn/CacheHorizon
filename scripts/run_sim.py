@@ -176,9 +176,10 @@ def expand_grid(entries: list[dict]) -> list[dict]:
 
 
 def repo_path(path: Path) -> str:
-    """``path`` relative to the repository when it lies inside, else absolute."""
+    """``path`` relative to the repository when it lies inside (with forward
+    slashes on every OS, so manifests compare across machines), else absolute."""
     path = path.resolve()
-    return str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path)
+    return path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else str(path)
 
 
 def main():
