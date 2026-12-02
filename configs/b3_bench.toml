@@ -120,9 +120,13 @@ prompt = [16384, 32768]
 chunk = 2048
 block_tokens = [16, 64, 256, 1024, 4096]
 
-# 5. Capacity under the budget: largest prompt (T + D <= 262144) that
-#    completes prefill and decode. Coarse steps, then finer steps between the
-#    last success and the first failure, then the largest success again.
+# 5. Capacity under the budget: largest prompt that completes prefill and
+#    decode. Coarse steps, then finer steps between the last success and the
+#    first failure, then the largest success again. The streamed methods stop
+#    at 128K: the CPU master copy is 144 KiB per token (Qwen3-4B), 18 GiB
+#    page-locked at 128K, and the 5060 Ti host has 31.7 GiB (section 4.9).
+#    B3 is not searched: with no resident layer it is B2, so B2's length is
+#    the adaptive planner's range too.
 [phases.capacity]
 
 [[phases.capacity.points]]
@@ -138,5 +142,5 @@ method = ["offloaded", "B2"]
 chunk = [512, 2048]
 start = 32768
 step = 32768
-limit = 262112
+limit = 131072
 refine = 8192
