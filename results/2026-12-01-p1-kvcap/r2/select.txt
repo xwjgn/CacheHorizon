@@ -1,0 +1,80 @@
+gate point A-ssd1.5: demand_first P99 recovery wait 1.4383 s  OK
+gate point A-ssd3: demand_first P99 recovery wait 0.6947 s  OK
+gate point B-ssd1.5: demand_first P99 recovery wait 0.4078 s  OK
+gate point B-ssd3: demand_first P99 recovery wait 0.1242 s  OK
+  deadline_bw   deadline_bw[write_guard=inf,prefetch_yield=1.0,prefetch_budget=0.5] mean rel P99 0.8198  mean SLO 0.9359
+  deadline_bw   deadline_bw[write_guard=inf,prefetch_yield=1.0,prefetch_budget=1.0] mean rel P99 0.8201  mean SLO 0.9363
+  deadline_bw   deadline_bw[write_guard=inf,prefetch_yield=0.5,prefetch_budget=1.0] mean rel P99 0.8252  mean SLO 0.9361
+  deadline_bw   deadline_bw[write_guard=inf,prefetch_yield=0.25,prefetch_budget=1.0] mean rel P99 0.8271  mean SLO 0.9362
+  deadline_bw   deadline_bw[write_guard=inf,prefetch_yield=0.5,prefetch_budget=0.5] mean rel P99 0.8289  mean SLO 0.9359
+  deadline_bw   deadline_bw[write_guard=inf,prefetch_yield=0.25,prefetch_budget=0.5] mean rel P99 0.8353  mean SLO 0.9359
+  deadline_bw   deadline_bw[write_guard=1.0,prefetch_yield=1.0,prefetch_budget=1.0] mean rel P99 0.9578  mean SLO 0.9351
+  deadline_bw   deadline_bw[write_guard=1.0,prefetch_yield=1.0,prefetch_budget=0.5] mean rel P99 0.9630  mean SLO 0.9349
+  deadline_bw   deadline_bw[write_guard=1.0,prefetch_yield=0.5,prefetch_budget=0.5] mean rel P99 0.9783  mean SLO 0.9347
+  deadline_bw   deadline_bw[write_guard=1.0,prefetch_yield=0.5,prefetch_budget=1.0] mean rel P99 0.9784  mean SLO 0.9350
+  deadline_bw   deadline_bw[write_guard=1.0,prefetch_yield=0.25,prefetch_budget=0.5] mean rel P99 0.9859  mean SLO 0.9345
+  deadline_bw   deadline_bw[write_guard=1.0,prefetch_yield=0.25,prefetch_budget=1.0] mean rel P99 0.9859  mean SLO 0.9351
+  deadline_bw   deadline_bw[write_guard=0.75,prefetch_yield=1.0,prefetch_budget=1.0] mean rel P99 1.3595  mean SLO 0.9343
+  deadline_bw   deadline_bw[write_guard=0.75,prefetch_yield=1.0,prefetch_budget=0.5] mean rel P99 1.3595  mean SLO 0.9339
+  deadline_bw   deadline_bw[write_guard=0.75,prefetch_yield=0.25,prefetch_budget=0.5] mean rel P99 1.3664  mean SLO 0.9339
+  deadline_bw   deadline_bw[write_guard=0.75,prefetch_yield=0.25,prefetch_budget=1.0] mean rel P99 1.3676  mean SLO 0.9344
+  deadline_bw   deadline_bw[write_guard=0.75,prefetch_yield=0.5,prefetch_budget=1.0] mean rel P99 1.3689  mean SLO 0.9342
+  deadline_bw   deadline_bw[write_guard=0.75,prefetch_yield=0.5,prefetch_budget=0.5] mean rel P99 1.3694  mean SLO 0.9337
+  deadline_bw   deadline_bw[write_guard=0.5,prefetch_yield=1.0,prefetch_budget=1.0] mean rel P99 1.6806  mean SLO 0.9311
+  deadline_bw   deadline_bw[write_guard=0.5,prefetch_yield=1.0,prefetch_budget=0.5] mean rel P99 1.6846  mean SLO 0.9308
+  deadline_bw   deadline_bw[write_guard=0.5,prefetch_yield=0.5,prefetch_budget=1.0] mean rel P99 1.6963  mean SLO 0.9308
+  deadline_bw   deadline_bw[write_guard=0.5,prefetch_yield=0.5,prefetch_budget=0.5] mean rel P99 1.6972  mean SLO 0.9306
+  deadline_bw   deadline_bw[write_guard=0.5,prefetch_yield=0.25,prefetch_budget=1.0] mean rel P99 1.7005  mean SLO 0.9312
+  deadline_bw   deadline_bw[write_guard=0.5,prefetch_yield=0.25,prefetch_budget=0.5] mean rel P99 1.7026  mean SLO 0.9306
+-> deadline_bw: deadline_bw[write_guard=inf,prefetch_yield=1.0,prefetch_budget=0.5]
+  demand_first  demand_first                 mean rel P99 1.0000  mean SLO 0.9346
+  demand_first  demand_first[writes=share:0.25] mean rel P99 1.2285  mean SLO 0.9337
+  demand_first  demand_first[writes=watermark:0.75] mean rel P99 1.2556  mean SLO 0.9337
+  demand_first  demand_first[writes=share:0.5] mean rel P99 1.5058  mean SLO 0.9330
+  demand_first  demand_first[writes=watermark:0.5] mean rel P99 2.2346  mean SLO 0.9312
+  demand_first  demand_first[writes=share:0.75] mean rel P99 2.3432  mean SLO 0.9287
+  demand_first  demand_first[writes=watermark:0.25] mean rel P99 3.6729  mean SLO 0.9239
+-> demand_first: demand_first
+  edf           edf                          mean rel P99 0.8259  mean SLO 0.9353
+  edf           edf[writes=share:0.25]       mean rel P99 0.9568  mean SLO 0.9355
+  edf           edf[writes=watermark:0.75]   mean rel P99 0.9864  mean SLO 0.9348
+  edf           edf[writes=share:0.5]        mean rel P99 1.1840  mean SLO 0.9347
+  edf           edf[writes=share:0.75]       mean rel P99 1.7290  mean SLO 0.9335
+  edf           edf[writes=watermark:0.5]    mean rel P99 1.7508  mean SLO 0.9330
+  edf           edf[writes=watermark:0.25]   mean rel P99 3.1110  mean SLO 0.9282
+-> edf: edf
+  fixed_window  fixed_window[window=256]     mean rel P99 0.8791  mean SLO 0.9352
+  fixed_window  fixed_window[window=4]       mean rel P99 0.9148  mean SLO 0.9353
+  fixed_window  fixed_window[window=256,writes=share:0.25] mean rel P99 1.0354  mean SLO 0.9347
+  fixed_window  fixed_window[window=256,writes=watermark:0.75] mean rel P99 1.0549  mean SLO 0.9344
+  fixed_window  fixed_window[window=4,writes=share:0.25] mean rel P99 1.0884  mean SLO 0.9347
+  fixed_window  fixed_window[window=4,writes=watermark:0.75] mean rel P99 1.1606  mean SLO 0.9344
+  fixed_window  fixed_window[window=256,writes=share:0.5] mean rel P99 1.2748  mean SLO 0.9338
+  fixed_window  fixed_window[window=4,writes=share:0.5] mean rel P99 1.3254  mean SLO 0.9335
+  fixed_window  fixed_window[window=256,writes=watermark:0.5] mean rel P99 1.8494  mean SLO 0.9321
+  fixed_window  fixed_window[window=256,writes=share:0.75] mean rel P99 1.9380  mean SLO 0.9301
+  fixed_window  fixed_window[window=4,writes=watermark:0.5] mean rel P99 1.9990  mean SLO 0.9321
+  fixed_window  fixed_window[window=4,writes=share:0.75] mean rel P99 2.1331  mean SLO 0.9299
+  fixed_window  fixed_window[window=256,writes=watermark:0.25] mean rel P99 3.3582  mean SLO 0.9249
+  fixed_window  fixed_window[window=4,writes=watermark:0.25] mean rel P99 3.5697  mean SLO 0.9250
+-> fixed_window: fixed_window[window=256]
+{
+ "deadline_bw": {
+  "name": "deadline_bw",
+  "hopeless_s": 0.0,
+  "horizon_s": null,
+  "write_guard": null,
+  "prefetch_yield": 1.0,
+  "prefetch_budget": 0.5
+ },
+ "demand_first": {
+  "name": "demand_first"
+ },
+ "edf": {
+  "name": "edf"
+ },
+ "fixed_window": {
+  "name": "fixed_window",
+  "window": 256
+ }
+}

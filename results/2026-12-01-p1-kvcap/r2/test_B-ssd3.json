@@ -1,0 +1,1694 @@
+{
+ "result_class": "discrete-event simulation with assumed hardware parameters (not hardware measurement)",
+ "mode": "test",
+ "trace": "B",
+ "placement": {
+  "trace": "B",
+  "trace_sha256": "68e3f98e2d601d60d0abf4b89bc8a3654372abab7b1cde6373a13d0054379d59",
+  "placement": {
+   "policy": "lru",
+   "capacities": [
+    2048,
+    16384,
+    262144
+   ],
+   "admit_order": "prefix",
+   "namespace": "qwen-trace{trace}-layout-unverified"
+  },
+  "replay_code_sha256": "c8ad58674d33351cb3e557f268867413f4cda03b0e216d60b6682d155eeb4d23",
+  "replay_prefix_reuse_ratio": 0.5241745600279185,
+  "replay_hit_sources": {
+   "gpu_model": 2298608,
+   "cpu_model": 1817365,
+   "ssd_model": 1017898
+  }
+ },
+ "contexts": {
+  "B-ssd3": {
+   "hardware": {
+    "kv_bytes_per_token": 147456,
+    "block_tokens": 16,
+    "ssd_read_bytes_per_s": 3000000000.0,
+    "ssd_write_bytes_per_s": 2000000000.0,
+    "ssd_op_latency_s": 0.0001,
+    "h2d_bytes_per_s": 20000000000.0,
+    "h2d_op_latency_s": 2e-05,
+    "chunk_blocks": 16,
+    "staging_bytes": 8589934592,
+    "prefetch_staging_fraction": 0.5,
+    "writeback_buffer_bytes": 4294967296,
+    "prefill_tokens_per_s": 10000.0,
+    "step_base_s": 0.01,
+    "decode_ctx_s_per_token": 1.6e-07,
+    "max_batched_tokens": 2048,
+    "max_running": 64,
+    "kv_capacity_tokens": 80000
+   },
+   "slo": {
+    "ttft_base_s": 1.0,
+    "ttft_per_token_s": 0.0003,
+    "tpot_s": 0.25
+   },
+   "requests_simulated": 97811,
+   "measure_window_sim_s": [
+    1000.0,
+    13000.0
+   ]
+  }
+ },
+ "hardware_sources": {
+  "kv_bytes_per_token": "derived: Qwen3-4B-Instruct-2507 BF16, 2x36 layers x 8 KV heads x 128 x 2 B (EXECUTION_PLAN 4)",
+  "block_tokens": "trace: 16-token hash blocks",
+  "ssd_read_bytes_per_s": "assumption: PCIe Gen4 NVMe, large reads, below spec sheet; calibrate in P0",
+  "ssd_write_bytes_per_s": "assumption; calibrate in P0",
+  "ssd_op_latency_s": "assumption",
+  "h2d_bytes_per_s": "assumption: pinned H2D on PCIe Gen4 x16; calibrate in P0",
+  "h2d_op_latency_s": "assumption",
+  "chunk_blocks": "design choice: 36 MiB per I/O operation at 2.25 MiB blocks",
+  "staging_bytes": "assumption: 8 GiB of a 128 GiB host (research plan 4)",
+  "prefetch_staging_fraction": "design choice (mechanism, same for all schedulers)",
+  "writeback_buffer_bytes": "design choice (mechanism, same for all schedulers)",
+  "prefill_tokens_per_s": "assumption: 4B model, about 80 TFLOPS effective on a 24 GB card; calibrate in P0",
+  "step_base_s": "assumption: weight read per iteration, about 8 GB at about 0.9 TB/s",
+  "decode_ctx_s_per_token": "derived from assumptions: 147456 B per token at about 0.9 TB/s",
+  "max_batched_tokens": "assumption: vLLM chunked-prefill token budget",
+  "max_running": "assumption: vLLM max_num_seqs",
+  "kv_capacity_tokens": "derived from assumptions: about 11 GiB KV budget / 144 KiB (EXECUTION_PLAN 4)"
+ },
+ "results": [
+  {
+   "working_point": "B-ssd3",
+   "segment": "test",
+   "rate_factor": 0.3,
+   "scheduler": {
+    "name": "demand_first"
+   },
+   "label": "demand_first",
+   "metrics": {
+    "requests": 90890,
+    "requests_with_recovery": 53012,
+    "recovery_wait_s": {
+     "n": 53012,
+     "mean": 0.015812888107968423,
+     "p50": 0.0046419840000453405,
+     "p95": 0.06022362454382346,
+     "p99": 0.1613589119988319,
+     "max": 2.018646880047527
+    },
+    "recovery_wait_ssd_s": {
+     "n": 26388,
+     "mean": 0.02737921336683195,
+     "p50": 0.013685952000741963,
+     "p95": 0.09794435200092266,
+     "p99": 0.261917811199055,
+     "max": 2.018646880047527
+    },
+    "recovery_floor_s": {
+     "n": 53012,
+     "mean": 0.011044474197238361,
+     "p50": 0.0027531904,
+     "p95": 0.0471340608,
+     "p99": 0.11369434880000001,
+     "max": 0.7677007488
+    },
+    "recovery_wait_over_floor_s": {
+     "n": 53012,
+     "mean": 0.00476841391073006,
+     "p50": 1.6026180491186814e-13,
+     "p95": 0.01722440543110918,
+     "p99": 0.0884327744016437,
+     "max": 2.0000243712475267
+    },
+    "queue_wait_s": {
+     "n": 90890,
+     "mean": 1.7556168361090743,
+     "p50": 0.0,
+     "p95": 13.951874399890585,
+     "p99": 23.737833120188952,
+     "max": 44.32773866678872
+    },
+    "ttft_s": {
+     "n": 90890,
+     "mean": 1.9541353131310535,
+     "p50": 0.09994837321937666,
+     "p95": 14.294291893262198,
+     "p99": 23.92463877352202,
+     "max": 45.84568842679073
+    },
+    "tpot_token_p50_s": 0.01704032,
+    "tpot_token_p95_s": 0.08927696,
+    "tpot_token_p99_s": 0.22140256,
+    "slo_met": 74035,
+    "slo_attainment": 0.8145560567719221,
+    "slo_goodput_rps": 6.169583333333334,
+    "arrived_output_tokens_per_s": 723.9848333333333,
+    "output_throughput_tokens_per_s": 724.1351666666667,
+    "e2e_s": {
+     "n": 90890,
+     "mean": 4.571368512013272,
+     "p50": 1.606396373381358,
+     "p95": 19.629290986538763,
+     "p99": 36.6019986135052,
+     "max": 302.44890741350537
+    },
+    "recovered_bytes": 3613677060096,
+    "ssd_recovered_bytes": 1333257043968,
+    "prefetched_bytes": 0,
+    "utilization": {
+     "ssd_read": 0.037633911710609404,
+     "ssd_write": 0.30137595331485534,
+     "h2d": 0.015366859520208848,
+     "gpu": 0.9999076258346985,
+     "kv_occupancy": 0.5075329313458294,
+     "mean_decode_batch": 16.168949131635387
+    },
+    "kv": {
+     "capacity_tokens": 80000,
+     "peak_tokens": 80000,
+     "overrun_episodes": 0,
+     "overrun_s": 0.0,
+     "overrun_mean_excess_tokens": 0.0,
+     "oversize_requests": 0,
+     "preemptions": 1727,
+     "preempted_requests": 1547,
+     "readmit_recovery_s": 15.548110164080072
+    },
+    "scheduler_us_per_call": 0.6690666599572982,
+    "counters": {
+     "ssd_read_bytes": 1453378240512,
+     "ssd_prefetch_read_bytes": 0,
+     "ssd_write_bytes": 7804673851392,
+     "h2d_bytes": 3944514060288,
+     "ssd_read_busy_s": 490.20961350411,
+     "ssd_write_busy_s": 3925.6453256826653,
+     "h2d_busy_s": 200.16474301420823,
+     "gpu_busy_s": 13024.538468640165,
+     "iterations": 570728,
+     "scheduler_calls": 301275,
+     "scheduler_seconds": 0.201573057978635,
+     "scheduler_max_candidates": 104,
+     "staging_peak_bytes": 188743680,
+     "write_backlog_peak_bytes": 9887809536,
+     "prefill_tokens": 44528702,
+     "decode_tokens": 9228072,
+     "kv_token_seconds": 528830575.0732371,
+     "ssd_forced_write_ops": 1058,
+     "ssd_forced_write_s": 20.07488134399986,
+     "kv_peak_tokens": 80000,
+     "kv_overrun_episodes": 0,
+     "kv_overrun_s": 0.0,
+     "kv_overrun_token_s": 0.0,
+     "oversize_requests": 0,
+     "preemptions": 1727,
+     "preempted_kv_tokens": 1947608,
+     "readmit_cpu_bytes": 37309906944,
+     "readmit_ssd_bytes": 25605439488,
+     "readmit_prefill_tokens": 1014106
+    }
+   },
+   "wall_seconds": 6.9
+  },
+  {
+   "working_point": "B-ssd3",
+   "segment": "test",
+   "rate_factor": 0.3,
+   "scheduler": {
+    "name": "fixed_window",
+    "window": 256
+   },
+   "label": "fixed_window[window=256]",
+   "metrics": {
+    "requests": 90890,
+    "requests_with_recovery": 53012,
+    "recovery_wait_s": {
+     "n": 53012,
+     "mean": 0.012290281379491307,
+     "p50": 0.0039528383986180415,
+     "p95": 0.05028747521828336,
+     "p99": 0.12329967360892624,
+     "max": 1.2160963391738733
+    },
+    "recovery_wait_ssd_s": {
+     "n": 26388,
+     "mean": 0.01990105364944194,
+     "p50": 0.009925815456881537,
+     "p95": 0.06858739190283814,
+     "p99": 0.17835124906150668,
+     "max": 1.2160963391738733
+    },
+    "recovery_floor_s": {
+     "n": 53012,
+     "mean": 0.011044474197238361,
+     "p50": 0.0027531904,
+     "p95": 0.0471340608,
+     "p99": 0.11369434880000001,
+     "max": 0.7677007488
+    },
+    "recovery_wait_over_floor_s": {
+     "n": 53012,
+     "mean": 0.001245807182252945,
+     "p50": 1.6026180491186814e-13,
+     "p95": 0.01411984639728438,
+     "p99": 0.044736121603303064,
+     "max": 1.1903959423738733
+    },
+    "queue_wait_s": {
+     "n": 90890,
+     "mean": 1.7090493442712942,
+     "p50": 0.0,
+     "p95": 13.282645111459715,
+     "p99": 23.926206666757935,
+     "max": 43.911101066711126
+    },
+    "ttft_s": {
+     "n": 90890,
+     "mean": 1.9071723973595716,
+     "p50": 0.0998533866577418,
+     "p95": 13.571574338124265,
+     "p99": 24.163393546761654,
+     "max": 45.21145530671129
+    },
+    "tpot_token_p50_s": 0.01703472,
+    "tpot_token_p95_s": 0.0892936,
+    "tpot_token_p99_s": 0.22142896,
+    "slo_met": 74115,
+    "slo_attainment": 0.8154362416107382,
+    "slo_goodput_rps": 6.17625,
+    "arrived_output_tokens_per_s": 723.9848333333333,
+    "output_throughput_tokens_per_s": 724.1360833333333,
+    "e2e_s": {
+     "n": 90890,
+     "mean": 4.524199445367497,
+     "p50": 1.6030726399312698,
+     "p95": 19.31608479999045,
+     "p99": 36.31186458668708,
+     "max": 303.772305813427
+    },
+    "recovered_bytes": 3613677060096,
+    "ssd_recovered_bytes": 1333257043968,
+    "prefetched_bytes": 314487078912,
+    "utilization": {
+     "ssd_read": 0.03757220448958836,
+     "ssd_write": 0.3013758489750758,
+     "h2d": 0.015370225638818914,
+     "gpu": 0.9999076462327278,
+     "kv_occupancy": 0.50737282159044,
+     "mean_decode_batch": 16.169818957904035
+    },
+    "kv": {
+     "capacity_tokens": 80000,
+     "peak_tokens": 80000,
+     "overrun_episodes": 0,
+     "overrun_s": 0.0,
+     "overrun_mean_excess_tokens": 0.0,
+     "oversize_requests": 0,
+     "preemptions": 1733,
+     "preempted_requests": 1541,
+     "readmit_recovery_s": 5.184311560298283
+    },
+    "scheduler_us_per_call": 0.6675880819470011,
+    "counters": {
+     "ssd_read_bytes": 1451002429440,
+     "ssd_prefetch_read_bytes": 321461157888,
+     "ssd_write_bytes": 7804673851392,
+     "h2d_bytes": 3945391718400,
+     "ssd_read_busy_s": 489.4056764801093,
+     "ssd_write_busy_s": 3925.6427256826682,
+     "h2d_busy_s": 200.20852591980835,
+     "gpu_busy_s": 13024.534617279876,
+     "iterations": 570696,
+     "scheduler_calls": 205553,
+     "scheduler_seconds": 0.13722473300845195,
+     "scheduler_max_candidates": 53,
+     "staging_peak_bytes": 4397727744,
+     "write_backlog_peak_bytes": 9887809536,
+     "prefill_tokens": 44531911,
+     "decode_tokens": 9228051,
+     "kv_token_seconds": 528663590.29373217,
+     "ssd_forced_write_ops": 855,
+     "ssd_forced_write_s": 16.22308464000016,
+     "kv_peak_tokens": 80000,
+     "kv_overrun_episodes": 0,
+     "kv_overrun_s": 0.0,
+     "kv_overrun_token_s": 0.0,
+     "oversize_requests": 0,
+     "preemptions": 1733,
+     "preempted_kv_tokens": 1995543,
+     "readmit_cpu_bytes": 40563376128,
+     "readmit_ssd_bytes": 23229628416,
+     "readmit_prefill_tokens": 999726
+    }
+   },
+   "wall_seconds": 6.8
+  },
+  {
+   "working_point": "B-ssd3",
+   "segment": "test",
+   "rate_factor": 0.3,
+   "scheduler": {
+    "name": "fixed_window",
+    "window": 4
+   },
+   "label": "fixed_window[window=4]",
+   "metrics": {
+    "requests": 90890,
+    "requests_with_recovery": 53012,
+    "recovery_wait_s": {
+     "n": 53012,
+     "mean": 0.012869767263036283,
+     "p50": 0.003952838399982284,
+     "p95": 0.05126486400331487,
+     "p99": 0.13383429119767243,
+     "max": 1.198883635175207
+    },
+    "recovery_wait_ssd_s": {
+     "n": 26388,
+     "mean": 0.021197867209413707,
+     "p50": 0.010068364800190466,
+     "p95": 0.07635006932559918,
+     "p99": 0.20508995839918498,
+     "max": 1.198883635175207
+    },
+    "recovery_floor_s": {
+     "n": 53012,
+     "mean": 0.011044474197238361,
+     "p50": 0.0027531904,
+     "p95": 0.0471340608,
+     "p99": 0.11369434880000001,
+     "max": 0.7677007488
+    },
+    "recovery_wait_over_floor_s": {
+     "n": 53012,
+     "mean": 0.0018252930657979215,
+     "p50": 1.6026180491186814e-13,
+     "p95": 0.014591705599219686,
+     "p99": 0.05137467733994764,
+     "max": 1.173183238375207
+    },
+    "queue_wait_s": {
+     "n": 90890,
+     "mean": 1.7222529043736285,
+     "p50": 0.0,
+     "p95": 13.545929066827739,
+     "p99": 23.442622986767674,
+     "max": 43.91281130682364
+    },
+    "ttft_s": {
+     "n": 90890,
+     "mean": 1.9201778579048436,
+     "p50": 0.09984992000818238,
+     "p95": 13.843562133274645,
+     "p99": 23.70541397343368,
+     "max": 45.2131655468238
+    },
+    "tpot_token_p50_s": 0.01704512,
+    "tpot_token_p95_s": 0.08920463999999999,
+    "tpot_token_p99_s": 0.22142704,
+    "slo_met": 74010,
+    "slo_attainment": 0.814280999009792,
+    "slo_goodput_rps": 6.1675,
+    "arrived_output_tokens_per_s": 723.9848333333333,
+    "output_throughput_tokens_per_s": 724.1355833333333,
+    "e2e_s": {
+     "n": 90890,
+     "mean": 4.53874968875795,
+     "p50": 1.606652640009088,
+     "p95": 19.365485599930253,
+     "p99": 36.37153610657697,
+     "max": 303.17191045345135
+    },
+    "recovered_bytes": 3613677060096,
+    "ssd_recovered_bytes": 1333257043968,
+    "prefetched_bytes": 271552610304,
+    "utilization": {
+     "ssd_read": 0.03754907744513642,
+     "ssd_write": 0.30137539262310914,
+     "h2d": 0.015360559034251998,
+     "gpu": 0.9999070240744214,
+     "kv_occupancy": 0.5075700010072774,
+     "mean_decode_batch": 16.174406478130177
+    },
+    "kv": {
+     "capacity_tokens": 80000,
+     "peak_tokens": 80000,
+     "overrun_episodes": 0,
+     "overrun_s": 0.0,
+     "overrun_mean_excess_tokens": 0.0,
+     "oversize_requests": 0,
+     "preemptions": 1751,
+     "preempted_requests": 1541,
+     "readmit_recovery_s": 5.470415148634174
+    },
+    "scheduler_us_per_call": 0.8822670162612524,
+    "counters": {
+     "ssd_read_bytes": 1450101178368,
+     "ssd_prefetch_read_bytes": 278165716992,
+     "ssd_write_bytes": 7804673851392,
+     "h2d_bytes": 3942888505344,
+     "ssd_read_busy_s": 489.1046594561098,
+     "ssd_write_busy_s": 3925.638625682662,
+     "h2d_busy_s": 200.08270526700815,
+     "gpu_busy_s": 13024.53263232005,
+     "iterations": 570535,
+     "scheduler_calls": 293439,
+     "scheduler_seconds": 0.25889155098468564,
+     "scheduler_max_candidates": 102,
+     "staging_peak_bytes": 2635333632,
+     "write_backlog_peak_bytes": 9887809536,
+     "prefill_tokens": 44548016,
+     "decode_tokens": 9228065,
+     "kv_token_seconds": 528868963.3044805,
+     "ssd_forced_write_ops": 1065,
+     "ssd_forced_write_s": 20.20770191999985,
+     "kv_peak_tokens": 80000,
+     "kv_overrun_episodes": 0,
+     "kv_overrun_s": 0.0,
+     "kv_overrun_token_s": 0.0,
+     "oversize_requests": 0,
+     "preemptions": 1751,
+     "preempted_kv_tokens": 1968064,
+     "readmit_cpu_bytes": 38961414144,
+     "readmit_ssd_bytes": 22328377344,
+     "readmit_prefill_tokens": 979399
+    }
+   },
+   "wall_seconds": 7.6
+  },
+  {
+   "working_point": "B-ssd3",
+   "segment": "test",
+   "rate_factor": 0.3,
+   "scheduler": {
+    "name": "edf"
+   },
+   "label": "edf",
+   "metrics": {
+    "requests": 90890,
+    "requests_with_recovery": 53012,
+    "recovery_wait_s": {
+     "n": 53012,
+     "mean": 0.011382321404114425,
+     "p50": 0.0035789439998552552,
+     "p95": 0.04490148934382887,
+     "p99": 0.11334045439957663,
+     "max": 1.2160896191739994
+    },
+    "recovery_wait_ssd_s": {
+     "n": 26388,
+     "mean": 0.018465180291692432,
+     "p50": 0.009163967999938905,
+     "p95": 0.06430752452797606,
+     "p99": 0.15138919039964094,
+     "max": 1.2160896191739994
+    },
+    "recovery_floor_s": {
+     "n": 53012,
+     "mean": 0.011044474197238361,
+     "p50": 0.0027531904,
+     "p95": 0.0471340608,
+     "p99": 0.11369434880000001,
+     "max": 0.7677007488
+    },
+    "recovery_wait_over_floor_s": {
+     "n": 53012,
+     "mean": 0.00033784720687606387,
+     "p50": 1.6026180491186814e-13,
+     "p95": 0.01231509334277163,
+     "p99": 0.021297734399073842,
+     "max": 1.1903892223739994
+    },
+    "queue_wait_s": {
+     "n": 90890,
+     "mean": 1.838123990442582,
+     "p50": 0.0,
+     "p95": 14.394614453334725,
+     "p99": 24.598504693629366,
+     "max": 43.95407418686591
+    },
+    "ttft_s": {
+     "n": 90890,
+     "mean": 2.030834444852165,
+     "p50": 0.10034218665396111,
+     "p95": 14.65341797333258,
+     "p99": 24.82699904029323,
+     "max": 45.2544236268659
+    },
+    "tpot_token_p50_s": 0.0170904,
+    "tpot_token_p95_s": 0.09057904,
+    "tpot_token_p99_s": 0.22155616,
+    "slo_met": 73550,
+    "slo_attainment": 0.8092199361865992,
+    "slo_goodput_rps": 6.129166666666666,
+    "arrived_output_tokens_per_s": 723.9848333333333,
+    "output_throughput_tokens_per_s": 724.1378333333333,
+    "e2e_s": {
+     "n": 90890,
+     "mean": 4.6654737087289915,
+     "p50": 1.6242586135740567,
+     "p95": 20.183111413325605,
+     "p99": 36.91374965366049,
+     "max": 303.81304405363153
+    },
+    "recovered_bytes": 3613677060096,
+    "ssd_recovered_bytes": 1333257043968,
+    "prefetched_bytes": 330303799296,
+    "utilization": {
+     "ssd_read": 0.037832304660709554,
+     "ssd_write": 0.30137683696315226,
+     "h2d": 0.015452553292500013,
+     "gpu": 0.9999066176646206,
+     "kv_occupancy": 0.5099568119525906,
+     "mean_decode_batch": 16.217292737577434
+    },
+    "kv": {
+     "capacity_tokens": 80000,
+     "peak_tokens": 80000,
+     "overrun_episodes": 0,
+     "overrun_s": 0.0,
+     "overrun_mean_excess_tokens": 0.0,
+     "oversize_requests": 0,
+     "preemptions": 1831,
+     "preempted_requests": 1581,
+     "readmit_recovery_s": 7.414505046797103
+    },
+    "scheduler_us_per_call": 0.52008194412481,
+    "counters": {
+     "ssd_read_bytes": 1461078982656,
+     "ssd_prefetch_read_bytes": 337466621952,
+     "ssd_write_bytes": 7804673851392,
+     "h2d_bytes": 3966604148736,
+     "ssd_read_busy_s": 492.79382755211026,
+     "ssd_write_busy_s": 3925.6568256826527,
+     "h2d_busy_s": 201.2809674366062,
+     "gpu_busy_s": 13024.525302720253,
+     "iterations": 569025,
+     "scheduler_calls": 205213,
+     "scheduler_seconds": 0.10672757599968463,
+     "scheduler_max_candidates": 53,
+     "staging_peak_bytes": 4369416192,
+     "write_backlog_peak_bytes": 9793437696,
+     "prefill_tokens": 44699121,
+     "decode_tokens": 9228045,
+     "kv_token_seconds": 531355632.0456856,
+     "ssd_forced_write_ops": 732,
+     "ssd_forced_write_s": 13.889237376000143,
+     "kv_peak_tokens": 80000,
+     "kv_overrun_episodes": 0,
+     "kv_overrun_s": 0.0,
+     "kv_overrun_token_s": 0.0,
+     "oversize_requests": 0,
+     "preemptions": 1831,
+     "preempted_kv_tokens": 2440606,
+     "readmit_cpu_bytes": 51699253248,
+     "readmit_ssd_bytes": 33306181632,
+     "readmit_prefill_tokens": 1281375
+    }
+   },
+   "wall_seconds": 7.1
+  },
+  {
+   "working_point": "B-ssd3",
+   "segment": "test",
+   "rate_factor": 0.3,
+   "scheduler": {
+    "name": "edf",
+    "writes": "share:0.25"
+   },
+   "label": "edf[writes=share:0.25]",
+   "metrics": {
+    "requests": 90890,
+    "requests_with_recovery": 53012,
+    "recovery_wait_s": {
+     "n": 53012,
+     "mean": 0.012503830630540913,
+     "p50": 0.0035789439998552552,
+     "p95": 0.051284863980981754,
+     "p99": 0.13107073294304428,
+     "max": 1.2349774271742717
+    },
+    "recovery_wait_ssd_s": {
+     "n": 26388,
+     "mean": 0.020715412448141443,
+     "p50": 0.009163968001303147,
+     "p95": 0.0730278591181559,
+     "p99": 0.18634974519864045,
+     "max": 1.2349774271742717
+    },
+    "recovery_floor_s": {
+     "n": 53012,
+     "mean": 0.011044474197238361,
+     "p50": 0.0027531904,
+     "p95": 0.0471340608,
+     "p99": 0.11369434880000001,
+     "max": 0.7677007488
+    },
+    "recovery_wait_over_floor_s": {
+     "n": 53012,
+     "mean": 0.0014593564333025522,
+     "p50": 1.6026180491186814e-13,
+     "p95": 0.01850250879958719,
+     "p99": 0.042347046530106465,
+     "max": 1.2092770303742717
+    },
+    "queue_wait_s": {
+     "n": 90890,
+     "mean": 1.879316659534178,
+     "p50": 0.0,
+     "p95": 14.841584320003676,
+     "p99": 25.062874080145775,
+     "max": 43.947216906808535
+    },
+    "ttft_s": {
+     "n": 90890,
+     "mean": 2.073815589601799,
+     "p50": 0.10124554665753749,
+     "p95": 15.108994773314407,
+     "p99": 25.26089146666709,
+     "max": 45.247566346808526
+    },
+    "tpot_token_p50_s": 0.017095680000000002,
+    "tpot_token_p95_s": 0.09114016,
+    "tpot_token_p99_s": 0.22148992,
+    "slo_met": 73550,
+    "slo_attainment": 0.8092199361865992,
+    "slo_goodput_rps": 6.129166666666666,
+    "arrived_output_tokens_per_s": 723.9848333333333,
+    "output_throughput_tokens_per_s": 724.1381666666666,
+    "e2e_s": {
+     "n": 90890,
+     "mean": 4.707846105497453,
+     "p50": 1.6264492267055175,
+     "p95": 20.475753653332504,
+     "p99": 36.98467738681029,
+     "max": 305.2573614933099
+    },
+    "recovered_bytes": 3613677060096,
+    "ssd_recovered_bytes": 1333257043968,
+    "prefetched_bytes": 324858544128,
+    "utilization": {
+     "ssd_read": 0.03782232544110983,
+     "ssd_write": 0.3013776916387133,
+     "h2d": 0.015451019766981747,
+     "gpu": 0.9999063422358377,
+     "kv_occupancy": 0.5102204155231207,
+     "mean_decode_batch": 16.223573197938844
+    },
+    "kv": {
+     "capacity_tokens": 80000,
+     "peak_tokens": 80000,
+     "overrun_episodes": 0,
+     "overrun_s": 0.0,
+     "overrun_mean_excess_tokens": 0.0,
+     "oversize_requests": 0,
+     "preemptions": 1790,
+     "preempted_requests": 1562,
+     "readmit_recovery_s": 10.435757143331102
+    },
+    "scheduler_us_per_call": 0.5762171455539936,
+    "counters": {
+     "ssd_read_bytes": 1460699136000,
+     "ssd_prefetch_read_bytes": 331945869312,
+     "ssd_write_bytes": 7804673851392,
+     "h2d_bytes": 3966217224192,
+     "ssd_read_busy_s": 492.6639120001106,
+     "ssd_write_busy_s": 3925.6685256826636,
+     "h2d_busy_s": 201.26102120940607,
+     "gpu_busy_s": 13024.523596959833,
+     "iterations": 568807,
+     "scheduler_calls": 210131,
+     "scheduler_seconds": 0.12108108501240622,
+     "scheduler_max_candidates": 53,
+     "staging_peak_bytes": 4341104640,
+     "write_backlog_peak_bytes": 9793437696,
+     "prefill_tokens": 44720940,
+     "decode_tokens": 9228082,
+     "kv_token_seconds": 531630227.3305229,
+     "ssd_forced_write_ops": 750,
+     "ssd_forced_write_s": 14.230776000000148,
+     "kv_peak_tokens": 80000,
+     "kv_overrun_episodes": 0,
+     "kv_overrun_s": 0.0,
+     "kv_overrun_token_s": 0.0,
+     "oversize_requests": 0,
+     "preemptions": 1790,
+     "preempted_kv_tokens": 2451853,
+     "readmit_cpu_bytes": 51692175360,
+     "readmit_ssd_bytes": 32926334976,
+     "readmit_prefill_tokens": 1312777
+    }
+   },
+   "wall_seconds": 7.3
+  },
+  {
+   "working_point": "B-ssd3",
+   "segment": "test",
+   "rate_factor": 0.3,
+   "scheduler": {
+    "name": "deadline",
+    "hopeless_s": 0.0,
+    "horizon_s": null
+   },
+   "label": "deadline[hopeless_s=0.0]",
+   "metrics": {
+    "requests": 90890,
+    "requests_with_recovery": 53012,
+    "recovery_wait_s": {
+     "n": 53012,
+     "mean": 0.011812907927611603,
+     "p50": 0.0038748735996705364,
+     "p95": 0.046308307199979026,
+     "p99": 0.11517399680815288,
+     "max": 1.256604371174035
+    },
+    "recovery_wait_ssd_s": {
+     "n": 26388,
+     "mean": 0.018968449619221818,
+     "p50": 0.009675148800397437,
+     "p95": 0.06493757447242388,
+     "p99": 0.1522935871998925,
+     "max": 1.256604371174035
+    },
+    "recovery_floor_s": {
+     "n": 53012,
+     "mean": 0.011044474197238361,
+     "p50": 0.0027531904,
+     "p95": 0.0471340608,
+     "p99": 0.11369434880000001,
+     "max": 0.7677007488
+    },
+    "recovery_wait_over_floor_s": {
+     "n": 53012,
+     "mean": 0.0007684337303732421,
+     "p50": 1.6026180491186814e-13,
+     "p95": 0.013236940803043443,
+     "p99": 0.02933934078525791,
+     "max": 1.2309039743740349
+    },
+    "queue_wait_s": {
+     "n": 90890,
+     "mean": 1.7511978777555166,
+     "p50": 0.0,
+     "p95": 13.7879347200751,
+     "p99": 23.925448267013053,
+     "max": 43.91044250678169
+    },
+    "ttft_s": {
+     "n": 90890,
+     "mean": 1.9484516928637239,
+     "p50": 0.09909279146995686,
+     "p95": 14.046341546742042,
+     "p99": 24.162635147016772,
+     "max": 45.21079674678185
+    },
+    "tpot_token_p50_s": 0.01705184,
+    "tpot_token_p95_s": 0.08929136,
+    "tpot_token_p99_s": 0.22139040000000001,
+    "slo_met": 73978,
+    "slo_attainment": 0.8139289250742656,
+    "slo_goodput_rps": 6.164833333333333,
+    "arrived_output_tokens_per_s": 723.9848333333333,
+    "output_throughput_tokens_per_s": 724.1383333333333,
+    "e2e_s": {
+     "n": 90890,
+     "mean": 4.567678904026334,
+     "p50": 1.607038399998828,
+     "p95": 19.678094613442227,
+     "p99": 36.4022328000392,
+     "max": 303.77154741368213
+    },
+    "recovered_bytes": 3613677060096,
+    "ssd_recovered_bytes": 1333257043968,
+    "prefetched_bytes": 317046915072,
+    "utilization": {
+     "ssd_read": 0.037689770643527444,
+     "ssd_write": 0.30137580123320845,
+     "h2d": 0.015403518804692233,
+     "gpu": 0.9999071842188092,
+     "kv_occupancy": 0.5077694986263844,
+     "mean_decode_batch": 16.180156154387
+    },
+    "kv": {
+     "capacity_tokens": 80000,
+     "peak_tokens": 80000,
+     "overrun_episodes": 0,
+     "overrun_s": 0.0,
+     "overrun_mean_excess_tokens": 0.0,
+     "oversize_requests": 0,
+     "preemptions": 1765,
+     "preempted_requests": 1554,
+     "readmit_recovery_s": 6.642218740450062
+    },
+    "scheduler_us_per_call": 1.5672276009352577,
+    "counters": {
+     "ssd_read_bytes": 1455555870720,
+     "ssd_prefetch_read_bytes": 323898310656,
+     "ssd_write_bytes": 7804673851392,
+     "h2d_bytes": 3953967759360,
+     "ssd_read_busy_s": 490.93739024010995,
+     "ssd_write_busy_s": 3925.644725682681,
+     "h2d_busy_s": 200.64232796780712,
+     "gpu_busy_s": 13024.537298080402,
+     "iterations": 570333,
+     "scheduler_calls": 204718,
+     "scheduler_seconds": 0.3208397000082641,
+     "scheduler_max_candidates": 53,
+     "staging_peak_bytes": 4397727744,
+     "write_backlog_peak_bytes": 9887809536,
+     "prefill_tokens": 44568252,
+     "decode_tokens": 9228077,
+     "kv_token_seconds": 529077021.8949544,
+     "ssd_forced_write_ops": 847,
+     "ssd_forced_write_s": 16.07128969600017,
+     "kv_peak_tokens": 80000,
+     "kv_overrun_episodes": 0,
+     "kv_overrun_s": 0.0,
+     "kv_overrun_token_s": 0.0,
+     "oversize_requests": 0,
+     "preemptions": 1765,
+     "preempted_kv_tokens": 2114586,
+     "readmit_cpu_bytes": 44585975808,
+     "readmit_ssd_bytes": 27783069696,
+     "readmit_prefill_tokens": 1080524
+    }
+   },
+   "wall_seconds": 8.2
+  },
+  {
+   "working_point": "B-ssd3",
+   "segment": "test",
+   "rate_factor": 0.3,
+   "scheduler": {
+    "name": "deadline_bw",
+    "hopeless_s": 0.0,
+    "horizon_s": null,
+    "write_guard": null,
+    "prefetch_yield": 1.0,
+    "prefetch_budget": 0.5
+   },
+   "label": "deadline_bw[write_guard=inf,prefetch_yield=1.0,prefetch_budget=0.5]",
+   "metrics": {
+    "requests": 90890,
+    "requests_with_recovery": 53012,
+    "recovery_wait_s": {
+     "n": 53012,
+     "mean": 0.011863795487526935,
+     "p50": 0.0038348735979525372,
+     "p95": 0.04636494720034534,
+     "p99": 0.11619160959889996,
+     "max": 1.256604371174035
+    },
+    "recovery_wait_ssd_s": {
+     "n": 26388,
+     "mean": 0.01908083757593145,
+     "p50": 0.009784699738247582,
+     "p95": 0.06511271233284788,
+     "p99": 0.15800425821362296,
+     "max": 1.256604371174035
+    },
+    "recovery_floor_s": {
+     "n": 53012,
+     "mean": 0.011044474197238361,
+     "p50": 0.0027531904,
+     "p95": 0.0471340608,
+     "p99": 0.11369434880000001,
+     "max": 0.7677007488
+    },
+    "recovery_wait_over_floor_s": {
+     "n": 53012,
+     "mean": 0.0008193212902885747,
+     "p50": 1.6026180491186814e-13,
+     "p95": 0.01344496441416097,
+     "p99": 0.029368761586196817,
+     "max": 1.2309039743740349
+    },
+    "queue_wait_s": {
+     "n": 90890,
+     "mean": 1.7033605691196136,
+     "p50": 0.0,
+     "p95": 13.34002644478096,
+     "p99": 23.711466079867023,
+     "max": 44.00252911982352
+    },
+    "ttft_s": {
+     "n": 90890,
+     "mean": 1.9008512601109728,
+     "p50": 0.09859236478041566,
+     "p95": 13.638653973346663,
+     "p99": 23.990505439867775,
+     "max": 45.27866314649145
+    },
+    "tpot_token_p50_s": 0.0170448,
+    "tpot_token_p95_s": 0.08905536,
+    "tpot_token_p99_s": 0.2213216,
+    "slo_met": 74197,
+    "slo_attainment": 0.8163384310705248,
+    "slo_goodput_rps": 6.183083333333333,
+    "arrived_output_tokens_per_s": 723.9848333333333,
+    "output_throughput_tokens_per_s": 724.1383333333333,
+    "e2e_s": {
+     "n": 90890,
+     "mean": 4.517899077970754,
+     "p50": 1.6002982933168823,
+     "p95": 19.31786277342235,
+     "p99": 36.25598000008631,
+     "max": 302.65717877318275
+    },
+    "recovered_bytes": 3613677060096,
+    "ssd_recovered_bytes": 1333257043968,
+    "prefetched_bytes": 308846002176,
+    "utilization": {
+     "ssd_read": 0.037640013148069924,
+     "ssd_write": 0.3013759778065827,
+     "h2d": 0.015388696691835261,
+     "gpu": 0.9999074753222246,
+     "kv_occupancy": 0.5074585644487545,
+     "mean_decode_batch": 16.177216765392146
+    },
+    "kv": {
+     "capacity_tokens": 80000,
+     "peak_tokens": 80000,
+     "overrun_episodes": 0,
+     "overrun_s": 0.0,
+     "overrun_mean_excess_tokens": 0.0,
+     "oversize_requests": 0,
+     "preemptions": 1696,
+     "preempted_requests": 1498,
+     "readmit_recovery_s": 7.1921561963990825
+    },
+    "scheduler_us_per_call": 1.490072112134292,
+    "counters": {
+     "ssd_read_bytes": 1453630685184,
+     "ssd_prefetch_read_bytes": 315697397760,
+     "ssd_write_bytes": 7804673851392,
+     "h2d_bytes": 3950152777728,
+     "ssd_read_busy_s": 490.2892617281102,
+     "ssd_write_busy_s": 3925.647025682656,
+     "h2d_busy_s": 200.4492588862075,
+     "gpu_busy_s": 13024.541089919636,
+     "iterations": 570437,
+     "scheduler_calls": 218812,
+     "scheduler_seconds": 0.32604565900032867,
+     "scheduler_max_candidates": 55,
+     "staging_peak_bytes": 2260205568,
+     "write_backlog_peak_bytes": 9887809536,
+     "prefill_tokens": 44557866,
+     "decode_tokens": 9228083,
+     "kv_token_seconds": 528753193.92755485,
+     "ssd_forced_write_ops": 868,
+     "ssd_forced_write_s": 16.46975142400014,
+     "kv_peak_tokens": 80000,
+     "kv_overrun_episodes": 0,
+     "kv_overrun_s": 0.0,
+     "kv_overrun_token_s": 0.0,
+     "oversize_requests": 0,
+     "preemptions": 1696,
+     "preempted_kv_tokens": 2060264,
+     "readmit_cpu_bytes": 42696179712,
+     "readmit_ssd_bytes": 25857884160,
+     "readmit_prefill_tokens": 1070287
+    }
+   },
+   "wall_seconds": 7.6
+  },
+  {
+   "working_point": "B-ssd3",
+   "segment": "test",
+   "rate_factor": 0.3,
+   "scheduler": {
+    "name": "deadline_bw",
+    "hopeless_s": 0.0,
+    "horizon_s": null,
+    "write_guard": 1.0,
+    "prefetch_yield": 1.0,
+    "prefetch_budget": 0.5
+   },
+   "label": "ablation:deadline_bw+write_guard=1.0",
+   "metrics": {
+    "requests": 90890,
+    "requests_with_recovery": 53012,
+    "recovery_wait_s": {
+     "n": 53012,
+     "mean": 0.01235500730205248,
+     "p50": 0.003820270903815981,
+     "p95": 0.04721270399932109,
+     "p99": 0.11969258879980771,
+     "max": 1.8649593791697043
+    },
+    "recovery_wait_ssd_s": {
+     "n": 26388,
+     "mean": 0.020071371328076498,
+     "p50": 0.009675148800852185,
+     "p95": 0.06624775039927044,
+     "p99": 0.17585061759928067,
+     "max": 1.8649593791697043
+    },
+    "recovery_floor_s": {
+     "n": 53012,
+     "mean": 0.011044474197238361,
+     "p50": 0.0027531904,
+     "p95": 0.0471340608,
+     "p99": 0.11369434880000001,
+     "max": 0.7677007488
+    },
+    "recovery_wait_over_floor_s": {
+     "n": 53012,
+     "mean": 0.001310533104814118,
+     "p50": 1.6026180491186814e-13,
+     "p95": 0.013490022374430498,
+     "p99": 0.030774918402091286,
+     "max": 1.8392589823697043
+    },
+    "queue_wait_s": {
+     "n": 90890,
+     "mean": 1.7122686683627903,
+     "p50": 0.0,
+     "p95": 13.361020524787818,
+     "p99": 23.92964298690822,
+     "max": 43.99847136020617
+    },
+    "ttft_s": {
+     "n": 90890,
+     "mean": 1.9099401382368293,
+     "p50": 0.09868389332041261,
+     "p95": 13.66875290675489,
+     "p99": 24.1630513069249,
+     "max": 45.2746053868741
+    },
+    "tpot_token_p50_s": 0.01704416,
+    "tpot_token_p95_s": 0.08902864,
+    "tpot_token_p99_s": 0.22133296000000002,
+    "slo_met": 74168,
+    "slo_attainment": 0.8160193640664539,
+    "slo_goodput_rps": 6.180666666666666,
+    "arrived_output_tokens_per_s": 723.9848333333333,
+    "output_throughput_tokens_per_s": 724.1385,
+    "e2e_s": {
+     "n": 90890,
+     "mean": 4.526600829460096,
+     "p50": 1.6012881600127002,
+     "p95": 19.361741973421886,
+     "p99": 36.32329055998571,
+     "max": 303.77196357359026
+    },
+    "recovered_bytes": 3613677060096,
+    "ssd_recovered_bytes": 1333257043968,
+    "prefetched_bytes": 309100806144,
+    "utilization": {
+     "ssd_read": 0.03764931880039324,
+     "ssd_write": 0.30137590961155747,
+     "h2d": 0.01538682705636272,
+     "gpu": 0.999907166643378,
+     "kv_occupancy": 0.5074331813684001,
+     "mean_decode_batch": 16.176009676062264
+    },
+    "kv": {
+     "capacity_tokens": 80000,
+     "peak_tokens": 80000,
+     "overrun_episodes": 0,
+     "overrun_s": 0.0,
+     "overrun_mean_excess_tokens": 0.0,
+     "oversize_requests": 0,
+     "preemptions": 1692,
+     "preempted_requests": 1493,
+     "readmit_recovery_s": 8.533565493113883
+    },
+    "scheduler_us_per_call": 3.530045238022029,
+    "counters": {
+     "ssd_read_bytes": 1453991657472,
+     "ssd_prefetch_read_bytes": 315952201728,
+     "ssd_write_bytes": 7804673851392,
+     "h2d_bytes": 3949676199936,
+     "ssd_read_busy_s": 490.41048582411,
+     "ssd_write_busy_s": 3925.646225682661,
+     "h2d_busy_s": 200.42490999660765,
+     "gpu_busy_s": 13024.537362080151,
+     "iterations": 570480,
+     "scheduler_calls": 219463,
+     "scheduler_seconds": 0.7747143180720286,
+     "scheduler_max_candidates": 55,
+     "staging_peak_bytes": 2267283456,
+     "write_backlog_peak_bytes": 9887809536,
+     "prefill_tokens": 44553494,
+     "decode_tokens": 9228090,
+     "kv_token_seconds": 528726594.3593536,
+     "ssd_forced_write_ops": 856,
+     "ssd_forced_write_s": 16.242059008000158,
+     "kv_peak_tokens": 80000,
+     "kv_overrun_episodes": 0,
+     "kv_overrun_s": 0.0,
+     "kv_overrun_token_s": 0.0,
+     "oversize_requests": 0,
+     "preemptions": 1692,
+     "preempted_kv_tokens": 2044508,
+     "readmit_cpu_bytes": 41858629632,
+     "readmit_ssd_bytes": 26218856448,
+     "readmit_prefill_tokens": 1035953
+    }
+   },
+   "wall_seconds": 7.7
+  },
+  {
+   "working_point": "B-ssd3",
+   "segment": "test",
+   "rate_factor": 0.3,
+   "scheduler": {
+    "name": "deadline_bw",
+    "hopeless_s": 0.0,
+    "horizon_s": null,
+    "write_guard": null,
+    "prefetch_yield": 0.5,
+    "prefetch_budget": 0.5
+   },
+   "label": "ablation:deadline_bw+prefetch_yield=0.5",
+   "metrics": {
+    "requests": 90890,
+    "requests_with_recovery": 53012,
+    "recovery_wait_s": {
+     "n": 53012,
+     "mean": 0.011825479899561958,
+     "p50": 0.003854873599266284,
+     "p95": 0.046308307199979026,
+     "p99": 0.11517399680815288,
+     "max": 1.256604371174035
+    },
+    "recovery_wait_ssd_s": {
+     "n": 26388,
+     "mean": 0.019040990654158926,
+     "p50": 0.009695148800346942,
+     "p95": 0.06441760000052454,
+     "p99": 0.15279773658585327,
+     "max": 1.256604371174035
+    },
+    "recovery_floor_s": {
+     "n": 53012,
+     "mean": 0.011044474197238361,
+     "p50": 0.0027531904,
+     "p95": 0.0471340608,
+     "p99": 0.11369434880000001,
+     "max": 0.7677007488
+    },
+    "recovery_wait_over_floor_s": {
+     "n": 53012,
+     "mean": 0.0007810057023235964,
+     "p50": 1.6026180491186814e-13,
+     "p95": 0.013396098102317816,
+     "p99": 0.029065446392899964,
+     "max": 1.2309039743740349
+    },
+    "queue_wait_s": {
+     "n": 90890,
+     "mean": 1.7222390439181603,
+     "p50": 0.0,
+     "p95": 13.59627957334942,
+     "p99": 23.929605386707408,
+     "max": 43.99699184000929
+    },
+    "ttft_s": {
+     "n": 90890,
+     "mean": 1.9196223978675204,
+     "p50": 0.09864170671608008,
+     "p95": 13.87720244475895,
+     "p99": 24.163013706724087,
+     "max": 45.27312586667722
+    },
+    "tpot_token_p50_s": 0.01704432,
+    "tpot_token_p95_s": 0.08890367999999998,
+    "tpot_token_p99_s": 0.22133296000000002,
+    "slo_met": 74156,
+    "slo_attainment": 0.8158873363406315,
+    "slo_goodput_rps": 6.179666666666667,
+    "arrived_output_tokens_per_s": 723.9848333333333,
+    "output_throughput_tokens_per_s": 724.1389166666667,
+    "e2e_s": {
+     "n": 90890,
+     "mean": 4.536283008319694,
+     "p50": 1.6023774399980084,
+     "p95": 19.44194506666554,
+     "p99": 36.35875498664063,
+     "max": 303.77192597338944
+    },
+    "recovered_bytes": 3613677060096,
+    "ssd_recovered_bytes": 1333257043968,
+    "prefetched_bytes": 308902625280,
+    "utilization": {
+     "ssd_read": 0.03765057949862391,
+     "ssd_write": 0.30137602884499015,
+     "h2d": 0.01538365406335965,
+     "gpu": 0.9999076649586311,
+     "kv_occupancy": 0.5074213288991914,
+     "mean_decode_batch": 16.176624747133005
+    },
+    "kv": {
+     "capacity_tokens": 80000,
+     "peak_tokens": 80000,
+     "overrun_episodes": 0,
+     "overrun_s": 0.0,
+     "overrun_mean_excess_tokens": 0.0,
+     "oversize_requests": 0,
+     "preemptions": 1689,
+     "preempted_requests": 1494,
+     "readmit_recovery_s": 7.201406521711533
+    },
+    "scheduler_us_per_call": 1.3792917019516289,
+    "counters": {
+     "ssd_read_bytes": 1454041202688,
+     "ssd_prefetch_read_bytes": 315754020864,
+     "ssd_write_bytes": 7804673851392,
+     "h2d_bytes": 3948859883520,
+     "ssd_read_busy_s": 490.4266008961101,
+     "ssd_write_busy_s": 3925.6453256826653,
+     "h2d_busy_s": 200.38345417580757,
+     "gpu_busy_s": 13024.535714079802,
+     "iterations": 570458,
+     "scheduler_calls": 220506,
+     "scheduler_seconds": 0.30414209603054587,
+     "scheduler_max_candidates": 55,
+     "staging_peak_bytes": 2267283456,
+     "write_backlog_peak_bytes": 9887809536,
+     "prefill_tokens": 44555702,
+     "decode_tokens": 9228085,
+     "kv_token_seconds": 528714177.6266683,
+     "ssd_forced_write_ops": 866,
+     "ssd_forced_write_s": 16.431802688000143,
+     "kv_peak_tokens": 80000,
+     "kv_overrun_episodes": 0,
+     "kv_overrun_s": 0.0,
+     "kv_overrun_token_s": 0.0,
+     "oversize_requests": 0,
+     "preemptions": 1689,
+     "preempted_kv_tokens": 2066641,
+     "readmit_cpu_bytes": 40992768000,
+     "readmit_ssd_bytes": 26268401664,
+     "readmit_prefill_tokens": 1069029
+    }
+   },
+   "wall_seconds": 7.0
+  },
+  {
+   "working_point": "B-ssd3",
+   "segment": "test",
+   "rate_factor": 0.3,
+   "scheduler": {
+    "name": "demand_first"
+   },
+   "label": "bound:instant_io",
+   "metrics": {
+    "requests": 90890,
+    "requests_with_recovery": 53012,
+    "recovery_wait_s": {
+     "n": 53012,
+     "mean": 1.0304671742793849e-07,
+     "p50": 4.6827153710182756e-08,
+     "p95": 3.615296009229496e-07,
+     "p99": 1.0391449905000627e-06,
+     "max": 4.298062776797451e-06
+    },
+    "recovery_wait_ssd_s": {
+     "n": 26388,
+     "mean": 1.122350858934035e-07,
+     "p50": 6.334084901027381e-08,
+     "p95": 3.7633435567840934e-07,
+     "p99": 1.0424810170661658e-06,
+     "max": 4.298062776797451e-06
+    },
+    "recovery_floor_s": {
+     "n": 53012,
+     "mean": 7.982963005508188e-08,
+     "p50": 4.1108032000000003e-08,
+     "p95": 2.52366784e-07,
+     "p99": 5.35404416e-07,
+     "max": 2.479919104e-06
+    },
+    "recovery_wait_over_floor_s": {
+     "n": 53012,
+     "mean": 2.3217087372856618e-08,
+     "p50": 2.2090789020051822e-13,
+     "p95": 9.70145773024985e-08,
+     "p99": 5.400518981346005e-07,
+     "max": 4.083445651008029e-06
+    },
+    "queue_wait_s": {
+     "n": 90890,
+     "mean": 1.7593063975668357,
+     "p50": 0.0,
+     "p95": 13.863855840030737,
+     "p99": 24.04513178666457,
+     "max": 43.95086650661142
+    },
+    "ttft_s": {
+     "n": 90890,
+     "mean": 1.9512669776620006,
+     "p50": 0.09002319996307051,
+     "p95": 14.143490776910767,
+     "p99": 24.340243893335355,
+     "max": 45.25122074661158
+    },
+    "tpot_token_p50_s": 0.01705664,
+    "tpot_token_p95_s": 0.08943936,
+    "tpot_token_p99_s": 0.22144272,
+    "slo_met": 74014,
+    "slo_attainment": 0.8143250082517328,
+    "slo_goodput_rps": 6.167833333333333,
+    "arrived_output_tokens_per_s": 723.9848333333333,
+    "output_throughput_tokens_per_s": 724.1361666666667,
+    "e2e_s": {
+     "n": 90890,
+     "mean": 4.574301470926429,
+     "p50": 1.6028989333617574,
+     "p95": 19.685717706592186,
+     "p99": 36.416695360008816,
+     "max": 302.812751893347
+    },
+    "recovered_bytes": 3613677060096,
+    "ssd_recovered_bytes": 1333257043968,
+    "prefetched_bytes": 0,
+    "utilization": {
+     "ssd_read": 1.1620051394411715e-07,
+     "ssd_write": 6.178651160566415e-07,
+     "h2d": 3.146791115182103e-07,
+     "gpu": 0.9999054976263716,
+     "kv_occupancy": 0.5071516041163489,
+     "mean_decode_batch": 16.188024292435454
+    },
+    "kv": {
+     "capacity_tokens": 80000,
+     "peak_tokens": 80000,
+     "overrun_episodes": 0,
+     "overrun_s": 0.0,
+     "overrun_mean_excess_tokens": 0.0,
+     "oversize_requests": 0,
+     "preemptions": 1790,
+     "preempted_requests": 1563,
+     "readmit_recovery_s": 8.35497872913038e-05
+    },
+    "scheduler_us_per_call": 0.602569510463219,
+    "counters": {
+     "ssd_read_bytes": 1456048963584,
+     "ssd_prefetch_read_bytes": 0,
+     "ssd_write_bytes": 7804673851392,
+     "h2d_bytes": 3951783051264,
+     "ssd_read_busy_s": 0.0015135979635841706,
+     "ssd_write_busy_s": 0.008048151851400447,
+     "h2d_busy_s": 0.004098929051256168,
+     "gpu_busy_s": 13024.511455360167,
+     "iterations": 570054,
+     "scheduler_calls": 346796,
+     "scheduler_seconds": 0.20896869595060252,
+     "scheduler_max_candidates": 103,
+     "staging_peak_bytes": 712507392,
+     "write_backlog_peak_bytes": 9887809536,
+     "prefill_tokens": 44595980,
+     "decode_tokens": 9228048,
+     "kv_token_seconds": 528432150.1934136,
+     "ssd_forced_write_ops": 630,
+     "ssd_forced_write_s": 2.4411703680000314e-05,
+     "kv_peak_tokens": 80000,
+     "kv_overrun_episodes": 0,
+     "kv_overrun_s": 0.0,
+     "kv_overrun_token_s": 0.0,
+     "oversize_requests": 0,
+     "preemptions": 1790,
+     "preempted_kv_tokens": 2124351,
+     "readmit_cpu_bytes": 41908174848,
+     "readmit_ssd_bytes": 28276162560,
+     "readmit_prefill_tokens": 1035567
+    }
+   },
+   "wall_seconds": 7.9
+  },
+  {
+   "working_point": "B-ssd3",
+   "segment": "test",
+   "rate_factor": 0.3,
+   "scheduler": {
+    "name": "edf"
+   },
+   "label": "bound:free_writes",
+   "metrics": {
+    "requests": 90890,
+    "requests_with_recovery": 53012,
+    "recovery_wait_s": {
+     "n": 53012,
+     "mean": 0.010292842715797234,
+     "p50": 0.002833190399542218,
+     "p95": 0.041786323199630715,
+     "p99": 0.1061052799996105,
+     "max": 0.8713514815972303
+    },
+    "recovery_wait_ssd_s": {
+     "n": 26388,
+     "mean": 0.016278299817788805,
+     "p50": 0.006450777599638968,
+     "p95": 0.05952375679953548,
+     "p99": 0.14167539839945675,
+     "max": 0.8713514815972303
+    },
+    "recovery_floor_s": {
+     "n": 53012,
+     "mean": 0.011044474197238361,
+     "p50": 0.0027531904,
+     "p95": 0.0471340608,
+     "p99": 0.11369434880000001,
+     "max": 0.7677007488
+    },
+    "recovery_wait_over_floor_s": {
+     "n": 53012,
+     "mean": -0.0007516314814411277,
+     "p50": 4.80561770932475e-15,
+     "p95": 0.0031070848007474883,
+     "p99": 0.019071178665396166,
+     "max": 0.4048598250641985
+    },
+    "queue_wait_s": {
+     "n": 90890,
+     "mean": 1.797762646045413,
+     "p50": 0.0,
+     "p95": 13.898126240126658,
+     "p99": 24.018394613553028,
+     "max": 43.94678906688932
+    },
+    "ttft_s": {
+     "n": 90890,
+     "mean": 1.9906924912556814,
+     "p50": 0.09901850670985368,
+     "p95": 14.150704479968226,
+     "p99": 24.217312906801453,
+     "max": 45.247138506889314
+    },
+    "tpot_token_p50_s": 0.01707104,
+    "tpot_token_p95_s": 0.09017024,
+    "tpot_token_p99_s": 0.22145776000000003,
+    "slo_met": 73802,
+    "slo_attainment": 0.8119925184288701,
+    "slo_goodput_rps": 6.150166666666666,
+    "arrived_output_tokens_per_s": 723.9848333333333,
+    "output_throughput_tokens_per_s": 724.1381666666666,
+    "e2e_s": {
+     "n": 90890,
+     "mean": 4.619403919711207,
+     "p50": 1.6137645333046748,
+     "p95": 19.74994260483618,
+     "p99": 36.61702869355031,
+     "max": 304.1467894934576
+    },
+    "recovered_bytes": 3613677060096,
+    "ssd_recovered_bytes": 1333257043968,
+    "prefetched_bytes": 322864939008,
+    "utilization": {
+     "ssd_read": 0.03785022524776584,
+     "ssd_write": 0.001867740245938661,
+     "h2d": 0.015454036488459728,
+     "gpu": 0.9999066354121897,
+     "kv_occupancy": 0.5088115573580169,
+     "mean_decode_batch": 16.200319159581547
+    },
+    "kv": {
+     "capacity_tokens": 80000,
+     "peak_tokens": 80000,
+     "overrun_episodes": 0,
+     "overrun_s": 0.0,
+     "overrun_mean_excess_tokens": 0.0,
+     "oversize_requests": 0,
+     "preemptions": 1817,
+     "preempted_requests": 1603,
+     "readmit_recovery_s": 8.167973244674045
+    },
+    "scheduler_us_per_call": 0.5526037437003221,
+    "counters": {
+     "ssd_read_bytes": 1461777334272,
+     "ssd_prefetch_read_bytes": 329982935040,
+     "ssd_write_bytes": 7804673851392,
+     "h2d_bytes": 3966995791872,
+     "ssd_read_busy_s": 493.02731142411085,
+     "ssd_write_busy_s": 24.328704673906792,
+     "h2d_busy_s": 201.30030959340576,
+     "gpu_busy_s": 13024.526985120106,
+     "iterations": 569621,
+     "scheduler_calls": 205208,
+     "scheduler_seconds": 0.11339870903725568,
+     "scheduler_max_candidates": 53,
+     "staging_peak_bytes": 4359979008,
+     "write_backlog_peak_bytes": 9793437696,
+     "prefill_tokens": 44639562,
+     "decode_tokens": 9228042,
+     "kv_token_seconds": 530162388.7320382,
+     "ssd_forced_write_ops": 0,
+     "ssd_forced_write_s": 0.0,
+     "kv_peak_tokens": 80000,
+     "kv_overrun_episodes": 0,
+     "kv_overrun_s": 0.0,
+     "kv_overrun_token_s": 0.0,
+     "oversize_requests": 0,
+     "preemptions": 1817,
+     "preempted_kv_tokens": 2318111,
+     "readmit_cpu_bytes": 51392544768,
+     "readmit_ssd_bytes": 34004533248,
+     "readmit_prefill_tokens": 1151394
+    }
+   },
+   "wall_seconds": 7.4
+  },
+  {
+   "working_point": "B-ssd3",
+   "segment": "test",
+   "rate_factor": 0.3,
+   "scheduler": {
+    "name": "edf"
+   },
+   "label": "bound:unlimited_staging",
+   "metrics": {
+    "requests": 90890,
+    "requests_with_recovery": 53012,
+    "recovery_wait_s": {
+     "n": 53012,
+     "mean": 0.011390094250827135,
+     "p50": 0.0035789439998552552,
+     "p95": 0.044998649593253504,
+     "p99": 0.11332953404598811,
+     "max": 1.2160896191739994
+    },
+    "recovery_wait_ssd_s": {
+     "n": 26388,
+     "mean": 0.01847806220890055,
+     "p50": 0.009163967999938905,
+     "p95": 0.06408048426737878,
+     "p99": 0.1522935871998925,
+     "max": 1.2160896191739994
+    },
+    "recovery_floor_s": {
+     "n": 53012,
+     "mean": 0.011044474197238361,
+     "p50": 0.0027531904,
+     "p95": 0.0471340608,
+     "p99": 0.11369434880000001,
+     "max": 0.7677007488
+    },
+    "recovery_wait_over_floor_s": {
+     "n": 53012,
+     "mean": 0.00034562005358877403,
+     "p50": 1.6026180491186814e-13,
+     "p95": 0.012359831492125044,
+     "p99": 0.021297734401902024,
+     "max": 1.1903892223739994
+    },
+    "queue_wait_s": {
+     "n": 90890,
+     "mean": 1.8241944035747886,
+     "p50": 0.0,
+     "p95": 14.332312373559034,
+     "p99": 24.14365525355788,
+     "max": 43.95407418686591
+    },
+    "ttft_s": {
+     "n": 90890,
+     "mean": 2.0170333376690794,
+     "p50": 0.10027679999984684,
+     "p95": 14.588815200053432,
+     "p99": 24.360560373546832,
+     "max": 45.2544236268659
+    },
+    "tpot_token_p50_s": 0.0170896,
+    "tpot_token_p95_s": 0.09054736,
+    "tpot_token_p99_s": 0.22155392000000002,
+    "slo_met": 73543,
+    "slo_attainment": 0.8091429200132028,
+    "slo_goodput_rps": 6.128583333333333,
+    "arrived_output_tokens_per_s": 723.9848333333333,
+    "output_throughput_tokens_per_s": 724.1378333333333,
+    "e2e_s": {
+     "n": 90890,
+     "mean": 4.651429992114716,
+     "p50": 1.62513514661714,
+     "p95": 20.0622022933303,
+     "p99": 36.75506357355516,
+     "max": 302.6197352535619
+    },
+    "recovered_bytes": 3613677060096,
+    "ssd_recovered_bytes": 1333257043968,
+    "prefetched_bytes": 331054055424,
+    "utilization": {
+     "ssd_read": 0.0378663922005222,
+     "ssd_write": 0.3013768523173645,
+     "h2d": 0.015471024338369596,
+     "gpu": 0.9999068845822322,
+     "kv_occupancy": 0.5099267409221079,
+     "mean_decode_batch": 16.21686348938563
+    },
+    "kv": {
+     "capacity_tokens": 80000,
+     "peak_tokens": 80000,
+     "overrun_episodes": 0,
+     "overrun_s": 0.0,
+     "overrun_mean_excess_tokens": 0.0,
+     "oversize_requests": 0,
+     "preemptions": 1831,
+     "preempted_requests": 1595,
+     "readmit_recovery_s": 7.887905129943874
+    },
+    "scheduler_us_per_call": 0.5283102256999439,
+    "counters": {
+     "ssd_read_bytes": 1462397829120,
+     "ssd_prefetch_read_bytes": 338216878080,
+     "ssd_write_bytes": 7804673851392,
+     "h2d_bytes": 3971358130176,
+     "ssd_read_busy_s": 493.23784304011076,
+     "ssd_write_busy_s": 3925.657025682655,
+     "h2d_busy_s": 201.52156650860553,
+     "gpu_busy_s": 13024.52877952011,
+     "iterations": 569040,
+     "scheduler_calls": 205402,
+     "scheduler_seconds": 0.10851597697921989,
+     "scheduler_max_candidates": 53,
+     "staging_peak_bytes": 4992270336,
+     "write_backlog_peak_bytes": 9793437696,
+     "prefill_tokens": 44697677,
+     "decode_tokens": 9228044,
+     "kv_token_seconds": 531324441.0069511,
+     "ssd_forced_write_ops": 732,
+     "ssd_forced_write_s": 13.889237376000143,
+     "kv_peak_tokens": 80000,
+     "kv_overrun_episodes": 0,
+     "kv_overrun_s": 0.0,
+     "kv_overrun_token_s": 0.0,
+     "oversize_requests": 0,
+     "preemptions": 1831,
+     "preempted_kv_tokens": 2474129,
+     "readmit_cpu_bytes": 55134388224,
+     "readmit_ssd_bytes": 34625028096,
+     "readmit_prefill_tokens": 1298181
+    }
+   },
+   "wall_seconds": 6.7
+  }
+ ],
+ "manifest": {
+  "commit": "9a7e0e918fe05a2e59bb2283aa07ac76870d6122",
+  "worktree_dirty": false,
+  "config": "configs/sim_p1_r2.toml",
+  "config_sha256": "26ea928c4317a29b7444aef539d5fe5569d81213d5bdeb39095c160cdec81d12",
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39",
+  "command": "run_sim.py test --config configs/sim_p1_r2.toml --trace B --points B-ssd3 --output results/local/kvcap/r2/test_B-ssd3.json",
+  "seed": "none (deterministic, no random draws)"
+ }
+}

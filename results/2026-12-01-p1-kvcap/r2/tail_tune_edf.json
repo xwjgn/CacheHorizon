@@ -1,0 +1,264 @@
+{
+ "result_class": "discrete-event simulation (assumed hardware)",
+ "segment": "tune",
+ "scheduler": {
+  "name": "edf",
+  "params": {}
+ },
+ "points": [
+  {
+   "working_point": "A-ssd3",
+   "segment": "tune",
+   "scheduler": "edf",
+   "requests_with_recovery": 5892,
+   "p99_recovery_wait_s": 0.5968460095973569,
+   "p99_recovery_floor_s": 0.6036093248000001,
+   "band_p98_5_to_p99_5_s": [
+    0.5119584639978711,
+    0.7013912063953285
+   ],
+   "band": {
+    "requests": 60,
+    "mean_recovery_wait_s": 0.5971777947716116,
+    "mean_queue_wait_s": 0.0,
+    "median_queue_wait_s": 0.0,
+    "queued_share": 0.0,
+    "mean_ssd_bytes": 1687329177.6,
+    "mean_cpu_bytes": 8650752.0,
+    "prefetched_share": 0.012327841346041807,
+    "ssd_seconds_mean": {
+     "other_demand_read": 0.020013898133174734,
+     "other_prefetch_read": 0.008456319893305893,
+     "own_read": 0.5669663925309426,
+     "write": 0.001393832107517786
+    },
+    "ssd_idle_or_h2d_seconds_mean": 0.0003473521066704658,
+    "wait_share": {
+     "other_demand_read": 0.033514136507418156,
+     "other_prefetch_read": 0.014160472755923522,
+     "own_read": 0.9494097025958188,
+     "write": 0.002334032041581271
+    }
+   },
+   "tail": {
+    "requests": 59,
+    "mean_recovery_wait_s": 0.7679859108856386,
+    "mean_queue_wait_s": 0.0,
+    "median_queue_wait_s": 0.0,
+    "queued_share": 0.0,
+    "mean_ssd_bytes": 2126365505.0847456,
+    "mean_cpu_bytes": 5558341.423728813,
+    "prefetched_share": 0.0,
+    "ssd_seconds_mean": {
+     "other_demand_read": 0.04313904108454862,
+     "other_prefetch_read": 0.008224730467761327,
+     "own_read": 0.7144715525393807,
+     "write": 0.0017560608549941255
+    },
+    "ssd_idle_or_h2d_seconds_mean": 0.0003945259389538324,
+    "wait_share": {
+     "other_demand_read": 0.0561716568925084,
+     "other_prefetch_read": 0.010709480930811085,
+     "own_read": 0.930318567583427,
+     "write": 0.0022865795193677996
+    }
+   },
+   "what_if": {
+    "hybrid_recompute_ssd_time_factor": 0.6704569834799399,
+    "cpu_placement_p99_s": 0.09155696640000001
+   }
+  },
+  {
+   "working_point": "A-ssd1.5",
+   "segment": "tune",
+   "scheduler": "edf",
+   "requests_with_recovery": 5892,
+   "p99_recovery_wait_s": 1.2635108416120602,
+   "p99_recovery_floor_s": 1.2005112127999997,
+   "band_p98_5_to_p99_5_s": [
+    1.1002008575633226,
+    1.5299179455814738
+   ],
+   "band": {
+    "requests": 60,
+    "mean_recovery_wait_s": 1.2699519402649002,
+    "mean_queue_wait_s": 0.02134238399876267,
+    "median_queue_wait_s": 0.0,
+    "queued_share": 0.03333333333333333,
+    "mean_ssd_bytes": 1698024652.8,
+    "mean_cpu_bytes": 8493465.6,
+    "prefetched_share": 0.02630664844962138,
+    "ssd_seconds_mean": {
+     "other_demand_read": 0.1175944427725843,
+     "other_prefetch_read": 0.010245277226651221,
+     "own_read": 1.1157165936002458,
+     "write": 0.02622913130538412
+    },
+    "ssd_idle_or_h2d_seconds_mean": 0.00016649536003493875,
+    "wait_share": {
+     "other_demand_read": 0.0925975535326598,
+     "other_prefetch_read": 0.008067452713615407,
+     "own_read": 0.8785502492066884,
+     "write": 0.02065364087708151
+    }
+   },
+   "tail": {
+    "requests": 59,
+    "mean_recovery_wait_s": 1.6540284699078827,
+    "mean_queue_wait_s": 0.06323081567438749,
+    "median_queue_wait_s": 0.0,
+    "queued_share": 0.03389830508474576,
+    "mean_ssd_bytes": 2139161686.779661,
+    "mean_cpu_bytes": 8717398.779661017,
+    "prefetched_share": 0.01286101504813534,
+    "ssd_seconds_mean": {
+     "other_demand_read": 0.20320087115792143,
+     "other_prefetch_read": 0.01863613537625497,
+     "own_read": 1.4158176426302223,
+     "write": 0.016180849570585035
+    },
+    "ssd_idle_or_h2d_seconds_mean": 0.00019297117289894785,
+    "wait_share": {
+     "other_demand_read": 0.1228521001027499,
+     "other_prefetch_read": 0.011267118864823933,
+     "own_read": 0.8559814225622567,
+     "write": 0.009782691087225476
+    }
+   },
+   "what_if": {
+    "hybrid_recompute_ssd_time_factor": 0.5042762627077618,
+    "cpu_placement_p99_s": 0.09155696640000001
+   }
+  },
+  {
+   "working_point": "B-ssd3",
+   "segment": "tune",
+   "scheduler": "edf",
+   "requests_with_recovery": 23497,
+   "p99_recovery_wait_s": 0.10641735039848754,
+   "p99_recovery_floor_s": 0.10740289280000001,
+   "band_p98_5_to_p99_5_s": [
+    0.08978342399950634,
+    0.148317461330862
+   ],
+   "band": {
+    "requests": 237,
+    "mean_recovery_wait_s": 0.11173698314873927,
+    "mean_queue_wait_s": 0.4129472649443445,
+    "median_queue_wait_s": 0.0,
+    "queued_share": 0.029535864978902954,
+    "mean_ssd_bytes": 306847847.6962025,
+    "mean_cpu_bytes": 4708637.164556962,
+    "prefetched_share": 0.004833895665715027,
+    "ssd_seconds_mean": {
+     "other_demand_read": 0.0028889858160143955,
+     "other_prefetch_read": 7.058497891493165e-06,
+     "own_read": 0.10263249620214261,
+     "write": 0.0026656263083730796
+    },
+    "ssd_idle_or_h2d_seconds_mean": 0.003542816324317682,
+    "wait_share": {
+     "other_demand_read": 0.02585523373374693,
+     "other_prefetch_read": 6.317065033067171e-05,
+     "own_read": 0.9185185899061087,
+     "write": 0.023856258091599962
+    }
+   },
+   "tail": {
+    "requests": 235,
+    "mean_recovery_wait_s": 0.19308695230383238,
+    "mean_queue_wait_s": 0.11119722265395776,
+    "median_queue_wait_s": 0.0,
+    "queued_share": 0.01276595744680851,
+    "mean_ssd_bytes": 538471663.6595745,
+    "mean_cpu_bytes": 3072104.578723404,
+    "prefetched_share": 0.002311923184487741,
+    "ssd_seconds_mean": {
+     "other_demand_read": 0.007989280699107535,
+     "other_prefetch_read": 6.1088408511615e-05,
+     "own_read": 0.18057370239928477,
+     "write": 0.003230135510037802
+    },
+    "ssd_idle_or_h2d_seconds_mean": 0.001232745286890659,
+    "wait_share": {
+     "other_demand_read": 0.04137659538245747,
+     "other_prefetch_read": 0.0003163777136814983,
+     "own_read": 0.9351937054511205,
+     "write": 0.016728916539917288
+    }
+   },
+   "what_if": {
+    "hybrid_recompute_ssd_time_factor": 0.6704569834799399,
+    "cpu_placement_p99_s": 0.0240888896
+   }
+  },
+  {
+   "working_point": "B-ssd1.5",
+   "segment": "tune",
+   "scheduler": "edf",
+   "requests_with_recovery": 23497,
+   "p99_recovery_wait_s": 0.28920553816442407,
+   "p99_recovery_floor_s": 0.2119983488,
+   "band_p98_5_to_p99_5_s": [
+    0.21640035839755,
+    0.6166501077350404
+   ],
+   "band": {
+    "requests": 236,
+    "mean_recovery_wait_s": 0.3237907989997155,
+    "mean_queue_wait_s": 0.010277833048629201,
+    "median_queue_wait_s": 0.0,
+    "queued_share": 0.029661016949152543,
+    "mean_ssd_bytes": 365790850.1694915,
+    "mean_cpu_bytes": 4308714.305084745,
+    "prefetched_share": 0.0008745558895873189,
+    "ssd_seconds_mean": {
+     "other_demand_read": 0.031427710651772196,
+     "other_prefetch_read": 0.00014265122714351045,
+     "own_read": 0.24468200081256228,
+     "write": 0.047441024267557474
+    },
+    "ssd_idle_or_h2d_seconds_mean": 9.7412040680079e-05,
+    "wait_share": {
+     "other_demand_read": 0.09706177800252998,
+     "other_prefetch_read": 0.000440566030857584,
+     "own_read": 0.7556792891226574,
+     "write": 0.14651751814479186
+    }
+   },
+   "tail": {
+    "requests": 235,
+    "mean_recovery_wait_s": 0.899311063969584,
+    "mean_queue_wait_s": 0.0533262700195008,
+    "median_queue_wait_s": 0.0,
+    "queued_share": 0.1276595744680851,
+    "mean_ssd_bytes": 429361753.32765955,
+    "mean_cpu_bytes": 5843022.434042553,
+    "prefetched_share": 0.0037412023288984496,
+    "ssd_seconds_mean": {
+     "other_demand_read": 0.06811081304860171,
+     "other_prefetch_read": 0.00014384533789799458,
+     "own_read": 0.286392189684014,
+     "write": 0.5446381894956688
+    },
+    "ssd_idle_or_h2d_seconds_mean": 2.6026403401509867e-05,
+    "wait_share": {
+     "other_demand_read": 0.07573665640002103,
+     "other_prefetch_read": 0.0001599505929161566,
+     "own_read": 0.3184573182274339,
+     "write": 0.605617134400216
+    }
+   },
+   "what_if": {
+    "hybrid_recompute_ssd_time_factor": 0.5042762627077618,
+    "cpu_placement_p99_s": 0.0240888896
+   }
+  }
+ ],
+ "manifest": {
+  "commit": "9a7e0e918fe05a2e59bb2283aa07ac76870d6122",
+  "worktree_dirty": false,
+  "config": "configs/sim_p1_r2.toml",
+  "command": "p1_tail_analysis.py --config configs/sim_p1_r2.toml --segment tune --scheduler edf --output results/local/kvcap/r2/tail_tune_edf.json"
+ }
+}

@@ -1,0 +1,39 @@
+gate point A-ssd1.5: demand_first P99 recovery wait 1.4383 s  OK
+gate point A-ssd3: demand_first P99 recovery wait 0.6947 s  OK
+gate point B-ssd1.5: demand_first P99 recovery wait 0.4078 s  OK
+gate point B-ssd3: demand_first P99 recovery wait 0.1242 s  OK
+  deadline      deadline[hopeless_s=0.0]     mean rel P99 0.8201  mean SLO 0.9363
+  deadline      deadline[hopeless_s=2.0]     mean rel P99 0.8220  mean SLO 0.9361
+  deadline      deadline[hopeless_s=0.5]     mean rel P99 0.8222  mean SLO 0.9362
+-> deadline: deadline[hopeless_s=0.0]
+  demand_first  demand_first                 mean rel P99 1.0000  mean SLO 0.9346
+-> demand_first: demand_first
+  edf           edf                          mean rel P99 0.8259  mean SLO 0.9353
+-> edf: edf
+  fixed_window  fixed_window[window=256]     mean rel P99 0.8791  mean SLO 0.9352
+  fixed_window  fixed_window[window=4096]    mean rel P99 0.8791  mean SLO 0.9352
+  fixed_window  fixed_window[window=16]      mean rel P99 0.8795  mean SLO 0.9354
+  fixed_window  fixed_window[window=32]      mean rel P99 0.8795  mean SLO 0.9353
+  fixed_window  fixed_window[window=64]      mean rel P99 0.8795  mean SLO 0.9353
+  fixed_window  fixed_window[window=8]       mean rel P99 0.8985  mean SLO 0.9354
+  fixed_window  fixed_window[window=4]       mean rel P99 0.9148  mean SLO 0.9353
+  fixed_window  fixed_window[window=2]       mean rel P99 0.9194  mean SLO 0.9353
+  fixed_window  fixed_window[window=1]       mean rel P99 0.9205  mean SLO 0.9352
+-> fixed_window: fixed_window[window=256]
+{
+ "deadline": {
+  "name": "deadline",
+  "hopeless_s": 0.0,
+  "horizon_s": null
+ },
+ "demand_first": {
+  "name": "demand_first"
+ },
+ "edf": {
+  "name": "edf"
+ },
+ "fixed_window": {
+  "name": "fixed_window",
+  "window": 256
+ }
+}
