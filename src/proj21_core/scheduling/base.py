@@ -64,6 +64,11 @@ class RecoveryView:
     known once the prefix lookup is done. ``queue_position`` counts queued
     requests ahead in the GPU admission queue (0 = next) and is ``None`` once
     dispatched. Byte counts exclude chunks already in flight.
+
+    A request preempted on the GPU (simulator: recompute when KV space runs
+    out) is queued again at the front and dispatched again: ``dispatched``,
+    ``dispatch_time``, ``prefill_tokens`` and the byte counts start over;
+    ``due`` stays its first-token deadline.
     """
 
     rid: int

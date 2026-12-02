@@ -50,7 +50,8 @@ class HardwareProfile:
     decode_ctx_s_per_token: float = 1.6e-7
     max_batched_tokens: int = 2048
     max_running: int = 64
-    # GPU KV space for active requests, in tokens; gates dispatch.
+    # GPU KV space for dispatched requests, in tokens: gates dispatch and each
+    # iteration's new tokens (recompute preemption when full; see sim.engine).
     kv_capacity_tokens: int = 80000
 
     SOURCES = {

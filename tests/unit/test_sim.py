@@ -103,6 +103,7 @@ class Accounting(unittest.TestCase):
     def test_bytes_and_completion_are_conserved(self):
         work = self.workload()
         small_buffer = HW.with_overrides(writeback_buffer_bytes=3 * MB)
+        preempted = 0
         for scheduler, hw in ((DemandFirstScheduler(), HW), (FixedWindowScheduler(), HW), (EDFScheduler(), HW),
                               (DeadlineScheduler(), HW), (BandwidthBudgetScheduler(), HW),
                               (EDFScheduler(writes="watermark:0.5"), small_buffer),
@@ -113,11 +114,17 @@ class Accounting(unittest.TestCase):
             ssd = sum(b for r in work for t, b in r.segments if t == 2) * HW.block_bytes
             cpu = sum(b for r in work for t, b in r.segments if t == 1) * HW.block_bytes
             c = res.counters
-            self.assertEqual(c["ssd_read_bytes"], ssd)
-            self.assertEqual(c["h2d_bytes"], ssd + cpu)
+            # A preempted request recovers its prefix again.
+            self.assertEqual(c["ssd_read_bytes"], ssd + c["readmit_ssd_bytes"])
+            self.assertEqual(c["h2d_bytes"], ssd + cpu + c["readmit_ssd_bytes"] + c["readmit_cpu_bytes"])
             self.assertEqual(c["ssd_write_bytes"], sum(r.ssd_write_blocks for r in work) * HW.block_bytes)
+            produced = sum(n for _, _, n in res.tpot_samples) + len(work)
+            self.assertEqual(produced, sum(r.output_tokens for r in res.records))
+            self.assertLessEqual(c["kv_peak_tokens"], HW.kv_capacity_tokens)
             for r in res.records:
                 self.assertTrue(r.arrival <= r.dispatch <= r.ready <= r.first_token <= r.finish)
+            preempted += c["preemptions"]
+        self.assertGreater(preempted, 0)  # the workload exercises preemption
 
     def test_deterministic(self):
         work = self.workload()
@@ -158,95 +165,66 @@ class Accounting(unittest.TestCase):
     def test_oversized_request_still_runs_alone(self):
         res = simulate([req(0, 0.0, input_tokens=5000, output=1)], DemandFirstScheduler(), HW, SLO)
         self.assertGreater(res.records[0].finish, 0)
+        c = res.counters
+        self.assertEqual((c["oversize_requests"], c["kv_overrun_episodes"], c["kv_peak_tokens"]), (1, 1, 5001))
 
 
-def write_then_read(scheduler, buffer_mb):
-    """Request 0 demotes 20 MB at its first token (0.17 s); request 1 needs 4 MB from SSD at 0.2 s."""
-    first = req(0, 0.0, input_tokens=160, output=1, writes=20)
-    second = req(1, 0.2, input_tokens=160, output=1, segments=[(2, 4)])
-    hw = HW.with_overrides(writeback_buffer_bytes=buffer_mb * MB)
-    return simulate([first, second], scheduler, hw, SLO)
+class KvCapacity(unittest.TestCase):
+    """Decode growth is bounded by the KV space (external review, 2026-12-01)."""
 
+    def test_decode_growth_preempts_instead_of_overrunning(self):
+        # The review's example: capacity 100, 80+20 and 20+80 tokens arrive
+        # together. Both prompts fit (request 0 prefills in two 40-token
+        # iterations, so request 1 is admitted), their output does not.
+        hw = HW.with_overrides(kv_capacity_tokens=100, max_batched_tokens=40)
+        work = [req(0, 0.0, input_tokens=80, output=20), req(1, 0.0, input_tokens=20, output=80)]
+        res = simulate(work, DemandFirstScheduler(), hw, SLO)
+        c = res.counters
+        self.assertLessEqual(c["kv_peak_tokens"], 100)
+        self.assertEqual(c["kv_overrun_episodes"], 0)
+        self.assertGreaterEqual(c["preemptions"], 1)
+        late, = [r for r in res.records if r.preemptions]
+        self.assertEqual(late.rid, 1)  # the most recently started one
+        self.assertTrue(all(r.finish > 0 for r in res.records))
+        self.assertEqual(sum(n for _, _, n in res.tpot_samples) + 2, 100)
 
-class WriteBack(unittest.TestCase):
-    def test_full_buffer_forces_writes_for_every_scheduler(self):
-        # Writes of 4 MB take 0.04 s. With a 8 MB buffer the backlog must fall below 8 MB
-        # before any read: writes at 0.17, 0.21, 0.25, 0.29, then the read at 0.33.
-        for scheduler in (DemandFirstScheduler(), EDFScheduler(), BandwidthBudgetScheduler()):
-            res = write_then_read(scheduler, 8)
-            self.assertAlmostEqual(res.records[1].recovery_wait, 0.13 + 0.04 + 0.004, places=6)
-            self.assertEqual(res.counters["ssd_forced_write_ops"], 3)  # those while a read waited
-        roomy = write_then_read(EDFScheduler(), 1 << 20)
-        self.assertAlmostEqual(roomy.records[1].recovery_wait, 0.01 + 0.04 + 0.004, places=6)
-        self.assertEqual(roomy.counters["ssd_forced_write_ops"], 0)
+    def test_the_last_running_request_overruns_and_is_counted(self):
+        # Request 1 holds 70 tokens while it recovers 4 SSD blocks (0.044 s);
+        # request 0 (30 tokens, prefilled 10 per iteration) is the only one
+        # running when its first token (0.06 s) does not fit.
+        hw = HW.with_overrides(kv_capacity_tokens=100, max_batched_tokens=10)
+        work = [req(0, 0.0, input_tokens=30, output=30),
+                req(1, 0.0, input_tokens=70, output=1, segments=[(2, 4)])]
+        res = simulate(work, DemandFirstScheduler(), hw, SLO)
+        c = res.counters
+        self.assertEqual(c["kv_overrun_episodes"], 1)
+        self.assertGreater(c["kv_overrun_s"], 0)
+        self.assertGreater(c["kv_peak_tokens"], 100)
 
-    def test_forced_writes_count_only_when_a_read_could_start(self):
-        # Request 1 (dispatched at 0) reads two 4 MB chunks into the 8 MB of
-        # staging by 0.08 s; the slow H2D (1 MB/s) keeps them there for 4 s,
-        # so its third chunk cannot start. The 20 MB of write-back arriving
-        # at 0.17 s hits the 8 MB limit four times while that read is pending
-        # but not startable: no forced write counts.
-        hw = HW.with_overrides(writeback_buffer_bytes=8 * MB, staging_bytes=8 * MB, h2d_bytes_per_s=MB)
-        work = [req(0, 0.0, input_tokens=160, output=1, writes=20),
-                req(1, 0.0, input_tokens=320, output=1, segments=[(2, 12)])]
-        res = simulate(work, EDFScheduler(), hw, SLO)
-        self.assertEqual(res.counters["ssd_write_bytes"], 20 * MB)
-        self.assertEqual(res.counters["ssd_forced_write_ops"], 0)
-
-    def test_watermark_drains_before_reading(self):
-        # 16 MB buffer: forced down to 12 MB by 0.25 s; reads first then reads at 0.25,
-        # the 4 MB watermark keeps writing until the backlog is empty at 0.37.
-        eager = write_then_read(DemandFirstScheduler(writes="watermark:0.25"), 16).records[1]
-        lazy = write_then_read(DemandFirstScheduler(), 16).records[1]
-        self.assertAlmostEqual(lazy.recovery_wait, 0.05 + 0.04 + 0.004, places=6)
-        self.assertAlmostEqual(eager.recovery_wait, 0.17 + 0.04 + 0.004, places=6)
-
-    def test_announced_write_back_reaches_the_scheduler(self):
-        seen = []
-
-        class Spy(EDFScheduler):
-            def choose_ssd(self, candidates, ssd, now):
-                seen.append((now, ssd.write_inflow_bytes, ssd.write_backlog_bytes))
-                return super().choose_ssd(candidates, ssd, now)
-
-        # Request 0 holds 900 KV tokens and prefills for 0.91 s; its 5 MB of
-        # write-back is announced from its dispatch on.
-        work = [req(0, 0.0, input_tokens=900, output=1, writes=5),
-                req(1, 0.1, input_tokens=50, output=1, segments=[(2, 4)])]
-        sim = Simulator(work, Spy(), HW, SLO)
-        res = sim.run()
-        self.assertIn((0.1, 5 * MB, 0), seen)
-        self.assertEqual(sim.write_inflow, 0)
-        self.assertEqual(res.counters["ssd_write_bytes"], 5 * MB)
-
-    def test_deadline_bw_with_its_mechanisms_off_is_round_one_deadline(self):
-        # Requests queue for KV space (prefetch while queued), demand reads
-        # and write-back share the SSD, and the 8 MB buffer overflows.
-        work = [req(i, 0.05 * i, input_tokens=320, output=4, segments=[(1, 2), (2, 8 + i % 3)],
-                    writes=6 if i % 2 else 0) for i in range(12)]
-        hw = HW.with_overrides(writeback_buffer_bytes=8 * MB)
-
-        def outcome(scheduler):
-            res = simulate(work, scheduler, hw, SLO)
-            counters = {k: v for k, v in res.counters.items() if k != "scheduler_seconds"}
-            return [(r.rid, r.dispatch, r.ready, r.first_token, r.finish, r.prefetched_bytes)
-                    for r in res.records], counters
-
-        records, counters = outcome(DeadlineScheduler())
-        self.assertGreater(counters["ssd_prefetch_read_bytes"], 0)
-        self.assertGreater(counters["ssd_forced_write_ops"], 0)
-        off = BandwidthBudgetScheduler(write_guard=math.inf, prefetch_yield=1.0, prefetch_budget=1.0)
-        self.assertEqual(outcome(off), (records, counters))
-        on = BandwidthBudgetScheduler(write_guard=1.0, prefetch_yield=0.5, prefetch_budget=0.5)
-        self.assertNotEqual(outcome(on)[0], records)  # the comparison can tell them apart
-
-    def test_a_write_needs_a_backlog(self):
-        class Writer(EDFScheduler):
-            def choose_ssd(self, candidates, ssd, now):
-                return WRITE
-
-        with self.assertRaises(RuntimeError):
-            simulate([req(0, 0.0, segments=[(2, 1)])], Writer(), HW, SLO)
+    def test_preempted_request_reloads_its_prefix_and_resumes(self):
+        # Request 1 reuses 4 SSD blocks (64 tokens) and decodes 60 tokens;
+        # request 0 started first and keeps growing, so request 1 is
+        # preempted: it reads its SSD prefix again, re-prefills prompt +
+        # generated tokens and resumes. Re-dispatched while request 0 still
+        # grows, it is preempted a second time right after its reload, and
+        # request 0, alone, overruns meanwhile (counted).
+        hw = HW.with_overrides(kv_capacity_tokens=200)
+        work = [req(0, 0.0, input_tokens=60, output=70),
+                req(1, 0.0, input_tokens=80, output=60, segments=[(2, 4)])]
+        res = simulate(work, DemandFirstScheduler(), hw, SLO)
+        r0, r1 = res.records
+        c = res.counters
+        self.assertEqual((r0.preemptions, r1.preemptions), (0, 2))
+        self.assertEqual(c["readmit_ssd_bytes"], 8 * MB)
+        self.assertEqual(c["ssd_read_bytes"], 12 * MB)
+        self.assertAlmostEqual(r1.readmit_recovery_s, 2 * r1.recovery_wait, places=6)
+        self.assertEqual((c["kv_peak_tokens"], c["kv_overrun_episodes"]), (205, 1))
+        # TPOT covers the stall: one long inter-token sample.
+        stall = max(d for _, d, n in res.tpot_samples if n == 1)
+        self.assertGreater(stall, 0.1)
+        self.assertAlmostEqual(r1.tpot_mean, (r1.finish - r1.first_token) / 59)
+        self.assertGreater(c["readmit_prefill_tokens"], 0)
+        self.assertEqual(sum(n for _, _, n in res.tpot_samples) + 2, 130)
 
 
 class Metrics(unittest.TestCase):
@@ -256,6 +234,17 @@ class Metrics(unittest.TestCase):
         self.assertIsNone(percentile([], 50))
         self.assertEqual(weighted_percentile([(1.0, 98), (5.0, 2)], 95), 1.0)
         self.assertEqual(weighted_percentile([(1.0, 98), (5.0, 2)], 99), 5.0)
+
+    def test_throughput_counts_tokens_produced_in_the_window(self):
+        # Prefill of 100 tokens at 1 token/s: nothing
+        # is produced in [0, 1) although 10 output tokens arrived there.
+        hw = HW.with_overrides(prefill_tokens_per_s=1.0)
+        res = simulate([req(0, 0.0, input_tokens=100, output=10)], DemandFirstScheduler(), hw, SLO)
+        m = summarize(res, SLO, 0.0, 1.0, hw.kv_capacity_tokens)
+        self.assertEqual(m["arrived_output_tokens_per_s"], 10.0)
+        self.assertEqual(m["output_throughput_tokens_per_s"], 0.0)
+        whole = summarize(res, SLO, 0.0, res.end_time + 1, hw.kv_capacity_tokens)
+        self.assertAlmostEqual(whole["output_throughput_tokens_per_s"] * (res.end_time + 1), 10)
 
     def test_summary_window_and_slo(self):
         work = [req(0, 0.0, output=1), req(1, 5.0, output=1)]

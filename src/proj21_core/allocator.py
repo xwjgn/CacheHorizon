@@ -230,11 +230,21 @@ class Allocator:
              token_end: int | None = None) -> memoryview:
         """Host view of tokens ``[token_start, token_end)`` of the replica on
         ``tier`` (an addressable backend), e.g. to write freshly produced KV
-        before ``append``. Default: the whole capacity of the block. The view
-        stays valid only while the replica is not reclaimed; hold a reference
-        or a read lease meanwhile. Never write tokens that other copies or
-        transfers may hold: new tokens go past ``token_end`` before
-        ``append``, in-place changes come after ``modify``."""
+        before ``append``. Default: the whole capacity of the block.
+
+        The view points into this replica's physical space and is valid only
+        until the replica is reclaimed. A logical reference (``retain``) does
+        not protect it: it keeps the block, not this copy, which can still be
+        evicted while another current copy exists, moved by a migration or
+        retired when superseded, and its space reused. Across any
+        asynchronous step (an I/O, a GPU stream, a later poll) the caller
+        must keep the replica itself until it stops using the view: hold a
+        read lease (``acquire_read``; it also blocks ``modify``) or a pin
+        (``pin``) on ``tier``, or run the copy as a registered in-flight
+        transfer of this replica (``submit_migration``/``submit_writeback``).
+        Never write tokens that other copies or transfers may hold: new
+        tokens go past ``token_end`` before ``append``, in-place changes come
+        after ``modify``."""
         meta = self.table.record(handle)
         replica = self._on_tier(meta, tier, "readable", managed=True)
         if not self._addressable.get(tier, False):
