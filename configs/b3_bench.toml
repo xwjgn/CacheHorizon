@@ -3,12 +3,19 @@
 # expands into one point per element (Cartesian product within a block).
 # Models have the official architecture and random bf16 weights (no download).
 
+# Every phase runs under a 10 GiB cap on the CUDA caching allocator and with
+# the memory-efficient SDPA kernel pinned (design doc 4.9): without the cap an
+# allocation beyond the free memory spills into shared system memory under
+# WDDM instead of failing, and with "auto" an odd-length prefill fell back to
+# the math kernel (27.8 GiB for one 8K-token chunk of the 4B model).
 [defaults]
 model = "qwen3-4b-2507"
 new = 32
 block_tokens = 1024
 dtype = "bfloat16"
 attn = "sdpa"
+sdpa_backend = "efficient"
+budget_gib = 10.0
 device = "cuda"
 repeats = 1
 seed = 0
@@ -35,28 +42,58 @@ resident = ["spread:7", "first:7", "spread:28"]
 #    all layers resident moves nothing, so its peak minus weights, buffers and
 #    gather copies is the workspace A(C, S), and its layer spans are compute
 #    t(C, S). Native gives the same without this cache. B2 adds the streaming
-#    spans at the same points.
+#    spans at the same points. Chunks up to half the prompt (a single-chunk
+#    prefill is not a planner candidate below 8K), plus the single 8K chunk
+#    (in r3 the largest chunk fitted was 4096 and the 8K-chunk TTFT came out
+#    56% too high), and prompts up to 12K: with every layer resident, 16K
+#    needs 2.25 GiB of KV on top of 7.5 GiB of weights, over the 10 GiB cap.
+#    39 points.
 [phases.calibration]
 new = 8
 layer_events = true
 
 [[phases.calibration.points]]
-method = ["B3"]
+method = "B3"
 resident = "spread:36"
-prompt = [4096, 8192, 16384]
+prompt = 4096
+chunk = [512, 1024, 2048]
+
+[[phases.calibration.points]]
+method = "B3"
+resident = "spread:36"
+prompt = 8192
+chunk = [512, 1024, 2048, 4096, 8192]
+
+[[phases.calibration.points]]
+method = "B3"
+resident = "spread:36"
+prompt = 12288
 chunk = [512, 1024, 2048, 4096, 8192]
 
 [[phases.calibration.points]]
 method = ["native", "B2"]
-prompt = [4096, 8192, 16384]
+prompt = 4096
+chunk = [512, 1024, 2048]
+
+[[phases.calibration.points]]
+method = ["native", "B2"]
+prompt = 8192
+chunk = [512, 1024, 2048, 4096, 8192]
+
+[[phases.calibration.points]]
+method = ["native", "B2"]
+prompt = 12288
 chunk = [512, 1024, 2048, 4096, 8192]
 
 # 3. Speed at common points under one budget, three repeats: the mechanism
 #    chain (B0 whole write-back, B1 incremental, B2 double buffering), HF's own
-#    offloading, and B3 with fixed resident counts.
+#    offloading, and B3 with fixed resident counts. 10 GiB: on the RTX 5060 Ti
+#    the desktop holds about 4.5 GiB, so about 11 GiB is really free and more
+#    would spill into shared system memory under WDDM (design doc 4.9). With
+#    profile, the tiered methods also record compute stream stalls.
 [phases.baseline]
-budget_gib = 14.0
 repeats = 3
+profile = true
 
 [[phases.baseline.points]]
 method = ["native", "offloaded", "B0", "B1", "B2"]
@@ -67,13 +104,26 @@ chunk = [2048, 8192]
 method = "B3"
 prompt = [8192, 16384, 32768]
 chunk = [2048, 8192]
-resident = ["spread:9", "spread:18", "spread:27"]
+resident = ["spread:6", "spread:12", "spread:18"]
 
-# 4. Capacity under the budget: largest prompt (T + D <= 262144) that
+# 4. Copy granularity (review of 2026-12-01): copies are submitted per block,
+#    so 16-token blocks mean about 36 x T / 16 copies per decode step. B2 with
+#    block sizes from 64 KiB to 16 MiB per copy at the same points shows
+#    whether decode time follows the bytes (the link) or the copy count
+#    (submission and metadata); scripts/b3_bench.py cost tabulates it.
+[phases.granularity]
+profile = true
+
+[[phases.granularity.points]]
+method = "B2"
+prompt = [16384, 32768]
+chunk = 2048
+block_tokens = [16, 64, 256, 1024, 4096]
+
+# 5. Capacity under the budget: largest prompt (T + D <= 262144) that
 #    completes prefill and decode. Coarse steps, then finer steps between the
 #    last success and the first failure, then the largest success again.
 [phases.capacity]
-budget_gib = 12.0
 
 [[phases.capacity.points]]
 method = "native"

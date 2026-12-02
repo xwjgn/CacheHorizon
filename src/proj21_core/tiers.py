@@ -63,6 +63,10 @@ class Tier(IntEnum):
     CPU = 1
     SSD = 2
 
+    # Enum hashes members by name in Python code; tiers key the allocator's
+    # dicts on every block moved, so hash like the int they equal (C speed).
+    __hash__ = int.__hash__
+
 
 class Owner(Enum):
     """The single owner allowed to allocate and free a physical resource."""
@@ -73,6 +77,10 @@ class Owner(Enum):
     STORAGE_CPU_POOL = "proj21_storage.cpu_pool"
     STORAGE_EXTENT = "proj21_storage.extent"
     STORAGE_MEMORY = "proj21_storage.memory"  # test and simulation backend
+
+    # members are singletons compared by identity: hash them the same way
+    # (C speed) instead of Enum's by-name hash in Python
+    __hash__ = object.__hash__
 
     @property
     def framework_owned(self) -> bool:

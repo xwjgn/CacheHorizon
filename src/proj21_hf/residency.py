@@ -288,7 +288,7 @@ def make_cache(plan: Plan, geometry: Geometry, *, device: Any, cpu_bytes: int | 
 
     if cpu_bytes is None:
         cpu_bytes = host_bytes(geometry, geometry.layers - len(plan.resident), plan.slot_bytes, slab_bytes)
-    cache_keys = {"record", "model", "weights_revision", "tokenizer"}
+    cache_keys = {"record", "profile", "model", "weights_revision", "tokenizer"}
     cache_options = {k: v for k, v in options.items() if k in cache_keys}
     alloc_options = {k: v for k, v in options.items() if k not in cache_keys}
     allocator = build_allocator(cpu_bytes=cpu_bytes, slot_bytes=2 * plan.slot_bytes, device=device,

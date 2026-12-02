@@ -51,6 +51,11 @@ taken when the backend was created (``recalibrate`` takes a new one; it
 synchronizes, so call it outside timed regions). ``cancel`` always returns
 ``False``: a submitted copy cannot be taken back.
 
+Counters. Every ``submit_*`` is one device copy; ``counters()`` gives the
+copies, bytes and CUDA events (one per asynchronous copy, one per release
+fence, one per D2H ordering point) submitted so far. Copies are per block, so
+their number and size show the per-copy overhead next to the bandwidth.
+
 Not thread-safe: one serial caller, like the allocator.
 """
 
@@ -102,6 +107,7 @@ class _Op:
     kind: IoKind
     nbytes: int
     submit_time: float
+    location: int                   # the reservation it copies into or out of
     run: Callable[[], None] | None  # CPU emulation: the copy still to run
     event: Any = None               # CUDA: completes when the copy has
     keep: Any = None                # host memory the copy uses, alive until done
@@ -146,6 +152,7 @@ class LayerSlotBackend:
         self._slots = [ExtentAllocator(size, alignment=alignment) for size in sizes]
         self._clock = clock
         self._live: dict[int, tuple[int, Extent]] = {}  # global offset -> (slot, extent)
+        self._inflight: dict[int, int] = {}  # global offset -> asynchronous copies not yet finished
         self._ready: deque[Completion] = deque()
         self._queues: dict[IoKind, deque[_Op]] = {IoKind.WRITE: deque(), IoKind.READ: deque()}
         self._fences: list[_Fence] = []
@@ -153,6 +160,9 @@ class LayerSlotBackend:
         self._closed = False
         self.bytes_h2d = 0
         self.bytes_d2h = 0
+        self.copies_h2d = 0  # submitted copies (one device copy each)
+        self.copies_d2h = 0
+        self.events = 0      # CUDA events recorded for copies, fences and D2H ordering
         self._cuda_async = asynchronous and self.device.type == "cuda"
         if self._cuda_async:
             self._streams = {IoKind.WRITE: torch.cuda.Stream(self.device),
@@ -172,8 +182,15 @@ class LayerSlotBackend:
         return Reservation(location=location, nbytes=extent.length, serial=extent.serial)
 
     def release(self, reservation: Reservation) -> None:
+        """Free a reservation. ``TierError`` if a copy into or out of it has
+        not finished (TierBackend contract): its space must not be handed to
+        another owner while the copy can still write or read it."""
         slot, extent = self._extent(reservation, "release")
         start = self._bases[slot] + extent.offset
+        if self._inflight.get(start):
+            self._collect(run=False)  # CUDA: copies done on the device but not yet collected
+            if self._inflight.get(start):
+                raise TierError(f"cannot release {reservation!r}: {self._inflight[start]} copies in flight")
         if self._cuda_async:
             self._fence(start, extent.length)
         self._slots[slot].free(extent)
@@ -186,6 +203,7 @@ class LayerSlotBackend:
         start = self._span(reservation, "write to", offset, source.nbytes)
         submitted = self._clock()
         self.bytes_h2d += source.nbytes
+        self.copies_h2d += 1
         if not self.asynchronous:
             if source.nbytes:
                 self.buffer[start:start + source.nbytes].copy_(_as_tensor(source))
@@ -199,7 +217,7 @@ class LayerSlotBackend:
                 self.buffer[start:start + source.nbytes].copy_(_as_tensor(source), non_blocking=True)
 
         waits = [f.event for f in self._fences if f.start < start + source.nbytes and start < f.end]
-        return self._launch(IoKind.WRITE, source.nbytes, submitted, copy, source, waits)
+        return self._launch(IoKind.WRITE, source.nbytes, submitted, copy, source, waits, start - offset)
 
     def submit_read(self, reservation: Reservation, dst: Any, offset: int = 0,
                     nbytes: int | None = None) -> int:
@@ -213,6 +231,7 @@ class LayerSlotBackend:
         start = self._span(reservation, "read from", offset, nbytes)
         submitted = self._clock()
         self.bytes_d2h += nbytes
+        self.copies_d2h += 1
 
         def copy() -> None:
             if nbytes:
@@ -228,8 +247,9 @@ class LayerSlotBackend:
         if self._cuda_async:  # read what the compute stream wrote
             produced = torch.cuda.Event()
             produced.record(torch.cuda.current_stream(self.device))
+            self.events += 1
             waits.append(produced)
-        return self._launch(IoKind.READ, nbytes, submitted, copy, target, waits)
+        return self._launch(IoKind.READ, nbytes, submitted, copy, target, waits, start - offset)
 
     def poll_completions(self, max_items: int | None = None) -> list[Completion]:
         if max_items is not None and max_items < 0:
@@ -313,6 +333,12 @@ class LayerSlotBackend:
         self._collect(run=False)
         return sum(len(queue) for queue in self._queues.values())
 
+    def counters(self) -> dict[str, int]:
+        """Copies, bytes and CUDA events submitted so far (the per-copy
+        overhead the bench reports next to bandwidth)."""
+        return dict(copies_h2d=self.copies_h2d, copies_d2h=self.copies_d2h, bytes_h2d=self.bytes_h2d,
+                    bytes_d2h=self.bytes_d2h, events=self.events)
+
     def recalibrate(self) -> None:
         """Take a new CUDA time anchor (synchronizes; asynchronous CUDA only)."""
         if not self._cuda_async:
@@ -325,8 +351,9 @@ class LayerSlotBackend:
     # ------------------------------------------------------------- internal
 
     def _launch(self, kind: IoKind, nbytes: int, submitted: float, copy: Callable[[], None],
-                keep: Any, waits: list[Any]) -> int:
-        op = _Op(next(self._op_ids), kind, nbytes, submitted, None, keep=keep)
+                keep: Any, waits: list[Any], location: int) -> int:
+        op = _Op(next(self._op_ids), kind, nbytes, submitted, location, None, keep=keep)
+        self._inflight[location] = self._inflight.get(location, 0) + 1
         if self._cuda_async:
             stream = self._streams[kind]
             with torch.cuda.stream(stream):
@@ -335,6 +362,7 @@ class LayerSlotBackend:
                 copy()
                 op.event = torch.cuda.Event(enable_timing=True)
                 op.event.record(stream)
+                self.events += 1
         else:
             op.run = copy
         self._queues[kind].append(op)
@@ -349,6 +377,11 @@ class LayerSlotBackend:
                 self._finish(queue.popleft())
 
     def _finish(self, op: _Op) -> None:
+        left = self._inflight[op.location] - 1
+        if left:
+            self._inflight[op.location] = left
+        else:
+            del self._inflight[op.location]
         if op.event is not None:
             op.event.synchronize()  # already complete when collected; cheap
             done = self._anchor_time + self._anchor.elapsed_time(op.event) / 1000.0
@@ -364,6 +397,7 @@ class LayerSlotBackend:
         stream = torch.cuda.current_stream(self.device)
         event = torch.cuda.Event()
         event.record(stream)
+        self.events += 1
         if len(self._fences) >= 64:
             self._fences = [f for f in self._fences if not f.event.query()]
         self._fences.append(_Fence(start, start + nbytes, event, stream))

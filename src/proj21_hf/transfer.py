@@ -35,6 +35,13 @@ sums ``done - demand``, the part spent waiting for the device itself. With
 ``record=True`` every transfer becomes a ``TransferRecord``; ``LayerStats``
 always sums them.
 
+Host cost (the review of 2026-12-01: copies are submitted per block). The
+cache adds to ``LayerStats`` the host time spent in each update
+(``host_seconds``) and the part of it blocked in ``wait`` on the device
+(``blocked_seconds``, summed by the engine in ``blocked``); the rest is
+submission and metadata work. ``stall_seconds`` is filled by the cache's
+profiling (cache.py).
+
 Failure. A ``TieredCacheError`` is raised only after every submitted copy has
 ended, so nothing is left in flight; the cache is then unusable except for
 ``release``.
@@ -43,6 +50,7 @@ ended, so nothing is left in flight; the cache is then unusable except for
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import time
 from typing import Callable, Iterable
 
 from proj21_core.allocator import Allocator
@@ -75,6 +83,9 @@ class LayerStats:
     demands: int = 0                # updates
     wait_seconds: float = 0.0       # sum over updates of max(0, last ready - demand)
     device_wait_seconds: float = 0.0  # sum over updates of max(0, last done - demand)
+    host_seconds: float = 0.0       # host time inside the layer's updates (perf_counter)
+    blocked_seconds: float = 0.0    # of which blocked waiting for the device to finish copies
+    stall_seconds: float = 0.0      # compute stream idle inside updates (TieredCache profile=True, CUDA)
 
     def add(self, other: LayerStats) -> None:
         for name in self.__dataclass_fields__:
@@ -137,6 +148,7 @@ class TransferEngine:
         self._writebacks: dict[int, set[int]] = {}         # layer -> write-backs in flight
         self._failed: dict[int, Transfer] = {}
         self._slots = _Slots([None] * slots.slot_count)
+        self.blocked = 0.0  # host seconds spent blocked on the device in wait()
 
     def now(self) -> float:
         return self.allocator.clock()
@@ -161,7 +173,9 @@ class TransferEngine:
             placement = self.allocator.placement(left[0])
             backend = self.allocator.backend(placement.tier) if placement is not None else None
             if isinstance(backend, LayerSlotBackend):
+                begin = time.perf_counter()
                 backend.wait(placement.op_id)  # type: ignore[union-attr]
+                self.blocked += time.perf_counter() - begin
             else:  # host-side copies finish when polled
                 spins += 1
                 if spins > 1000:
@@ -284,14 +298,13 @@ class TransferEngine:
         demand = self.now()
         tids: list[int] = []
         for handle in blocks:
-            info = alloc.info(handle)
-            cpu = [r for r in info.replicas if r.tier == Tier.CPU and r.state in LIVE]
+            cpu = [r for r in alloc.replicas(handle, Tier.CPU) if r.state in LIVE]
             extend = False
             if level == "B0":
                 if cpu:
                     alloc.evict(handle, Tier.CPU)
                 tid = alloc.submit_migration(handle, to=Tier.CPU, source=Tier.GPU, move=True)
-            elif info.current(Tier.CPU):
+            elif alloc.current(handle, Tier.CPU):
                 alloc.evict(handle, Tier.GPU)  # unchanged: nothing to write
                 continue
             elif cpu:
@@ -311,7 +324,7 @@ class TransferEngine:
     # -------------------------------------------------------------- internals
 
     def _has_gpu(self, handle: BlockHandle) -> bool:
-        return any(r.tier == Tier.GPU and r.state in LIVE for r in self.allocator.info(handle).replicas)
+        return any(r.state in LIVE for r in self.allocator.replicas(handle, Tier.GPU))
 
     def _submit_load(self, layer: int, handle: BlockHandle, *, prefetched: bool) -> int | None:
         tid = self.allocator.submit_migration(handle, to=Tier.GPU, source=Tier.CPU, move=False)
@@ -368,7 +381,7 @@ class TransferEngine:
         if self._discard_loads(layer):
             busy = {p.handle for p in self._pending.values() if p.kind == "writeback"}
             for handle in self._blocks_of(layer):
-                if handle not in busy and self.allocator.info(handle).current(Tier.GPU):
+                if handle not in busy and self.allocator.current(handle, Tier.GPU):
                     self.allocator.evict(handle, Tier.GPU)
         slot = self._slots.of_layer.pop(layer, None)
         if slot is not None and self._slots.owner[slot] == layer:
@@ -404,7 +417,7 @@ class TransferEngine:
             stats = self.stats[pending.layer]
             stats.writebacks += 1
             stats.writeback_bytes += transfer.nbytes
-            if pending.extend and self.allocator.info(pending.handle).current(Tier.GPU):
+            if pending.extend and self.allocator.current(pending.handle, Tier.GPU):
                 self.allocator.evict(pending.handle, Tier.GPU)
         self._record(pending, transfer, pending.demand)
 

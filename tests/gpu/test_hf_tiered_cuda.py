@@ -1,7 +1,9 @@
 """``TieredCache`` B0 to B3 on a real CUDA device (skipped without one).
 
-Pending GPU acceptance (DEVELOPMENT.md section 7): run on the target machine
-with ``python -m unittest tests.gpu.test_hf_tiered_cuda -v``. Each update
+Run on a CUDA machine with ``python -m unittest tests.gpu.test_hf_tiered_cuda -v``
+(passed on the RTX 5060 Ti with torch 2.8 and Transformers 4.57.1, PR #12;
+environment B on a GPU is still to do). These tests feed random KV straight
+into ``update``; ``test_hf_generate_cuda`` runs a model's ``generate``. Each update
 must return the exact concatenation of the KV given so far, the pinned CPU
 master copy must match, B2's side-stream copies must keep the ordering rules
 of layer_slots.py, and the four times of every transfer must be ordered.
@@ -53,7 +55,12 @@ class TieredCuda(unittest.TestCase):
                         self.assertEqual(slots.pending(), 0)
                         check_released(self, cache)
 
-    def test_b2_times_and_overlap(self):
+    def test_b2_transfer_times_are_ordered(self):
+        """Every transfer's submit <= done <= ready. The printed counts are a
+        diagnostic only, not performance evidence: ``drive`` checks every
+        update against a concatenated reference with ``torch.equal``, which
+        synchronizes and reorders execution (design doc section 4.9; speed is
+        measured by scripts/b3_bench.py, whose timed region checks nothing)."""
         cache, _ = self.run_level("B2", torch.bfloat16, 16, record=True)
         cache.flush()
         torch.cuda.synchronize()
@@ -65,8 +72,8 @@ class TieredCuda(unittest.TestCase):
             self.assertLessEqual(r.done, r.ready + ANCHOR_SLACK)
         early = sum(1 for r in loads if r.done < r.demand)
         stats = cache.stats()
-        print(f"\nB2 bf16: {len(loads)} prefetched loads, {early} finished on the device before "
-              f"their update asked; mean wait {stats.wait_seconds / stats.demands * 1e6:.1f} us; "
+        print(f"\nB2 bf16 (diagnostic, synchronized by the checks): {len(loads)} prefetched loads, {early} "
+              f"done before their update asked; mean wait {stats.wait_seconds / stats.demands * 1e6:.1f} us; "
               f"wasted {stats.wasted_prefetch_bytes} B")
         check_released(self, cache)
 

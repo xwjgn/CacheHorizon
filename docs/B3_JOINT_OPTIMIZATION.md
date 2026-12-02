@@ -2,7 +2,7 @@
 
 > v0.1 · 2026-12-01 · 北京时间。P1 两轮仿真判定截止时间恢复调度为 NO-GO（`docs/P1_RECOVERY_SCHEDULING_EVAL.md`，PR #8、#13），按 `docs/RESEARCH_PLAN.md` §2.2 的切换条件，研究重心转到本方向（研究计划 §3 的“备选”）。本文先固定方法与评估口径，再做实验；第 4 节的指标、对照与判定门槛在任何评估数据之前写定，以后若修改须注明日期与原因。
 >
-> 当前状态：B3 机制、精确字节公式与按显存预算的联合选择已实现（`src/proj21_hf/residency.py`，PR #11）；测量脚本 `scripts/b3_bench.py` 与配置 `configs/b3_bench.toml` 随本文加入；自适应规划（§3.4）与全部 GPU 数据尚未完成。本文没有任何实验结果。
+> 当前状态：B3 机制、精确字节公式与按显存预算的联合选择已实现（`src/proj21_hf/residency.py`，PR #11）；测量脚本 `scripts/b3_bench.py` 与配置 `configs/b3_bench.toml`（PR #15）；自适应规划、模型拟合与评估点生成已实现（`src/proj21_hf/planner.py`，§3.4），只在合成数据上做过单元测试。全部 GPU 数据尚未完成，本文没有任何实验结果。
 
 ## 1. 问题
 
@@ -57,11 +57,19 @@ A(C, S) = a0 + a1·C + a2·S + a3·C·S
 
 ### 3.3 时间
 
-每层计算时间 `t(C, S) = b0 + b1·C + b2·C·S` 由标定运行的层事件（CUDA event，不同步）拟合；链路 H2D/D2H 有效带宽与每次传输的固定开销由 `b3_bench.py link` 与 B2 标定运行测得。按 B3 的实际调度做事件模拟：H2D、D2H 各一条流；流式层 `s_j` 的 `update` 发起下一流式层 `s_{j+1}` 的预取；预取进入的槽须等该槽上一个使用者（`s_{j−1}`）的计算结束；层的计算须等它的数据就绪。模拟给出每次前向的时间、每次 `update` 的等待，从而得到 TTFT、TPOT 与等待总和。这比只算字节多考虑了重叠：同样的字节，常驻层分布与 chunk 大小不同，被计算掩盖的比例也不同。模型只用于排序候选，预测误差在评估中单独报告。
+每层计算时间 `t(C, S) = b0 + b1·C + b2·C·S + b3·S` 由标定运行的层事件（CUDA event，不同步）拟合：`b2` 是注意力的算术量（每个查询对每个位置），`b3` 是每次前向把该层整段 KV 读一遍、拼接一遍的访存量，decode（`C = 1`）时它占主导，只用 `b2` 会把长上下文的 decode 低估一个数量级；链路 H2D/D2H 有效带宽由 `b3_bench.py link` 测得；每次块拷贝有两种固定开销，由 B2 标定运行拟合：占用拷贝通道的 `seconds_per_transfer`，与主机提交一次拷贝的 `submit_seconds`（分配器记账、event；提交期间同一线程不能发起该层的计算，所以它推迟计算时钟，见 §4.10）。按 B3 的实际调度做事件模拟：H2D、D2H 各一条流（链路不是全双工时两者共用一条通道，见 §4.9）；流式层 `s_j` 的 `update` 发起下一流式层 `s_{j+1}` 的预取；预取进入的槽须等该槽上一个使用者（`s_{j−1}`）的计算结束；层的计算须等它的数据就绪。模拟给出每次前向的时间、每次 `update` 的等待，从而得到 TTFT、TPOT 与等待总和。这比只算字节多考虑了重叠：同样的字节，常驻层分布与 chunk 大小不同，被计算掩盖的比例也不同。模型只用于排序候选，预测误差在评估中单独报告。
 
-### 3.4 自适应规划（下一个 PR）
+### 3.4 自适应规划（`planner.py`）
 
-输入：`M`、`W`、模型配置（`L`、KV 头数、头维、dtype）、`T`、`D`、拟合的 `A`、`t`、链路参数。对候选 `C ∈ {512, 1024, …, 2^k ≤ T}` 与整段 prefill，按 §1 的约束求 `r_max(C)`，在 `r ∈ [0, r_max(C)]` 上用 §3.3 的模拟评估目标，常驻层均匀分布（`residency.spread`）。目标二选一：最小化 `E2E = TTFT + (D − 1)·TPOT`；或在 TPOT 上限下最小化 TTFT（研究计划 §3）。候选数为 `|C| × L` 量级，单次规划在 CPU 上毫秒级。已有的 `residency.choose` 是只看字节的版本（B3-J），作为对照保留。
+输入：`M`、`W`、模型配置（`L`、KV 头数、头维、dtype）、`T`、`D`、拟合的 `A`、`t`、链路参数，以及 generate 的前向序列（Transformers 4.5x 把最后一个 prompt token 单独前向一次，`schedule(last_token_apart=True)`）。对候选 `C ∈ {512, 1024, …, 2^k < T}`（512 是标定过的最小 chunk，不外推）与整段 prefill：
+
+1. 由 §1 的约束求 `r_max(C)`。`C` 一旦确定，多一个常驻层只会少搬数据、不增加任何计算，所以该 `C` 下最好的常驻层数就是 `r_max(C)`（`simulate` 的性质测试覆盖：常驻层增多，模拟时间不增加），常驻层均匀分布（`residency.spread`）。
+2. 用 §3.3 的模拟得到该候选的 TTFT、TPOT、E2E 与等待。
+3. 目标二选一：最小化 `E2E`；或在 TPOT 上限下最小化 TTFT（研究计划 §3）。平手取较大的 `C`。
+
+于是联合优化化为“每个 `C` 用剩余显存放满常驻层，再在 `C` 上比较模拟时间”，候选数为 `|C|`，单次规划在 CPU 上为毫秒到秒级。取舍来自两边：`C` 越大，重读越少、前向越少，但 workspace 越大、常驻层越少，decode 每步要搬的层越多。已有的 `residency.choose` 是只看字节的版本（B3-J），作为对照保留（`planner.bytes_choice` 用同一显存模型给它预算）。
+
+标定（`planner.calibrate`，命令 `b3_bench.py fit`）：`A` 由全常驻运行的峰值减权重、缓冲与拼接副本拟合，余量取标定点上最大的低估量与 256 MiB 的较大者；`t` 由其层事件按相对误差最小二乘拟合，每次前向在层外的时间由 TTFT、decode 时间减去层时间得到；每次块拷贝的通道开销与主机提交开销在两组候选值的组合中取使 B2 标定运行 TTFT 与 TPOT 的模拟相对误差平方和最小者（只按 E2E 选会让 decode 的逐块开销被 prefill 掩盖，§4.10），残差写入 `sources.streaming_errors`。`b3_bench.py plan` 输出每个候选的预测并生成评估点（§4.4 的网格与各方法），`b3_bench.py check` 对比任意 B2/B3 结果的预测与实测。
 
 ## 4. 实验设计（预先固定）
 
@@ -78,9 +86,9 @@ A(C, S) = a0 + a1·C + a2·S + a3·C·S
 ### 4.3 工作点
 
 - 单条请求，greedy，固定输出 `D = 32`，`T + D ≤ 262144`（4B 的原生上下文）；0.6B 只用于冒烟。
-- 输入长度：8K、16K、32K（原生可运行，比较速度）；64K、96K、128K、192K、256K − D（容量区，按主机内存实际可达截断：4B 每 token 144 KiB，128K 需要约 18 GiB 锁页主存）。
-- GPU 预算 `M`：4B 取 12 GiB 与 14 GiB 两档（权重约 7.5 GiB，16 GB 卡在 Windows 下需给桌面留余量），所有方法同一上限（`torch.cuda.set_per_process_memory_fraction`）。
-- 块大小固定 1024 token（Qwen3 bf16 下每块 4 MiB）；在一个点上对比 256 token 作为敏感性检查。
+- 输入长度：8K、16K、32K（原生可运行，比较速度）；64K、96K、128K、192K、256K − D（容量区，按主机内存实际可达截断：4B 每 token 144 KiB，128K 的主副本约 18 GiB；但页池目前用一次 `torch.empty(pin_memory=True)` 分配，PyTorch 的锁页分配器把它取整到 2 的幂，实际锁页约 32 GiB，存储层改为精确锁页之前按此上限安排）。
+- GPU 预算 `M`：4B 取 10 GiB（权重约 7.5 GiB；原定 12 与 14 GiB，因桌面占用改动，见 §4.9），桌面程序关闭且 `nvidia-smi` 确认时再加 12 GiB 一档；所有方法同一上限（`torch.cuda.set_per_process_memory_fraction`）。
+- 块大小固定 1024 token（Qwen3 bf16 下每块 4 MiB）；`granularity` 阶段在 16K、32K 上对比 16 到 4096 token 的块（§4.9）。
 
 ### 4.4 方法与消融
 
@@ -103,24 +111,51 @@ A(C, S) = a0 + a1·C + a2·S + a3·C·S
 | 有效上下文扩展倍数 | 同模型、dtype、`M`、`D` 下，方法最大已验证输入长度 / 原生最大已验证输入长度（原生取各 `C` 中最好的）；两者都须完成 prefill 与 decode。阶梯搜索：粗步长到首次失败，再在区间内细化，最后复测最大成功点（EXECUTION_PLAN §5.2），报告步长与全部探测点。 |
 | TTFT / TPOT / E2E | 从调用 `generate` 到第一个 token 的 logits 在设备上算完（同步后计时）；TPOT 为其后 `D − 1` 步的平均；E2E 到最后一个 token。缓存的建立时间单独记为 `setup_seconds`，生成结束后剩余回写记为 `flush_seconds`，均不计入 E2E。 |
 | 吞吐与提升 | 生成吞吐 `D / E2E`，另报 prefill `T / TTFT` 与 decode `(D − 1) / decode` 时间。提升幅度只在双方都能运行的点计算 `(方案 / 基线 − 1) × 100%`；基线 OOM 的点只报方案的绝对值。 |
-| GPU 等待迁移时间 | 本方法：`TieredCache.stats()` 的 `wait_seconds`（每次 `update` 的 ready − demand 之和，按首 token 分为 prefill 与 decode），除以 `demands` 即平均访问延迟；`device_wait_seconds` 为 done − demand。跨方法统一口径：同一点上 `E2E(方法) − E2E(N)`，即迁移造成的额外时间（N 放不下的点记 N/A）。 |
+| GPU 等待迁移时间 | 本方法：`TieredCache.stats()` 的 `wait_seconds`（每次 `update` 的 ready − demand 之和，按首 token 分为 prefill 与 decode），除以 `demands` 即平均访问延迟；`device_wait_seconds` 为 done − demand。计算流真正空等的时间为 `stall_seconds`（`profile` 时在 `update` 内两段只能等主机的区间前后各记一个 CUDA event：进入到本层数据就绪、拼接完成到返回；两 event 的间隔即计算流因缓存而空闲的时间）。跨方法统一口径：同一点上 `E2E(方法) − E2E(N)`，即迁移造成的额外时间（N 放不下的点记 N/A）。 |
+| 逐块拷贝开销 | 每个 decode 步的拷贝次数（H2D/D2H）、平均拷贝大小、CUDA event 数、缓存内主机时间（`host_seconds`）及其中阻塞等设备的部分（`blocked_seconds`）与其余的提交和元数据时间（`submit_seconds`），由 `bench.transfer_cost` 记为 `decode_step`，`b3_bench.py cost` 汇总。 |
 | 字节 | 实测 H2D/D2H 与 §3.1 预测，须相等；HF offloaded 不计量，报 N/A。 |
 | 显存 | 峰值 allocated / reserved，与 §3.2 预测比较。 |
 | 规划质量 | `regret = E2E(B3-A) / E2E(Oracle) − 1`；TTFT、TPOT、峰值的预测误差。 |
 
 ### 4.6 运行步骤
 
-`configs/b3_bench.toml` 的阶段：`smoke`（0.6B，全部方法 token 一致、字节等于预测）→ `link`（带宽）→ `calibration`（只供拟合）→ `baseline`（12 个速度点 × 各方法，3 次重复）→ `capacity`（阶梯搜索）→ 规划评估（下一个 PR 加入配置）。每个点一个新进程（OOM 不影响下一点），先在小输入上预热；速度点报中位数与最小/最大值；容量点单次，临界成功点复测一次。结果写 `results/local/`，选定的原始结果与清单再入库。
+`configs/b3_bench.toml` 的阶段：`smoke`（0.6B，全部方法 token 一致、字节等于预测）→ `link`（带宽，含双向同时）→ `calibration`（只供拟合，39 个点，§4.9、§4.10）→ `baseline`（48 个点，各 3 次重复，带 `profile`）→ `granularity`（10 个点，§4.9）→ `capacity`（阶梯搜索）→ `fit` 拟合 → `plan --emit` 生成评估点（自适应、只看字节、网格、原生与 HF offloaded 各 `C`）→ 用 `sweep` 测评估点 → `check` 报预测误差。每个点一个新进程（OOM 不影响下一点），先在小输入上预热；每个点开始时记录 `torch.cuda.mem_get_info()` 的空闲与总量（Windows WDDM 下桌面也占显存，用来区分撞到预算与 `cudaMalloc` 本身失败）；速度点报中位数与最小/最大值；容量点单次，临界成功点复测一次。结果写 `results/local/`，选定的原始结果与清单再入库。
 
-数据划分：标定点（`T ≤ 16K`）只用于拟合 `A`、`t` 与链路参数；评估点（`T ≥ 32K`）不参与任何参数选择。规划的候选集合与目标在评估前固定。
+数据划分：标定点（`T ≤ 12K`）只用于拟合 `A`、`t` 与链路参数；评估点（`T ≥ 32K`）不参与任何参数选择。规划的候选集合与目标在评估前固定。
 
 ### 4.7 判定门槛（内部，不是官方分值）
 
 1. 正确性（必须）：所有可比点 token 哈希与原生相同，字节等于预测，规划选出的配置不出现 OOM。
 2. 规划质量：评估点中至少 80% 的 `regret ≤ 10%`，且没有点 `regret > 25%`。
-3. 创新成立：在预先指定的两个长输入点（4B，`M = 12 GiB`，`T = 64K` 与 `128K`）上，B3-A 的 E2E 比 B3-R 与 B3-C 中较好者至少低 10%，且不差于 O。
+3. 创新成立：在预先指定的两个长输入点（4B，`M = 10 GiB`（§4.9，原为 12 GiB），`T = 64K` 与 `128K`）上，B3-A 的 E2E 比 B3-R 与 B3-C 中较好者至少低 10%，且不差于 O。
 4. 扩展倍数与吞吐提升只报实测值，不设目标；达不到第 2、3 条就如实报告为部分或负结果，并给出原因（例如链路已饱和、workspace 主导）。
 
 ### 4.8 GPU 时间预算（估计，不是承诺）
 
 冒烟约 15 分钟，带宽 2 分钟，标定约 45 分钟，速度基线约 1 小时，容量约 1–2 小时，规划评估约 1–2 小时；合计约 4–6 小时，另留 30%–50% 余量（EXECUTION_PLAN §5.1）。长输入点的 prefill 本身可达分钟级，按实际 wall time 调整。
+
+### 4.9 第一轮测量前的修订（2026-12-01，在任何评估结果之前）
+
+以下改动来自 5060 Ti 上的设备检查、smoke 与外部审阅，都在 baseline 与评估之前做出，不依据任何速度结果。
+
+1. 显存预算。桌面程序（动态壁纸、浏览器、聊天软件等）常驻约 4.5 GiB，`nvidia-smi` 显示 16 GiB 中已用约 4.8 GiB，实际可用约 11 GiB。WDDM 下超出后驱动可能悄悄改用共享系统内存而不报 OOM，计时失真却没有错误。因此 baseline、capacity 与评估的 `M` 改为 10 GiB，不要求用户关闭程序，日常负载下也能复现；§4.7 第 3 条随之改为 `M = 10 GiB`。`T = 128K` 的点要等存储层改为精确锁页后再跑（目前锁页取整到 2 的幂，主副本约 18 GiB 实际锁页 32 GiB，超过主机的 31.7 GiB）；在此之前第 3 条只能在 64K 上判定，如实报告。
+2. 显存溢出的判定。WDDM 下 `torch.cuda.mem_get_info()` 仍报约 15.9 GB 空闲，不可靠。设备上按进程采样 `SharedUsage`（每 30 秒一次 WMI 查询，另每 5 秒一次 `nvidia-smi`），写入结果行的 `shared_usage_bytes_peak`。WDDM 把本进程的锁页主机内存也计入 `SharedUsage`（分层缓存的 CPU 主副本、HF offloading 的副本），所以先扣除它：bench 记录 `host_locked_bytes`（注册的页池加 PyTorch 锁页分配器的峰值；旧结果按页池大小取整到 2 的幂估计），扣除后仍超过 256 MiB 的点视为溢出，从拟合、`check` 与评估中剔除（`planner.spilled`），单独列出。
+3. 链路不是全双工。实测为 PCIe 4.0 x8，16–64 MiB 锁页拷贝 H2D 与 D2H 各约 14.3 GB/s，两个方向同时进行时总和也只有约 14.3 GB/s。B2/B3 的预取与回写因此共用一条通道。规划器的链路模型加 `Link.duplex`：不是全双工时 H2D 与 D2H 按提交顺序串行占用同一通道；`b3_bench.py fit` 由 link 文件中双向同时的测量自动判定（同时进行的总带宽不到单向的 1.5 倍即为半双工）。
+4. 逐块拷贝开销（外部审阅）。迁移按逻辑块逐个提交，每次异步拷贝再记一个 CUDA event；按 `TieredCache` 默认的 16 token/块，128K、36 层一个 decode 步约 29.5 万次 H2D。本实验用 1024 token/块（每块 4 MiB，同样条件下约 4600 次），但每块还有 Python 侧的元数据处理，需要实测。baseline 与 `granularity` 阶段记录 §4.5 的逐块拷贝开销与 `stall_seconds`；`profile` 每层每次前向多记 4 个 event，这部分开销计入分层方法的时间，不另扣除。
+5. `granularity` 阶段与预先定下的处理规则。B2，`T ∈ {16K, 32K}`，`C = 2048`，块大小 16、64、256、1024、4096 token（每次拷贝 64 KiB 到 16 MiB）。若 1024 token/块时 decode 步的 `submit_seconds + stall_seconds` 超过 TPOT 的 10%，或 TPOT 比“字节 / 带宽”的下界高出 20% 以上，就在评估前实现“分配粒度与迁移粒度分开”：逻辑块不变，物理搬运把同一层内连续的块合并成一次区段拷贝；否则保持逐块拷贝，只报告这条曲线。
+6. 原始数据的回传。设备不能推送，结果以文本回传：浮点保留 6 位有效数字；层事件按前向汇总为 `layer_forwards`（每次前向的层数、总和、最小、最大与第 0 层），`planner.calibrate` 直接读取，不需要逐层原始 span。
+7. 所有阶段的上限与注意力内核。第一次 calibration 没有设预算：B3 全常驻、`T = C = 8192` 的点（4.57 的调度下第一次前向是 8191 个 token）峰值 27.8 GiB，没有 OOM，而是溢出到共享内存，TTFT 250 秒；`T = 16K` 的点也溢出了。设备上的探针查明了根因：memory-efficient 内核对 4095/4096/8191/8192 等长度、bool 掩码与 `is_causal` 都能运行（额外显存不超过 256 MiB）；问题在 Transformers 4.57.1 的 `use_gqa_in_sdpa`，它在注意力掩码为 `None` 时（第一个 chunk、整段 prefill、decode）让 SDPA 用 `enable_gqa=True`，而只有 flash 内核支持它，Windows 版 torch 没有 flash，于是落到 math 内核，把 `头数 × chunk × 位置` 的分数矩阵整块物化。因此：所有阶段（含 smoke 与 calibration）都在 10 GiB 上限下运行，超出就报 OOM 而不是溢出；SDPA 固定为 memory-efficient 内核（`Point.sdpa_backend`），它处理不了的形状会直接报错，而不是悄悄换内核；固定内核时 bench 让 `use_gqa_in_sdpa` 返回假，KV 头先用 `repeat_kv` 展开（与有掩码的调用相同，临时多出展开后的 K/V，由 workspace 模型计入），所有方法一致；calibration 改为 `T ∈ {4K, 8K, 12K}`、`C ≤ T/2`（12K 时到 8192），共 36 个点，因为全常驻时 16K 的 KV 2.25 GiB 加 7.5 GiB 权重超过 10 GiB。这一轮之前的 calibration 结果作废，不用于拟合。
+8. 计算时间模型加 `b3·S` 项（§3.3），拟合残差（`compute_errors`、`workspace_errors`）写进 `fit` 输出的 `sources`；workspace 的拟合点取实际前向序列中查询 × 位置最大的那次前向（4.57 的调度下最后一个 prefill 块通常不满），候选 chunk 从 512 起。
+9. 测试中的时间不作性能证据。`tests/gpu` 的重叠测试在每层更新后拼接参考张量并用 `torch.equal` 比较，这会插入同步、打乱执行，因此其中的“预取提前完成数”与平均等待只用于正确性检查；性能结论只取 `b3_bench.py`，它的计时区内没有任何校验。
+
+### 4.10 r3 之后、评估之前的修订（2026-12-02）
+
+r3（8d3eb64）的 calibration、baseline 与 granularity 已跑完，下面的改动是在看到这些速度结果之后做的，所以单列，不归入 §4.9。评估点尚未生成，也没有任何评估结果。
+
+1. 合并搬运与预设规则。§4.9 第 5 条的规则被触发：B2、16K、1024 token/块时 decode 步 stall 64 ms，占 TPOT（219 ms）的 29%，TPOT 比“字节 / 带宽”下界（约 175 ms）高 25%。但同一阶段的数据给出了合并的上限：4096 token/块的拷贝次数是 1024 的四分之一，相当于把同层连续四块合并成一次拷贝，TPOT 只降到 208 ms（快 5%），仍比下界高 19%。所以剩下的差距主要不在拷贝次数，合并搬运最多再换回约 5%。我们没有实现区段合并，这偏离了预设规则，在此如实记录。作为替代，降低了每块的主机元数据开销：分配器热路径不再给整块拍快照（读活记录），Transfer 状态更新不再用 `dataclasses.replace`，后端可寻址性在构造时缓存，层级与属主枚举按 C 实现的方式取哈希，模式 B 的查询改用按层级的轻量接口。CPU 上的微基准（B2，16 token/块，4 层，4096 token）里，每块的元数据时间从约 160–185 µs 降到约 105 µs（减少 35–40%），语义不变，全部测试通过。评估仍用 1024 token/块；r3 的 granularity 曲线按原样报告（旧代码），新代码的逐块开销由 r4 的标定重新测得。
+2. 主机提交开销进入时间模型（§3.3）。`Link.submit_seconds` 是主机提交一次块拷贝的时间：流式层的写回与下一层预取在该层计算发起前提交，常驻层发起的预取也一样，这段时间推迟计算时钟，拷贝也不会早于提交完成。拟合改为在通道开销与主机开销两组候选值的组合中，按 B2 标定运行的 TTFT 与 TPOT 一起选。用 r3 数据重拟合：通道每块 100 µs、主机 0（1024 token/块时主机提交被拷贝时间掩盖），标定集上 B2 的 TTFT 平均误差 8.1%、TPOT 4.8%；baseline 中 B2 的 TPOT 误差从原来的低估 20–28% 变为 +10% 左右。模型对块大小没有外推能力：granularity 的 16、64 token/块低估约 30%，4096 token/块高估约 22%，所以拟合只适用于它所在的块大小。
+3. `check` 的显存峰值与 `peak_reserved_bytes` 比较，因为预测的 `gpu_bytes` 含分配器余量；原来与 `peak_allocated_bytes` 比，系统性地显示 +13–15%。
+4. 设备的紧凑回传格式：layout 里前向序列是游程编码 `forwards_rle`（[[长度, 次数], ...]），重复运行不带 layout。`planner.expand_rows` 展开它们（`b3_bench.py` 读结果时调用），拟合与校验直接读设备回传的文件。
+5. 标定加 `T = 8192`、`C = 8192`（全常驻 B3、原生、B2 各一点，共 39 点）：r3 的标定 chunk 最大只到 4096，8K 单块 prefill 的 TTFT 被高估 56%。16K 与 32K 的 TTFT 仍系统性高估 8–12%，因为全常驻的标定在 10 GiB 内只到 12K，`S` 更长时是外推；这一偏差在评估中照实报告，不再修正。
+6. 主机代码变了，r3 的标定不能用于评估。下一轮（r4）先用新代码重跑 calibration，再 `fit`、`plan --emit` 生成评估点并测量。
+

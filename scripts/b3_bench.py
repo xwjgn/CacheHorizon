@@ -8,6 +8,11 @@ Commands:
   point     one configuration, in this process (prints or writes one JSON)
   sweep     every point of a phase of a TOML config, each in its own process
   capacity  largest prompt length that completes, per method of a phase
+  fit       fit the planner's models to calibration results and a link file
+  plan      the adaptive choice for prompts and budgets, and the evaluation
+            points (written as a TOML phase to measure with sweep)
+  check     predicted vs measured time and peak memory for B2/B3 results
+  cost      per decode step copies, copy size, events, host and stall time
 
 Every result line carries a manifest (commit, dirty worktree, config hash,
 command). Results go to results/local/ (not in Git) unless told otherwise.
@@ -20,6 +25,12 @@ command). Results go to results/local/ (not in Git) unless told otherwise.
         --output results/local/b3_smoke.jsonl
     python scripts/b3_bench.py capacity --config configs/b3_bench.toml --phase capacity \\
         --output results/local/b3_capacity.jsonl
+    python scripts/b3_bench.py fit --results results/local/b3_calibration.jsonl \\
+        --link results/local/b3_link.json --output results/local/b3_fit.json
+    python scripts/b3_bench.py plan --fit results/local/b3_fit.json --budget-gib 12 \\
+        --prompt 65536 131072 --emit results/local/b3_evaluation.toml
+    python scripts/b3_bench.py check --fit results/local/b3_fit.json --results results/local/b3_baseline.jsonl
+    python scripts/b3_bench.py cost --results results/local/b3_granularity.jsonl
 """
 
 from __future__ import annotations
@@ -91,7 +102,8 @@ def run_child(point: Any, timeout: float | None) -> dict[str, Any]:
         command = [sys.executable, str(Path(__file__).resolve()), "point",
                    "--point-json", json.dumps(dataclasses.asdict(point)), "--output", str(out)]
         try:
-            done = subprocess.run(command, capture_output=True, text=True, timeout=timeout)
+            done = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                                  timeout=timeout)  # not the locale: GBK on Chinese Windows
         except subprocess.TimeoutExpired:
             return dict(point=dataclasses.asdict(point), outcome="timeout", runs=[])
         if out.exists():
@@ -119,6 +131,154 @@ def summary(row: dict[str, Any]) -> str:
             f" e2e {run['e2e_seconds']:.3f} s{peak_text}")
 
 
+def read_rows(paths: list[Path]) -> list[dict[str, Any]]:
+    """Result rows of ``paths``, with compact-relay layouts expanded
+    (``planner.expand_rows``)."""
+    from proj21_hf.planner import expand_rows
+
+    rows = []
+    for path in paths:
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                row = json.loads(line)
+                if "point" in row:  # skip capacity summaries
+                    rows.append(row)
+    return expand_rows(rows)
+
+
+def toml_value(value: Any) -> str:
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return repr(value)
+    return json.dumps(str(value), ensure_ascii=False)
+
+
+def fit_command(args: argparse.Namespace) -> None:
+    from proj21_hf.planner import calibrate, link_from
+
+    rows = read_rows(args.results)
+    link_rows = json.loads(args.link.read_text(encoding="utf-8"))["link"]
+    first = next(r for r in rows if r.get("outcome") == "ok" and r["runs"] and "layout" in r["runs"][0]
+                 and r["runs"][0]["layout"].get("block_bytes"))
+    duplex = dict(auto=None, full=True, half=False)[args.duplex]
+    calibration = calibrate(rows, link_from(link_rows, first["runs"][0]["layout"]["block_bytes"], duplex=duplex))
+    data = calibration.to_dict()
+    data["manifest"] = manifest(None)
+    data["inputs"] = [str(p) for p in args.results] + [str(args.link)]
+    text = json.dumps(data, indent=1)
+    if args.output:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(text + "\n", encoding="utf-8")
+    print(text)
+
+
+def load_fit(path: Path) -> Any:
+    from proj21_hf.planner import Calibration
+
+    return Calibration.from_dict(json.loads(path.read_text(encoding="utf-8")))
+
+
+def plan_command(args: argparse.Namespace) -> None:
+    from proj21_hf.planner import decide, evaluation_points
+
+    calibration = load_fit(args.fit)
+    blocks = []
+    for budget_gib in args.budget_gib:
+        budget = int(budget_gib * GIB)
+        for prompt in args.prompt:
+            try:
+                best, candidates = decide(calibration.geometry, prompt, args.new, calibration.memory(budget),
+                                          calibration.workspace, calibration.compute, calibration.link,
+                                          objective=args.objective, last_token_apart=calibration.last_token_apart)
+            except ValueError as error:
+                print(f"T={prompt} D={args.new} M={budget_gib} GiB: {error}")
+                continue
+            print(f"T={prompt} D={args.new} M={budget_gib} GiB: choose C={best.chunk} "
+                  f"r={len(best.resident)} {list(best.resident)}")
+            for c in candidates:
+                t = c.timeline
+                print(f"   C={c.chunk!s:>6} r={len(c.resident):>2} gpu {c.gpu_bytes / GIB:6.2f} GiB  "
+                      f"TTFT {t.ttft:8.2f} s  TPOT {(t.tpot or 0) * 1e3:8.1f} ms  E2E {t.e2e:8.2f} s  "
+                      f"wait {t.wait_prefill + t.wait_decode:8.2f} s")
+            blocks += evaluation_points(calibration, prompt, args.new, budget)
+    if args.emit:
+        lines = ["# Generated by scripts/b3_bench.py plan from " + str(args.fit), "", "[defaults]"]
+        lines += [f"{k} = {toml_value(v)}" for k, v in dict(model=args.model, block_tokens=calibration.geometry
+                                                              .block_tokens, repeats=args.repeats).items()]
+        lines += ["", "[phases.evaluation]", ""]
+        for point in blocks:
+            lines.append("[[phases.evaluation.points]]")
+            lines += [f"{k} = {toml_value(v)}" for k, v in point.items() if v is not None]
+            lines.append("")
+        args.emit.parent.mkdir(parents=True, exist_ok=True)
+        args.emit.write_text("\n".join(lines), encoding="utf-8")
+        print(f"{len(blocks)} evaluation points written to {args.emit}")
+
+
+def check_command(args: argparse.Namespace) -> None:
+    from proj21_hf.planner import evaluate, spilled
+    from proj21_hf.residency import Geometry
+
+    calibration = load_fit(args.fit)
+    errors: dict[str, list[float]] = {"ttft": [], "tpot": [], "e2e": [], "peak": []}
+    for row in read_rows(args.results):
+        point = row["point"]
+        if row.get("outcome") != "ok" or point["method"] not in ("B2", "B3") or spilled(row):
+            continue
+        for run in row["runs"]:
+            if spilled(run):
+                continue
+            info = run["layout"]
+            geometry = Geometry(calibration.geometry.layers, info["bytes_per_token"], point["block_tokens"])
+            memory = calibration.memory(point.get("budget_bytes") or 0)
+            choice = evaluate(geometry, point["prompt"], point["new"], point["chunk"], info["resident"], memory,
+                              calibration.workspace, calibration.compute, calibration.link,
+                              last_token_apart=calibration.last_token_apart)
+            t = choice.timeline
+            pairs = dict(ttft=(t.ttft, run["ttft_seconds"]), tpot=(t.tpot, run["tpot_seconds"]),
+                         e2e=(t.e2e, run["e2e_seconds"]),
+                         peak=(choice.gpu_bytes, run.get("peak_reserved_bytes")))  # gpu_bytes includes the slack
+            text = []
+            for name, (predicted, measured) in pairs.items():
+                if predicted and measured:
+                    errors[name].append(predicted / measured - 1)
+                    text.append(f"{name} {predicted / measured - 1:+6.1%}")
+            print(f"{point['method']} T={point['prompt']} C={point['chunk']} r={len(info['resident'])}: "
+                  + ", ".join(text))
+    for name, values in errors.items():
+        if values:
+            worst = max(values, key=abs)
+            mean = sum(abs(v) for v in values) / len(values)
+            print(f"{name}: {len(values)} runs, mean |error| {mean:.1%}, worst {worst:+.1%}")
+
+
+def cost_command(args: argparse.Namespace) -> None:
+    """Per decode step cost of the tiered methods (bench.transfer_cost),
+    median over a point's runs: is the time in the link or in the copies?"""
+    import statistics
+
+    names = ["copies", "mean_copy_bytes", "events", "host_seconds", "blocked_seconds", "submit_seconds",
+             "stall_seconds", "tpot_seconds"]
+    print("method model T C block r | copies/step mean_copy_MiB events/step host_ms blocked_ms submit_ms "
+          "stall_ms tpot_ms")
+    for row in read_rows(args.results):
+        point = row["point"]
+        runs = [r for r in row.get("runs", []) if r.get("decode_step")]
+        if row.get("outcome") != "ok" or not runs:
+            continue
+        values = {}
+        for name in names:
+            got = [(r["tpot_seconds"] if name == "tpot_seconds" else r["decode_step"][name]) for r in runs]
+            got = [g for g in got if g is not None]
+            values[name] = statistics.median(got) if got else float("nan")
+        print(f"{point['method']} {point['model']} {point['prompt']} {point['chunk']} {point['block_tokens']} "
+              f"{len(runs[0]['layout']['resident'])} | {values['copies']:.0f} "
+              f"{values['mean_copy_bytes'] / 2**20:.3f} {values['events']:.0f} "
+              + " ".join(f"{values[n] * 1e3:.2f}" for n in names[3:])
+              + (" SPILLED" if row.get("shared_usage_bytes_peak", 0) and row["shared_usage_bytes_peak"] > 2**28 else ""))
+
+
 def load_phase(path: Path, name: str) -> tuple[dict[str, Any], dict[str, Any]]:
     config = tomllib.loads(path.read_text(encoding="utf-8"))
     return config.get("defaults", {}), config["phases"][name]
@@ -143,6 +303,7 @@ def main() -> None:
     one.add_argument("--device", default="cuda")
     one.add_argument("--repeats", type=int, default=1)
     one.add_argument("--layer-events", action="store_true")
+    one.add_argument("--profile", action="store_true", help="compute stream stalls of the tiered cache")
     one.add_argument("--output", type=Path)
     for name in ("sweep", "capacity"):
         many = sub.add_parser(name)
@@ -150,7 +311,31 @@ def main() -> None:
         many.add_argument("--phase", required=True)
         many.add_argument("--output", type=Path, required=True)
         many.add_argument("--timeout", type=float, default=3600.0, help="seconds per point")
+    fit = sub.add_parser("fit")
+    fit.add_argument("--results", type=Path, nargs="+", required=True, help="calibration JSONL files")
+    fit.add_argument("--link", type=Path, required=True)
+    fit.add_argument("--output", type=Path)
+    fit.add_argument("--duplex", choices=["auto", "full", "half"], default="auto",
+                     help="link model: auto decides from the link file's concurrent measurement")
+    plan = sub.add_parser("plan")
+    plan.add_argument("--fit", type=Path, required=True)
+    plan.add_argument("--budget-gib", type=float, nargs="+", required=True)
+    plan.add_argument("--prompt", type=int, nargs="+", required=True)
+    plan.add_argument("--new", type=int, default=32)
+    plan.add_argument("--objective", choices=["e2e", "ttft"], default="e2e")
+    plan.add_argument("--model", default="qwen3-4b-2507", help="for the emitted points")
+    plan.add_argument("--repeats", type=int, default=1, help="for the emitted points")
+    plan.add_argument("--emit", type=Path, help="write the evaluation points as a TOML phase")
+    check = sub.add_parser("check")
+    check.add_argument("--fit", type=Path, required=True)
+    check.add_argument("--results", type=Path, nargs="+", required=True)
+    cost = sub.add_parser("cost")
+    cost.add_argument("--results", type=Path, nargs="+", required=True)
     args = parser.parse_args()
+
+    if args.command in ("fit", "plan", "check", "cost"):
+        dict(fit=fit_command, plan=plan_command, check=check_command, cost=cost_command)[args.command](args)
+        return
 
     if args.command == "env":
         from proj21_hf.bench import environment
@@ -174,7 +359,7 @@ def main() -> None:
             point = point_from(dict(method=args.method, model=args.model, prompt=args.prompt, new=args.new,
                                     chunk=args.chunk, resident=args.resident, block_tokens=args.block_tokens,
                                     budget_gib=args.budget_gib, device=args.device, repeats=args.repeats,
-                                    layer_events=args.layer_events))
+                                    layer_events=args.layer_events, profile=args.profile))
         row = run_point(point)
         text = json.dumps(row)
         if args.output:

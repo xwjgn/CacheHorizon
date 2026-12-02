@@ -130,6 +130,30 @@ class LayerSlotContract(unittest.TestCase):
         slots.wait(read)  # already finished: nothing to do
         self.assertEqual(slots.pending(), 0)
 
+    def test_release_refuses_while_a_copy_is_in_flight(self):
+        """TierBackend contract: releasing a busy reservation raises instead of
+        letting the old copy write into the next owner's bytes."""
+        slots = LayerSlotBackend(4096, device="cpu", asynchronous=True, alignment=256)
+        res = slots.reserve(256)
+        write = slots.submit_write(res, b"old!" * 4)
+        out = bytearray(8)
+        read = slots.submit_read(res, out)
+        with self.assertRaises(TierError):
+            slots.release(res)
+        self.assertEqual(slots.usage().allocated_bytes, 256)  # still reserved
+        slots.wait(write)
+        with self.assertRaises(TierError):  # the read is still pending
+            slots.release(res)
+        slots.wait(read)
+        slots.release(res)
+        again = slots.reserve(256)
+        self.assertEqual(again.location, res.location)
+        slots.submit_write(again, b"new!" * 4)
+        slots.synchronize()
+        self.assertEqual(bytes(slots.tensor(again, 0, 16).tolist()), b"new!" * 4)
+        self.assertEqual(len(slots.poll_completions()), 3)
+        slots.release(again)
+
     def test_emulated_async_run_on_poll(self):
         slots = LayerSlotBackend(4096, device="cpu", asynchronous=True, run_on_poll=True)
         res = slots.reserve(256)
