@@ -77,11 +77,12 @@ class Workspace:
 @dataclass(frozen=True)
 class Compute:
     """Seconds of one decoder layer for ``chunk`` tokens over ``length``
-    positions, ``b0 + b1·C + b2·C·S + b3·S``, and the per-forward time
+    positions, ``b0 + b1·C + b2·P(C, S) + b3·S``, and the per-forward time
     outside the layers (embedding, final norm, logits, sampling, host
-    synchronization). ``b2`` is attention's arithmetic (every query against
-    every position); ``b3`` is reading and copying the layer's whole KV once
-    per forward (memory bound, so it dominates decode, where ``C = 1``)."""
+    synchronization). ``b2`` is attention's arithmetic per query-position
+    pair (``attention_pairs``); ``b3`` is reading and copying the layer's
+    whole KV once per forward (memory bound, so it dominates decode, where
+    ``C = 1``)."""
 
     b0: float
     b1: float
@@ -91,7 +92,16 @@ class Compute:
     b3: float = 0.0
 
     def layer(self, chunk: int, length: int) -> float:
-        return max(0.0, self.b0 + self.b1 * chunk + self.b2 * chunk * length + self.b3 * length)
+        return max(0.0, self.b0 + self.b1 * chunk + self.b2 * attention_pairs(chunk, length) + self.b3 * length)
+
+
+def attention_pairs(chunk: int, length: int) -> float:
+    """Query-position pairs attention computes: ``C·S``, except for a forward
+    without history (the first prefill chunk), which Transformers runs as
+    causal SDPA without a mask, so the kernel skips the masked half:
+    ``C²/2``. Later chunks pass an explicit mask and compute every pair
+    (r4 calibration: a single 8K chunk took 41% less than ``C·S`` predicts)."""
+    return chunk * length / 2 if length == chunk else float(chunk * length)
 
 
 @dataclass(frozen=True)
@@ -263,7 +273,7 @@ class Choice:
     chunk: int | None
     plan: Plan
     timeline: Timeline
-    gpu_bytes: int       # weights + workspace peak + buffers + gather copies + slack
+    gpu_bytes: int       # weights + workspace peak + buffers + gather copies + slack: the allocated peak
     workspace_bytes: int
 
     @property
@@ -392,7 +402,7 @@ def fit_compute(points: Iterable[tuple[int, int, float]], *, prefill_overhead: f
     """Fit one layer's time to (chunk, length, seconds) points, minimizing
     relative errors (short and long forwards count alike)."""
     data = list(points)
-    rows, scales = _scaled([[1.0, c, c * s, s] for c, s, _ in data])
+    rows, scales = _scaled([[1.0, c, attention_pairs(c, s), s] for c, s, _ in data])
     weights = [1.0 / max(t, 1e-9) ** 2 for _, _, t in data]
     coef = [v / s for v, s in zip(least_squares(rows, [t for _, _, t in data], weights), scales)]
     return Compute(coef[0], coef[1], coef[2], prefill_overhead=prefill_overhead, decode_overhead=decode_overhead,
@@ -549,7 +559,15 @@ def calibrate(rows: Iterable[Mapping[str, Any]], link: Link, *, transfer_costs: 
         if observed == apart and apart != schedule(point["prompt"], point["new"], point["chunk"]):
             last_token_apart = True
     weights = int(statistics.median(r["base_allocated_bytes"] for _, r in allres))
-    slack = max(r["peak_reserved_bytes"] - r["peak_allocated_bytes"] for _, r in allres)
+    # The caching allocator's free cached memory (reserved - allocated) is not
+    # charged: under the cap it frees cached blocks and retries before raising
+    # OOM, so the bound is the allocated peak; fragmentation that cannot be
+    # freed is left to the workspace margin. Charging the largest observed gap
+    # (953 MiB in r4) predicted 14 of 60 measured points that ran as not
+    # fitting; charging none predicted no point that ran out of memory as
+    # fitting (docs/B3_JOINT_OPTIMIZATION.md 4.10).
+    slack = 0
+    cached = max(r["peak_reserved_bytes"] - r["peak_allocated_bytes"] for _, r in allres)
     space = []
     times: dict[tuple[int, int], list[float]] = {}
     prefill_over, decode_over = [], []
@@ -601,7 +619,7 @@ def calibrate(rows: Iterable[Mapping[str, Any]], link: Link, *, transfer_costs: 
     return Calibration(geometry, weights, slack, workspace, compute, fitted,
                        last_token_apart, dict(resident_runs=len(allres), streaming_runs=len(streamed),
                                               workspace_points=len(space), compute_points=len(times),
-                                              streaming_errors=streaming_errors,
+                                              streaming_errors=streaming_errors, cached_bytes_max=cached,
                                               compute_errors=relative_errors(compute.layer, layer_points),
                                               workspace_errors=relative_errors(
                                                   lambda c, n: workspace.bytes(c, n) - workspace.margin, space)))
@@ -628,13 +646,17 @@ def bytes_choice(calibration: Calibration, prompt: int, new: int, budget_bytes: 
 def evaluation_points(calibration: Calibration, prompt: int, new: int, budget_bytes: int, *,
                       chunk_sizes: Sequence[int | None] | None = None) -> list[dict[str, Any]]:
     """The measurement points of docs/B3_JOINT_OPTIMIZATION.md section 4.4 for
-    one (prompt, budget): for every chunk size that fits, B3 with no, half
-    and the most resident layers (the oracle grid, which contains B3-C's and
-    B3-R's options), labelled with the adaptive choice and the bytes-only
-    choice; plus native and HF offloaded with every chunk size."""
+    one (prompt, budget): the oracle grid, B3 at every chunk size that fits
+    with ``{0, L/4, L/2, 3L/4}`` resident layers (those that fit) and the
+    most that fit (which contains B3-C's and B3-R's options), labelled with
+    the adaptive choice and the bytes-only choice (a point of its own when it
+    is off the grid); the placement ablation (the adaptive ``r`` and ``C``
+    with the first and the last ``r`` layers); and native and HF offloaded
+    with every chunk size."""
     sizes = list(chunk_sizes) if chunk_sizes is not None else candidate_chunks(prompt)
     memory = calibration.memory(budget_bytes)
     model = calibration.geometry
+    layers = model.layers
     best, candidates = decide(model, prompt, new, memory, calibration.workspace, calibration.compute,
                               calibration.link, chunk_sizes=sizes, last_token_apart=calibration.last_token_apart)
     try:
@@ -642,22 +664,32 @@ def evaluation_points(calibration: Calibration, prompt: int, new: int, budget_by
     except ValueError:
         frugal = None
     points: list[dict[str, Any]] = []
+
+    def add(chunk: int | None, resident: tuple[int, ...], labels: list[str]) -> None:
+        if frugal is not None and (chunk or prompt) == frugal.chunk and resident == tuple(frugal.resident):
+            labels.append("bytes")
+        predicted = evaluate(model, prompt, new, chunk, resident, memory, calibration.workspace,
+                             calibration.compute, calibration.link, last_token_apart=calibration.last_token_apart)
+        points.append(dict(method="B3", prompt=prompt, new=new, chunk=chunk,
+                           resident=",".join(map(str, resident)), budget_bytes=budget_bytes,
+                           label="+".join(labels), predicted_e2e=predicted.timeline.e2e,
+                           predicted_ttft=predicted.timeline.ttft, predicted_tpot=predicted.timeline.tpot,
+                           predicted_gpu_bytes=predicted.gpu_bytes))
+
     for choice in candidates:
         top = len(choice.resident)
-        for count in sorted({0, top // 2, top}):
-            resident = spread(model.layers, count)
+        for count in sorted({c for c in (0, layers // 4, layers // 2, 3 * layers // 4) if c <= top} | {top}):
+            resident = spread(layers, count)
             labels = ["grid"]
             if choice.chunk == best.chunk and resident == best.resident:
                 labels.append("adaptive")
-            if frugal is not None and (choice.chunk or prompt) == frugal.chunk and resident == frugal.resident:
-                labels.append("bytes")
-            predicted = evaluate(model, prompt, new, choice.chunk, resident, memory, calibration.workspace,
-                                 calibration.compute, calibration.link,
-                                 last_token_apart=calibration.last_token_apart)
-            points.append(dict(method="B3", prompt=prompt, new=new, chunk=choice.chunk,
-                               resident=",".join(map(str, resident)), budget_bytes=budget_bytes,
-                               label="+".join(labels), predicted_e2e=predicted.timeline.e2e,
-                               predicted_ttft=predicted.timeline.ttft, predicted_gpu_bytes=predicted.gpu_bytes))
+            add(choice.chunk, resident, labels)
+    if frugal is not None and not any("bytes" in point["label"] for point in points):
+        add(None if frugal.chunk == prompt else frugal.chunk, tuple(frugal.resident), [])
+    count = len(best.resident)
+    if 0 < count < layers:
+        add(best.chunk, tuple(range(count)), ["placement-first"])
+        add(best.chunk, tuple(range(layers - count, layers)), ["placement-last"])
     for method in ("native", "offloaded"):
         for chunk in sizes:
             points.append(dict(method=method, prompt=prompt, new=new, chunk=chunk, resident="",
