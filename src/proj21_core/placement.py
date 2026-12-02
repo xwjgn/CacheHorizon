@@ -28,7 +28,8 @@ Stability. A unit already in a tier competes for it with its density raised by
 equal densities keep their current tier first and then follow ``order``
 (smaller keeps the faster tier). ``max_move_bytes`` bounds the bytes moved per
 plan: demotions go first (coldest first, they make room), then promotions
-(hottest first); what does not fit is returned as ``deferred``.
+(hottest first); what does not fit is returned as ``deferred``, and so is a
+promotion whose destination would only have room after a deferred demotion.
 
 Units whose ``allowed`` tiers leave only one choice (mode B's open tail block,
 which must stay in CPU) are placed before the rest. A unit that fits in none
@@ -221,13 +222,7 @@ class TieringPolicy:
             moves.append(Move(unit.key, unit.nbytes, unit.tier, target, unit.density, gain))
         demotions = sorted((m for m in moves if not m.promotion), key=lambda m: (m.density, index[m.key]))
         promotions = sorted((m for m in moves if m.promotion), key=lambda m: (-m.density, index[m.key]))
-        ordered, deferred, spent = [], [], 0
-        for move in demotions + promotions:
-            if self.max_move_bytes is not None and spent + move.nbytes > self.max_move_bytes:
-                deferred.append(move)
-                continue
-            ordered.append(move)
-            spent += move.nbytes
+        ordered, deferred = self._budget(demotions + promotions, units, capacity)
 
         def cost(where: Mapping[Hashable, Tier | None]) -> float:
             total = 0.0
@@ -239,6 +234,32 @@ class TieringPolicy:
 
         return Plan(assignment, ordered, deferred, overflow, thresholds, used, capacity,
                     cost({u.key: u.tier for u in units}), cost(assignment), {u.key: u for u in units}, rank)
+
+    def _budget(self, moves: list[Move], units: list[Unit],
+                capacity: Mapping[Tier, int]) -> tuple[list[Move], list[Move]]:
+        """Keep the moves within ``max_move_bytes``. A move is kept only if its
+        destination has room once the moves kept before it are done, so a
+        deferred demotion also defers the promotions that needed its space."""
+        if self.max_move_bytes is None:
+            return moves, []
+        occupied = {tier: 0 for tier in capacity}
+        for unit in units:
+            if unit.tier in occupied:
+                occupied[unit.tier] += unit.nbytes
+        ordered: list[Move] = []
+        deferred: list[Move] = []
+        spent = 0
+        for move in moves:
+            if spent + move.nbytes > self.max_move_bytes \
+                    or occupied.get(move.dst, 0) + move.nbytes > capacity.get(move.dst, 0):
+                deferred.append(move)
+                continue
+            ordered.append(move)
+            spent += move.nbytes
+            occupied[move.dst] = occupied.get(move.dst, 0) + move.nbytes
+            if move.src in occupied:
+                occupied[move.src] -= move.nbytes
+        return ordered, deferred
 
     def _effective(self, unit: Unit, tier: Tier) -> float:
         return unit.density * (1.0 + self.hysteresis) if unit.tier == tier else unit.density

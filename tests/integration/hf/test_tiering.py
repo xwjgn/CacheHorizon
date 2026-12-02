@@ -115,6 +115,54 @@ class ColdBlocksOnSsd(unittest.TestCase):
         self.assertEqual(cache.allocator.backend(Tier.SSD).usage().allocated_bytes, 0)
         close(cache, directory)
 
+    def test_prefetch_only_submits_stages(self):
+        """B2/B3: the next layer's cold blocks are staged without blocking the
+        current update; the next layer's acquire waits for them (counted)."""
+        for level in ("B2", "B3"):
+            with self.subTest(level=level):
+                cache, tiering, directory = make(level)
+                engine = cache.engine
+                stage, calls = engine.stage, []
+
+                def recording(layer, blocks, **kwargs):
+                    stage(layer, blocks, **kwargs)
+                    left = sum(1 for p in engine._pending.values() if p.kind == "stage" and p.layer == layer)
+                    calls.append((kwargs.get("wait", True), left))
+                engine.stage = recording
+                drive(self, cache, SCHEDULE)  # bit-exact through every update
+                self.assertTrue(any(wait for wait, _ in calls))
+                self.assertTrue(any(left for wait, left in calls if not wait))   # left in flight
+                self.assertFalse(any(left for wait, left in calls if wait))      # waited for
+                self.assertGreater(cache.stats().stages, 0)
+                # with P1's SSD backend a stage runs in the next poll, usually
+                # before the next layer asks: the wait can be zero here
+                self.assertIn("stage_wait_seconds", tiering.layer_report(cache)[0])
+                close(cache, directory)
+        cache, tiering, directory = make("B1")  # B1 stages on demand and waits: counted
+        drive(self, cache, SCHEDULE)
+        self.assertGreater(cache.stats().stage_wait_seconds, 0.0)
+        close(cache, directory)
+
+    def test_no_poll_for_a_layer_without_cold_blocks(self):
+        cache, tiering, directory = make("B2", cpu_limit=None)
+        engine = cache.engine
+        stage, poll, counts = engine.stage, engine.poll, {"inside": False, "polls": 0}
+
+        def counting_poll():
+            counts["polls"] += counts["inside"]
+            poll()
+
+        def counting_stage(layer, blocks, **kwargs):
+            counts["inside"] = True
+            try:
+                stage(layer, blocks, **kwargs)
+            finally:
+                counts["inside"] = False
+        engine.poll, engine.stage = counting_poll, counting_stage
+        drive(self, cache, SCHEDULE)
+        self.assertEqual(counts["polls"], 0)
+        close(cache, directory)
+
     def test_failed_spill_leaves_the_block_warm(self):
         cache, tiering, directory = make("B2", faults=FaultPlan(eio_calls=frozenset({1, 2, 3})))
         history = drive(self, cache, SCHEDULE)

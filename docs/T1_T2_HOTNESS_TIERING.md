@@ -68,7 +68,7 @@ model.generate(..., cache=cache, prefill_chunk_size=C)   # 模型代码不变
 - **观测**：每次 `update` 记一次读（本层全部块）和一次写（新 token 所在的块），层号不大于上一次时算新的前向。没有 SSD 层时只做监控。`tiering=None` 时每次 update 只多一次属性检查。
 - **GPU（热）**：B3 的常驻层，集合在建 cache 时由 `residency.choose` 定；`rank_layers` 提供按热度和实测等待的排序，供 B3 线程做“热度排序 vs 均匀分布”的对照。
 - **CPU（温）/ SSD（冷）**：以（层, 块）为单元。每个前向开始时，如果 CPU 放不下本前向新增的块加两层冷块的暂存，或者距上次规划已有 `interval` 个前向，就重新规划。CPU 预算 = 页池（或 `cpu_limit`）− 本前向新增块（由第一层的新 token 数算出：prefill chunk 或一个 decode token）− `slack_rows` 行空余（让 spill 成批发生）− 两层冷块的暂存空间（按计划自身最大的冷层迭代到够用）。
-- **数据通路**：冷块只在 SSD 上。加载前 `TransferEngine.stage` 先 SSD→CPU 暂存再 CPU→GPU，本层 update 结束后丢掉暂存副本；`migrate` 做 spill（CPU→SSD）和 promote（SSD→CPU），都经统一分配器的迁移事务，被搬的源在读者和在途操作结束后才回收。写回或暂存缺 CPU 空间时先等在途 spill。B1 写回判断“未变化”时现在也认 SSD 上的当前副本，避免把刚 spill 的块又写回 CPU。
+- **数据通路**：冷块只在 SSD 上。加载前 `TransferEngine.stage` 先 SSD→CPU 暂存再 CPU→GPU，本层 update 结束后丢掉暂存副本。B2/B3 预取下一层时只提交暂存、先预取温块，不等 SSD；下一层 `acquire` 再等暂存完成（计入 `LayerStats.stage_wait_seconds`，`rank_layers` 把它算进实测等待）并加载冷块，这样 SSD 读和当前层计算可以重叠。没有冷块的层不 poll，只查副本表；`migrate` 做 spill（CPU→SSD）和 promote（SSD→CPU），都经统一分配器的迁移事务，被搬的源在读者和在途操作结束后才回收。写回或暂存缺 CPU 空间时先等在途 spill。B1 写回判断“未变化”时现在也认 SSD 上的当前副本，避免把刚 spill 的块又写回 CPU。
 - **失败**：spill 失败时块留在 CPU，下个前向修正冷块表；暂存读失败抛 `TieredCacheError`，之后只能 `release()`。都有故障注入测试。
 - **范围**：B1–B3。B0 每次 update 把整层重写回 CPU，是正确性参照，不接 tiering。
 
@@ -92,9 +92,9 @@ vLLM 适配器（P3）的用法：前缀命中记 `READ`、存块记 `WRITE`（�
 
 | 变体 | 与 DynamicCache 逐位一致 | ms / 生成 token | SSD 暂存字节 | spill 字节 |
 |---|---|---|---|---|
-| off（无 hook） | 是 | 41.5 | 0 | 0 |
-| monitor（只监控） | 是 | 41.4 | 0 | 0 |
-| ssd（冷块在 SSD） | 是 | 75.7 | 64.7 MB | 1.0 MB |
+| off（无 hook） | 是 | 39.2 | 0 | 0 |
+| monitor（只监控） | 是 | 40.5 | 0 | 0 |
+| ssd（冷块在 SSD） | 是 | 62.8 | 64.7 MB | 1.0 MB |
 
 ssd 变体的 8 层每层 36 块，冷块 30–32 块；各层 `mean_rate` 都是 1.046（读 2252 次、写 95 次，完全相同），这就是第 1 节说的“dense 注意力下各层频率一样”。实测等待最大的是第 0 层（它的预取跨过前向边界），`rank_layers` 因此把它排在第一。
 

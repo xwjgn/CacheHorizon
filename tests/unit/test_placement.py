@@ -81,6 +81,18 @@ class Ranking(unittest.TestCase):
         self.assertEqual([m.key for m in plan.moves], [3, 2])
         self.assertEqual([m.key for m in plan.deferred], [1, 0])
 
+    def test_deferred_demotion_defers_the_promotion_it_makes_room_for(self):
+        """CPU is full: the hot SSD unit may move in only after the cold CPU
+        unit moves out. With the byte budget too small for the demotion, the
+        promotion is deferred as well rather than overfill the CPU."""
+        units = [Unit("cold", 10, CPU, 0.1), Unit("hot", 4, SSD, 5.0)]
+        plan = TieringPolicy(max_move_bytes=8).plan(units, budgets(0, 10, 100))
+        self.assertEqual(plan.assignment, {"hot": CPU, "cold": SSD})
+        self.assertEqual(plan.moves, [])
+        self.assertEqual([m.key for m in plan.deferred], ["cold", "hot"])
+        plan = TieringPolicy(max_move_bytes=14).plan(units, budgets(0, 10, 100))
+        self.assertEqual([m.key for m in plan.moves], ["cold", "hot"])
+
     def test_threshold_adapts_to_geometry_and_length(self):
         """The same heat with bigger blocks (more layers/heads) or a longer
         sequence (more units) moves the CPU cut-off up: fewer units fit."""

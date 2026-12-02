@@ -385,12 +385,12 @@ class TransferEngine:
         blocks = list(blocks)
         wanted = set(blocks)
         moving, staging = [], []
-        for tid, p in self._pending.items():
+        for pending_tid, p in self._pending.items():
             if p.handle in wanted:
                 if p.kind in ("spill", "promote"):
-                    moving.append(tid)
+                    moving.append(pending_tid)
                 elif p.kind == "stage":
-                    staging.append(tid)
+                    staging.append(pending_tid)
         if moving and wait:  # let their home settle first (a spill may drop the CPU copy)
             self.wait(moving, strict=False)
             moving = []
@@ -431,9 +431,7 @@ class TransferEngine:
         for handle in staged:
             if not alloc.table.is_live(handle):
                 continue
-            info = alloc.info(handle)
-            if info.current(Tier.SSD) and any(r.tier == Tier.CPU and r.state is ReplicaState.READY
-                                              and r.version == info.version for r in info.replicas):
+            if alloc.current(handle, Tier.SSD) and alloc.current(handle, Tier.CPU):
                 alloc.evict(handle, Tier.CPU)
 
     def migrate(self, layer: int, handle: BlockHandle, src: Tier, dst: Tier) -> int | None:
@@ -444,7 +442,7 @@ class TransferEngine:
         if {src, dst} != {Tier.CPU, Tier.SSD}:
             raise ValueError("the engine moves homes between CPU and SSD only")
         alloc = self.allocator
-        if alloc.info(handle).current(dst):
+        if alloc.current(handle, dst):
             alloc.evict(handle, src)
             if dst == Tier.CPU:
                 for staged in self._staged.values():
