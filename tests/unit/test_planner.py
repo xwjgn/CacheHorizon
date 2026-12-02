@@ -284,7 +284,8 @@ class Calibrating(unittest.TestCase):
         self.assertEqual(calibration.geometry, geometry)
         self.assertLess(max(calibration.sources["streaming_errors"].values()), 1e-9)
         self.assertTrue(calibration.last_token_apart)
-        self.assertEqual((calibration.weights_bytes, calibration.slack_bytes), (3 * GIB, MIB))
+        self.assertEqual((calibration.weights_bytes, calibration.slack_bytes), (3 * GIB, 0))
+        self.assertEqual(calibration.sources["cached_bytes_max"], MIB)  # recorded, not charged
         self.assertEqual(calibration.link.seconds_per_transfer, link.seconds_per_transfer)
         for c, s in [(1024, 65536), (8192, 131072)]:
             self.assertTrue(math.isclose(calibration.workspace.bytes(c, s) - calibration.workspace.margin,
@@ -423,7 +424,15 @@ class Script(unittest.TestCase):
             self.assertIn("choose C=", out)
             self.assertIn("M=2.0 GiB: no chunk size", out)
             phase = tomllib.loads((folder / "eval.toml").read_text(encoding="utf-8"))["phases"]["evaluation"]
+            emitted = tomllib.loads((folder / "eval.toml").read_text(encoding="utf-8"))["defaults"]
+            self.assertEqual(emitted["sdpa_backend"], "efficient")  # the calibration's kernel, not "auto"
             labels = [p["label"] for p in phase["points"]]
+            [adaptive] = [p for p in phase["points"] if "adaptive" in p["label"]]
+            count = len(adaptive["resident"].split(",")) if adaptive["resident"] else 0
+            self.assertEqual(sum("placement" in label for label in labels), 2 if 0 < count < 6 else 0)
+            counts = {len(p["resident"].split(",")) if p["resident"] else 0
+                      for p in phase["points"] if p["method"] == "B3" and p["chunk"] == adaptive.get("chunk")}
+            self.assertLessEqual({0, count}, counts)  # the grid at the adaptive chunk spans 0 to r_max
             self.assertEqual(sum("adaptive" in label for label in labels), 1)
             self.assertEqual(sum("bytes" in label for label in labels), 1)
             self.assertTrue({"native", "offloaded"} <= set(labels))

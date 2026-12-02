@@ -1,0 +1,62 @@
+{
+ "geometry": {
+  "layers": 36,
+  "bytes_per_token": 4096,
+  "block_tokens": 1024,
+  "alignment": 256
+ },
+ "weights_bytes": 8110294528,
+ "slack_bytes": 0,
+ "workspace": {
+  "a0": 8438595.219227098,
+  "a1": 18099.363193035904,
+  "a2": 12306.749912806783,
+  "a3": 4.999912806919744,
+  "margin": 268435456
+ },
+ "compute": {
+  "b0": 0.0007384410643549769,
+  "b1": 4.699495224424628e-06,
+  "b2": 1.117755061318189e-09,
+  "prefill_overhead": 0.005071617647058827,
+  "decode_overhead": 0.003264571428571426,
+  "b3": 1.7910389881295916e-07
+ },
+ "link": {
+  "h2d_bytes_per_s": 13865467843.72652,
+  "d2h_bytes_per_s": 13756326701.776178,
+  "seconds_per_transfer": 5e-05,
+  "duplex": false,
+  "submit_seconds": 0.0001
+ },
+ "last_token_apart": true,
+ "sources": {
+  "resident_runs": 11,
+  "streaming_runs": 13,
+  "workspace_points": 11,
+  "compute_points": 75,
+  "streaming_errors": {
+   "ttft": 0.04315469896462281,
+   "tpot": 0.02891046222711977
+  },
+  "cached_bytes_max": 999196672,
+  "compute_errors": {
+   "mean_abs": 0.0219418419669835,
+   "worst": -0.08764456347944272
+  },
+  "workspace_errors": {
+   "mean_abs": 0.024744559533772928,
+   "worst": 0.05461249858214301
+  }
+ },
+ "manifest": {
+  "commit": "b095885f00720aed0770b523067a64c093078e75",
+  "worktree_dirty": true,
+  "command": "b3_bench.py fit --results /mnt/project-files/b3/gpu-r1/r4/b3_calibration.jsonl --link /mnt/project-files/b3/gpu-r1/r4/b3_link.json --duplex auto --output results/r4/b3_fit.json",
+  "time_utc": "2026-12-02T05:19:43Z"
+ },
+ "inputs": [
+  "/mnt/project-files/b3/gpu-r1/r4/b3_calibration.jsonl",
+  "/mnt/project-files/b3/gpu-r1/r4/b3_link.json"
+ ]
+}
