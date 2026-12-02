@@ -65,12 +65,12 @@ proj21_hf ────┘
 |---|---|---|---|
 | vLLM GPU 物理块 | vLLM `BlockPool` | 逻辑身份、副本状态、观察到的引用 | `gpu_retention` 只在 scheduler 串行回调中对已缓存空闲块成对 touch/free，只释放本轮自己取得的引用（§4.2） |
 | 模式 A 的 CPU primary 内存 | vLLM offloading 的 CPU 管理器（`vllm/v1/kv_offload/cpu/manager.py`） | 同上 | `cache_policy` 只经官方 CachePolicy 接口影响保留与淘汰；`ssd_tier` 只读写框架交来的 primary 内存视图 |
-| SSD extent | `proj21_storage.extent`（经 `ssd_tier` 使用） | 副本、代次、有效长度 | 只在迁移事务的回收步骤释放 |
+| SSD extent | `proj21_storage.extent`（模式 A 经 `ssd_tier` 使用，模式 B 经 `ssd_backend.SsdBackend` 存冷块） | 副本、代次、有效长度 | 只在迁移事务的回收步骤释放 |
 | 自研 CPU 页池与 pinned staging | `proj21_storage.cpu_pool` | 同上 | 模式 B 的 CPU 完整主副本从这里分配 |
 | HF GPU 层槽 | `proj21_hf.layer_slots` | 副本状态 | 覆盖前必须等事件依赖（§5.1） |
 | 逻辑身份、副本表、引用记录 | `proj21_core` | — | 只有 core 能修改 |
 
-**模式 A 的 CPU 层（暂定，待探针确认）。** v4 源码审计显示：CachePolicy 只管 CPU primary 的保留与淘汰；SecondaryTierManager 运行在 scheduler 侧，数据路径是 GPU → CPU primary → SSD，进行中的 store 所用 primary slots 由框架引用保护。因此暂定 CPU primary 内存归 vLLM 所有，自研 CPU 页池在模式 A 不为它重复分配，core 只镜像其元数据，避免重复分配和重复记账。vLLM 能否让外部接管 CPU primary 的物理分配，在 P0 用探针（计划 `probes_vllm/probe_cpu_primary_ownership.py`）确认；确认可行后再评估是否改由 `cpu_pool` 提供。这不影响 T3：自研 CPU 页池承担模式 B 的主副本与 staging，自研 SSD extent 承担模式 A 的 SSD 层。
+**模式 A 的 CPU 层（暂定，待探针确认）。** v4 源码审计显示：CachePolicy 只管 CPU primary 的保留与淘汰；SecondaryTierManager 运行在 scheduler 侧，数据路径是 GPU → CPU primary → SSD，进行中的 store 所用 primary slots 由框架引用保护。因此暂定 CPU primary 内存归 vLLM 所有，自研 CPU 页池在模式 A 不为它重复分配，core 只镜像其元数据，避免重复分配和重复记账。vLLM 能否让外部接管 CPU primary 的物理分配，在 P0 用探针（计划 `probes_vllm/probe_cpu_primary_ownership.py`）确认；确认可行后再评估是否改由 `cpu_pool` 提供。这不影响 T3：自研 CPU 页池承担模式 B 的主副本与 staging，自研 SSD extent 承担模式 A 的 SSD 层，也承担模式 B 的冷块。
 
 ## 4. 模块划分
 
@@ -95,8 +95,10 @@ proj21_hf ────┘
 | `lifecycle.py` | 副本状态（就绪、在途、失败/取消、可回收）与迁移六步：预留 → 提交 → 完成并校验代次 → 发布 → 等待读者与在途操作结束 → 回收 | §3.2 | P1 |
 | `tiers.py` | `TierBackend` 协议（预留、提交读写、轮询完成、释放），由 storage 和两个适配器分别实现 | §3.1 | P1 |
 | `allocator.py` | 统一逻辑接口 `allocate / append / lookup / retain / release / pin / unpin / submit_migration / poll_completions`；docstring 写明调用者、所有权、失败语义与释放责任。它是后端 `reserve/release` 的唯一调用者：空间不足返回 `None` 且不改状态，逻辑上被拒抛 `LifecycleError` 且不改状态，后端与记账不一致抛 `AllocatorError`。每层最多一份副本（同层只能显式 `move` 搬迁）；拷贝至少一侧可主机寻址，不可寻址的一侧（SSD）执行 I/O，GPU↔SSD 经 CPU；框架拥有的源由适配器以 `source_buffer` 交出 | §3.1 | P1 |
-| `telemetry.py` | 统一事件结构与 off / benchmark / debug 三档记录（见第 5 节）；人工 touch 刷新是单独的事件类型，不计入访问和命中 | T1、§4.2 | P1 |
-| `hotness.py` | 可解释热度（最近真实访问、复用次数）；在线更新，也能从完整日志复算 | T1 | P1 |
+| `telemetry.py` | 统一事件结构与 off / benchmark / debug 三档记录（见第 5 节）；人工 touch 刷新是单独的事件类型，不计入访问和命中。已实现：事件分 READ/WRITE（真实访问）、TOUCH、TRANSFER（带 demand/submit/done/ready）、DECISION（带理由）、STEP；benchmark 只做内存计数和 `ready − demand` 直方图，debug 另写 JSONL，`summarize(read_events(log))` 与内存计数逐项一致 | T1、§4.2 | P1 |
+| `hotness.py` | 可解释热度（最近真实访问、复用次数）；在线更新，也能从完整日志复算。已实现 `HotnessMonitor`：按块 × 层 × KV 头记录真实读写（逻辑时间按前向或请求计步），给出读写次数、首次/最近访问、LRFU 式 `crf` 与按年龄归一的 `rate`（每步衰减访问次数，每步都被读的块为 1）；任意块 id 的键控记录（模式 A）与按层的块区间记录（模式 B，一次调用记一层全部块，开销与上下文长度无关）；`replay` 从 debug 日志复算出相同热度。详见 `docs/T1_T2_HOTNESS_TIERING.md` | T1 | P1 |
+| `placement.py` | 热度驱动的分层放置（T2 策略）：按密度 `rate × weight` 依次填 GPU、CPU、SSD 预算，字节来自 KV 几何、单元数来自序列长度，所以门槛随模型和输入变化；滞回防抖、单次迁移字节上限、只有一个可选层的单元先放；每个决定可解释（`Plan.explain`）。`rank_layers` 按“每步访问 ×（字节/带宽 + 实测等待）”给 B3 常驻层排序 | T2 | P1 |
+| `migration.py` | 把放置计划经统一分配器执行（`submit_migration(move=True)`），被拒的迁移（钉住、在途、无空间、块已不存在）跳过并记原因，每个决定发 DECISION 事件；模式 A 的接口在这里（键控热度 + CPU/SSD 预算 + 本驱动） | T2 | P1 |
 | `metrics.py` | 四项核心指标与补充指标；回放、仿真、真机共用同一份计算代码，输出注明结果类别 | §7.1、§6.2 | P1 |
 | `policy/` | 替换策略：`base`、`lru`、`lfu`、`arc` | §6.4 | P1 |
 | `scheduling/` | 恢复调度：`base`（含 SSD 读/写回/空闲的选择接口与基线静态写策略）、`demand_first`、`fixed_window`（PCR 固定窗口机制移植）、`edf`、`deadline`（主攻第一轮：截止时间感知的读顺序）、`budget`（`deadline_bw`，主攻完整版：再加 SSD 带宽预算） | 研究计划 §2 | P1 起 |
@@ -154,7 +156,8 @@ B1–B3 分别用于验证各自机制的贡献，消融时逐级开关。某一
 |---|---|
 | `cache.py` | `Cache` 与 `CacheLayerMixin` 子类：CPU 完整主副本加 GPU 层槽，满足 update、mask、位置、长度、kwargs 契约。已实现 B0–B3（`TieredCache`）：块按 token 主序存放（每个 token 先 K 后 V，各为 `[batch, kv_heads, head_dim]`），主副本与层槽都经统一分配器分配和迁移；交给 attention 的是与原生 `DynamicCache` 相同的 contiguous `[batch, kv_heads, seq, head_dim]`，由层槽在设备上重排一次得到，不与层槽共享内存，所以重排是层槽的最后一个读者 |
 | `layer_slots.py` | B0 单槽同步；B2 当前层与下一层两个槽，H2D 完成事件之后才交给 attention，所有读者和 D2H 完成之后才覆盖。已实现 `LayerSlotBackend`：分配器的 GPU 层（所有者 `HF_LAYER_SLOTS`），不可主机寻址，由它执行 H2D/D2H；可分成多个槽（`using` 选槽）。同步模式（B0/B1）在当前流上拷贝并等待；异步模式（B2）H2D、D2H 各走一条侧流并以 CUDA event 完成，D2H 先等计算流事件，释放的字节记一个计算流事件，之后写入这些字节的 H2D 先等它；无 CUDA 时用延迟执行模拟（等待时才拷贝），漏掉的依赖会读到旧数据 |
-| `transfer.py` | `TransferEngine`：提交、等待并统计 `TieredCache` 的所有拷贝。B0 整层回写，B1 增量回写，B2 两槽归属、预取下一层（最后一层预取下一次前向的第 0 层）、回写不等待，只在要用数据或缺空间时等待；未用的预取计为浪费。每次传输记录 demand（层的 update 需要它的时刻）与核心 `Transfer` 的 submit/done/ready（`TransferRecord`、`LayerStats`）。CPU 主副本本身是 pinned 页池，H2D/D2H 直接读写它，不经 staging |
+| `transfer.py` | `TransferEngine`：提交、等待并统计 `TieredCache` 的所有拷贝。B0 整层回写，B1 增量回写，B2 两槽归属、预取下一层（最后一层预取下一次前向的第 0 层）、回写不等待，只在要用数据或缺空间时等待；未用的预取计为浪费。每次传输记录 demand（层的 update 需要它的时刻）与核心 `Transfer` 的 submit/done/ready（`TransferRecord`、`LayerStats`）。CPU 主副本本身是 pinned 页池，H2D/D2H 直接读写它，不经 staging。分配器有 SSD 层时：只在 SSD 上的冷块加载前先 SSD→CPU 暂存（stage，等待完成），用完后丢掉暂存副本；`migrate` 在 CPU 与 SSD 之间搬块的主副本（spill/promote，不等待），写回或暂存缺 CPU 空间时先等在途 spill；没有 SSD 层时这些都不走 |
+| `tiering.py` | `HotnessTiering`：经 `TieredCache(tiering=...)` 接入，不改模型代码。每次 `update` 记一次读（本层全部块）和一次写（新 token 所在块），按前向计步；有 SSD 层时以 (层, 块) 为单元，按热度把温块留在 CPU、冷块放 SSD，未写满的尾块固定在 CPU；每个前向开始时若 CPU 放不下本前向新增块加两层冷块暂存，或每隔 `interval` 个前向，重新规划。只支持 B1–B3（B0 是整层重写的参照级别）。`rank_layers` 给 B3 常驻层候选排序 |
 | `residency.py` | B3：在实测显存约束下选择常驻层集合与 chunk 大小。已实现：`traffic` 精确给出一次请求（按 chunk 分块 prefill 加 decode）各流式层的 H2D/D2H 字节（`traffic_of` 接受任意前向长度序列，例如 Transformers 4.5x 把最后一个 prompt token 单独前向一次），与执行计划 §4 的表格和缓存实测统计逐字节一致；最后一次前向末尾对下一轮首个流式层的预取用不上，至多多搬一层 KV，计入 `wasted_prefetch_bytes`；`cache_bytes` 给出两个层槽与常驻区按块和对齐取整后的显存，`gather_bytes` 给出每次 `update` 把整层 KV 拼成连续副本交给 attention 的瞬时显存（拼接一份加 K/V 拷贝一份，峰值为该层 KV 的 2 倍，长上下文时与两个层槽同量级），计划的 `gpu_bytes` 是两者之和；`choose` 对每个候选 chunk 取调用方给的显存余量（已扣除实测权重、框架与该 chunk、请求全长下的激活和 attention workspace 峰值，不含任何 KV 存储与 KV 拷贝；分配器取整与碎片未建模，须用 `max_memory_reserved` 实测校准），在放得下的前提下尽量多放常驻层，再按总字节（或给定链路带宽时的传输时间、单步 decode 上限下的 prefill 时间）选最优组合；常驻层在深度上均匀分布。估计只算传输、不含计算与重叠，用于排序候选，须用实测校准。常驻层的 KV 只在 GPU 常驻区，没有 CPU 副本；预取跳过常驻层 |
 | `bench.py` | 模式 B 实验测量（`docs/B3_JOINT_OPTIMIZATION.md` 第 4 节）：按官方结构构建随机权重的 Qwen3（不下载），用原生 `DynamicCache`、HF 自带 offloading 或 B0–B3 跑一次 `generate`，记录每个 token 的时刻（TTFT/TPOT/E2E/吞吐）、显存峰值、分层缓存的字节与等待（按首 token 分 prefill/decode，与实际前向序列的精确预测对照）、每个 decode 步的逐块拷贝开销（拷贝次数与平均大小、event 数、缓存内主机时间及其中阻塞与提交的部分，`profile` 时还有计算流空闲时间）、可选的每层 CUDA event 耗时（另按前向汇总），以及 ok/oom/error；`scripts/b3_bench.py` 每个点起一个新进程，并做容量阶梯搜索与链路带宽测量，配置在 `configs/b3_bench.toml` |
 | `planner.py` | B3 的自适应选择（`docs/B3_JOINT_OPTIMIZATION.md` §3.4），只用标准库：每个候选 chunk 用显存模型（权重、拟合的 workspace、两槽、拼接副本、分配器余量）求出能放下的最多常驻层，按 B3 实际调度做事件模拟（H2D/D2H 各一条流，链路不是全双工时共用一条通道；两槽、预取与回写依赖）得到 TTFT/TPOT/E2E 与等待，选最快的组合；`calibrate` 从 `b3_bench.py` 的标定结果（逐层或按前向汇总的层时间，剔除溢出到共享内存的运行）拟合 workspace、每层计算时间、层外开销与每次传输的固定开销；`evaluation_points` 生成对比实验的网格与各方法测量点 |
@@ -216,7 +219,7 @@ P1 研究评估节点（研究计划 §2.2）：决定主攻是否继续投入
 
 | 角色（研究计划 §5） | 主要负责的目录 |
 |---|---|
-| 成员 A：vLLM、热度与调度 | `src/proj21_vllm/`、`src/proj21_core/policy/`、`src/proj21_core/scheduling/`、`src/proj21_core/hotness.py`、`tests/integration/vllm/` |
+| 成员 A：vLLM、热度与调度 | `src/proj21_vllm/`、`src/proj21_core/policy/`、`src/proj21_core/scheduling/`、`src/proj21_core/hotness.py`、`src/proj21_core/placement.py`、`src/proj21_core/migration.py`、`tests/integration/vllm/` |
 | 成员 B：HF 长序列、GPU 正确性 | `src/proj21_hf/`、`tests/integration/hf/`、`tests/gpu/` |
 | 成员 C：公共核心、分配器、trace 与评测 | `src/proj21_core/` 其余模块、`src/proj21_storage/`、`scripts/`、`tests/unit/`、`tests/stress/` |
 
@@ -224,3 +227,4 @@ P1 研究评估节点（研究计划 §2.2）：决定主攻是否继续投入
 
 - v1（2026-11-30）：初稿。
 - v2（2026-11-30）：采纳审阅意见。主攻 `deadline` 提前到 P1 仿真；替换策略（`policy/`）与恢复调度（`scheduling/`）分包；新增资源所有权表，暂定模式 A 的 CPU 层归 vLLM 并以探针确认；HF 路径分 B0–B3 四级；事件分 off/benchmark/debug 三档并区分四个时刻；测试先安装项目本身、子目录必须有 `__init__.py`；P1 改为核心与存储两条主线并行，先用内存后端验证。
+- v2.1（2026-12-01）：`telemetry.py`、`hotness.py` 已实现；新增 `placement.py`、`migration.py`（热度驱动的放置与迁移）和模式 B 的 `tiering.py`（SSD 冷块），`transfer.py` 增加 SSD 暂存与主副本搬迁。设计与数据见 `docs/T1_T2_HOTNESS_TIERING.md`。
