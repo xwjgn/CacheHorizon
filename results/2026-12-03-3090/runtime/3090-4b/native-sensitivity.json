@@ -1,0 +1,67 @@
+{
+  "unit": 1024,
+  "grid_k": 4,
+  "fixed_chunk_bracket": {
+    "unit": 1024,
+    "lowest_tested_failure_k": 60,
+    "highest_tested_success_in_bracket_k": 56,
+    "independent_confirmation": "ok",
+    "checked_k": [
+      32,
+      64,
+      48,
+      56,
+      60
+    ],
+    "scope": "fixed 20 GiB/2048 prefill/32 decode, 4K grid bracket; not an exact all-integer maximum"
+  },
+  "tried": {
+    "60": {
+      "512": {
+        "outcome": "ok",
+        "file": "native-chunks/60k-native-c512.json"
+      }
+    },
+    "64": {
+      "512": {
+        "outcome": "oom",
+        "file": "native-chunks/64k-native-c512.json"
+      },
+      "1024": {
+        "outcome": "oom",
+        "file": "native-chunks/64k-native-c1024.json"
+      },
+      "whole": {
+        "outcome": "oom",
+        "file": "native-chunks/64k-native-cwhole.json"
+      },
+      "2048": {
+        "outcome": "oom",
+        "file": "points/64k-native.json"
+      },
+      "4096": {
+        "outcome": "oom",
+        "file": "native-chunks/64k-native-c4096.json"
+      },
+      "8192": {
+        "outcome": "oom",
+        "file": "native-chunks/64k-native-c8192.json"
+      },
+      "16384": {
+        "outcome": "oom",
+        "file": "native-chunks/64k-native-c16384.json"
+      },
+      "32768": {
+        "outcome": "oom",
+        "file": "native-chunks/64k-native-c32768.json"
+      }
+    }
+  },
+  "first_no_success_grid_k": 64,
+  "all_c_for_first_no_success_grid": true,
+  "highest_observed_k": 60,
+  "best_successful_chunk": 512,
+  "confirmed": true,
+  "confirmation": "native-chunks-confirmation/60k-native-c512.json",
+  "scope": "observed maximum on tested 4K-token grid and listed chunks, no unobserved lengths marked failed"
+}

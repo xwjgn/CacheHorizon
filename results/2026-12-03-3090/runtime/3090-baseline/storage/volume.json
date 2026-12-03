@@ -1,0 +1,371 @@
+{
+  "metadata": {
+    "start_utc": "2026-12-02T15:30:34.564418+00:00",
+    "filesystem": "ext4   /dev/mapper/lvmdata-pvc--c7ba6e44--ee42--4079--8aef--02473630d7e7 /root/rivermind-data",
+    "majmin": "253:89",
+    "backing_devices": [
+      {
+        "name": "nvme1n1",
+        "model": "INTEL SSDPE2KX080T8",
+        "rotational": "0",
+        "sysfs_path": "/sys/devices/pci0000:20/0000:20:01.2/0000:22:00.0/nvme/nvme1/nvme1n1"
+      }
+    ],
+    "queue_depth": 1,
+    "file_bytes": 1073741824,
+    "direct": true,
+    "seed": 20261202,
+    "repetitions": 3,
+    "cgroup_io_max": "",
+    "method": "Linux O_DIRECT, single blocking preadv/pwritev; 1 GiB sequential, 4096 random 4 KiB ops and 2048 random 64 KiB ops; fdatasync once per write case; nearest-rank operation latency",
+    "workload": "32 precomputed pseudorandom 1MiB payloads, reused; dedicated allocated file; no raw block-device writes",
+    "end_utc": "2026-12-02T15:30:39.913862+00:00",
+    "test_file_removed": true
+  },
+  "runs": [
+    {
+      "case": "seq1m_write",
+      "repetition": 1,
+      "ios": 1024,
+      "block_bytes": 1048576,
+      "bytes": 1073741824,
+      "seconds": 0.390311334,
+      "mib_s": 2623.546668516677,
+      "iops": 2623.546668516677,
+      "end_fdatasync_s": 0.00037546828389167786,
+      "mib_s_including_fdatasync": 2621.0253175020557,
+      "io_latency_us": {
+        "p50": 377.627,
+        "p95": 385.998,
+        "p99": 425.878
+      }
+    },
+    {
+      "case": "seq1m_read",
+      "repetition": 1,
+      "ios": 1024,
+      "block_bytes": 1048576,
+      "bytes": 1073741824,
+      "seconds": 0.658522843,
+      "mib_s": 1554.995412664827,
+      "iops": 1554.995412664827,
+      "end_fdatasync_s": 0.0,
+      "mib_s_including_fdatasync": 1554.995412664827,
+      "io_latency_us": {
+        "p50": 645.026,
+        "p95": 742.015,
+        "p99": 787.965
+      }
+    },
+    {
+      "case": "rand64k_write",
+      "repetition": 1,
+      "ios": 2048,
+      "block_bytes": 65536,
+      "bytes": 134217728,
+      "seconds": 0.102423326,
+      "mib_s": 1249.7153236363365,
+      "iops": 19995.445178181384,
+      "end_fdatasync_s": 5.9604644775390625e-06,
+      "mib_s_including_fdatasync": 1249.6426014291371,
+      "io_latency_us": {
+        "p50": 44.789,
+        "p95": 100.639,
+        "p99": 119.939
+      }
+    },
+    {
+      "case": "rand64k_read",
+      "repetition": 1,
+      "ios": 2048,
+      "block_bytes": 65536,
+      "bytes": 134217728,
+      "seconds": 0.253365668,
+      "mib_s": 505.19867593110524,
+      "iops": 8083.178814897684,
+      "end_fdatasync_s": 0.0,
+      "mib_s_including_fdatasync": 505.19867593110524,
+      "io_latency_us": {
+        "p50": 87.64,
+        "p95": 214.559,
+        "p99": 217.979
+      }
+    },
+    {
+      "case": "rand4k_write",
+      "repetition": 1,
+      "ios": 4096,
+      "block_bytes": 4096,
+      "bytes": 16777216,
+      "seconds": 0.085300761,
+      "mib_s": 187.57159739758944,
+      "iops": 48018.3289337829,
+      "end_fdatasync_s": 2.33575701713562e-06,
+      "mib_s_including_fdatasync": 187.56646133932787,
+      "io_latency_us": {
+        "p50": 19.71,
+        "p95": 20.58,
+        "p99": 40.45
+      }
+    },
+    {
+      "case": "rand4k_read",
+      "repetition": 1,
+      "ios": 4096,
+      "block_bytes": 4096,
+      "bytes": 16777216,
+      "seconds": 0.173533713,
+      "mib_s": 92.20110446204767,
+      "iops": 23603.482742284203,
+      "end_fdatasync_s": 0.0,
+      "mib_s_including_fdatasync": 92.20110446204767,
+      "io_latency_us": {
+        "p50": 31.8,
+        "p95": 123.37,
+        "p99": 166.419
+      }
+    },
+    {
+      "case": "seq1m_write",
+      "repetition": 2,
+      "ios": 1024,
+      "block_bytes": 1048576,
+      "bytes": 1073741824,
+      "seconds": 0.398690084,
+      "mib_s": 2568.4110066805674,
+      "iops": 2568.4110066805674,
+      "end_fdatasync_s": 2.8796494007110596e-06,
+      "mib_s_including_fdatasync": 2568.3924557556943,
+      "io_latency_us": {
+        "p50": 383.998,
+        "p95": 410.867,
+        "p99": 419.997
+      }
+    },
+    {
+      "case": "seq1m_read",
+      "repetition": 2,
+      "ios": 1024,
+      "block_bytes": 1048576,
+      "bytes": 1073741824,
+      "seconds": 0.693559899,
+      "mib_s": 1476.4406094937735,
+      "iops": 1476.4406094937735,
+      "end_fdatasync_s": 0.0,
+      "mib_s_including_fdatasync": 1476.4406094937735,
+      "io_latency_us": {
+        "p50": 679.955,
+        "p95": 781.605,
+        "p99": 817.724
+      }
+    },
+    {
+      "case": "rand64k_write",
+      "repetition": 2,
+      "ios": 2048,
+      "block_bytes": 65536,
+      "bytes": 134217728,
+      "seconds": 0.103288601,
+      "mib_s": 1239.2461390778253,
+      "iops": 19827.938225245205,
+      "end_fdatasync_s": 5.140900611877441e-06,
+      "mib_s_including_fdatasync": 1239.1844621444754,
+      "io_latency_us": {
+        "p50": 44.549,
+        "p95": 101.849,
+        "p99": 122.069
+      }
+    },
+    {
+      "case": "rand64k_read",
+      "repetition": 2,
+      "ios": 2048,
+      "block_bytes": 65536,
+      "bytes": 134217728,
+      "seconds": 0.255671634,
+      "mib_s": 500.642163533871,
+      "iops": 8010.274616541936,
+      "end_fdatasync_s": 0.0,
+      "mib_s_including_fdatasync": 500.642163533871,
+      "io_latency_us": {
+        "p50": 88.269,
+        "p95": 212.848,
+        "p99": 218.648
+      }
+    },
+    {
+      "case": "rand4k_write",
+      "repetition": 2,
+      "ios": 4096,
+      "block_bytes": 4096,
+      "bytes": 16777216,
+      "seconds": 0.084972833,
+      "mib_s": 188.29547556687913,
+      "iops": 48203.64174512106,
+      "end_fdatasync_s": 2.2798776626586914e-06,
+      "mib_s_including_fdatasync": 188.29042360949788,
+      "io_latency_us": {
+        "p50": 19.619,
+        "p95": 20.53,
+        "p99": 40.229
+      }
+    },
+    {
+      "case": "rand4k_read",
+      "repetition": 2,
+      "ios": 4096,
+      "block_bytes": 4096,
+      "bytes": 16777216,
+      "seconds": 0.170684501,
+      "mib_s": 93.74020433173368,
+      "iops": 23997.492308923822,
+      "end_fdatasync_s": 0.0,
+      "mib_s_including_fdatasync": 93.74020433173368,
+      "io_latency_us": {
+        "p50": 31.75,
+        "p95": 121.819,
+        "p99": 165.849
+      }
+    },
+    {
+      "case": "seq1m_write",
+      "repetition": 3,
+      "ios": 1024,
+      "block_bytes": 1048576,
+      "bytes": 1073741824,
+      "seconds": 0.39785643,
+      "mib_s": 2573.792762379133,
+      "iops": 2573.792762379133,
+      "end_fdatasync_s": 6.0498714447021484e-06,
+      "mib_s_including_fdatasync": 2573.7536254508586,
+      "io_latency_us": {
+        "p50": 381.088,
+        "p95": 410.397,
+        "p99": 427.278
+      }
+    },
+    {
+      "case": "seq1m_read",
+      "repetition": 3,
+      "ios": 1024,
+      "block_bytes": 1048576,
+      "bytes": 1073741824,
+      "seconds": 0.681448744,
+      "mib_s": 1502.68088248175,
+      "iops": 1502.68088248175,
+      "end_fdatasync_s": 0.0,
+      "mib_s_including_fdatasync": 1502.68088248175,
+      "io_latency_us": {
+        "p50": 665.766,
+        "p95": 771.395,
+        "p99": 854.015
+      }
+    },
+    {
+      "case": "rand64k_write",
+      "repetition": 3,
+      "ios": 2048,
+      "block_bytes": 65536,
+      "bytes": 134217728,
+      "seconds": 0.102497366,
+      "mib_s": 1248.8125792422802,
+      "iops": 19981.001267876483,
+      "end_fdatasync_s": 2.332031726837158e-06,
+      "mib_s_including_fdatasync": 1248.7841667629111,
+      "io_latency_us": {
+        "p50": 44.65,
+        "p95": 102.929,
+        "p99": 124.139
+      }
+    },
+    {
+      "case": "rand64k_read",
+      "repetition": 3,
+      "ios": 2048,
+      "block_bytes": 65536,
+      "bytes": 134217728,
+      "seconds": 0.247489444,
+      "mib_s": 517.1937757474618,
+      "iops": 8275.100411959389,
+      "end_fdatasync_s": 0.0,
+      "mib_s_including_fdatasync": 517.1937757474618,
+      "io_latency_us": {
+        "p50": 87.509,
+        "p95": 216.689,
+        "p99": 220.539
+      }
+    },
+    {
+      "case": "rand4k_write",
+      "repetition": 3,
+      "ios": 4096,
+      "block_bytes": 4096,
+      "bytes": 16777216,
+      "seconds": 0.085214541,
+      "mib_s": 187.76138218006713,
+      "iops": 48066.913838097185,
+      "end_fdatasync_s": 2.4810433387756348e-06,
+      "mib_s_including_fdatasync": 187.75591561816003,
+      "io_latency_us": {
+        "p50": 19.65,
+        "p95": 20.61,
+        "p99": 39.93
+      }
+    },
+    {
+      "case": "rand4k_read",
+      "repetition": 3,
+      "ios": 4096,
+      "block_bytes": 4096,
+      "bytes": 16777216,
+      "seconds": 0.174588337,
+      "mib_s": 91.64415146471094,
+      "iops": 23460.902774966,
+      "end_fdatasync_s": 0.0,
+      "mib_s_including_fdatasync": 91.64415146471094,
+      "io_latency_us": {
+        "p50": 31.83,
+        "p95": 122.98,
+        "p99": 166.669
+      }
+    }
+  ],
+  "medians": {
+    "seq1m_write": {
+      "mib_s": 2573.792762379133,
+      "iops": 2573.792762379133,
+      "mib_s_including_fdatasync": 2573.7536254508586,
+      "p95_us_median": 410.397
+    },
+    "seq1m_read": {
+      "mib_s": 1502.68088248175,
+      "iops": 1502.68088248175,
+      "mib_s_including_fdatasync": 1502.68088248175,
+      "p95_us_median": 771.395
+    },
+    "rand64k_write": {
+      "mib_s": 1248.8125792422802,
+      "iops": 19981.001267876483,
+      "mib_s_including_fdatasync": 1248.7841667629111,
+      "p95_us_median": 101.849
+    },
+    "rand64k_read": {
+      "mib_s": 505.19867593110524,
+      "iops": 8083.178814897684,
+      "mib_s_including_fdatasync": 505.19867593110524,
+      "p95_us_median": 214.559
+    },
+    "rand4k_write": {
+      "mib_s": 187.76138218006713,
+      "iops": 48066.913838097185,
+      "mib_s_including_fdatasync": 187.75591561816003,
+      "p95_us_median": 20.58
+    },
+    "rand4k_read": {
+      "mib_s": 92.20110446204767,
+      "iops": 23603.482742284203,
+      "mib_s_including_fdatasync": 92.20110446204767,
+      "p95_us_median": 122.98
+    }
+  }
+}

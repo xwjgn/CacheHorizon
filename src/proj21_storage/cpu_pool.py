@@ -127,6 +127,9 @@ def _registered_tensor(torch: Any, nbytes: int) -> tuple[Any, Any, int, int] | N
     raw = torch.empty(length + page, dtype=torch.uint8)
     start = -raw.data_ptr() % page
     address = raw.data_ptr() + start
+    # PyTorch checks the storage base for pinning, so start the storage at the registered page.
+    buffer = memoryview_at(address, nbytes, raw)
+    tensor = torch.frombuffer(buffer, dtype=torch.uint8)
     try:
         status = int(_cudart().cudaHostRegister(address, length, 0))
     except Exception:  # noqa: BLE001 - no CUDA runtime: let pin_memory report it
@@ -134,7 +137,7 @@ def _registered_tensor(torch: Any, nbytes: int) -> tuple[Any, Any, int, int] | N
     if status != 0:
         _clear_cuda_error()
         return None
-    return raw.narrow(0, start, nbytes), raw, address, length
+    return tensor, raw, address, length
 
 
 class HostArena:

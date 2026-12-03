@@ -1,0 +1,77 @@
+{
+ "geometry": {
+  "layers": 36,
+  "bytes_per_token": 4096,
+  "block_tokens": 1024,
+  "alignment": 256
+ },
+ "weights_bytes": 8110295040,
+ "slack_bytes": 0,
+ "workspace": {
+  "a0": 906927.6600368364,
+  "a1": 31892.329916502633,
+  "a2": 12329.098635530492,
+  "a3": 3.0128046296924844,
+  "margin": 268435456,
+  "mask_bytes": 2,
+  "fragmentation": 0.0
+ },
+ "compute": {
+  "b0": 0.0011208642408131089,
+  "b1": 2.257631459217297e-06,
+  "b2": 5.685641574073835e-10,
+  "prefill_overhead": 0.0019892936870455347,
+  "decode_overhead": 0.0017827446545873396,
+  "b3": 4.0519617829020985e-08
+ },
+ "link": {
+  "h2d_bytes_per_s": 18536810312.43104,
+  "d2h_bytes_per_s": 14522231654.606176,
+  "seconds_per_transfer": 0.0002,
+  "duplex": false,
+  "submit_seconds": 0.0
+ },
+ "last_token_apart": false,
+ "sources": {
+  "conditions": {
+   "gpu": "NVIDIA GeForce RTX 3090",
+   "torch": "2.9.1+cu128",
+   "transformers": "5.24.1",
+   "cuda": "12.8",
+   "model": "qwen3-4b-2507",
+   "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+   "dtype": "bfloat16",
+   "attn": "sdpa",
+   "sdpa_backend": "efficient",
+   "block_tokens": 1024
+  },
+  "fragmentation_source": "no_device_measurement",
+  "resident_runs": 7,
+  "streaming_runs": 7,
+  "workspace_points": 7,
+  "compute_points": 56,
+  "streaming_errors": {
+   "ttft": 0.07024961985115073,
+   "tpot": 0.14422293373622747
+  },
+  "cached_bytes_max": 1069968384,
+  "compute_errors": {
+   "mean_abs": 0.04824534216591854,
+   "worst": -0.18167335312717647
+  },
+  "workspace_errors": {
+   "mean_abs": 0.0016166128844484126,
+   "worst": -0.0042963344858565344
+  }
+ },
+ "manifest": {
+  "commit": "unknown",
+  "worktree_dirty": false,
+  "command": "b3_bench.py fit --link /root/rivermind-data/CacheHorizon/runtime/3090-planner/link.json --results /root/rivermind-data/CacheHorizon/runtime/3090-planner/calibration.jsonl --output /root/rivermind-data/CacheHorizon/runtime/3090-planner/fit.json",
+  "time_utc": "2026-12-02T16:59:24Z"
+ },
+ "inputs": [
+  "/root/rivermind-data/CacheHorizon/runtime/3090-planner/calibration.jsonl",
+  "/root/rivermind-data/CacheHorizon/runtime/3090-planner/link.json"
+ ]
+}

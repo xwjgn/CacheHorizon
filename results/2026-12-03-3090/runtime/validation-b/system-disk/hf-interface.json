@@ -1,0 +1,7034 @@
+{
+  "started_utc": "2026-12-02T14:43:27.454424+00:00",
+  "purpose": "CPU runtime interface verification, not GPU offloading or long-context performance validation",
+  "environment": {
+    "python": "3.12.16 (main, Dec  1 2026, 15:53:36) [Clang 23.1.3 ]",
+    "executable": "/opt/cachehorizon/envs/hf/bin/python",
+    "venv_prefix": "/opt/cachehorizon/envs/hf",
+    "base_prefix": "/opt/cachehorizon/envs/hf-tools/python/cpython-3.12.16-linux-x86_64-gnu",
+    "isolated_venv": true,
+    "platform": "Linux-5.15.0-161-generic-x86_64-with-glibc2.35",
+    "torch": "2.9.1+cu128",
+    "transformers": "5.24.1",
+    "torch_cuda_version": "12.8",
+    "cuda_available": true,
+    "cuda_device_count": 1,
+    "nvidia_smi_path": "/usr/bin/nvidia-smi",
+    "nvidia_device_files": [
+      "/dev/nvidia-caps",
+      "/dev/nvidiactl",
+      "/dev/nvidia-uvm-tools",
+      "/dev/nvidia-uvm",
+      "/dev/nvidia0"
+    ],
+    "gpu_execution": "skipped; CPU-only wheel and no NVIDIA device exposure observed",
+    "dependencies": {
+      "annotated-doc": "0.0.7",
+      "annotated-types": "0.8.0",
+      "anyio": "4.16.0",
+      "click": "8.5.1",
+      "filelock": "4.3.2",
+      "fsspec": "2026.9.0",
+      "h11": "0.16.0",
+      "hf-xet": "1.8.0",
+      "httpcore2": "2.17.0",
+      "httpx2": "2.17.0",
+      "huggingface_hub": "2.5.0",
+      "idna": "3.20",
+      "Jinja2": "3.1.6",
+      "markdown-it-py": "4.3.0",
+      "MarkupSafe": "3.0.4",
+      "mdurl": "0.1.2",
+      "mpmath": "1.3.0",
+      "networkx": "3.7",
+      "numpy": "2.5.5",
+      "nvidia-cublas-cu12": "12.8.4.1",
+      "nvidia-cuda-cupti-cu12": "12.8.90",
+      "nvidia-cuda-nvrtc-cu12": "12.8.93",
+      "nvidia-cuda-runtime-cu12": "12.8.90",
+      "nvidia-cudnn-cu12": "9.10.2.21",
+      "nvidia-cufft-cu12": "11.3.3.83",
+      "nvidia-cufile-cu12": "1.13.1.3",
+      "nvidia-curand-cu12": "10.3.9.90",
+      "nvidia-cusolver-cu12": "11.7.3.90",
+      "nvidia-cusparse-cu12": "12.5.8.93",
+      "nvidia-cusparselt-cu12": "0.7.1",
+      "nvidia-nccl-cu12": "2.27.5",
+      "nvidia-nvjitlink-cu12": "12.8.93",
+      "nvidia-nvshmem-cu12": "3.3.20",
+      "nvidia-nvtx-cu12": "12.8.90",
+      "packaging": "26.4",
+      "pip": "26.3",
+      "proj21-core": "0.1.0",
+      "pydantic": "2.14.4",
+      "pydantic_core": "2.50.5",
+      "Pygments": "2.21.0",
+      "PyYAML": "6.0.4",
+      "regex": "2026.11.30",
+      "rich": "15.0.0",
+      "safetensors": "0.8.0",
+      "setuptools": "84.2.1",
+      "shellingham": "1.5.4",
+      "sympy": "1.14.0",
+      "tokenizers": "0.23.3",
+      "torch": "2.9.1",
+      "tqdm": "4.70.1",
+      "transformers": "5.24.1",
+      "triton": "3.5.1",
+      "truststore": "0.10.5",
+      "typer": "0.29.3",
+      "typing-inspection": "0.4.5",
+      "typing_extensions": "4.16.0"
+    }
+  },
+  "settings": {
+    "device": "cpu",
+    "dtype": "float32",
+    "attention_implementation": "eager",
+    "threads": 1,
+    "seed": 314159,
+    "prompt_length": 19,
+    "prefix_length_in_resume_case": 6,
+    "chunk_size": 7,
+    "new_tokens": 6,
+    "atol": 1e-06,
+    "rtol": 1e-05,
+    "weights": "random initialization; no pretrained weights or tokenizer downloaded"
+  },
+  "audited_transformers_commit": "e68083bdf4035ba6d75976a3b7ce15c98a61f278",
+  "installed_source_checks": [
+    {
+      "path": "src/transformers/masking_utils.py",
+      "expected_sha256": "c70e6713c01c2bcb650cf9d6de8dc279ca3f8ccf64e3e22ba0422a608c90c8d8",
+      "actual_sha256": "c70e6713c01c2bcb650cf9d6de8dc279ca3f8ccf64e3e22ba0422a608c90c8d8",
+      "matches_audited_commit": true
+    },
+    {
+      "path": "src/transformers/cache_utils.py",
+      "expected_sha256": "29651e0d89cc34d1af4b7d5d7f2c5dd81b584c8c5336f15652218640ea8465e5",
+      "actual_sha256": "29651e0d89cc34d1af4b7d5d7f2c5dd81b584c8c5336f15652218640ea8465e5",
+      "matches_audited_commit": true
+    },
+    {
+      "path": "src/transformers/utils/deprecation.py",
+      "expected_sha256": "9ba286336cbb75059f68355a9d7f416736deefc34e2277d16793a70649a3ddb9",
+      "actual_sha256": "9ba286336cbb75059f68355a9d7f416736deefc34e2277d16793a70649a3ddb9",
+      "matches_audited_commit": true
+    },
+    {
+      "path": "src/transformers/generation/utils.py",
+      "expected_sha256": "d8f22301fc9ba6ff469ba9d56fa908dc48eed557fa60358e382e4beedd3ff3bd",
+      "actual_sha256": "d8f22301fc9ba6ff469ba9d56fa908dc48eed557fa60358e382e4beedd3ff3bd",
+      "matches_audited_commit": true
+    },
+    {
+      "path": "src/transformers/models/qwen3/modeling_qwen3.py",
+      "expected_sha256": "49acd3901cf143ef59bdedecde6dde2389b3b2b36e82edfda7d0bd8e2f2b14d4",
+      "actual_sha256": "49acd3901cf143ef59bdedecde6dde2389b3b2b36e82edfda7d0bd8e2f2b14d4",
+      "matches_audited_commit": true
+    },
+    {
+      "path": "src/transformers/models/qwen3/configuration_qwen3.py",
+      "expected_sha256": "cef3a33e45532134d1c7919d9f9106d37b139d9622951e92ee48487dfe7cea97",
+      "actual_sha256": "cef3a33e45532134d1c7919d9f9106d37b139d9622951e92ee48487dfe7cea97",
+      "matches_audited_commit": true
+    },
+    {
+      "path": "src/transformers/models/llama/modeling_llama.py",
+      "expected_sha256": "372c7cbc56a0d265b43ab5acf96b0e3bc4cdd01010ef64106558206e51258432",
+      "actual_sha256": "372c7cbc56a0d265b43ab5acf96b0e3bc4cdd01010ef64106558206e51258432",
+      "matches_audited_commit": true
+    },
+    {
+      "path": "src/transformers/generation/configuration_utils.py",
+      "expected_sha256": "11bb4fbae3c4562442af2286be4a2c33910aefe268a9a340b6a9605a8585af4d",
+      "actual_sha256": "11bb4fbae3c4562442af2286be4a2c33910aefe268a9a340b6a9605a8585af4d",
+      "matches_audited_commit": true
+    }
+  ],
+  "version_and_source_match": true,
+  "cases": [
+    {
+      "model_family": "llama",
+      "scenario": "fresh",
+      "model_config": {
+        "transformers_version": "5.24.1",
+        "architectures": null,
+        "output_hidden_states": false,
+        "return_dict": true,
+        "dtype": null,
+        "chunk_size_feed_forward": 0,
+        "is_encoder_decoder": false,
+        "id2label": {
+          "0": "LABEL_0",
+          "1": "LABEL_1"
+        },
+        "label2id": {
+          "LABEL_0": 0,
+          "LABEL_1": 1
+        },
+        "problem_type": null,
+        "vocab_size": 97,
+        "hidden_size": 32,
+        "intermediate_size": 64,
+        "num_hidden_layers": 3,
+        "num_attention_heads": 4,
+        "num_key_value_heads": 2,
+        "hidden_act": "silu",
+        "max_position_embeddings": 128,
+        "initializer_range": 0.02,
+        "rms_norm_eps": 1e-06,
+        "use_cache": true,
+        "pad_token_id": 0,
+        "bos_token_id": 1,
+        "eos_token_id": null,
+        "pretraining_tp": 1,
+        "tie_word_embeddings": false,
+        "rope_parameters": {
+          "rope_theta": 10000.0,
+          "rope_type": "default"
+        },
+        "attention_bias": false,
+        "attention_dropout": 0.0,
+        "mlp_bias": false,
+        "head_dim": 8,
+        "_name_or_path": "",
+        "model_type": "llama",
+        "output_attentions": false
+      },
+      "runs": {
+        "native_full_prefill": {
+          "cache_kind": "native",
+          "cache_class": "DynamicCache",
+          "chunk_size": null,
+          "prefix_length": 0,
+          "generated_tokens": [
+            [
+              89,
+              50,
+              5,
+              35,
+              93,
+              89
+            ]
+          ],
+          "final_sequence_length": 25,
+          "expected_cache_length": 24,
+          "final_cache_layer_lengths": [
+            24,
+            24,
+            24
+          ],
+          "generate_input_chunks": [
+            19,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "expected_generate_input_chunks": [
+            19,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "forward_calls": [
+            {
+              "phase": "generate",
+              "input_tokens": 19,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 0
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  19
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 19
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  20
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 20
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  21
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 21
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  22
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 22
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  23
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 23
+            }
+          ],
+          "custom_layer_traces": [],
+          "custom_update_events": [],
+          "checks": {
+            "expected_model_call_shapes": true,
+            "same_cache_passed_to_every_forward": true,
+            "same_cache_returned": true,
+            "all_layer_lengths_correct": true,
+            "generation_length_correct": true,
+            "logits_count_correct": true,
+            "custom_layer_traces_correct": true
+          },
+          "passed": true
+        },
+        "native_chunked_prefill": {
+          "cache_kind": "native",
+          "cache_class": "DynamicCache",
+          "chunk_size": 7,
+          "prefix_length": 0,
+          "generated_tokens": [
+            [
+              89,
+              50,
+              5,
+              35,
+              93,
+              89
+            ]
+          ],
+          "final_sequence_length": 25,
+          "expected_cache_length": 24,
+          "final_cache_layer_lengths": [
+            24,
+            24,
+            24
+          ],
+          "generate_input_chunks": [
+            7,
+            7,
+            5,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "expected_generate_input_chunks": [
+            7,
+            7,
+            5,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "forward_calls": [
+            {
+              "phase": "generate",
+              "input_tokens": 7,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 0
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 7,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 7
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 5,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  14,
+                  15,
+                  16,
+                  17,
+                  18
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 14
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  19
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 19
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  20
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 20
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  21
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 21
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  22
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 22
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  23
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 23
+            }
+          ],
+          "custom_layer_traces": [],
+          "custom_update_events": [],
+          "checks": {
+            "expected_model_call_shapes": true,
+            "same_cache_passed_to_every_forward": true,
+            "same_cache_returned": true,
+            "all_layer_lengths_correct": true,
+            "generation_length_correct": true,
+            "logits_count_correct": true,
+            "custom_layer_traces_correct": true
+          },
+          "passed": true
+        },
+        "custom_chunked_prefill": {
+          "cache_kind": "custom",
+          "cache_class": "ProbeCache",
+          "chunk_size": 7,
+          "prefix_length": 0,
+          "generated_tokens": [
+            [
+              89,
+              50,
+              5,
+              35,
+              93,
+              89
+            ]
+          ],
+          "final_sequence_length": 25,
+          "expected_cache_length": 24,
+          "final_cache_layer_lengths": [
+            24,
+            24,
+            24
+          ],
+          "generate_input_chunks": [
+            7,
+            7,
+            5,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "expected_generate_input_chunks": [
+            7,
+            7,
+            5,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "forward_calls": [
+            {
+              "phase": "generate",
+              "input_tokens": 7,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ]
+              ],
+              "cache_class": "ProbeCache",
+              "same_cache_object": true,
+              "cache_length_before": 0
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 7,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13
+                ]
+              ],
+              "cache_class": "ProbeCache",
+              "same_cache_object": true,
+              "cache_length_before": 7
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 5,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  14,
+                  15,
+                  16,
+                  17,
+                  18
+                ]
+              ],
+              "cache_class": "ProbeCache",
+              "same_cache_object": true,
+              "cache_length_before": 14
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  19
+                ]
+              ],
+              "cache_class": "ProbeCache",
+              "same_cache_object": true,
+              "cache_length_before": 19
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  20
+                ]
+              ],
+              "cache_class": "ProbeCache",
+              "same_cache_object": true,
+              "cache_length_before": 20
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  21
+                ]
+              ],
+              "cache_class": "ProbeCache",
+              "same_cache_object": true,
+              "cache_length_before": 21
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  22
+                ]
+              ],
+              "cache_class": "ProbeCache",
+              "same_cache_object": true,
+              "cache_length_before": 22
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  23
+                ]
+              ],
+              "cache_class": "ProbeCache",
+              "same_cache_object": true,
+              "cache_length_before": 23
+            }
+          ],
+          "custom_layer_traces": [
+            {
+              "layer_index": 0,
+              "append_tokens": [
+                7,
+                7,
+                5,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "expected_append_tokens": [
+                7,
+                7,
+                5,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "append_trace_matches": true,
+              "all_received_kwargs_keyword": true,
+              "length_transitions_valid": true
+            },
+            {
+              "layer_index": 1,
+              "append_tokens": [
+                7,
+                7,
+                5,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "expected_append_tokens": [
+                7,
+                7,
+                5,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "append_trace_matches": true,
+              "all_received_kwargs_keyword": true,
+              "length_transitions_valid": true
+            },
+            {
+              "layer_index": 2,
+              "append_tokens": [
+                7,
+                7,
+                5,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "expected_append_tokens": [
+                7,
+                7,
+                5,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "append_trace_matches": true,
+              "all_received_kwargs_keyword": true,
+              "length_transitions_valid": true
+            }
+          ],
+          "custom_update_events": [
+            {
+              "phase": "generate",
+              "layer_index": 0,
+              "before": 0,
+              "append_tokens": 7,
+              "after": 7,
+              "key_shape": [
+                1,
+                2,
+                7,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                7,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 1,
+              "before": 0,
+              "append_tokens": 7,
+              "after": 7,
+              "key_shape": [
+                1,
+                2,
+                7,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                7,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 2,
+              "before": 0,
+              "append_tokens": 7,
+              "after": 7,
+              "key_shape": [
+                1,
+                2,
+                7,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                7,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 0,
+              "before": 7,
+              "append_tokens": 7,
+              "after": 14,
+              "key_shape": [
+                1,
+                2,
+                14,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                14,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 1,
+              "before": 7,
+              "append_tokens": 7,
+              "after": 14,
+              "key_shape": [
+                1,
+                2,
+                14,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                14,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 2,
+              "before": 7,
+              "append_tokens": 7,
+              "after": 14,
+              "key_shape": [
+                1,
+                2,
+                14,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                14,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 0,
+              "before": 14,
+              "append_tokens": 5,
+              "after": 19,
+              "key_shape": [
+                1,
+                2,
+                19,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                19,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 1,
+              "before": 14,
+              "append_tokens": 5,
+              "after": 19,
+              "key_shape": [
+                1,
+                2,
+                19,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                19,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 2,
+              "before": 14,
+              "append_tokens": 5,
+              "after": 19,
+              "key_shape": [
+                1,
+                2,
+                19,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                19,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 0,
+              "before": 19,
+              "append_tokens": 1,
+              "after": 20,
+              "key_shape": [
+                1,
+                2,
+                20,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                20,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 1,
+              "before": 19,
+              "append_tokens": 1,
+              "after": 20,
+              "key_shape": [
+                1,
+                2,
+                20,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                20,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 2,
+              "before": 19,
+              "append_tokens": 1,
+              "after": 20,
+              "key_shape": [
+                1,
+                2,
+                20,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                20,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 0,
+              "before": 20,
+              "append_tokens": 1,
+              "after": 21,
+              "key_shape": [
+                1,
+                2,
+                21,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                21,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 1,
+              "before": 20,
+              "append_tokens": 1,
+              "after": 21,
+              "key_shape": [
+                1,
+                2,
+                21,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                21,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 2,
+              "before": 20,
+              "append_tokens": 1,
+              "after": 21,
+              "key_shape": [
+                1,
+                2,
+                21,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                21,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 0,
+              "before": 21,
+              "append_tokens": 1,
+              "after": 22,
+              "key_shape": [
+                1,
+                2,
+                22,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                22,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 1,
+              "before": 21,
+              "append_tokens": 1,
+              "after": 22,
+              "key_shape": [
+                1,
+                2,
+                22,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                22,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 2,
+              "before": 21,
+              "append_tokens": 1,
+              "after": 22,
+              "key_shape": [
+                1,
+                2,
+                22,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                22,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 0,
+              "before": 22,
+              "append_tokens": 1,
+              "after": 23,
+              "key_shape": [
+                1,
+                2,
+                23,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                23,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 1,
+              "before": 22,
+              "append_tokens": 1,
+              "after": 23,
+              "key_shape": [
+                1,
+                2,
+                23,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                23,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 2,
+              "before": 22,
+              "append_tokens": 1,
+              "after": 23,
+              "key_shape": [
+                1,
+                2,
+                23,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                23,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 0,
+              "before": 23,
+              "append_tokens": 1,
+              "after": 24,
+              "key_shape": [
+                1,
+                2,
+                24,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                24,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 1,
+              "before": 23,
+              "append_tokens": 1,
+              "after": 24,
+              "key_shape": [
+                1,
+                2,
+                24,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                24,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 2,
+              "before": 23,
+              "append_tokens": 1,
+              "after": 24,
+              "key_shape": [
+                1,
+                2,
+                24,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                24,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            }
+          ],
+          "checks": {
+            "expected_model_call_shapes": true,
+            "same_cache_passed_to_every_forward": true,
+            "same_cache_returned": true,
+            "all_layer_lengths_correct": true,
+            "generation_length_correct": true,
+            "logits_count_correct": true,
+            "custom_layer_traces_correct": true
+          },
+          "passed": true
+        }
+      },
+      "comparisons": {
+        "native_full_vs_native_chunked": {
+          "greedy_sequences_equal": true,
+          "logits": [
+            {
+              "same_shape": true,
+              "exact_equal": false,
+              "allclose": true,
+              "max_abs_difference": 4.470348358154297e-08,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": false,
+              "allclose": true,
+              "max_abs_difference": 2.9802322387695312e-08,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": false,
+              "allclose": true,
+              "max_abs_difference": 3.3527612686157227e-08,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": false,
+              "allclose": true,
+              "max_abs_difference": 5.960464477539063e-08,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": false,
+              "allclose": true,
+              "max_abs_difference": 2.2351741790771484e-08,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": false,
+              "allclose": true,
+              "max_abs_difference": 2.2351741790771484e-08,
+              "shape": [
+                1,
+                97
+              ]
+            }
+          ],
+          "all_logits_exact_equal": false,
+          "max_logit_abs_difference": 5.960464477539063e-08,
+          "cached_kv": [
+            {
+              "layer_index": 0,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            },
+            {
+              "layer_index": 1,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": false,
+                "allclose": true,
+                "max_abs_difference": 1.4901161193847656e-08,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": false,
+                "allclose": true,
+                "max_abs_difference": 2.9802322387695312e-08,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            },
+            {
+              "layer_index": 2,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": false,
+                "allclose": true,
+                "max_abs_difference": 3.725290298461914e-08,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": false,
+                "allclose": true,
+                "max_abs_difference": 2.9802322387695312e-08,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            }
+          ],
+          "passed": true
+        },
+        "native_full_vs_custom_chunked": {
+          "greedy_sequences_equal": true,
+          "logits": [
+            {
+              "same_shape": true,
+              "exact_equal": false,
+              "allclose": true,
+              "max_abs_difference": 4.470348358154297e-08,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": false,
+              "allclose": true,
+              "max_abs_difference": 2.9802322387695312e-08,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": false,
+              "allclose": true,
+              "max_abs_difference": 3.3527612686157227e-08,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": false,
+              "allclose": true,
+              "max_abs_difference": 5.960464477539063e-08,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": false,
+              "allclose": true,
+              "max_abs_difference": 2.2351741790771484e-08,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": false,
+              "allclose": true,
+              "max_abs_difference": 2.2351741790771484e-08,
+              "shape": [
+                1,
+                97
+              ]
+            }
+          ],
+          "all_logits_exact_equal": false,
+          "max_logit_abs_difference": 5.960464477539063e-08,
+          "cached_kv": [
+            {
+              "layer_index": 0,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            },
+            {
+              "layer_index": 1,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": false,
+                "allclose": true,
+                "max_abs_difference": 1.4901161193847656e-08,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": false,
+                "allclose": true,
+                "max_abs_difference": 2.9802322387695312e-08,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            },
+            {
+              "layer_index": 2,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": false,
+                "allclose": true,
+                "max_abs_difference": 3.725290298461914e-08,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": false,
+                "allclose": true,
+                "max_abs_difference": 2.9802322387695312e-08,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            }
+          ],
+          "passed": true
+        },
+        "native_chunked_vs_custom_chunked": {
+          "greedy_sequences_equal": true,
+          "logits": [
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            }
+          ],
+          "all_logits_exact_equal": true,
+          "max_logit_abs_difference": 0.0,
+          "cached_kv": [
+            {
+              "layer_index": 0,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            },
+            {
+              "layer_index": 1,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            },
+            {
+              "layer_index": 2,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            }
+          ],
+          "passed": true
+        }
+      },
+      "passed": true
+    },
+    {
+      "model_family": "llama",
+      "scenario": "resume_existing_cache",
+      "model_config": {
+        "transformers_version": "5.24.1",
+        "architectures": null,
+        "output_hidden_states": false,
+        "return_dict": true,
+        "dtype": null,
+        "chunk_size_feed_forward": 0,
+        "is_encoder_decoder": false,
+        "id2label": {
+          "0": "LABEL_0",
+          "1": "LABEL_1"
+        },
+        "label2id": {
+          "LABEL_0": 0,
+          "LABEL_1": 1
+        },
+        "problem_type": null,
+        "vocab_size": 97,
+        "hidden_size": 32,
+        "intermediate_size": 64,
+        "num_hidden_layers": 3,
+        "num_attention_heads": 4,
+        "num_key_value_heads": 2,
+        "hidden_act": "silu",
+        "max_position_embeddings": 128,
+        "initializer_range": 0.02,
+        "rms_norm_eps": 1e-06,
+        "use_cache": true,
+        "pad_token_id": 0,
+        "bos_token_id": 1,
+        "eos_token_id": null,
+        "pretraining_tp": 1,
+        "tie_word_embeddings": false,
+        "rope_parameters": {
+          "rope_theta": 10000.0,
+          "rope_type": "default"
+        },
+        "attention_bias": false,
+        "attention_dropout": 0.0,
+        "mlp_bias": false,
+        "head_dim": 8,
+        "_name_or_path": "",
+        "model_type": "llama",
+        "output_attentions": false
+      },
+      "runs": {
+        "native_full_prefill": {
+          "cache_kind": "native",
+          "cache_class": "DynamicCache",
+          "chunk_size": null,
+          "prefix_length": 6,
+          "generated_tokens": [
+            [
+              89,
+              50,
+              5,
+              35,
+              93,
+              89
+            ]
+          ],
+          "final_sequence_length": 25,
+          "expected_cache_length": 24,
+          "final_cache_layer_lengths": [
+            24,
+            24,
+            24
+          ],
+          "generate_input_chunks": [
+            13,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "expected_generate_input_chunks": [
+            13,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "forward_calls": [
+            {
+              "phase": "prefix",
+              "input_tokens": 6,
+              "mask_shape": [
+                1,
+                6
+              ],
+              "position_ids": null,
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 0
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 13,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 6
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  19
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 19
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  20
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 20
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  21
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 21
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  22
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 22
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  23
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 23
+            }
+          ],
+          "custom_layer_traces": [],
+          "custom_update_events": [],
+          "checks": {
+            "expected_model_call_shapes": true,
+            "same_cache_passed_to_every_forward": true,
+            "same_cache_returned": true,
+            "all_layer_lengths_correct": true,
+            "generation_length_correct": true,
+            "logits_count_correct": true,
+            "custom_layer_traces_correct": true
+          },
+          "passed": true
+        },
+        "native_chunked_prefill": {
+          "cache_kind": "native",
+          "cache_class": "DynamicCache",
+          "chunk_size": 7,
+          "prefix_length": 6,
+          "generated_tokens": [
+            [
+              89,
+              50,
+              5,
+              35,
+              93,
+              89
+            ]
+          ],
+          "final_sequence_length": 25,
+          "expected_cache_length": 24,
+          "final_cache_layer_lengths": [
+            24,
+            24,
+            24
+          ],
+          "generate_input_chunks": [
+            7,
+            6,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "expected_generate_input_chunks": [
+            7,
+            6,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "forward_calls": [
+            {
+              "phase": "prefix",
+              "input_tokens": 6,
+              "mask_shape": [
+                1,
+                6
+              ],
+              "position_ids": null,
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 0
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 7,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 6
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 6,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 13
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  19
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 19
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  20
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 20
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  21
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 21
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  22
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 22
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  23
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 23
+            }
+          ],
+          "custom_layer_traces": [],
+          "custom_update_events": [],
+          "checks": {
+            "expected_model_call_shapes": true,
+            "same_cache_passed_to_every_forward": true,
+            "same_cache_returned": true,
+            "all_layer_lengths_correct": true,
+            "generation_length_correct": true,
+            "logits_count_correct": true,
+            "custom_layer_traces_correct": true
+          },
+          "passed": true
+        },
+        "custom_chunked_prefill": {
+          "cache_kind": "custom",
+          "cache_class": "ProbeCache",
+          "chunk_size": 7,
+          "prefix_length": 6,
+          "generated_tokens": [
+            [
+              89,
+              50,
+              5,
+              35,
+              93,
+              89
+            ]
+          ],
+          "final_sequence_length": 25,
+          "expected_cache_length": 24,
+          "final_cache_layer_lengths": [
+            24,
+            24,
+            24
+          ],
+          "generate_input_chunks": [
+            7,
+            6,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "expected_generate_input_chunks": [
+            7,
+            6,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "forward_calls": [
+            {
+              "phase": "prefix",
+              "input_tokens": 6,
+              "mask_shape": [
+                1,
+                6
+              ],
+              "position_ids": null,
+              "cache_class": "ProbeCache",
+              "same_cache_object": true,
+              "cache_length_before": 0
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 7,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12
+                ]
+              ],
+              "cache_class": "ProbeCache",
+              "same_cache_object": true,
+              "cache_length_before": 6
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 6,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18
+                ]
+              ],
+              "cache_class": "ProbeCache",
+              "same_cache_object": true,
+              "cache_length_before": 13
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  19
+                ]
+              ],
+              "cache_class": "ProbeCache",
+              "same_cache_object": true,
+              "cache_length_before": 19
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  20
+                ]
+              ],
+              "cache_class": "ProbeCache",
+              "same_cache_object": true,
+              "cache_length_before": 20
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  21
+                ]
+              ],
+              "cache_class": "ProbeCache",
+              "same_cache_object": true,
+              "cache_length_before": 21
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  22
+                ]
+              ],
+              "cache_class": "ProbeCache",
+              "same_cache_object": true,
+              "cache_length_before": 22
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  23
+                ]
+              ],
+              "cache_class": "ProbeCache",
+              "same_cache_object": true,
+              "cache_length_before": 23
+            }
+          ],
+          "custom_layer_traces": [
+            {
+              "layer_index": 0,
+              "append_tokens": [
+                6,
+                7,
+                6,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "expected_append_tokens": [
+                6,
+                7,
+                6,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "append_trace_matches": true,
+              "all_received_kwargs_keyword": true,
+              "length_transitions_valid": true
+            },
+            {
+              "layer_index": 1,
+              "append_tokens": [
+                6,
+                7,
+                6,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "expected_append_tokens": [
+                6,
+                7,
+                6,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "append_trace_matches": true,
+              "all_received_kwargs_keyword": true,
+              "length_transitions_valid": true
+            },
+            {
+              "layer_index": 2,
+              "append_tokens": [
+                6,
+                7,
+                6,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "expected_append_tokens": [
+                6,
+                7,
+                6,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "append_trace_matches": true,
+              "all_received_kwargs_keyword": true,
+              "length_transitions_valid": true
+            }
+          ],
+          "custom_update_events": [
+            {
+              "phase": "prefix",
+              "layer_index": 0,
+              "before": 0,
+              "append_tokens": 6,
+              "after": 6,
+              "key_shape": [
+                1,
+                2,
+                6,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                6,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "prefix",
+              "layer_index": 1,
+              "before": 0,
+              "append_tokens": 6,
+              "after": 6,
+              "key_shape": [
+                1,
+                2,
+                6,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                6,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "prefix",
+              "layer_index": 2,
+              "before": 0,
+              "append_tokens": 6,
+              "after": 6,
+              "key_shape": [
+                1,
+                2,
+                6,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                6,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 0,
+              "before": 6,
+              "append_tokens": 7,
+              "after": 13,
+              "key_shape": [
+                1,
+                2,
+                13,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                13,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 1,
+              "before": 6,
+              "append_tokens": 7,
+              "after": 13,
+              "key_shape": [
+                1,
+                2,
+                13,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                13,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 2,
+              "before": 6,
+              "append_tokens": 7,
+              "after": 13,
+              "key_shape": [
+                1,
+                2,
+                13,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                13,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 0,
+              "before": 13,
+              "append_tokens": 6,
+              "after": 19,
+              "key_shape": [
+                1,
+                2,
+                19,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                19,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 1,
+              "before": 13,
+              "append_tokens": 6,
+              "after": 19,
+              "key_shape": [
+                1,
+                2,
+                19,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                19,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 2,
+              "before": 13,
+              "append_tokens": 6,
+              "after": 19,
+              "key_shape": [
+                1,
+                2,
+                19,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                19,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 0,
+              "before": 19,
+              "append_tokens": 1,
+              "after": 20,
+              "key_shape": [
+                1,
+                2,
+                20,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                20,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 1,
+              "before": 19,
+              "append_tokens": 1,
+              "after": 20,
+              "key_shape": [
+                1,
+                2,
+                20,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                20,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 2,
+              "before": 19,
+              "append_tokens": 1,
+              "after": 20,
+              "key_shape": [
+                1,
+                2,
+                20,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                20,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 0,
+              "before": 20,
+              "append_tokens": 1,
+              "after": 21,
+              "key_shape": [
+                1,
+                2,
+                21,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                21,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 1,
+              "before": 20,
+              "append_tokens": 1,
+              "after": 21,
+              "key_shape": [
+                1,
+                2,
+                21,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                21,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 2,
+              "before": 20,
+              "append_tokens": 1,
+              "after": 21,
+              "key_shape": [
+                1,
+                2,
+                21,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                21,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 0,
+              "before": 21,
+              "append_tokens": 1,
+              "after": 22,
+              "key_shape": [
+                1,
+                2,
+                22,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                22,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 1,
+              "before": 21,
+              "append_tokens": 1,
+              "after": 22,
+              "key_shape": [
+                1,
+                2,
+                22,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                22,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 2,
+              "before": 21,
+              "append_tokens": 1,
+              "after": 22,
+              "key_shape": [
+                1,
+                2,
+                22,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                22,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 0,
+              "before": 22,
+              "append_tokens": 1,
+              "after": 23,
+              "key_shape": [
+                1,
+                2,
+                23,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                23,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 1,
+              "before": 22,
+              "append_tokens": 1,
+              "after": 23,
+              "key_shape": [
+                1,
+                2,
+                23,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                23,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 2,
+              "before": 22,
+              "append_tokens": 1,
+              "after": 23,
+              "key_shape": [
+                1,
+                2,
+                23,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                23,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 0,
+              "before": 23,
+              "append_tokens": 1,
+              "after": 24,
+              "key_shape": [
+                1,
+                2,
+                24,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                24,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 1,
+              "before": 23,
+              "append_tokens": 1,
+              "after": 24,
+              "key_shape": [
+                1,
+                2,
+                24,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                24,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 2,
+              "before": 23,
+              "append_tokens": 1,
+              "after": 24,
+              "key_shape": [
+                1,
+                2,
+                24,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                24,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            }
+          ],
+          "checks": {
+            "expected_model_call_shapes": true,
+            "same_cache_passed_to_every_forward": true,
+            "same_cache_returned": true,
+            "all_layer_lengths_correct": true,
+            "generation_length_correct": true,
+            "logits_count_correct": true,
+            "custom_layer_traces_correct": true
+          },
+          "passed": true
+        }
+      },
+      "comparisons": {
+        "native_full_vs_native_chunked": {
+          "greedy_sequences_equal": true,
+          "logits": [
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            }
+          ],
+          "all_logits_exact_equal": true,
+          "max_logit_abs_difference": 0.0,
+          "cached_kv": [
+            {
+              "layer_index": 0,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            },
+            {
+              "layer_index": 1,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            },
+            {
+              "layer_index": 2,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            }
+          ],
+          "passed": true
+        },
+        "native_full_vs_custom_chunked": {
+          "greedy_sequences_equal": true,
+          "logits": [
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            }
+          ],
+          "all_logits_exact_equal": true,
+          "max_logit_abs_difference": 0.0,
+          "cached_kv": [
+            {
+              "layer_index": 0,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            },
+            {
+              "layer_index": 1,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            },
+            {
+              "layer_index": 2,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            }
+          ],
+          "passed": true
+        },
+        "native_chunked_vs_custom_chunked": {
+          "greedy_sequences_equal": true,
+          "logits": [
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            }
+          ],
+          "all_logits_exact_equal": true,
+          "max_logit_abs_difference": 0.0,
+          "cached_kv": [
+            {
+              "layer_index": 0,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            },
+            {
+              "layer_index": 1,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            },
+            {
+              "layer_index": 2,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            }
+          ],
+          "passed": true
+        }
+      },
+      "passed": true
+    },
+    {
+      "model_family": "qwen3",
+      "scenario": "fresh",
+      "model_config": {
+        "transformers_version": "5.24.1",
+        "architectures": null,
+        "output_hidden_states": false,
+        "return_dict": true,
+        "dtype": null,
+        "chunk_size_feed_forward": 0,
+        "is_encoder_decoder": false,
+        "id2label": {
+          "0": "LABEL_0",
+          "1": "LABEL_1"
+        },
+        "label2id": {
+          "LABEL_0": 0,
+          "LABEL_1": 1
+        },
+        "problem_type": null,
+        "vocab_size": 97,
+        "hidden_size": 32,
+        "intermediate_size": 64,
+        "num_hidden_layers": 3,
+        "num_attention_heads": 4,
+        "num_key_value_heads": 2,
+        "head_dim": 8,
+        "hidden_act": "silu",
+        "max_position_embeddings": 128,
+        "initializer_range": 0.02,
+        "rms_norm_eps": 1e-06,
+        "use_cache": true,
+        "tie_word_embeddings": false,
+        "rope_parameters": {
+          "rope_theta": 10000.0,
+          "rope_type": "default"
+        },
+        "attention_bias": false,
+        "use_sliding_window": false,
+        "sliding_window": null,
+        "max_window_layers": 28,
+        "layer_types": [
+          "full_attention",
+          "full_attention",
+          "full_attention"
+        ],
+        "attention_dropout": 0.0,
+        "pad_token_id": 0,
+        "bos_token_id": 1,
+        "eos_token_id": null,
+        "_name_or_path": "",
+        "model_type": "qwen3",
+        "output_attentions": false
+      },
+      "runs": {
+        "native_full_prefill": {
+          "cache_kind": "native",
+          "cache_class": "DynamicCache",
+          "chunk_size": null,
+          "prefix_length": 0,
+          "generated_tokens": [
+            [
+              89,
+              0,
+              81,
+              63,
+              64,
+              46
+            ]
+          ],
+          "final_sequence_length": 25,
+          "expected_cache_length": 24,
+          "final_cache_layer_lengths": [
+            24,
+            24,
+            24
+          ],
+          "generate_input_chunks": [
+            19,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "expected_generate_input_chunks": [
+            19,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "forward_calls": [
+            {
+              "phase": "generate",
+              "input_tokens": 19,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 0
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  19
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 19
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  20
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 20
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  21
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 21
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  22
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 22
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  23
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 23
+            }
+          ],
+          "custom_layer_traces": [],
+          "custom_update_events": [],
+          "checks": {
+            "expected_model_call_shapes": true,
+            "same_cache_passed_to_every_forward": true,
+            "same_cache_returned": true,
+            "all_layer_lengths_correct": true,
+            "generation_length_correct": true,
+            "logits_count_correct": true,
+            "custom_layer_traces_correct": true
+          },
+          "passed": true
+        },
+        "native_chunked_prefill": {
+          "cache_kind": "native",
+          "cache_class": "DynamicCache",
+          "chunk_size": 7,
+          "prefix_length": 0,
+          "generated_tokens": [
+            [
+              89,
+              0,
+              81,
+              63,
+              64,
+              46
+            ]
+          ],
+          "final_sequence_length": 25,
+          "expected_cache_length": 24,
+          "final_cache_layer_lengths": [
+            24,
+            24,
+            24
+          ],
+          "generate_input_chunks": [
+            7,
+            7,
+            5,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "expected_generate_input_chunks": [
+            7,
+            7,
+            5,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "forward_calls": [
+            {
+              "phase": "generate",
+              "input_tokens": 7,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 0
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 7,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 7
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 5,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  14,
+                  15,
+                  16,
+                  17,
+                  18
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 14
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  19
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 19
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  20
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 20
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  21
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 21
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  22
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 22
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  23
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 23
+            }
+          ],
+          "custom_layer_traces": [],
+          "custom_update_events": [],
+          "checks": {
+            "expected_model_call_shapes": true,
+            "same_cache_passed_to_every_forward": true,
+            "same_cache_returned": true,
+            "all_layer_lengths_correct": true,
+            "generation_length_correct": true,
+            "logits_count_correct": true,
+            "custom_layer_traces_correct": true
+          },
+          "passed": true
+        },
+        "custom_chunked_prefill": {
+          "cache_kind": "custom",
+          "cache_class": "ProbeCache",
+          "chunk_size": 7,
+          "prefix_length": 0,
+          "generated_tokens": [
+            [
+              89,
+              0,
+              81,
+              63,
+              64,
+              46
+            ]
+          ],
+          "final_sequence_length": 25,
+          "expected_cache_length": 24,
+          "final_cache_layer_lengths": [
+            24,
+            24,
+            24
+          ],
+          "generate_input_chunks": [
+            7,
+            7,
+            5,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "expected_generate_input_chunks": [
+            7,
+            7,
+            5,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "forward_calls": [
+            {
+              "phase": "generate",
+              "input_tokens": 7,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ]
+              ],
+              "cache_class": "ProbeCache",
+              "same_cache_object": true,
+              "cache_length_before": 0
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 7,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13
+                ]
+              ],
+              "cache_class": "ProbeCache",
+              "same_cache_object": true,
+              "cache_length_before": 7
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 5,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  14,
+                  15,
+                  16,
+                  17,
+                  18
+                ]
+              ],
+              "cache_class": "ProbeCache",
+              "same_cache_object": true,
+              "cache_length_before": 14
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  19
+                ]
+              ],
+              "cache_class": "ProbeCache",
+              "same_cache_object": true,
+              "cache_length_before": 19
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  20
+                ]
+              ],
+              "cache_class": "ProbeCache",
+              "same_cache_object": true,
+              "cache_length_before": 20
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  21
+                ]
+              ],
+              "cache_class": "ProbeCache",
+              "same_cache_object": true,
+              "cache_length_before": 21
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  22
+                ]
+              ],
+              "cache_class": "ProbeCache",
+              "same_cache_object": true,
+              "cache_length_before": 22
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  23
+                ]
+              ],
+              "cache_class": "ProbeCache",
+              "same_cache_object": true,
+              "cache_length_before": 23
+            }
+          ],
+          "custom_layer_traces": [
+            {
+              "layer_index": 0,
+              "append_tokens": [
+                7,
+                7,
+                5,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "expected_append_tokens": [
+                7,
+                7,
+                5,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "append_trace_matches": true,
+              "all_received_kwargs_keyword": true,
+              "length_transitions_valid": true
+            },
+            {
+              "layer_index": 1,
+              "append_tokens": [
+                7,
+                7,
+                5,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "expected_append_tokens": [
+                7,
+                7,
+                5,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "append_trace_matches": true,
+              "all_received_kwargs_keyword": true,
+              "length_transitions_valid": true
+            },
+            {
+              "layer_index": 2,
+              "append_tokens": [
+                7,
+                7,
+                5,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "expected_append_tokens": [
+                7,
+                7,
+                5,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "append_trace_matches": true,
+              "all_received_kwargs_keyword": true,
+              "length_transitions_valid": true
+            }
+          ],
+          "custom_update_events": [
+            {
+              "phase": "generate",
+              "layer_index": 0,
+              "before": 0,
+              "append_tokens": 7,
+              "after": 7,
+              "key_shape": [
+                1,
+                2,
+                7,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                7,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 1,
+              "before": 0,
+              "append_tokens": 7,
+              "after": 7,
+              "key_shape": [
+                1,
+                2,
+                7,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                7,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 2,
+              "before": 0,
+              "append_tokens": 7,
+              "after": 7,
+              "key_shape": [
+                1,
+                2,
+                7,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                7,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 0,
+              "before": 7,
+              "append_tokens": 7,
+              "after": 14,
+              "key_shape": [
+                1,
+                2,
+                14,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                14,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 1,
+              "before": 7,
+              "append_tokens": 7,
+              "after": 14,
+              "key_shape": [
+                1,
+                2,
+                14,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                14,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 2,
+              "before": 7,
+              "append_tokens": 7,
+              "after": 14,
+              "key_shape": [
+                1,
+                2,
+                14,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                14,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 0,
+              "before": 14,
+              "append_tokens": 5,
+              "after": 19,
+              "key_shape": [
+                1,
+                2,
+                19,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                19,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 1,
+              "before": 14,
+              "append_tokens": 5,
+              "after": 19,
+              "key_shape": [
+                1,
+                2,
+                19,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                19,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 2,
+              "before": 14,
+              "append_tokens": 5,
+              "after": 19,
+              "key_shape": [
+                1,
+                2,
+                19,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                19,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 0,
+              "before": 19,
+              "append_tokens": 1,
+              "after": 20,
+              "key_shape": [
+                1,
+                2,
+                20,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                20,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 1,
+              "before": 19,
+              "append_tokens": 1,
+              "after": 20,
+              "key_shape": [
+                1,
+                2,
+                20,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                20,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 2,
+              "before": 19,
+              "append_tokens": 1,
+              "after": 20,
+              "key_shape": [
+                1,
+                2,
+                20,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                20,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 0,
+              "before": 20,
+              "append_tokens": 1,
+              "after": 21,
+              "key_shape": [
+                1,
+                2,
+                21,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                21,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 1,
+              "before": 20,
+              "append_tokens": 1,
+              "after": 21,
+              "key_shape": [
+                1,
+                2,
+                21,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                21,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 2,
+              "before": 20,
+              "append_tokens": 1,
+              "after": 21,
+              "key_shape": [
+                1,
+                2,
+                21,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                21,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 0,
+              "before": 21,
+              "append_tokens": 1,
+              "after": 22,
+              "key_shape": [
+                1,
+                2,
+                22,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                22,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 1,
+              "before": 21,
+              "append_tokens": 1,
+              "after": 22,
+              "key_shape": [
+                1,
+                2,
+                22,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                22,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 2,
+              "before": 21,
+              "append_tokens": 1,
+              "after": 22,
+              "key_shape": [
+                1,
+                2,
+                22,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                22,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 0,
+              "before": 22,
+              "append_tokens": 1,
+              "after": 23,
+              "key_shape": [
+                1,
+                2,
+                23,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                23,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 1,
+              "before": 22,
+              "append_tokens": 1,
+              "after": 23,
+              "key_shape": [
+                1,
+                2,
+                23,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                23,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 2,
+              "before": 22,
+              "append_tokens": 1,
+              "after": 23,
+              "key_shape": [
+                1,
+                2,
+                23,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                23,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 0,
+              "before": 23,
+              "append_tokens": 1,
+              "after": 24,
+              "key_shape": [
+                1,
+                2,
+                24,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                24,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 1,
+              "before": 23,
+              "append_tokens": 1,
+              "after": 24,
+              "key_shape": [
+                1,
+                2,
+                24,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                24,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 2,
+              "before": 23,
+              "append_tokens": 1,
+              "after": 24,
+              "key_shape": [
+                1,
+                2,
+                24,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                24,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            }
+          ],
+          "checks": {
+            "expected_model_call_shapes": true,
+            "same_cache_passed_to_every_forward": true,
+            "same_cache_returned": true,
+            "all_layer_lengths_correct": true,
+            "generation_length_correct": true,
+            "logits_count_correct": true,
+            "custom_layer_traces_correct": true
+          },
+          "passed": true
+        }
+      },
+      "comparisons": {
+        "native_full_vs_native_chunked": {
+          "greedy_sequences_equal": true,
+          "logits": [
+            {
+              "same_shape": true,
+              "exact_equal": false,
+              "allclose": true,
+              "max_abs_difference": 4.470348358154297e-08,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": false,
+              "allclose": true,
+              "max_abs_difference": 5.960464477539063e-08,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": false,
+              "allclose": true,
+              "max_abs_difference": 8.940696716308594e-08,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": false,
+              "allclose": true,
+              "max_abs_difference": 2.9802322387695312e-08,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": false,
+              "allclose": true,
+              "max_abs_difference": 5.960464477539063e-08,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": false,
+              "allclose": true,
+              "max_abs_difference": 4.470348358154297e-08,
+              "shape": [
+                1,
+                97
+              ]
+            }
+          ],
+          "all_logits_exact_equal": false,
+          "max_logit_abs_difference": 8.940696716308594e-08,
+          "cached_kv": [
+            {
+              "layer_index": 0,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            },
+            {
+              "layer_index": 1,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": false,
+                "allclose": true,
+                "max_abs_difference": 3.7904828786849976e-07,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": false,
+                "allclose": true,
+                "max_abs_difference": 5.960464477539063e-08,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            },
+            {
+              "layer_index": 2,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": false,
+                "allclose": true,
+                "max_abs_difference": 4.76837158203125e-07,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": false,
+                "allclose": true,
+                "max_abs_difference": 5.960464477539063e-08,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            }
+          ],
+          "passed": true
+        },
+        "native_full_vs_custom_chunked": {
+          "greedy_sequences_equal": true,
+          "logits": [
+            {
+              "same_shape": true,
+              "exact_equal": false,
+              "allclose": true,
+              "max_abs_difference": 4.470348358154297e-08,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": false,
+              "allclose": true,
+              "max_abs_difference": 5.960464477539063e-08,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": false,
+              "allclose": true,
+              "max_abs_difference": 8.940696716308594e-08,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": false,
+              "allclose": true,
+              "max_abs_difference": 2.9802322387695312e-08,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": false,
+              "allclose": true,
+              "max_abs_difference": 5.960464477539063e-08,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": false,
+              "allclose": true,
+              "max_abs_difference": 4.470348358154297e-08,
+              "shape": [
+                1,
+                97
+              ]
+            }
+          ],
+          "all_logits_exact_equal": false,
+          "max_logit_abs_difference": 8.940696716308594e-08,
+          "cached_kv": [
+            {
+              "layer_index": 0,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            },
+            {
+              "layer_index": 1,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": false,
+                "allclose": true,
+                "max_abs_difference": 3.7904828786849976e-07,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": false,
+                "allclose": true,
+                "max_abs_difference": 5.960464477539063e-08,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            },
+            {
+              "layer_index": 2,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": false,
+                "allclose": true,
+                "max_abs_difference": 4.76837158203125e-07,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": false,
+                "allclose": true,
+                "max_abs_difference": 5.960464477539063e-08,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            }
+          ],
+          "passed": true
+        },
+        "native_chunked_vs_custom_chunked": {
+          "greedy_sequences_equal": true,
+          "logits": [
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            }
+          ],
+          "all_logits_exact_equal": true,
+          "max_logit_abs_difference": 0.0,
+          "cached_kv": [
+            {
+              "layer_index": 0,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            },
+            {
+              "layer_index": 1,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            },
+            {
+              "layer_index": 2,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            }
+          ],
+          "passed": true
+        }
+      },
+      "passed": true
+    },
+    {
+      "model_family": "qwen3",
+      "scenario": "resume_existing_cache",
+      "model_config": {
+        "transformers_version": "5.24.1",
+        "architectures": null,
+        "output_hidden_states": false,
+        "return_dict": true,
+        "dtype": null,
+        "chunk_size_feed_forward": 0,
+        "is_encoder_decoder": false,
+        "id2label": {
+          "0": "LABEL_0",
+          "1": "LABEL_1"
+        },
+        "label2id": {
+          "LABEL_0": 0,
+          "LABEL_1": 1
+        },
+        "problem_type": null,
+        "vocab_size": 97,
+        "hidden_size": 32,
+        "intermediate_size": 64,
+        "num_hidden_layers": 3,
+        "num_attention_heads": 4,
+        "num_key_value_heads": 2,
+        "head_dim": 8,
+        "hidden_act": "silu",
+        "max_position_embeddings": 128,
+        "initializer_range": 0.02,
+        "rms_norm_eps": 1e-06,
+        "use_cache": true,
+        "tie_word_embeddings": false,
+        "rope_parameters": {
+          "rope_theta": 10000.0,
+          "rope_type": "default"
+        },
+        "attention_bias": false,
+        "use_sliding_window": false,
+        "sliding_window": null,
+        "max_window_layers": 28,
+        "layer_types": [
+          "full_attention",
+          "full_attention",
+          "full_attention"
+        ],
+        "attention_dropout": 0.0,
+        "pad_token_id": 0,
+        "bos_token_id": 1,
+        "eos_token_id": null,
+        "_name_or_path": "",
+        "model_type": "qwen3",
+        "output_attentions": false
+      },
+      "runs": {
+        "native_full_prefill": {
+          "cache_kind": "native",
+          "cache_class": "DynamicCache",
+          "chunk_size": null,
+          "prefix_length": 6,
+          "generated_tokens": [
+            [
+              89,
+              0,
+              81,
+              63,
+              64,
+              46
+            ]
+          ],
+          "final_sequence_length": 25,
+          "expected_cache_length": 24,
+          "final_cache_layer_lengths": [
+            24,
+            24,
+            24
+          ],
+          "generate_input_chunks": [
+            13,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "expected_generate_input_chunks": [
+            13,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "forward_calls": [
+            {
+              "phase": "prefix",
+              "input_tokens": 6,
+              "mask_shape": [
+                1,
+                6
+              ],
+              "position_ids": null,
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 0
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 13,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 6
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  19
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 19
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  20
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 20
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  21
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 21
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  22
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 22
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  23
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 23
+            }
+          ],
+          "custom_layer_traces": [],
+          "custom_update_events": [],
+          "checks": {
+            "expected_model_call_shapes": true,
+            "same_cache_passed_to_every_forward": true,
+            "same_cache_returned": true,
+            "all_layer_lengths_correct": true,
+            "generation_length_correct": true,
+            "logits_count_correct": true,
+            "custom_layer_traces_correct": true
+          },
+          "passed": true
+        },
+        "native_chunked_prefill": {
+          "cache_kind": "native",
+          "cache_class": "DynamicCache",
+          "chunk_size": 7,
+          "prefix_length": 6,
+          "generated_tokens": [
+            [
+              89,
+              0,
+              81,
+              63,
+              64,
+              46
+            ]
+          ],
+          "final_sequence_length": 25,
+          "expected_cache_length": 24,
+          "final_cache_layer_lengths": [
+            24,
+            24,
+            24
+          ],
+          "generate_input_chunks": [
+            7,
+            6,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "expected_generate_input_chunks": [
+            7,
+            6,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "forward_calls": [
+            {
+              "phase": "prefix",
+              "input_tokens": 6,
+              "mask_shape": [
+                1,
+                6
+              ],
+              "position_ids": null,
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 0
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 7,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 6
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 6,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 13
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  19
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 19
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  20
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 20
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  21
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 21
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  22
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 22
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  23
+                ]
+              ],
+              "cache_class": "DynamicCache",
+              "same_cache_object": true,
+              "cache_length_before": 23
+            }
+          ],
+          "custom_layer_traces": [],
+          "custom_update_events": [],
+          "checks": {
+            "expected_model_call_shapes": true,
+            "same_cache_passed_to_every_forward": true,
+            "same_cache_returned": true,
+            "all_layer_lengths_correct": true,
+            "generation_length_correct": true,
+            "logits_count_correct": true,
+            "custom_layer_traces_correct": true
+          },
+          "passed": true
+        },
+        "custom_chunked_prefill": {
+          "cache_kind": "custom",
+          "cache_class": "ProbeCache",
+          "chunk_size": 7,
+          "prefix_length": 6,
+          "generated_tokens": [
+            [
+              89,
+              0,
+              81,
+              63,
+              64,
+              46
+            ]
+          ],
+          "final_sequence_length": 25,
+          "expected_cache_length": 24,
+          "final_cache_layer_lengths": [
+            24,
+            24,
+            24
+          ],
+          "generate_input_chunks": [
+            7,
+            6,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "expected_generate_input_chunks": [
+            7,
+            6,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "forward_calls": [
+            {
+              "phase": "prefix",
+              "input_tokens": 6,
+              "mask_shape": [
+                1,
+                6
+              ],
+              "position_ids": null,
+              "cache_class": "ProbeCache",
+              "same_cache_object": true,
+              "cache_length_before": 0
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 7,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12
+                ]
+              ],
+              "cache_class": "ProbeCache",
+              "same_cache_object": true,
+              "cache_length_before": 6
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 6,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18
+                ]
+              ],
+              "cache_class": "ProbeCache",
+              "same_cache_object": true,
+              "cache_length_before": 13
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  19
+                ]
+              ],
+              "cache_class": "ProbeCache",
+              "same_cache_object": true,
+              "cache_length_before": 19
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  20
+                ]
+              ],
+              "cache_class": "ProbeCache",
+              "same_cache_object": true,
+              "cache_length_before": 20
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  21
+                ]
+              ],
+              "cache_class": "ProbeCache",
+              "same_cache_object": true,
+              "cache_length_before": 21
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  22
+                ]
+              ],
+              "cache_class": "ProbeCache",
+              "same_cache_object": true,
+              "cache_length_before": 22
+            },
+            {
+              "phase": "generate",
+              "input_tokens": 1,
+              "mask_shape": null,
+              "position_ids": [
+                [
+                  23
+                ]
+              ],
+              "cache_class": "ProbeCache",
+              "same_cache_object": true,
+              "cache_length_before": 23
+            }
+          ],
+          "custom_layer_traces": [
+            {
+              "layer_index": 0,
+              "append_tokens": [
+                6,
+                7,
+                6,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "expected_append_tokens": [
+                6,
+                7,
+                6,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "append_trace_matches": true,
+              "all_received_kwargs_keyword": true,
+              "length_transitions_valid": true
+            },
+            {
+              "layer_index": 1,
+              "append_tokens": [
+                6,
+                7,
+                6,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "expected_append_tokens": [
+                6,
+                7,
+                6,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "append_trace_matches": true,
+              "all_received_kwargs_keyword": true,
+              "length_transitions_valid": true
+            },
+            {
+              "layer_index": 2,
+              "append_tokens": [
+                6,
+                7,
+                6,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "expected_append_tokens": [
+                6,
+                7,
+                6,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "append_trace_matches": true,
+              "all_received_kwargs_keyword": true,
+              "length_transitions_valid": true
+            }
+          ],
+          "custom_update_events": [
+            {
+              "phase": "prefix",
+              "layer_index": 0,
+              "before": 0,
+              "append_tokens": 6,
+              "after": 6,
+              "key_shape": [
+                1,
+                2,
+                6,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                6,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "prefix",
+              "layer_index": 1,
+              "before": 0,
+              "append_tokens": 6,
+              "after": 6,
+              "key_shape": [
+                1,
+                2,
+                6,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                6,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "prefix",
+              "layer_index": 2,
+              "before": 0,
+              "append_tokens": 6,
+              "after": 6,
+              "key_shape": [
+                1,
+                2,
+                6,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                6,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 0,
+              "before": 6,
+              "append_tokens": 7,
+              "after": 13,
+              "key_shape": [
+                1,
+                2,
+                13,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                13,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 1,
+              "before": 6,
+              "append_tokens": 7,
+              "after": 13,
+              "key_shape": [
+                1,
+                2,
+                13,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                13,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 2,
+              "before": 6,
+              "append_tokens": 7,
+              "after": 13,
+              "key_shape": [
+                1,
+                2,
+                13,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                13,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 0,
+              "before": 13,
+              "append_tokens": 6,
+              "after": 19,
+              "key_shape": [
+                1,
+                2,
+                19,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                19,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 1,
+              "before": 13,
+              "append_tokens": 6,
+              "after": 19,
+              "key_shape": [
+                1,
+                2,
+                19,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                19,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 2,
+              "before": 13,
+              "append_tokens": 6,
+              "after": 19,
+              "key_shape": [
+                1,
+                2,
+                19,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                19,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 0,
+              "before": 19,
+              "append_tokens": 1,
+              "after": 20,
+              "key_shape": [
+                1,
+                2,
+                20,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                20,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 1,
+              "before": 19,
+              "append_tokens": 1,
+              "after": 20,
+              "key_shape": [
+                1,
+                2,
+                20,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                20,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 2,
+              "before": 19,
+              "append_tokens": 1,
+              "after": 20,
+              "key_shape": [
+                1,
+                2,
+                20,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                20,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 0,
+              "before": 20,
+              "append_tokens": 1,
+              "after": 21,
+              "key_shape": [
+                1,
+                2,
+                21,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                21,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 1,
+              "before": 20,
+              "append_tokens": 1,
+              "after": 21,
+              "key_shape": [
+                1,
+                2,
+                21,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                21,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 2,
+              "before": 20,
+              "append_tokens": 1,
+              "after": 21,
+              "key_shape": [
+                1,
+                2,
+                21,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                21,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 0,
+              "before": 21,
+              "append_tokens": 1,
+              "after": 22,
+              "key_shape": [
+                1,
+                2,
+                22,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                22,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 1,
+              "before": 21,
+              "append_tokens": 1,
+              "after": 22,
+              "key_shape": [
+                1,
+                2,
+                22,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                22,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 2,
+              "before": 21,
+              "append_tokens": 1,
+              "after": 22,
+              "key_shape": [
+                1,
+                2,
+                22,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                22,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 0,
+              "before": 22,
+              "append_tokens": 1,
+              "after": 23,
+              "key_shape": [
+                1,
+                2,
+                23,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                23,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 1,
+              "before": 22,
+              "append_tokens": 1,
+              "after": 23,
+              "key_shape": [
+                1,
+                2,
+                23,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                23,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 2,
+              "before": 22,
+              "append_tokens": 1,
+              "after": 23,
+              "key_shape": [
+                1,
+                2,
+                23,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                23,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 0,
+              "before": 23,
+              "append_tokens": 1,
+              "after": 24,
+              "key_shape": [
+                1,
+                2,
+                24,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                24,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 1,
+              "before": 23,
+              "append_tokens": 1,
+              "after": 24,
+              "key_shape": [
+                1,
+                2,
+                24,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                24,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            },
+            {
+              "phase": "generate",
+              "layer_index": 2,
+              "before": 23,
+              "append_tokens": 1,
+              "after": 24,
+              "key_shape": [
+                1,
+                2,
+                24,
+                8
+              ],
+              "value_shape": [
+                1,
+                2,
+                24,
+                8
+              ],
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "extra_positional_count": 0,
+              "extra_keyword_names": [
+                "kwargs"
+              ],
+              "received_kwargs_keyword": true
+            }
+          ],
+          "checks": {
+            "expected_model_call_shapes": true,
+            "same_cache_passed_to_every_forward": true,
+            "same_cache_returned": true,
+            "all_layer_lengths_correct": true,
+            "generation_length_correct": true,
+            "logits_count_correct": true,
+            "custom_layer_traces_correct": true
+          },
+          "passed": true
+        }
+      },
+      "comparisons": {
+        "native_full_vs_native_chunked": {
+          "greedy_sequences_equal": true,
+          "logits": [
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            }
+          ],
+          "all_logits_exact_equal": true,
+          "max_logit_abs_difference": 0.0,
+          "cached_kv": [
+            {
+              "layer_index": 0,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            },
+            {
+              "layer_index": 1,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            },
+            {
+              "layer_index": 2,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            }
+          ],
+          "passed": true
+        },
+        "native_full_vs_custom_chunked": {
+          "greedy_sequences_equal": true,
+          "logits": [
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            }
+          ],
+          "all_logits_exact_equal": true,
+          "max_logit_abs_difference": 0.0,
+          "cached_kv": [
+            {
+              "layer_index": 0,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            },
+            {
+              "layer_index": 1,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            },
+            {
+              "layer_index": 2,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            }
+          ],
+          "passed": true
+        },
+        "native_chunked_vs_custom_chunked": {
+          "greedy_sequences_equal": true,
+          "logits": [
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            },
+            {
+              "same_shape": true,
+              "exact_equal": true,
+              "allclose": true,
+              "max_abs_difference": 0.0,
+              "shape": [
+                1,
+                97
+              ]
+            }
+          ],
+          "all_logits_exact_equal": true,
+          "max_logit_abs_difference": 0.0,
+          "cached_kv": [
+            {
+              "layer_index": 0,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            },
+            {
+              "layer_index": 1,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            },
+            {
+              "layer_index": 2,
+              "keys": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              },
+              "values": {
+                "same_shape": true,
+                "exact_equal": true,
+                "allclose": true,
+                "max_abs_difference": 0.0,
+                "shape": [
+                  1,
+                  2,
+                  24,
+                  8
+                ]
+              }
+            }
+          ],
+          "passed": true
+        }
+      },
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "CPU-only, random tiny configurations, float32 eager attention, batch 1, greedy generation.",
+    "The custom Cache is a contract probe retaining full CPU tensors; it is not a CPU-master/GPU-slot allocator.",
+    "No H2D/D2H, pinned memory, GPU slot reuse, SSD I/O, real-model weights, long-context capacity or throughput was tested.",
+    "No torch.compile, CUDA Graph, beam/speculative decoding, sliding-window, mixed batch, or multi-GPU compatibility claim.",
+    "The last selected generated token has not itself been forwarded; the cache length is prompt + new_tokens - 1.",
+    "Success in this pinned version is not a long-term stable third-party extension guarantee.",
+    "No vLLM is installed here; HF 5.24.1 and a vLLM environment requiring Transformers < 5.20 remain separate."
+  ],
+  "input_ids": [
+    [
+      54,
+      49,
+      18,
+      38,
+      92,
+      77,
+      3,
+      5,
+      44,
+      16,
+      34,
+      56,
+      53,
+      45,
+      15,
+      40,
+      31,
+      59,
+      93
+    ]
+  ],
+  "passed": true,
+  "completed_utc": "2026-12-02T14:43:27.839568+00:00"
+}

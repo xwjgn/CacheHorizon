@@ -6,7 +6,7 @@
 
 | 目录 | 内容 | 代码 |
 |---|---|---|
-| `r1/` | link 带宽、probe（SDPA 后端、锁页取整、WDDM）、smoke（8/8 ok，token 一致，字节等于预测）、作废的第一次标定说明 | 3e8e261 |
+| `r1/` | link 带宽、probe（SDPA 后端、锁页取整、WDDM）、smoke（8/8 ok，留存的 token 哈希前 16 个十六进制字符一致，字节等于预测）、作废的第一次标定说明 | 3e8e261 |
 | `r3/` | calibration（36 点）、baseline（48 点，各 3 次重复）、granularity（10 点），以及显存采样 | 8d3eb64 |
 | `r4/` | calibration（39 点，拟合用，与 `results/r4/b3_calibration.jsonl` 相同）、evaluation（94 点，73 ok / 17 oom / 4 error）、`check` 预测误差输出、link、显存采样 | 6fa867c / 06aff73 |
 | `r5/` | capacity 阶梯搜索：各方法在 10 GiB 下的最长上下文（35 次 probe + 7 条汇总） | ab67398 |

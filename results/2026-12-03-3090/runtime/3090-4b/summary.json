@@ -1,0 +1,671 @@
+{
+  "rows": {
+    "128k-B3": {
+      "method": "B3",
+      "k_tokens": 128,
+      "outcome": "ok",
+      "repeats": 1,
+      "error": null,
+      "prompt_ids_sha256": "62ce27bfe33888e010c17883e8210c3992e0ccdbefaac6d3198dc9bcf2e3c389",
+      "card_sampled_peak_mib": 20669,
+      "ttft_seconds": {
+        "median": 178.2527024410665,
+        "min": 178.2527024410665,
+        "max": 178.2527024410665
+      },
+      "tpot_seconds": {
+        "median": 0.987523720149071,
+        "min": 0.987523720149071,
+        "max": 0.987523720149071
+      },
+      "decode_tokens_per_s": {
+        "median": 1.0126339039724996,
+        "min": 1.0126339039724996,
+        "max": 1.0126339039724996
+      },
+      "e2e_seconds": {
+        "median": 208.8659377656877,
+        "min": 208.8659377656877,
+        "max": 208.8659377656877
+      },
+      "peak_allocated_bytes": {
+        "median": 17621135872,
+        "min": 17621135872,
+        "max": 17621135872
+      },
+      "peak_reserved_bytes": {
+        "median": 21395144704,
+        "min": 21395144704,
+        "max": 21395144704
+      },
+      "token_hashes": [
+        "6acf99b60cb120a72f0a2fb38ca94e493be7ab953525a240e82b6c2acba57093"
+      ],
+      "actual_new_tokens": [
+        32
+      ]
+    },
+    "128k-offloaded": {
+      "method": "offloaded",
+      "k_tokens": 128,
+      "outcome": "host_budget_guard",
+      "repeats": 0,
+      "error": "\nLoading weights:   0%|          | 0/398 [00:00<?, ?it/s]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 398/398 [00:00<00:00, 6898.84it/s]\n",
+      "prompt_ids_sha256": null,
+      "card_sampled_peak_mib": 20893
+    },
+    "192k-B3": {
+      "method": "B3",
+      "k_tokens": 192,
+      "outcome": "oom",
+      "repeats": 0,
+      "error": "CUDA out of memory. Tried to allocate 1.20 GiB. GPU 0 has a total capacity of 23.56 GiB of which 4.19 GiB is free. Including non-PyTorch memory, this process has 19.32 GiB memory in use. 20.00 GiB allowed; Of the allocated memory 17.99 GiB is allocated by PyTorch, and 1.00 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)",
+      "prompt_ids_sha256": "3862bc71f2ad974ea84f891a7c5efde684aa1504b95f1f62c149a8203273b576",
+      "card_sampled_peak_mib": 20841
+    },
+    "32k-B2": {
+      "method": "B2",
+      "k_tokens": 32,
+      "outcome": "ok",
+      "repeats": 3,
+      "error": null,
+      "prompt_ids_sha256": "7673314aa4ec4156738c6eaca33ba537699074e644545e3d4e86c2029812a88f",
+      "card_sampled_peak_mib": 12853,
+      "ttft_seconds": {
+        "median": 14.782929975539446,
+        "min": 14.69885190576315,
+        "max": 14.821015898138285
+      },
+      "tpot_seconds": {
+        "median": 0.3408498478031928,
+        "min": 0.3399465460210077,
+        "max": 0.34153230740658697
+      },
+      "decode_tokens_per_s": {
+        "median": 2.933843175947086,
+        "min": 2.9279806867861584,
+        "max": 2.941638947960374
+      },
+      "e2e_seconds": {
+        "median": 25.321272902190685,
+        "min": 25.265197187662125,
+        "max": 25.40851742774248
+      },
+      "peak_allocated_bytes": {
+        "median": 9326637568,
+        "min": 9326637568,
+        "max": 9326637568
+      },
+      "peak_reserved_bytes": {
+        "median": 13109297152,
+        "min": 13109297152,
+        "max": 13109297152
+      },
+      "token_hashes": [
+        "58caf022533b9f47eadb702a3f6cd9eefd41a2c3c5efac2ed2b7dad2d4ef8d0f"
+      ],
+      "actual_new_tokens": [
+        32,
+        32,
+        32
+      ]
+    },
+    "32k-B3": {
+      "method": "B3",
+      "k_tokens": 32,
+      "outcome": "ok",
+      "repeats": 3,
+      "error": null,
+      "prompt_ids_sha256": "7673314aa4ec4156738c6eaca33ba537699074e644545e3d4e86c2029812a88f",
+      "card_sampled_peak_mib": 14029,
+      "ttft_seconds": {
+        "median": 14.77845647931099,
+        "min": 14.694223631173372,
+        "max": 14.838619954884052
+      },
+      "tpot_seconds": {
+        "median": 0.27630744898511517,
+        "min": 0.2752674946621541,
+        "max": 0.2766193754730686
+      },
+      "decode_tokens_per_s": {
+        "median": 3.6191568619413896,
+        "min": 3.615075763546285,
+        "max": 3.6328299541045945
+      },
+      "e2e_seconds": {
+        "median": 23.34398739784956,
+        "min": 23.2694242708385,
+        "max": 23.37191228941083
+      },
+      "peak_allocated_bytes": {
+        "median": 10572345856,
+        "min": 10572345856,
+        "max": 10572345856
+      },
+      "peak_reserved_bytes": {
+        "median": 14344519680,
+        "min": 14344519680,
+        "max": 14344519680
+      },
+      "token_hashes": [
+        "58caf022533b9f47eadb702a3f6cd9eefd41a2c3c5efac2ed2b7dad2d4ef8d0f"
+      ],
+      "actual_new_tokens": [
+        32,
+        32,
+        32
+      ]
+    },
+    "32k-native": {
+      "method": "native",
+      "k_tokens": 32,
+      "outcome": "ok",
+      "repeats": 3,
+      "error": null,
+      "prompt_ids_sha256": "7673314aa4ec4156738c6eaca33ba537699074e644545e3d4e86c2029812a88f",
+      "card_sampled_peak_mib": 17323,
+      "ttft_seconds": {
+        "median": 14.724942158907652,
+        "min": 14.578053921461105,
+        "max": 14.764447424560785
+      },
+      "tpot_seconds": {
+        "median": 0.09243488756399001,
+        "min": 0.09242536187652618,
+        "max": 0.09248818529229011
+      },
+      "decode_tokens_per_s": {
+        "median": 10.818426098130198,
+        "min": 10.812191814983755,
+        "max": 10.81954108371174
+      },
+      "e2e_seconds": {
+        "median": 17.590423673391342,
+        "min": 17.4451876655221,
+        "max": 17.629633642733097
+      },
+      "peak_allocated_bytes": {
+        "median": 13747433984,
+        "min": 13747433984,
+        "max": 13747433984
+      },
+      "peak_reserved_bytes": {
+        "median": 17825792000,
+        "min": 17825792000,
+        "max": 17825792000
+      },
+      "token_hashes": [
+        "58caf022533b9f47eadb702a3f6cd9eefd41a2c3c5efac2ed2b7dad2d4ef8d0f"
+      ],
+      "actual_new_tokens": [
+        32,
+        32,
+        32
+      ]
+    },
+    "32k-offloaded": {
+      "method": "offloaded",
+      "k_tokens": 32,
+      "outcome": "ok",
+      "repeats": 3,
+      "error": null,
+      "prompt_ids_sha256": "7673314aa4ec4156738c6eaca33ba537699074e644545e3d4e86c2029812a88f",
+      "card_sampled_peak_mib": 14957,
+      "ttft_seconds": {
+        "median": 18.175352912396193,
+        "min": 18.11728747561574,
+        "max": 23.09436109289527
+      },
+      "tpot_seconds": {
+        "median": 0.5271805105430465,
+        "min": 0.525041381558103,
+        "max": 0.8080876253304943
+      },
+      "decode_tokens_per_s": {
+        "median": 1.8968834772930132,
+        "min": 1.2374895601092972,
+        "max": 1.904611779422831
+      },
+      "e2e_seconds": {
+        "median": 34.45988330245018,
+        "min": 34.451635740697384,
+        "max": 48.14507747814059
+      },
+      "peak_allocated_bytes": {
+        "median": 9184031232,
+        "min": 9184031232,
+        "max": 9184031232
+      },
+      "peak_reserved_bytes": {
+        "median": 15271460864,
+        "min": 15271460864,
+        "max": 15271460864
+      },
+      "token_hashes": [
+        "58caf022533b9f47eadb702a3f6cd9eefd41a2c3c5efac2ed2b7dad2d4ef8d0f"
+      ],
+      "actual_new_tokens": [
+        32,
+        32,
+        32
+      ]
+    },
+    "48k-native": {
+      "method": "native",
+      "k_tokens": 48,
+      "outcome": "ok",
+      "repeats": 1,
+      "error": null,
+      "prompt_ids_sha256": "af168146bfde5e373d3de515f8782267c739ba769c3d4598a4ff51b0cb77e312",
+      "card_sampled_peak_mib": 20715,
+      "ttft_seconds": {
+        "median": 29.406848169863224,
+        "min": 29.406848169863224,
+        "max": 29.406848169863224
+      },
+      "tpot_seconds": {
+        "median": 0.13048955173261703,
+        "min": 0.13048955173261703,
+        "max": 0.13048955173261703
+      },
+      "decode_tokens_per_s": {
+        "median": 7.663448810438675,
+        "min": 7.663448810438675,
+        "max": 7.663448810438675
+      },
+      "e2e_seconds": {
+        "median": 33.45202427357435,
+        "min": 33.45202427357435,
+        "max": 33.45202427357435
+      },
+      "peak_allocated_bytes": {
+        "median": 16532845056,
+        "min": 16532845056,
+        "max": 16532845056
+      },
+      "peak_reserved_bytes": {
+        "median": 21382561792,
+        "min": 21382561792,
+        "max": 21382561792
+      },
+      "token_hashes": [
+        "b26304750e4f3929866df63ad0be8932af09a6575eac390702e0ee09163337c6"
+      ],
+      "actual_new_tokens": [
+        32
+      ]
+    },
+    "56k-native": {
+      "method": "native",
+      "k_tokens": 56,
+      "outcome": "ok",
+      "repeats": 1,
+      "error": null,
+      "prompt_ids_sha256": "f51c305021f6e2c77c5f1f0d413d4af748c6b92c388e6ae2b7d190b91768f1f9",
+      "card_sampled_peak_mib": 20765,
+      "ttft_seconds": {
+        "median": 38.68825840950012,
+        "min": 38.68825840950012,
+        "max": 38.68825840950012
+      },
+      "tpot_seconds": {
+        "median": 0.14933534218899666,
+        "min": 0.14933534218899666,
+        "max": 0.14933534218899666
+      },
+      "decode_tokens_per_s": {
+        "median": 6.696338491222088,
+        "min": 6.696338491222088,
+        "max": 6.696338491222088
+      },
+      "e2e_seconds": {
+        "median": 43.31765401735902,
+        "min": 43.31765401735902,
+        "max": 43.31765401735902
+      },
+      "peak_allocated_bytes": {
+        "median": 17925550592,
+        "min": 17925550592,
+        "max": 17925550592
+      },
+      "peak_reserved_bytes": {
+        "median": 21434990592,
+        "min": 21434990592,
+        "max": 21434990592
+      },
+      "token_hashes": [
+        "e256f6444057c4e44952318aebd53881c7795e9a8bc4a711b312a55f3f9a313f"
+      ],
+      "actual_new_tokens": [
+        32
+      ]
+    },
+    "60k-native": {
+      "method": "native",
+      "k_tokens": 60,
+      "outcome": "oom",
+      "repeats": 0,
+      "error": "CUDA out of memory. Tried to allocate 240.00 MiB. GPU 0 has a total capacity of 23.56 GiB of which 3.44 GiB is free. Including non-PyTorch memory, this process has 20.11 GiB memory in use. 20.00 GiB allowed; Of the allocated memory 16.87 GiB is allocated by PyTorch, and 2.94 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)",
+      "prompt_ids_sha256": "6fabbdce9ce4e7d696a7ca0b8309780c866d2728f62af071ed33aa5cf54cac4b",
+      "card_sampled_peak_mib": 20797
+    },
+    "64k-B2": {
+      "method": "B2",
+      "k_tokens": 64,
+      "outcome": "ok",
+      "repeats": 3,
+      "error": null,
+      "prompt_ids_sha256": "400ef334a0f373057fe63bc1bfa16d085a7976a267c836943c2c5bf8b145a82e",
+      "card_sampled_peak_mib": 20431,
+      "ttft_seconds": {
+        "median": 49.61094165965915,
+        "min": 49.4200914055109,
+        "max": 49.61837248131633
+      },
+      "tpot_seconds": {
+        "median": 0.6593966366302583,
+        "min": 0.6585608738805017,
+        "max": 0.660246744151077
+      },
+      "decode_tokens_per_s": {
+        "median": 1.5165379142822766,
+        "min": 1.5145852802133335,
+        "max": 1.5184625137348406
+      },
+      "e2e_seconds": {
+        "median": 70.0263287499547,
+        "min": 69.86138714104891,
+        "max": 70.08602154999971
+      },
+      "peak_allocated_bytes": {
+        "median": 10468274688,
+        "min": 10468274688,
+        "max": 10468274688
+      },
+      "peak_reserved_bytes": {
+        "median": 21044920320,
+        "min": 21044920320,
+        "max": 21044920320
+      },
+      "token_hashes": [
+        "84ff5cb0b30f48faa224d136d7c96c98381d8e2536905b85ce734d0c3fb85458"
+      ],
+      "actual_new_tokens": [
+        32,
+        32,
+        32
+      ]
+    },
+    "64k-B3": {
+      "method": "B3",
+      "k_tokens": 64,
+      "outcome": "ok",
+      "repeats": 3,
+      "error": null,
+      "prompt_ids_sha256": "400ef334a0f373057fe63bc1bfa16d085a7976a267c836943c2c5bf8b145a82e",
+      "card_sampled_peak_mib": 20693,
+      "ttft_seconds": {
+        "median": 49.632596742361784,
+        "min": 49.335032280534506,
+        "max": 49.67403843253851
+      },
+      "tpot_seconds": {
+        "median": 0.5075668791128743,
+        "min": 0.5052634466799998,
+        "max": 0.5097322401500517
+      },
+      "decode_tokens_per_s": {
+        "median": 1.970183715982021,
+        "min": 1.9618143041248997,
+        "max": 1.9791655354663593
+      },
+      "e2e_seconds": {
+        "median": 65.40861168503761,
+        "min": 64.9981991276145,
+        "max": 65.43429618701339
+      },
+      "peak_allocated_bytes": {
+        "median": 12921942528,
+        "min": 12921942528,
+        "max": 12921942528
+      },
+      "peak_reserved_bytes": {
+        "median": 21323841536,
+        "min": 21323841536,
+        "max": 21323841536
+      },
+      "token_hashes": [
+        "84ff5cb0b30f48faa224d136d7c96c98381d8e2536905b85ce734d0c3fb85458"
+      ],
+      "actual_new_tokens": [
+        32,
+        32,
+        32
+      ]
+    },
+    "64k-native": {
+      "method": "native",
+      "k_tokens": 64,
+      "outcome": "oom",
+      "repeats": 0,
+      "error": "CUDA out of memory. Tried to allocate 240.00 MiB. GPU 0 has a total capacity of 23.56 GiB of which 3.44 GiB is free. Including non-PyTorch memory, this process has 20.11 GiB memory in use. 20.00 GiB allowed; Of the allocated memory 16.87 GiB is allocated by PyTorch, and 2.94 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)",
+      "prompt_ids_sha256": "400ef334a0f373057fe63bc1bfa16d085a7976a267c836943c2c5bf8b145a82e",
+      "card_sampled_peak_mib": 20797
+    },
+    "64k-offloaded": {
+      "method": "offloaded",
+      "k_tokens": 64,
+      "outcome": "ok",
+      "repeats": 3,
+      "error": null,
+      "prompt_ids_sha256": "400ef334a0f373057fe63bc1bfa16d085a7976a267c836943c2c5bf8b145a82e",
+      "card_sampled_peak_mib": 20990,
+      "ttft_seconds": {
+        "median": 62.809175830334425,
+        "min": 62.73469403013587,
+        "max": 69.33532083034515
+      },
+      "tpot_seconds": {
+        "median": 1.031625228303094,
+        "min": 1.0314969171679789,
+        "max": 1.691650512838556
+      },
+      "decode_tokens_per_s": {
+        "median": 0.9693442662747653,
+        "min": 0.591138649745106,
+        "max": 0.9694648460467966
+      },
+      "e2e_seconds": {
+        "median": 94.78558026254177,
+        "min": 94.71507610753179,
+        "max": 121.77648672834039
+      },
+      "peak_allocated_bytes": {
+        "median": 10191450624,
+        "min": 10191450624,
+        "max": 10191450624
+      },
+      "peak_reserved_bytes": {
+        "median": 21359493120,
+        "min": 21359493120,
+        "max": 21359493120
+      },
+      "token_hashes": [
+        "84ff5cb0b30f48faa224d136d7c96c98381d8e2536905b85ce734d0c3fb85458"
+      ],
+      "actual_new_tokens": [
+        32,
+        32,
+        32
+      ]
+    },
+    "72k-native": {
+      "method": "native",
+      "k_tokens": 72,
+      "outcome": "oom",
+      "repeats": 0,
+      "error": "CUDA out of memory. Tried to allocate 240.00 MiB. GPU 0 has a total capacity of 23.56 GiB of which 3.44 GiB is free. Including non-PyTorch memory, this process has 20.11 GiB memory in use. 20.00 GiB allowed; Of the allocated memory 16.87 GiB is allocated by PyTorch, and 2.94 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)",
+      "prompt_ids_sha256": "b93a906c82c43bcd074e145ba2d57cfd809105117df1adb547800db24d162747",
+      "card_sampled_peak_mib": 20797
+    },
+    "80k-native": {
+      "method": "native",
+      "k_tokens": 80,
+      "outcome": "oom",
+      "repeats": 0,
+      "error": "CUDA out of memory. Tried to allocate 240.00 MiB. GPU 0 has a total capacity of 23.56 GiB of which 3.44 GiB is free. Including non-PyTorch memory, this process has 20.11 GiB memory in use. 20.00 GiB allowed; Of the allocated memory 16.87 GiB is allocated by PyTorch, and 2.94 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)",
+      "prompt_ids_sha256": "94ebc46f44b100a006fb79bac901196d626d8334e2f712a2229e3ee388d889b2",
+      "card_sampled_peak_mib": 20797
+    },
+    "96k-B3": {
+      "method": "B3",
+      "k_tokens": 96,
+      "outcome": "ok",
+      "repeats": 1,
+      "error": null,
+      "prompt_ids_sha256": "4a5f6e509580034559f1961f346819e6dfc7563936f67fd0a7c2bbd4455c6b6d",
+      "card_sampled_peak_mib": 20725,
+      "ttft_seconds": {
+        "median": 103.91505980491638,
+        "min": 103.91505980491638,
+        "max": 103.91505980491638
+      },
+      "tpot_seconds": {
+        "median": 0.7635881076416662,
+        "min": 0.7635881076416662,
+        "max": 0.7635881076416662
+      },
+      "decode_tokens_per_s": {
+        "median": 1.3096065666717747,
+        "min": 1.3096065666717747,
+        "max": 1.3096065666717747
+      },
+      "e2e_seconds": {
+        "median": 127.58629114180803,
+        "min": 127.58629114180803,
+        "max": 127.58629114180803
+      },
+      "peak_allocated_bytes": {
+        "median": 15271539200,
+        "min": 15271539200,
+        "max": 15271539200
+      },
+      "peak_reserved_bytes": {
+        "median": 21351104512,
+        "min": 21351104512,
+        "max": 21351104512
+      },
+      "token_hashes": [
+        "18f3a5c4a07edd9cdf3bb04abd90e2131368a27f4d30ecb5b2561d714c9bf0af"
+      ],
+      "actual_new_tokens": [
+        32
+      ]
+    },
+    "96k-native": {
+      "method": "native",
+      "k_tokens": 96,
+      "outcome": "oom",
+      "repeats": 0,
+      "error": "CUDA out of memory. Tried to allocate 240.00 MiB. GPU 0 has a total capacity of 23.56 GiB of which 3.44 GiB is free. Including non-PyTorch memory, this process has 20.11 GiB memory in use. 20.00 GiB allowed; Of the allocated memory 16.87 GiB is allocated by PyTorch, and 2.94 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)",
+      "prompt_ids_sha256": "4a5f6e509580034559f1961f346819e6dfc7563936f67fd0a7c2bbd4455c6b6d",
+      "card_sampled_peak_mib": 20797
+    },
+    "96k-offloaded": {
+      "method": "offloaded",
+      "k_tokens": 96,
+      "outcome": "ok",
+      "repeats": 1,
+      "error": null,
+      "prompt_ids_sha256": "4a5f6e509580034559f1961f346819e6dfc7563936f67fd0a7c2bbd4455c6b6d",
+      "card_sampled_peak_mib": 20819,
+      "ttft_seconds": {
+        "median": 148.41775448992848,
+        "min": 148.41775448992848,
+        "max": 148.41775448992848
+      },
+      "tpot_seconds": {
+        "median": 1.541124463441872,
+        "min": 1.541124463441872,
+        "max": 1.541124463441872
+      },
+      "decode_tokens_per_s": {
+        "median": 0.6488768582432655,
+        "min": 0.6488768582432655,
+        "max": 0.6488768582432655
+      },
+      "e2e_seconds": {
+        "median": 196.1926128566265,
+        "min": 196.1926128566265,
+        "max": 196.1926128566265
+      },
+      "peak_allocated_bytes": {
+        "median": 11198870016,
+        "min": 11198870016,
+        "max": 11198870016
+      },
+      "peak_reserved_bytes": {
+        "median": 21363687424,
+        "min": 21363687424,
+        "max": 21363687424
+      },
+      "token_hashes": [
+        "18f3a5c4a07edd9cdf3bb04abd90e2131368a27f4d30ecb5b2561d714c9bf0af"
+      ],
+      "actual_new_tokens": [
+        32
+      ]
+    }
+  },
+  "per_length_checks": {
+    "32": {
+      "successful_methods": [
+        "B2",
+        "B3",
+        "native",
+        "offloaded"
+      ],
+      "same_prompt_hash": true,
+      "full_output_sha256_status": "reference_match"
+    },
+    "48": {
+      "successful_methods": [
+        "native"
+      ],
+      "same_prompt_hash": true,
+      "full_output_sha256_status": "reference_only"
+    },
+    "56": {
+      "successful_methods": [
+        "native"
+      ],
+      "same_prompt_hash": true,
+      "full_output_sha256_status": "reference_only"
+    },
+    "64": {
+      "successful_methods": [
+        "B2",
+        "B3",
+        "offloaded"
+      ],
+      "same_prompt_hash": true,
+      "full_output_sha256_status": "variants_agree"
+    },
+    "96": {
+      "successful_methods": [
+        "B3",
+        "offloaded"
+      ],
+      "same_prompt_hash": true,
+      "full_output_sha256_status": "variants_agree"
+    },
+    "128": {
+      "successful_methods": [
+        "B3"
+      ],
+      "same_prompt_hash": true,
+      "full_output_sha256_status": "reference_missing"
+    }
+  }
+}

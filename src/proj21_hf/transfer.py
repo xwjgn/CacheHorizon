@@ -181,6 +181,7 @@ class TransferEngine:
         self._staged: dict[int, list[BlockHandle]] = {}     # layer -> blocks staged from SSD
         self.moved: list[tuple[BlockHandle, str, bool]] = []  # ended spills/promotions, for tiering
         self.on_record: Callable[[TransferRecord], None] | None = None  # telemetry sink
+        self.on_used_load: Callable[[int, BlockHandle, float], None] | None = None
 
     def now(self) -> float:
         return self.allocator.clock()
@@ -204,9 +205,12 @@ class TransferEngine:
                 break
             placement = self.allocator.placement(left[0])
             backend = self.allocator.backend(placement.tier) if placement is not None else None
-            if isinstance(backend, LayerSlotBackend):
+            # Device slots and background file workers can wait on a specific
+            # backend operation. Their completion is published on the next poll.
+            wait_for_io = getattr(backend, "wait", None)
+            if placement is not None and wait_for_io is not None:
                 begin = time.perf_counter()
-                backend.wait(placement.op_id)  # type: ignore[union-attr]
+                wait_for_io(placement.op_id)
                 self.blocked += time.perf_counter() - begin
             else:  # host-side copies finish when polled
                 spins += 1
@@ -507,6 +511,8 @@ class TransferEngine:
                 stats.prefetch_bytes += transfer.nbytes
             ready = max(ready, transfer.ready_at if transfer.ready_at is not None else demand)
             done = max(done, transfer.done_at if transfer.done_at is not None else demand)
+            if self.on_used_load is not None and transfer.ready_at is not None:
+                self.on_used_load(layer, pending.handle, transfer.ready_at)
             self._record(pending, transfer, demand)
         stats.wait_seconds += ready - demand
         stats.device_wait_seconds += done - demand

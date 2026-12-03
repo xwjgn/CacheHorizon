@@ -43,8 +43,10 @@ model or the adapter makes them real (sliding-window or hybrid layers, layers
 with different KV head counts, prefix reuse across requests). The monitor
 reports what it is given and invents nothing.
 
-``replay(events)`` rebuilds a monitor from a debug log (``telemetry``) and
-gives the same heat as the online one (tested). Not thread-safe.
+``replay(events)`` rebuilds a monitor from a debug log (``telemetry``). A
+``FORGET`` marks the end of a ranged stream's lifetime. Older logs omit
+this marker, so any releases in those runs cannot be reconstructed.
+Not thread-safe.
 """
 
 from __future__ import annotations
@@ -338,18 +340,19 @@ class HotnessMonitor:
                                       lo=lo, hi=hi, time=time))
 
     def record(self, event: Event) -> None:
-        """Apply one logged event (``STEP``, an access or a ``TOUCH``; other
-        kinds carry no heat and are ignored)."""
+        """Apply a logged step, access, touch or ranged-stream release."""
         if event.kind is Kind.STEP:
             if event.step < self.step:
                 raise ValueError(f"step {event.step} after step {self.step}")
             self.step = event.step
             return
-        if event.kind is not Kind.TOUCH and event.kind not in ACCESS_KINDS:
+        if event.kind not in (Kind.TOUCH, Kind.FORGET) and event.kind not in ACCESS_KINDS:
             return
         if event.step != self.step:
             raise ValueError(f"event at step {event.step} while the monitor is at {self.step}")
-        if event.kind is Kind.TOUCH:
+        if event.kind is Kind.FORGET:
+            self.forget(event.layer, event.head)
+        elif event.kind is Kind.TOUCH:
             self.touch(event.block, layer=event.layer, head=event.head, lo=event.lo, hi=event.hi)
         elif event.kind in ACCESS_KINDS:
             if event.lo is not None:
@@ -363,7 +366,9 @@ class HotnessMonitor:
     def forget(self, layer: int | None, head: int | None = None) -> None:
         """Drop the ranged statistics of one stream (its blocks were freed;
         new blocks at the same numbers are new data)."""
-        self._streams.pop((layer, head), None)
+        stream = self._streams.pop((layer, head), None)
+        if stream is not None and self.telemetry is not None:
+            self.telemetry.emit(Event(Kind.FORGET, self.step, layer=layer, head=head))
 
     @classmethod
     def replay(cls, events: Iterable[Event], half_life: float = 16.0) -> HotnessMonitor:

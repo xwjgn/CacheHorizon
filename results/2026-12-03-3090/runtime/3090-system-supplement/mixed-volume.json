@@ -1,0 +1,173 @@
+{
+  "block_bytes": 65536,
+  "volume_bytes": 536870912,
+  "seed": 30901203,
+  "write_count": 1229,
+  "io_count": 4096,
+  "method": "One blocking direct-I/O issuer per worker; QD is maximum concurrent syscalls. Wall interval includes thread setup and terminal fdatasync. Each run verifies eight written blocks.",
+  "file_removed": true,
+  "cases": [
+    {
+      "depth": 1,
+      "repetition": 0,
+      "total_mib_s": 355.46270201350825,
+      "total_iops": 5687.403232216132,
+      "read": {
+        "count": 2867,
+        "p50_us": 220.798,
+        "p95_us": 315.568,
+        "p99_us": 540.587
+      },
+      "write": {
+        "count": 1229,
+        "p50_us": 46.63,
+        "p95_us": 50.26,
+        "p99_us": 103.98
+      }
+    },
+    {
+      "depth": 1,
+      "repetition": 1,
+      "total_mib_s": 353.25197929022914,
+      "total_iops": 5652.031668643666,
+      "read": {
+        "count": 2867,
+        "p50_us": 221.418,
+        "p95_us": 317.568,
+        "p99_us": 557.116
+      },
+      "write": {
+        "count": 1229,
+        "p50_us": 47.93,
+        "p95_us": 52.22,
+        "p99_us": 99.32
+      }
+    },
+    {
+      "depth": 1,
+      "repetition": 2,
+      "total_mib_s": 355.2269987642586,
+      "total_iops": 5683.631980228138,
+      "read": {
+        "count": 2867,
+        "p50_us": 220.389,
+        "p95_us": 317.558,
+        "p99_us": 538.866
+      },
+      "write": {
+        "count": 1229,
+        "p50_us": 47.86,
+        "p95_us": 51.51,
+        "p99_us": 104.6
+      }
+    },
+    {
+      "depth": 4,
+      "repetition": 0,
+      "total_mib_s": 1096.3260375938676,
+      "total_iops": 17541.21660150188,
+      "read": {
+        "count": 2867,
+        "p50_us": 249.468,
+        "p95_us": 554.577,
+        "p99_us": 680.956
+      },
+      "write": {
+        "count": 1229,
+        "p50_us": 51.069,
+        "p95_us": 74.45,
+        "p99_us": 157.768
+      }
+    },
+    {
+      "depth": 4,
+      "repetition": 1,
+      "total_mib_s": 1102.7087598024807,
+      "total_iops": 17643.34015683969,
+      "read": {
+        "count": 2867,
+        "p50_us": 250.409,
+        "p95_us": 562.926,
+        "p99_us": 679.366
+      },
+      "write": {
+        "count": 1229,
+        "p50_us": 50.73,
+        "p95_us": 85.45,
+        "p99_us": 142.51
+      }
+    },
+    {
+      "depth": 4,
+      "repetition": 2,
+      "total_mib_s": 1084.8096966307846,
+      "total_iops": 17356.955146092554,
+      "read": {
+        "count": 2867,
+        "p50_us": 250.138,
+        "p95_us": 579.847,
+        "p99_us": 719.776
+      },
+      "write": {
+        "count": 1229,
+        "p50_us": 50.339,
+        "p95_us": 71.68,
+        "p99_us": 144.279
+      }
+    },
+    {
+      "depth": 8,
+      "repetition": 0,
+      "total_mib_s": 1658.6536031736136,
+      "total_iops": 26538.45765077782,
+      "read": {
+        "count": 2867,
+        "p50_us": 329.758,
+        "p95_us": 696.775,
+        "p99_us": 872.345
+      },
+      "write": {
+        "count": 1229,
+        "p50_us": 55.84,
+        "p95_us": 122.14,
+        "p99_us": 197.659
+      }
+    },
+    {
+      "depth": 8,
+      "repetition": 1,
+      "total_mib_s": 1673.840219530006,
+      "total_iops": 26781.443512480095,
+      "read": {
+        "count": 2867,
+        "p50_us": 326.168,
+        "p95_us": 682.396,
+        "p99_us": 824.225
+      },
+      "write": {
+        "count": 1229,
+        "p50_us": 54.73,
+        "p95_us": 123.609,
+        "p99_us": 183.258
+      }
+    },
+    {
+      "depth": 8,
+      "repetition": 2,
+      "total_mib_s": 1656.5418470076015,
+      "total_iops": 26504.669552121624,
+      "read": {
+        "count": 2867,
+        "p50_us": 328.508,
+        "p95_us": 697.616,
+        "p99_us": 832.495
+      },
+      "write": {
+        "count": 1229,
+        "p50_us": 55.179,
+        "p95_us": 127.67,
+        "p99_us": 211.699
+      }
+    }
+  ]
+}

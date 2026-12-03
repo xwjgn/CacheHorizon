@@ -1,0 +1,255 @@
+/opt/cachehorizon/envs/vllm/lib/python3.12/site-packages/vllm/entrypoints/openai/api_server.py:24: DeprecationWarning: `vllm.entrypoints.openai.api_server` is deprecated and will likely beunsupported in a future version. Use the corresponding function from `vllm.entrypoints.launchers` instead.
+  warnings.warn(
+/opt/cachehorizon/envs/vllm/lib/python3.12/site-packages/vllm/entrypoints/openai/api_server.py:51: DeprecationWarning: The `python -m vllm.entrypoints.openai.api_server` command is deprecated and may be removed in a future release. Please use `vllm server` instead.
+  warnings.warn(
+(APIServer pid=16579) INFO 12-03 00:11:29 [api_utils.py:347] 
+(APIServer pid=16579) INFO 12-03 00:11:29 [api_utils.py:347]        █     █     █▄   ▄█
+(APIServer pid=16579) INFO 12-03 00:11:29 [api_utils.py:347]  ▄▄ ▄█ █     █     █ ▀▄▀ █  version 0.32.0
+(APIServer pid=16579) INFO 12-03 00:11:29 [api_utils.py:347]   █▄█▀ █     █     █     █  model   /root/rivermind-data/CacheHorizon/models/Qwen3-0.6B/c1899de289a04d12100db370d81485cdf75e47ca
+(APIServer pid=16579) INFO 12-03 00:11:29 [api_utils.py:347]    ▀▀  ▀▀▀▀▀ ▀▀▀▀▀ ▀     ▀
+(APIServer pid=16579) INFO 12-03 00:11:29 [api_utils.py:347] 
+(APIServer pid=16579) INFO 12-03 00:11:29 [api_utils.py:286] non-default args: {'enable_prompt_tokens_details': True, 'host': '127.0.0.1', 'port': 51725, 'model': '/root/rivermind-data/CacheHorizon/models/Qwen3-0.6B/c1899de289a04d12100db370d81485cdf75e47ca', 'dtype': 'bfloat16', 'seed': 42, 'max_model_len': 448, 'enforce_eager': True, 'served_model_name': ['cachehorizon'], 'generation_config': 'vllm', 'block_size': 16, 'gpu_memory_utilization': 0.25, 'num_gpu_blocks_override': 48, 'enable_prefix_caching': True, 'max_num_batched_tokens': 448, 'max_num_seqs': 4, 'kv_transfer_config': KVTransferConfig(kv_connector='HorizonOffloadingConnector', engine_id='1b6d259a-5542-480f-9514-0ab9c1ee4324', kv_buffer_device='cuda', kv_role='kv_both', kv_port=14579, kv_connector_extra_config={'spec_name': 'TieringOffloadingSpec', 'cpu_bytes_to_use': 50331648, 'blocks_per_chunk': 1, 'eviction_policy': 'ReuseFirstLRU', 'cache_policy_module_path': 'proj21_vllm.policy', 'trace_scheduler': True, 'secondary_tiers': [{'type': 'ExtentDiskTier', 'module_path': 'proj21_vllm.ssd', 'directory': '/root/rivermind-data/CacheHorizon/runtime/3090-mode-a/http-tiered-1', 'capacity_bytes': 268435456, 'events_path': '/root/rivermind-data/CacheHorizon/runtime/3090-mode-a/http-tiered-1/disk-events.jsonl'}]}, kv_connector_module_path='proj21_vllm.connector', enable_permute_local_kv=False, kv_load_failure_policy='fail')}
+(APIServer pid=16579) INFO 12-03 00:11:29 [model.py:733] Resolved architecture: Qwen3ForCausalLM
+(APIServer pid=16579) INFO 12-03 00:11:29 [model.py:2152] Using max model len 448
+(APIServer pid=16579) INFO 12-03 00:11:29 [scheduler.py:307] Chunked prefill is enabled with max_num_batched_tokens=448.
+(APIServer pid=16579) WARNING 12-03 00:11:29 [vllm.py:1703] Enforce eager set, disabling torch.compile, CUDAGraphs, and JIT kernel warmup. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none and --kernel_config.enable_jit_warmup=False
+(APIServer pid=16579) WARNING 12-03 00:11:29 [vllm.py:1727] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+(APIServer pid=16579) INFO 12-03 00:11:29 [kernel.py:467] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native'])
+(APIServer pid=16579) INFO 12-03 00:11:29 [vllm.py:1929] Cudagraph is disabled under eager mode
+(APIServer pid=16579) INFO 12-03 00:11:29 [compilation.py:317] Enabled custom fusions: norm_quant, act_quant
+(EngineCore pid=16631) INFO 12-03 00:11:41 [core.py:133] Initializing a V1 LLM engine (v0.32.0) with config: model='/root/rivermind-data/CacheHorizon/models/Qwen3-0.6B/c1899de289a04d12100db370d81485cdf75e47ca', speculative_config=None, tokenizer='/root/rivermind-data/CacheHorizon/models/Qwen3-0.6B/c1899de289a04d12100db370d81485cdf75e47ca', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=448, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=True, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=42, served_model_name=cachehorizon, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [448], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.NONE: 0>, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': [], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': True, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 0, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=False, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)
+(EngineCore pid=16631) INFO 12-03 00:11:42 [parallel_state.py:1906] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_d7988048444e4118b39aa7881d7d6a41 backend=nccl
+(EngineCore pid=16631) INFO 12-03 00:11:42 [parallel_state.py:2350] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank N/A, EPLB rank N/A
+(EngineCore pid=16631) INFO 12-03 00:11:42 [gpu_worker.py:518] Using V2 Model Runner
+(EngineCore pid=16631) INFO 12-03 00:11:43 [model_runner.py:392] Loading model from scratch...
+(EngineCore pid=16631) INFO 12-03 00:11:44 [cuda.py:506] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].
+(EngineCore pid=16631) INFO 12-03 00:11:44 [flash_attn.py:1117] Using FlashAttention version 2
+(EngineCore pid=16631) INFO 12-03 00:11:44 [base_loader.py:82] Initializing model took 1.302279 seconds
+(EngineCore pid=16631) INFO 12-03 00:11:44 [weight_utils.py:1108] Filesystem type for checkpoints: EXT4. Checkpoint size: 1.40 GiB. Available RAM: 69.88 GiB.
+(EngineCore pid=16631) INFO 12-03 00:11:44 [weight_utils.py:1131] Auto-prefetch is disabled because the filesystem (EXT4) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  3.28it/s]
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  3.27it/s]
+
+(EngineCore pid=16631) INFO 12-03 00:11:45 [default_loader.py:501] Loading weights took 0.42 seconds
+(EngineCore pid=16631) INFO 12-03 00:11:47 [model_runner.py:424] Model loading took 1.12 GiB memory and 3.928366 seconds
+(EngineCore pid=16631) INFO 12-03 00:11:47 [topk_topp_sampler.py:124] Using FlashInfer for top-p & top-k sampling.
+(EngineCore pid=16631) INFO 12-03 00:11:47 [utils.py:347] Using LBHNC KV cache layout.
+(EngineCore pid=16631) INFO 12-03 00:11:48 [gpu_worker.py:759] Available KV cache memory: 4.6 GiB
+(EngineCore pid=16631) INFO 12-03 00:11:48 [kv_cache_utils.py:2619] Overriding num_gpu_blocks=2693 with num_gpu_blocks_override=48
+(EngineCore pid=16631) INFO 12-03 00:11:48 [kv_cache_utils.py:2327] GPU KV cache size: 768 tokens, Maximum concurrency for 448 tokens per request: 1.71x
+(EngineCore pid=16631) INFO 12-03 00:11:48 [factory.py:62] Creating v1 connector with name: HorizonOffloadingConnector and engine_id: 1b6d259a-5542-480f-9514-0ab9c1ee4324
+(EngineCore pid=16631) WARNING 12-03 00:11:48 [base.py:214] Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+(EngineCore pid=16631) INFO 12-03 00:11:48 [factory.py:57] Creating offloading spec with name: TieringOffloadingSpec
+(EngineCore pid=16631) INFO 12-03 00:11:48 [shared_offload_region.py:142] Created mmap file /dev/shm/vllm_offload_1b6d259a-5542-480f-9514-0ab9c1ee4324.mmap (0.05 GB)
+(EngineCore pid=16631) INFO 12-03 00:11:48 [gpu_worker.py:786] Allocating 28 CPU tensors...
+<frozen importlib._bootstrap_external>:1301: FutureWarning: The cuda.cudart module is deprecated and will be removed in a future release, please switch to use the cuda.bindings.runtime module instead.
+<frozen importlib._bootstrap_external>:1301: FutureWarning: The cuda.nvrtc module is deprecated and will be removed in a future release, please switch to use the cuda.bindings.nvrtc module instead.
+(EngineCore pid=16631) INFO 12-03 00:11:48 [gpu_worker.py:1034] Free memory on device (23.3/23.56 GiB) on startup. Desired GPU memory utilization is (0.25, 5.89 GiB). Actual usage is 1.27 GiB for consumed memory (weights + non-torch), 0.01 GiB for peak activation, and 0.0 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=4785688576` (4.46 GiB) to fit into requested memory, or `--kv-cache-memory=23480700928` (21.87 GiB) to fully utilize gpu memory. Current kv cache memory in use is 4.6 GiB.
+(EngineCore pid=16631) INFO 12-03 00:11:49 [core.py:402] init engine (profile, create kv cache, warmup model) took 2.09 s
+(EngineCore pid=16631) INFO 12-03 00:11:49 [factory.py:62] Creating v1 connector with name: HorizonOffloadingConnector and engine_id: 1b6d259a-5542-480f-9514-0ab9c1ee4324
+(EngineCore pid=16631) WARNING 12-03 00:11:49 [base.py:214] Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+(EngineCore pid=16631) INFO 12-03 00:11:49 [factory.py:57] Creating offloading spec with name: TieringOffloadingSpec
+(EngineCore pid=16631) INFO 12-03 00:11:49 [shared_offload_region.py:128] Opened existing mmap file /dev/shm/vllm_offload_1b6d259a-5542-480f-9514-0ab9c1ee4324.mmap
+(EngineCore pid=16631) WARNING 12-03 00:11:49 [factory.py:69] Loading out-of-tree cache policy. This API is experimental and subject to change in the future as we iterate the design.
+(EngineCore pid=16631) INFO 12-03 00:11:49 [factory.py:74] Loading out-of-tree cache policy 'ReuseFirstLRU' from 'proj21_vllm.policy'.
+(EngineCore pid=16631) WARNING 12-03 00:11:49 [factory.py:130] Loading out-of-tree secondary tier. This API is experimental and subject to change in the future as we iterate the design.
+(EngineCore pid=16631) INFO 12-03 00:11:49 [factory.py:135] Loading out-of-tree secondary tier 'ExtentDiskTier' from 'proj21_vllm.ssd'.
+(EngineCore pid=16631) INFO 12-03 00:11:49 [spec.py:377] Created secondary tier #0 (ExtentDiskTier)
+(EngineCore pid=16631) INFO 12-03 00:11:49 [spec.py:419] Created TieringOffloadingManager with primary tier (ReuseFirstLRU, 27 chunks) and 1 secondary tier(s)
+(EngineCore pid=16631) INFO 12-03 00:11:49 [connector.py:29] CH_POOL {"blocks": 48, "free": 47, "custom_retention": false}
+(EngineCore pid=16631) WARNING 12-03 00:11:49 [vllm.py:1703] Enforce eager set, disabling torch.compile, CUDAGraphs, and JIT kernel warmup. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none and --kernel_config.enable_jit_warmup=False
+(EngineCore pid=16631) WARNING 12-03 00:11:49 [vllm.py:1727] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+(EngineCore pid=16631) INFO 12-03 00:11:49 [kernel.py:467] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native'])
+(EngineCore pid=16631) INFO 12-03 00:11:49 [vllm.py:1929] Cudagraph is disabled under eager mode
+(EngineCore pid=16631) INFO 12-03 00:11:49 [compilation.py:317] Enabled custom fusions: norm_quant, act_quant
+(APIServer pid=16579) WARNING 12-03 00:11:49 [factory.py:130] Loading out-of-tree secondary tier. This API is experimental and subject to change in the future as we iterate the design.
+(APIServer pid=16579) INFO 12-03 00:11:49 [factory.py:135] Loading out-of-tree secondary tier 'ExtentDiskTier' from 'proj21_vllm.ssd'.
+(APIServer pid=16579) INFO 12-03 00:11:49 [entry.py:136] Supported tasks: ['generate']
+(APIServer pid=16579) INFO 12-03 00:11:50 [factories.py:89] Scale-out endpoints are disabled. Restart vllm serve with --enable-scale-out to enable them.
+(APIServer pid=16579) INFO 12-03 00:11:50 [hf.py:648] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to override this.
+(APIServer pid=16579) INFO 12-03 00:11:51 [entry.py:140] Starting vLLM server on http://127.0.0.1:51725
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:186] Available routes are:
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:195] Route: /openapi.json, Methods: GET, HEAD
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:195] Route: /docs, Methods: GET, HEAD
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:195] Route: /docs/oauth2-redirect, Methods: GET, HEAD
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:195] Route: /redoc, Methods: GET, HEAD
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:195] Route: /load, Methods: GET
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:195] Route: /version, Methods: GET
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:195] Route: /kv_event_sources, Methods: GET
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:195] Route: /health, Methods: GET
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:195] Route: /metrics, Methods: GET
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:195] Route: /tokenize, Methods: POST
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:195] Route: /detokenize, Methods: POST
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:195] Route: /v1/models, Methods: GET
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:195] Route: /v1/systemone, Methods: POST
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:195] Route: /ping, Methods: GET
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:195] Route: /ping, Methods: POST
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:195] Route: /invocations, Methods: POST
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:195] Route: /v1/chat/completions, Methods: POST
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:195] Route: /v1/chat/completions/batch, Methods: POST
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:195] Route: /v1/responses, Methods: POST
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:195] Route: /v1/responses/{response_id}, Methods: GET
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:195] Route: /v1/responses/{response_id}/cancel, Methods: POST
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:195] Route: /v1/completions, Methods: POST
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:195] Route: /v1/messages, Methods: POST
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:195] Route: /v1/messages/count_tokens, Methods: POST
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:195] Route: /generative_scoring, Methods: POST
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:195] Route: /scale_elastic_ep, Methods: POST
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:195] Route: /is_scaling_elastic_ep, Methods: POST
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:195] Route: /v1/chat/completions/render, Methods: POST
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:195] Route: /v1/messages/render, Methods: POST
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:195] Route: /v1/completions/render, Methods: POST
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:195] Route: /v1/responses/render, Methods: POST
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:195] Route: /v1/chat/completions/derender, Methods: POST
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:195] Route: /v1/completions/derender, Methods: POST
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:195] Route: /inference/v1/generate, Methods: POST
+(APIServer pid=16579) INFO 12-03 00:11:51 [launcher.py:195] Route: /inference/v1/abort_requests, Methods: POST
+INFO:     Started server process [16579]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:49126 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49126 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:51 [connector.py:38] CH_MATCH {"request": "cmpl-ad795874aced13a4-0-a51fa070", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677768311787178, "lookup_done_ns": 23677768311906777}
+INFO:     127.0.0.1:49126 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:52 [connector.py:38] CH_MATCH {"request": "cmpl-88c07a100f0859d6-0-b33bc968", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677768512792615, "lookup_done_ns": 23677768512855454}
+INFO:     127.0.0.1:49126 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:52 [connector.py:38] CH_MATCH {"request": "cmpl-b65c13a0a3ee5bdd-0-901ef36e", "local": 48, "external": 0, "asynchronous": false, "demand_ns": 23677768792958410, "lookup_done_ns": 23677768793004330}
+INFO:     127.0.0.1:49142 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:52 [connector.py:38] CH_MATCH {"request": "cmpl-8281be8e17105d72-0-8ca98653", "local": 64, "external": 0, "asynchronous": false, "demand_ns": 23677768828732962, "lookup_done_ns": 23677768828781672}
+INFO:     127.0.0.1:49148 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:52 [connector.py:38] CH_MATCH {"request": "cmpl-9d475b2f7dcd8c23-0-b577b8c6", "local": 48, "external": 0, "asynchronous": false, "demand_ns": 23677768848213754, "lookup_done_ns": 23677768848255003}
+INFO:     127.0.0.1:49152 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:52 [connector.py:38] CH_MATCH {"request": "cmpl-9b9ef0622a7e8c68-0-a589c8f5", "local": 48, "external": 0, "asynchronous": false, "demand_ns": 23677768994899321, "lookup_done_ns": 23677768994947301}
+INFO:     127.0.0.1:49126 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:52 [connector.py:38] CH_MATCH {"request": "cmpl-b21fd7fed0ac5933-0-aa9c113e", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677769013770746, "lookup_done_ns": 23677769013811656}
+INFO:     127.0.0.1:49158 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:52 [connector.py:38] CH_MATCH {"request": "cmpl-bda1e8a49822d155-0-b403d29d", "local": 80, "external": 0, "asynchronous": false, "demand_ns": 23677769093130873, "lookup_done_ns": 23677769093237003}
+INFO:     127.0.0.1:49142 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:52 [connector.py:38] CH_MATCH {"request": "cmpl-91754f4576ddcf53-0-b7a7a07f", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677769228917337, "lookup_done_ns": 23677769228965457}
+INFO:     127.0.0.1:49126 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49164 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:52 [connector.py:38] CH_MATCH {"request": "cmpl-8f17b7a712c72d29-0-ac5d09f8", "local": 48, "external": 0, "asynchronous": false, "demand_ns": 23677769406501666, "lookup_done_ns": 23677769406549496}
+(EngineCore pid=16631) INFO 12-03 00:11:53 [connector.py:38] CH_MATCH {"request": "cmpl-a200aaed32121f60-0-a2619145", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677769619353811, "lookup_done_ns": 23677769619409241}
+INFO:     127.0.0.1:49148 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:53 [connector.py:38] CH_MATCH {"request": "cmpl-a8d3cf0fccdd8b27-0-80126bd7", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677769995666781, "lookup_done_ns": 23677769995712481}
+INFO:     127.0.0.1:49142 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:53 [connector.py:38] CH_MATCH {"request": "cmpl-b839ac515134974b-0-bc6147f6", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677770275716917, "lookup_done_ns": 23677770275760467}
+INFO:     127.0.0.1:49164 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:53 [connector.py:38] CH_MATCH {"request": "cmpl-9ca12cfef3cc5d98-0-89d42a77", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677770294906391, "lookup_done_ns": 23677770294944040}
+INFO:     127.0.0.1:49126 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:53 [connector.py:38] CH_MATCH {"request": "cmpl-97a6197c1fd7357a-0-aada8317", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677770334714248, "lookup_done_ns": 23677770334762058}
+INFO:     127.0.0.1:49148 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:54 [connector.py:38] CH_MATCH {"request": "cmpl-b2bdaa05700ad75b-0-b9f2687e", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677770472146812, "lookup_done_ns": 23677770472189712}
+INFO:     127.0.0.1:49142 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:54 [connector.py:38] CH_MATCH {"request": "cmpl-bef397c7eedd4918-0-ae1aeeec", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677770491126757, "lookup_done_ns": 23677770491165486}
+INFO:     127.0.0.1:49164 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:54 [connector.py:38] CH_MATCH {"request": "cmpl-b608b8723948f8ba-0-905f1db8", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677770570957911, "lookup_done_ns": 23677770571037500}
+INFO:     127.0.0.1:49176 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:54 [connector.py:38] CH_MATCH {"request": "cmpl-9ca0259431af6178-0-903424c2", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677770707817688, "lookup_done_ns": 23677770707867427}
+INFO:     127.0.0.1:49142 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49182 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:54 [connector.py:38] CH_MATCH {"request": "cmpl-b60de40e812f8e8a-0-867621b7", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677770885097399, "lookup_done_ns": 23677770885144279}
+(EngineCore pid=16631) INFO 12-03 00:11:54 [connector.py:38] CH_MATCH {"request": "cmpl-992454d8d81bfabf-0-b393b49c", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677771098209342, "lookup_done_ns": 23677771098266152}
+INFO:     127.0.0.1:49126 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:55 [connector.py:38] CH_MATCH {"request": "cmpl-bf86d0a4c2bfb2fa-0-95fb26a1", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677771483365988, "lookup_done_ns": 23677771483415268}
+INFO:     127.0.0.1:49182 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:55 [connector.py:38] CH_MATCH {"request": "cmpl-ba90b238c0cde918-0-a1c93963", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677771762924127, "lookup_done_ns": 23677771762967207}
+INFO:     127.0.0.1:49142 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:55 [connector.py:38] CH_MATCH {"request": "cmpl-8b9edd4c1c65464b-0-8e397bd1", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677771800522119, "lookup_done_ns": 23677771800560889}
+INFO:     127.0.0.1:49126 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:55 [connector.py:38] CH_MATCH {"request": "cmpl-9f24a48b31811223-0-be1a698c", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677771819314884, "lookup_done_ns": 23677771819353514}
+INFO:     127.0.0.1:49182 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:55 [connector.py:38] CH_MATCH {"request": "cmpl-a3853b75cb3885ea-0-beaf099d", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677771956875127, "lookup_done_ns": 23677771956919857}
+INFO:     127.0.0.1:52228 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:55 [connector.py:38] CH_MATCH {"request": "cmpl-a31141114a4428a8-0-9f2466ff", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677771975858972, "lookup_done_ns": 23677771975898511}
+INFO:     127.0.0.1:49142 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:55 [connector.py:38] CH_MATCH {"request": "cmpl-93d658677cf4c62c-0-92c773df", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677772056024774, "lookup_done_ns": 23677772056108923}
+INFO:     127.0.0.1:52232 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:55 [connector.py:38] CH_MATCH {"request": "cmpl-9f70d52200d1e84e-0-a8f57e87", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677772192751472, "lookup_done_ns": 23677772192803292}
+INFO:     127.0.0.1:52228 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52244 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:55 [connector.py:38] CH_MATCH {"request": "cmpl-9f6b06c09dc9ad70-0-b9f13b81", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677772369796705, "lookup_done_ns": 23677772369844124}
+(EngineCore pid=16631) INFO 12-03 00:11:56 [connector.py:38] CH_MATCH {"request": "cmpl-97b7851016f72fab-0-a6003744", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677772583643993, "lookup_done_ns": 23677772583703943}
+INFO:     127.0.0.1:49126 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:56 [connector.py:38] CH_MATCH {"request": "cmpl-af8cc4a41fc6c694-0-be5411d0", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677772959838934, "lookup_done_ns": 23677772959882594}
+INFO:     127.0.0.1:52244 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:56 [connector.py:38] CH_MATCH {"request": "cmpl-9b8301661a865c97-0-b57f6a81", "local": 48, "external": 0, "asynchronous": false, "demand_ns": 23677773239433393, "lookup_done_ns": 23677773239477622}
+INFO:     127.0.0.1:52228 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:56 [connector.py:38] CH_MATCH {"request": "cmpl-b0217e6fe73ccc23-0-9b5b7934", "local": 64, "external": 0, "asynchronous": false, "demand_ns": 23677773276860495, "lookup_done_ns": 23677773276899765}
+INFO:     127.0.0.1:49126 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:56 [connector.py:38] CH_MATCH {"request": "cmpl-8bb6757b01157963-0-92e56509", "local": 48, "external": 0, "asynchronous": false, "demand_ns": 23677773295865299, "lookup_done_ns": 23677773295906699}
+INFO:     127.0.0.1:52244 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:57 [connector.py:38] CH_MATCH {"request": "cmpl-90ba4ad8b0e18137-0-95dc7ca3", "local": 48, "external": 0, "asynchronous": false, "demand_ns": 23677773433668591, "lookup_done_ns": 23677773433711421}
+INFO:     127.0.0.1:52248 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:57 [connector.py:38] CH_MATCH {"request": "cmpl-bb7accd6d9add80b-0-b7bafa25", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677773452324347, "lookup_done_ns": 23677773452362307}
+INFO:     127.0.0.1:52228 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:57 [connector.py:38] CH_MATCH {"request": "cmpl-8ef6e7dbdb5f46c1-0-9beb6665", "local": 80, "external": 0, "asynchronous": false, "demand_ns": 23677773531905563, "lookup_done_ns": 23677773531988262}
+INFO:     127.0.0.1:52254 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:57 [connector.py:38] CH_MATCH {"request": "cmpl-bf24a7d9eca85fa8-0-8009ca42", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677773668569391, "lookup_done_ns": 23677773668620661}
+INFO:     127.0.0.1:52248 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52262 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:57 [connector.py:38] CH_MATCH {"request": "cmpl-a65bee90e003916a-0-b429920e", "local": 48, "external": 0, "asynchronous": false, "demand_ns": 23677773845109027, "lookup_done_ns": 23677773845154707}
+(EngineCore pid=16631) INFO 12-03 00:11:57 [connector.py:38] CH_MATCH {"request": "cmpl-af79f7310f1749d2-0-96c19e41", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677774057492015, "lookup_done_ns": 23677774057547255}
+INFO:     127.0.0.1:49126 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:58 [connector.py:38] CH_MATCH {"request": "cmpl-86da38c9c2f7f8b9-0-93745dab", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677774436894506, "lookup_done_ns": 23677774436940136}
+INFO:     127.0.0.1:52262 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:58 [connector.py:38] CH_MATCH {"request": "cmpl-8c80d1bc6a96e47e-0-956270bf", "local": 48, "external": 0, "asynchronous": false, "demand_ns": 23677774716626334, "lookup_done_ns": 23677774716669153}
+INFO:     127.0.0.1:52248 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:58 [connector.py:38] CH_MATCH {"request": "cmpl-90d8ccf0be73c9c6-0-82dd1784", "local": 64, "external": 0, "asynchronous": false, "demand_ns": 23677774753607559, "lookup_done_ns": 23677774753645439}
+INFO:     127.0.0.1:52274 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:58 [connector.py:38] CH_MATCH {"request": "cmpl-b6c05e713e6c79b0-0-8fe60a17", "local": 48, "external": 0, "asynchronous": false, "demand_ns": 23677774772633133, "lookup_done_ns": 23677774772675213}
+INFO:     127.0.0.1:52262 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:58 [connector.py:38] CH_MATCH {"request": "cmpl-904d129c8c8f6076-0-81eeb857", "local": 48, "external": 0, "asynchronous": false, "demand_ns": 23677774909437801, "lookup_done_ns": 23677774909480010}
+INFO:     127.0.0.1:52278 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:58 [connector.py:38] CH_MATCH {"request": "cmpl-9b4f09ab3a1ecdcb-0-9ffab504", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677774928216596, "lookup_done_ns": 23677774928254486}
+INFO:     127.0.0.1:52248 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:58 [connector.py:38] CH_MATCH {"request": "cmpl-8a6dabbd516c9df3-0-a4a01546", "local": 80, "external": 0, "asynchronous": false, "demand_ns": 23677775007652783, "lookup_done_ns": 23677775007737543}
+INFO:     127.0.0.1:52286 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:58 [connector.py:38] CH_MATCH {"request": "cmpl-9e639c318322bed8-0-922b6a3a", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677775144343151, "lookup_done_ns": 23677775144393031}
+INFO:     127.0.0.1:52278 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52302 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:58 [connector.py:38] CH_MATCH {"request": "cmpl-8f8800c02e5e107d-0-88f615c2", "local": 48, "external": 0, "asynchronous": false, "demand_ns": 23677775322717616, "lookup_done_ns": 23677775322769005}
+(EngineCore pid=16631) INFO 12-03 00:11:59 [connector.py:38] CH_MATCH {"request": "cmpl-b92d154238f67397-0-837db63b", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677775534523487, "lookup_done_ns": 23677775534580467}
+INFO:     127.0.0.1:52274 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:59 [connector.py:38] CH_MATCH {"request": "cmpl-9d60f52e947cd24f-0-965b1a73", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677775908325282, "lookup_done_ns": 23677775908365062}
+INFO:     127.0.0.1:52302 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:59 [connector.py:38] CH_MATCH {"request": "cmpl-ae156dea4cccd0d9-0-9eb8d2cf", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677776187949191, "lookup_done_ns": 23677776187986961}
+INFO:     127.0.0.1:52278 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:59 [connector.py:38] CH_MATCH {"request": "cmpl-9575181cd2d38941-0-966f4be2", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677776225531672, "lookup_done_ns": 23677776225563282}
+INFO:     127.0.0.1:52274 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:59 [connector.py:38] CH_MATCH {"request": "cmpl-82ed72c50282a0d6-0-817653d8", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677776244224389, "lookup_done_ns": 23677776244260688}
+INFO:     127.0.0.1:52302 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:59 [connector.py:38] CH_MATCH {"request": "cmpl-820b6b1d04876259-0-b1e33213", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677776380728578, "lookup_done_ns": 23677776380763338}
+INFO:     127.0.0.1:52312 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:11:59 [connector.py:38] CH_MATCH {"request": "cmpl-9049191a49a9ab68-0-a044a77c", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677776399224165, "lookup_done_ns": 23677776399255455}
+INFO:     127.0.0.1:52278 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:12:00 [connector.py:38] CH_MATCH {"request": "cmpl-aabc2fc452bc1eef-0-88ecb185", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677776477825697, "lookup_done_ns": 23677776477895556}
+INFO:     127.0.0.1:52328 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:12:00 [connector.py:38] CH_MATCH {"request": "cmpl-b677413dedbbd698-0-bd0e6662", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677776613064834, "lookup_done_ns": 23677776613108684}
+INFO:     127.0.0.1:52312 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52340 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16631) INFO 12-03 00:12:00 [connector.py:38] CH_MATCH {"request": "cmpl-b7f4ecf3e6fa2e12-0-a00ebce4", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677776787788150, "lookup_done_ns": 23677776787824300}
+(EngineCore pid=16631) INFO 12-03 00:12:00 [connector.py:38] CH_MATCH {"request": "cmpl-95e2416eae9f89d5-0-a42fe071", "local": 0, "external": 0, "asynchronous": false, "demand_ns": 23677776999685451, "lookup_done_ns": 23677776999736801}
+(APIServer pid=16579) INFO 12-03 00:12:00 [launcher.py:254] [shutdown] API server: shutdown triggered
+(APIServer pid=16579) INFO 12-03 00:12:00 [launcher.py:270] [shutdown] API server: stopping engine client mode=abort timeout=0s
+(APIServer pid=16579) INFO 12-03 00:12:00 [core_client.py:770] [shutdown] MPClient: start timeout=0s
+(APIServer pid=16579) INFO 12-03 00:12:00 [core_client.py:772] [shutdown] MPClient: stopping engine manager
+(APIServer pid=16579) INFO 12-03 00:12:00 [utils.py:628] [shutdown] Process manager: send sigterm to process EngineCore
+(APIServer pid=16579) WARNING 12-03 00:12:00 [utils.py:648] [shutdown] Process manager: force killing remaining processes count=1
+(APIServer pid=16579) WARNING 12-03 00:12:00 [utils.py:653] [shutdown] Process manager: force killing remaining process EngineCore pid 16631
+(EngineCore pid=16631) INFO 12-03 00:12:00 [core.py:1454] [shutdown] EngineCore: trigger received signal=SIGTERM
+(EngineCore pid=16631) INFO 12-03 00:12:00 [core.py:1635] [shutdown] EngineCore: start mode=abort timeout=0s
+(EngineCore pid=16631) INFO 12-03 00:12:00 [core.py:1666] [shutdown] EngineCore: request processing complete; starting resource teardown
+(EngineCore pid=16631) INFO 12-03 00:12:00 [core.py:1499] [shutdown] EngineCore: exiting busy loop
+(APIServer pid=16579) INFO 12-03 00:12:00 [core_client.py:774] [shutdown] MPClient: engine manager stopped
+(APIServer pid=16579) INFO 12-03 00:12:00 [core_client.py:775] [shutdown] MPClient: cleaning up background resources
+(APIServer pid=16579) INFO 12-03 00:12:00 [core_client.py:777] [shutdown] MPClient: complete
+(APIServer pid=16579) INFO 12-03 00:12:00 [launcher.py:279] [shutdown] API server: engine client stopped
+(APIServer pid=16579) INFO 12-03 00:12:00 [launcher.py:282] [shutdown] API server: signalling HTTP server shutdown
+(APIServer pid=16579) INFO 12-03 00:12:00 [launcher.py:304] [shutdown] API server: shutting down FastAPI HTTP server
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+/opt/cachehorizon/envs/vllm/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '

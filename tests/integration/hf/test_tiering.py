@@ -35,7 +35,7 @@ SCHEDULE = [(ORDER, 7)] + [(ORDER, 1)] * 30   # a 7-token prefill, then 30 decod
 
 
 def make(level, *, ssd=True, cpu_limit=12 * KIB, telemetry=None, faults=None, resident=None, layers=4,
-         interval=4, slack_rows=1):
+         interval=4, slack_rows=1, ssd_workers=0):
     """A tiered cache with an SSD tier and a CPU budget far below its KV."""
     directory = tempfile.TemporaryDirectory()
     slots = 1 if level == "B1" else 2
@@ -45,7 +45,7 @@ def make(level, *, ssd=True, cpu_limit=12 * KIB, telemetry=None, faults=None, re
     alloc = build_allocator(cpu_bytes=MIB, slot_bytes=64 * KIB * slots, device="cpu", slab_bytes=64 * KIB,
                             slots=slots, resident_bytes=64 * KIB * len(resident), asynchronous=slots == 2,
                             ssd_path=Path(directory.name) / "kv.bin" if ssd else None, ssd_bytes=MIB,
-                            ssd_options=options)
+                            ssd_options=options, ssd_workers=ssd_workers)
     tiering = HotnessTiering(TieringConfig(cpu_limit=cpu_limit, slack_rows=slack_rows, interval=interval),
                              telemetry=telemetry)
     cache = TieredCache(layers, alloc, level=level, block_tokens=4, tiering=tiering, resident=resident)
@@ -92,6 +92,20 @@ class ColdBlocksOnSsd(unittest.TestCase):
                     if layer.resident:
                         self.assertFalse(any(key[0] == layer.layer_index for key in tiering.cold))
                 close(cache, directory)
+
+    def test_background_disk_workers_restore_real_blocks(self):
+        cache, tiering, directory = make("B2", ssd_workers=2)
+        self.addCleanup(close, cache, directory)
+        history = drive(self, cache, SCHEDULE)
+        check_master(self, cache, history)
+        cache.flush()
+        stats = cache.stats()
+        self.assertGreater(stats.spills, 0)
+        self.assertGreater(stats.stages, 0)
+        self.assertTrue(tiering.cold)
+        for layer, block in tiering.cold:
+            handle = cache.tiered_layers[layer].blocks[block]
+            self.assertEqual([r.tier for r in cache.allocator.current(handle)], [Tier.SSD])
 
     def test_cold_blocks_are_the_oldest_spread_over_layers(self):
         cache, tiering, directory = make("B2")
@@ -227,16 +241,24 @@ class HeatOfModeB(unittest.TestCase):
                 for telemetry in (debug, benchmark):
                     cache, tiering, directory = make("B2", telemetry=telemetry)
                     torch.manual_seed(0)
+                    drive(self, cache, [(ORDER, 1)])
+                    cache.release()
                     drive(self, cache, SCHEDULE)
                     if telemetry is debug:
-                        online = tiering.monitor
+                        monitor = tiering.monitor
+                        half_life = monitor.half_life
+                        snapshot = {stream: tuple(monitor.stream_heats(*stream)) for stream in monitor.streams()}
+                        self.assertEqual(set(snapshot), {(layer, None) for layer in ORDER})
+                        self.assertTrue(all(snapshot.values()))
+                        debug.flush()
+                        live_events = list(read_events(path))
                         records = cache.stats()
                     close(cache, directory)
                 kept = debug.counters()
             events = list(read_events(path))
-        replayed = HotnessMonitor.replay(events, half_life=online.half_life)
-        for layer, head in online.streams():
-            self.assertEqual(replayed.stream_heats(layer, head), online.stream_heats(layer, head))
+        replayed = HotnessMonitor.replay(live_events, half_life=half_life)
+        self.assertEqual({stream: tuple(replayed.stream_heats(*stream)) for stream in replayed.streams()}, snapshot)
+        self.assertEqual(HotnessMonitor.replay(events, half_life=half_life).streams(), [])
         # the counters the debug run kept in memory are exactly what its log gives;
         # a separate benchmark run counts the same events and bytes (waits are wall time)
         self.assertEqual(summarize(events), kept)
@@ -245,7 +267,7 @@ class HeatOfModeB(unittest.TestCase):
         counts = summarize(events)["events"]
         self.assertEqual(counts["transfer:spill"], records.spills)
         self.assertEqual(counts["transfer:stage"], records.stages)
-        self.assertEqual(counts[Kind.READ.value], 4 * len(SCHEDULE))
+        self.assertEqual(counts[Kind.READ.value], len(ORDER) * (len(SCHEDULE) + 1))
         self.assertGreater(counts["decision:demote"], 0)
         self.assertTrue(any(e.kind is Kind.DECISION and "density" in (e.detail or {}).get("reason", "")
                             for e in events))

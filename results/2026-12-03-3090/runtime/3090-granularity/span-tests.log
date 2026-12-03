@@ -1,0 +1,18 @@
+test_different_backing_or_destination_gap_stays_separate (tests.integration.hf.test_h2d_spans.H2DSpans.test_different_backing_or_destination_gap_stays_separate) ... ok
+test_group_offsets_partial_fallback_and_separate_completions (tests.integration.hf.test_h2d_spans.H2DSpans.test_group_offsets_partial_fallback_and_separate_completions) ... ok
+test_one_cancel_one_publish_or_both_fail (tests.integration.hf.test_h2d_spans.H2DSpans.test_one_cancel_one_publish_or_both_fail) ... ok
+test_copies_through_the_allocator (tests.integration.hf.test_layer_slots.LayerSlotContract.test_copies_through_the_allocator) ... ok
+test_cuda_async_copies_and_reuse_fence (tests.integration.hf.test_layer_slots.LayerSlotContract.test_cuda_async_copies_and_reuse_fence) ... skipped 'needs CUDA'
+test_emulated_async_copies_run_only_when_waited (tests.integration.hf.test_layer_slots.LayerSlotContract.test_emulated_async_copies_run_only_when_waited)
+On CPU the asynchronous mode defers each copy until it is waited for. ... ok
+test_emulated_async_run_on_poll (tests.integration.hf.test_layer_slots.LayerSlotContract.test_emulated_async_run_on_poll) ... ok
+test_protocol_and_ownership (tests.integration.hf.test_layer_slots.LayerSlotContract.test_protocol_and_ownership) ... ok
+test_release_refuses_while_a_copy_is_in_flight (tests.integration.hf.test_layer_slots.LayerSlotContract.test_release_refuses_while_a_copy_is_in_flight)
+TierBackend contract: releasing a busy reservation raises instead of ... ok
+test_reserve_copy_and_release (tests.integration.hf.test_layer_slots.LayerSlotContract.test_reserve_copy_and_release) ... ok
+test_slots_split_the_buffer (tests.integration.hf.test_layer_slots.LayerSlotContract.test_slots_split_the_buffer) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.034s
+
+OK (skipped=1)

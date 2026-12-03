@@ -1,0 +1,1417 @@
+Retrieving notices: - \ | done
+Collecting package metadata (current_repodata.json): - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | done
+Solving environment: - \ done
+
+## Package Plan ##
+
+  environment location: /root/rivermind-data/CacheHorizon/envs/vllm
+
+  added / updated specs:
+    - pip
+    - python=3.12
+
+
+The following packages will be downloaded:
+
+    package                    |            build
+    ---------------------------|-----------------
+    _libgcc_mutex-0.1          |             main           3 KB  https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
+    _openmp_mutex-5.1          |           52_gnu           7 KB  https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
+    bzip2-1.0.8                |       h5eee18b_6         262 KB  https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
+    ca-certificates-2026.11.5  |       h59cdc77_0         113 KB  https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
+    ld_impl_linux-64-2.44      |       h9e0c5a2_3         725 KB  https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
+    libexpat-2.10.0            |       h7354ed3_0         132 KB  https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
+    libffi-3.4.8               |       h06d3fd0_3         137 KB  https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
+    libgcc-15.2.0              |       h69a1729_8         803 KB  https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
+    libgcc-ng-15.2.0           |       h166f726_8          28 KB  https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
+    libstdcxx-15.2.0           |       h39759b7_8         3.7 MB  https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
+    libuuid-1.41.5             |       h5eee18b_0          27 KB  https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
+    libxcb-1.17.0              |       h9b100fa_0         430 KB  https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
+    libzlib-1.3.2              |       h47b2149_0          60 KB  https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
+    ncurses-6.6                |       hfaaeb4e_0         893 KB  https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
+    openssl-3.5.9              |       h1b28b03_0         5.7 MB  https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
+    packaging-26.3             |  py312h06a4308_0         373 KB  https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
+    pip-26.2.2                 |     pyhc872135_0         1.1 MB  https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
+    pthread-stubs-0.3          |       h47b2149_2           7 KB  https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
+    python-3.12.16             |       hcd0331c_0        30.3 MB  https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
+    readline-8.3               |       hc2a1206_0         471 KB  https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
+    setuptools-84.2.1          |  py312h06a4308_0         1.3 MB  https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
+    sqlite-3.54.1              |       h795bf6d_0         1.3 MB  https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
+    tk-8.6.15                  |       h54e0aa7_0         3.4 MB  https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
+    tzdata-2026c               |       he532380_0         117 KB  https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
+    wheel-0.48.0               |  py312h06a4308_0          75 KB  https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
+    xorg-libx11-1.8.14         |       h65de747_0         820 KB  https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
+    xorg-libxau-1.0.12         |       h9b100fa_0          13 KB  https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
+    xorg-libxdmcp-1.1.5        |       h9b100fa_0          19 KB  https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
+    xorg-xorgproto-2025.1      |       h47b2149_0         555 KB  https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
+    xz-5.8.4                   |       h140a991_0         652 KB  https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
+    zlib-1.3.2                 |       h47b2149_0          92 KB  https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
+    ------------------------------------------------------------
+                                           Total:        53.5 MB
+
+The following NEW packages will be INSTALLED:
+
+  _libgcc_mutex      anaconda/pkgs/main/linux-64::_libgcc_mutex-0.1-main 
+  _openmp_mutex      anaconda/pkgs/main/linux-64::_openmp_mutex-5.1-52_gnu 
+  bzip2              anaconda/pkgs/main/linux-64::bzip2-1.0.8-h5eee18b_6 
+  ca-certificates    anaconda/pkgs/main/noarch::ca-certificates-2026.11.5-h59cdc77_0 
+  ld_impl_linux-64   anaconda/pkgs/main/linux-64::ld_impl_linux-64-2.44-h9e0c5a2_3 
+  libexpat           anaconda/pkgs/main/linux-64::libexpat-2.10.0-h7354ed3_0 
+  libffi             anaconda/pkgs/main/linux-64::libffi-3.4.8-h06d3fd0_3 
+  libgcc             anaconda/pkgs/main/linux-64::libgcc-15.2.0-h69a1729_8 
+  libgcc-ng          anaconda/pkgs/main/linux-64::libgcc-ng-15.2.0-h166f726_8 
+  libstdcxx          anaconda/pkgs/main/linux-64::libstdcxx-15.2.0-h39759b7_8 
+  libuuid            anaconda/pkgs/main/linux-64::libuuid-1.41.5-h5eee18b_0 
+  libxcb             anaconda/pkgs/main/linux-64::libxcb-1.17.0-h9b100fa_0 
+  libzlib            anaconda/pkgs/main/linux-64::libzlib-1.3.2-h47b2149_0 
+  ncurses            anaconda/pkgs/main/linux-64::ncurses-6.6-hfaaeb4e_0 
+  openssl            anaconda/pkgs/main/linux-64::openssl-3.5.9-h1b28b03_0 
+  packaging          anaconda/pkgs/main/linux-64::packaging-26.3-py312h06a4308_0 
+  pip                anaconda/pkgs/main/noarch::pip-26.2.2-pyhc872135_0 
+  pthread-stubs      anaconda/pkgs/main/linux-64::pthread-stubs-0.3-h47b2149_2 
+  python             anaconda/pkgs/main/linux-64::python-3.12.16-hcd0331c_0 
+  readline           anaconda/pkgs/main/linux-64::readline-8.3-hc2a1206_0 
+  setuptools         anaconda/pkgs/main/linux-64::setuptools-84.2.1-py312h06a4308_0 
+  sqlite             anaconda/pkgs/main/linux-64::sqlite-3.54.1-h795bf6d_0 
+  tk                 anaconda/pkgs/main/linux-64::tk-8.6.15-h54e0aa7_0 
+  tzdata             anaconda/pkgs/main/noarch::tzdata-2026c-he532380_0 
+  wheel              anaconda/pkgs/main/linux-64::wheel-0.48.0-py312h06a4308_0 
+  xorg-libx11        anaconda/pkgs/main/linux-64::xorg-libx11-1.8.14-h65de747_0 
+  xorg-libxau        anaconda/pkgs/main/linux-64::xorg-libxau-1.0.12-h9b100fa_0 
+  xorg-libxdmcp      anaconda/pkgs/main/linux-64::xorg-libxdmcp-1.1.5-h9b100fa_0 
+  xorg-xorgproto     anaconda/pkgs/main/linux-64::xorg-xorgproto-2025.1-h47b2149_0 
+  xz                 anaconda/pkgs/main/linux-64::xz-5.8.4-h140a991_0 
+  zlib               anaconda/pkgs/main/linux-64::zlib-1.3.2-h47b2149_0 
+
+
+
+Downloading and Extracting Packages: ...working...python-3.12.16       | 30.3 MB   |            |   0% 
+openssl-3.5.9        | 5.7 MB    |            |   0% [A
+
+libstdcxx-15.2.0     | 3.7 MB    |            |   0% [A[A
+
+
+tk-8.6.15            | 3.4 MB    |            |   0% [A[A[A
+
+
+
+setuptools-84.2.1    | 1.3 MB    |            |   0% [A[A[A[A
+
+
+
+
+sqlite-3.54.1        | 1.3 MB    |            |   0% [A[A[A[A[A
+
+
+
+
+
+pip-26.2.2           | 1.1 MB    |            |   0% [A[A[A[A[A[A
+
+
+
+
+
+
+ncurses-6.6          | 893 KB    |            |   0% [A[A[A[A[A[A[A
+
+
+
+
+
+
+
+xorg-libx11-1.8.14   | 820 KB    |            |   0% [A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+libgcc-15.2.0        | 803 KB    |            |   0% [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+ld_impl_linux-64-2.4 | 725 KB    |            |   0% [A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+xz-5.8.4             | 652 KB    |            |   0% [A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+xorg-xorgproto-2025. | 555 KB    |            |   0% [A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+
+readline-8.3         | 471 KB    |            |   0% [A[A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+
+
+libxcb-1.17.0        | 430 KB    |            |   0% [A[A[A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+packaging-26.3       | 373 KB    |            |   0% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bzip2-1.0.8          | 262 KB    |            |   0% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+libffi-3.4.8         | 137 KB    |            |   0% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+libexpat-2.10.0      | 132 KB    |            |   0% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ ... (more hidden) ...[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
+openssl-3.5.9        | 5.7 MB    |            |   0% [Apython-3.12.16       | 30.3 MB   |            |   0% 
+
+
+tk-8.6.15            | 3.4 MB    |            |   0% [A[A[A
+
+libstdcxx-15.2.0     | 3.7 MB    |            |   0% [A[A
+
+
+
+setuptools-84.2.1    | 1.3 MB    | 1          |   1% [A[A[A[A
+openssl-3.5.9        | 5.7 MB    | 1          |   1% [A
+
+
+tk-8.6.15            | 3.4 MB    | 2          |   2% [A[A[Apython-3.12.16       | 30.3 MB   |            |   0% 
+
+libstdcxx-15.2.0     | 3.7 MB    | 2          |   2% [A[A
+
+
+
+setuptools-84.2.1    | 1.3 MB    | 6          |   6% [A[A[A[A
+openssl-3.5.9        | 5.7 MB    | 2          |   3% [A
+
+
+tk-8.6.15            | 3.4 MB    | 5          |   5% [A[A[Apython-3.12.16       | 30.3 MB   |            |   1% 
+
+libstdcxx-15.2.0     | 3.7 MB    | 5          |   5% [A[A
+
+
+
+setuptools-84.2.1    | 1.3 MB    | #4         |  14% [A[A[A[A
+openssl-3.5.9        | 5.7 MB    | 6          |   6% [A
+
+
+tk-8.6.15            | 3.4 MB    | #2         |  13% [A[A[Apython-3.12.16       | 30.3 MB   | 1          |   1% 
+
+libstdcxx-15.2.0     | 3.7 MB    | #1         |  12% [A[A
+
+
+
+setuptools-84.2.1    | 1.3 MB    | ###3       |  34% [A[A[A[A
+openssl-3.5.9        | 5.7 MB    | #2         |  13% [A
+
+
+tk-8.6.15            | 3.4 MB    | ##4        |  24% [A[A[Apython-3.12.16       | 30.3 MB   | 2          |   3% 
+
+
+
+setuptools-84.2.1    | 1.3 MB    | ######4    |  65% [A[A[A[A
+
+libstdcxx-15.2.0     | 3.7 MB    | ##2        |  23% [A[A
+
+
+
+setuptools-84.2.1    | 1.3 MB    | ########## | 100% [A[A[A[A
+
+libstdcxx-15.2.0     | 3.7 MB    | ##6        |  27% [A[Apython-3.12.16       | 30.3 MB   | 4          |   4% 
+openssl-3.5.9        | 5.7 MB    | #6         |  16% [A
+
+
+tk-8.6.15            | 3.4 MB    | ##8        |  29% [A[A[A
+
+
+
+
+sqlite-3.54.1        | 1.3 MB    | 1          |   1% [A[A[A[A[A
+openssl-3.5.9        | 5.7 MB    | ####5      |  46% [A
+
+
+
+setuptools-84.2.1    | 1.3 MB    | ########## | 100% [A[A[A[A
+
+
+
+setuptools-84.2.1    | 1.3 MB    | ########## | 100% [A[A[A[Apython-3.12.16       | 30.3 MB   | 5          |   5% 
+
+
+tk-8.6.15            | 3.4 MB    | #######8   |  79% [A[A[A
+
+libstdcxx-15.2.0     | 3.7 MB    | ###1       |  31% [A[A
+
+
+
+
+sqlite-3.54.1        | 1.3 MB    | #8         |  18% [A[A[A[A[A
+
+
+
+
+sqlite-3.54.1        | 1.3 MB    | ########## | 100% [A[A[A[A[A
+openssl-3.5.9        | 5.7 MB    | #####6     |  57% [A
+
+
+tk-8.6.15            | 3.4 MB    | #########5 |  96% [A[A[Apython-3.12.16       | 30.3 MB   | #          |  11% 
+
+
+
+
+sqlite-3.54.1        | 1.3 MB    | ########## | 100% [A[A[A[A[A
+
+libstdcxx-15.2.0     | 3.7 MB    | ######7    |  67% [A[A
+
+
+tk-8.6.15            | 3.4 MB    | ########## | 100% [A[A[A
+
+
+
+
+
+pip-26.2.2           | 1.1 MB    | 1          |   1% [A[A[A[A[A[A
+
+libstdcxx-15.2.0     | 3.7 MB    | ########1  |  81% [A[A
+
+
+
+
+
+pip-26.2.2           | 1.1 MB    | #2         |  12% [A[A[A[A[A[A
+openssl-3.5.9        | 5.7 MB    | ######6    |  66% [A
+
+
+tk-8.6.15            | 3.4 MB    | ########## | 100% [A[A[A
+
+
+
+
+
+
+ncurses-6.6          | 893 KB    | 1          |   2% [A[A[A[A[A[A[A
+
+
+
+
+
+pip-26.2.2           | 1.1 MB    | #####7     |  57% [A[A[A[A[A[Apython-3.12.16       | 30.3 MB   | #2         |  13% 
+
+
+
+
+
+
+ncurses-6.6          | 893 KB    | ####4      |  45% [A[A[A[A[A[A[A
+openssl-3.5.9        | 5.7 MB    | #######4   |  74% [A
+
+libstdcxx-15.2.0     | 3.7 MB    | #########6 |  96% [A[A
+
+libstdcxx-15.2.0     | 3.7 MB    | ########## | 100% [A[Apython-3.12.16       | 30.3 MB   | #5         |  16% 
+openssl-3.5.9        | 5.7 MB    | ########1  |  82% [A
+
+libstdcxx-15.2.0     | 3.7 MB    | ########## | 100% [A[A
+
+
+
+
+
+
+ncurses-6.6          | 893 KB    | #######1   |  72% [A[A[A[A[A[A[A
+
+
+
+
+
+
+
+xorg-libx11-1.8.14   | 820 KB    | 1          |   2% [A[A[A[A[A[A[A[A
+
+
+
+
+
+
+ncurses-6.6          | 893 KB    | ########## | 100% [A[A[A[A[A[A[A
+
+
+
+
+
+pip-26.2.2           | 1.1 MB    | ########   |  81% [A[A[A[A[A[A
+
+
+
+
+
+pip-26.2.2           | 1.1 MB    | ########## | 100% [A[A[A[A[A[A
+
+
+
+
+
+
+
+xorg-libx11-1.8.14   | 820 KB    | ######8    |  68% [A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+libgcc-15.2.0        | 803 KB    | 1          |   2% [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+ld_impl_linux-64-2.4 | 725 KB    | 2          |   2% [A[A[A[A[A[A[A[A[A[A
+openssl-3.5.9        | 5.7 MB    | #########7 |  98% [A
+
+
+
+
+
+
+
+xorg-libx11-1.8.14   | 820 KB    | ########## | 100% [A[A[A[A[A[A[A[Apython-3.12.16       | 30.3 MB   | #7         |  18% 
+
+
+
+
+
+
+
+
+
+
+xz-5.8.4             | 652 KB    | 2          |   2% [A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+libgcc-15.2.0        | 803 KB    | ###5       |  36% [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+ld_impl_linux-64-2.4 | 725 KB    | ####6      |  46% [A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+libgcc-15.2.0        | 803 KB    | ########## | 100% [A[A[A[A[A[A[A[A[Apython-3.12.16       | 30.3 MB   | ##2        |  23% 
+
+
+
+
+
+
+
+
+
+ld_impl_linux-64-2.4 | 725 KB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A
+openssl-3.5.9        | 5.7 MB    | ########## | 100% [A
+
+
+
+
+
+
+
+
+
+
+xz-5.8.4             | 652 KB    | ########8  |  88% [A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+xz-5.8.4             | 652 KB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+xorg-xorgproto-2025. | 555 KB    | 2          |   3% [A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+
+readline-8.3         | 471 KB    | 3          |   3% [A[A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+
+
+libxcb-1.17.0        | 430 KB    | 3          |   4% [A[A[A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+packaging-26.3       | 373 KB    | 4          |   4% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+xorg-xorgproto-2025. | 555 KB    | #########2 |  92% [A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+xorg-xorgproto-2025. | 555 KB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+xorg-libx11-1.8.14   | 820 KB    | ########## | 100% [A[A[A[A[A[A[A[Apython-3.12.16       | 30.3 MB   | ##5        |  25% 
+
+
+
+
+
+
+
+
+
+
+
+
+
+libxcb-1.17.0        | 430 KB    | ########9  |  89% [A[A[A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+
+readline-8.3         | 471 KB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+
+readline-8.3         | 471 KB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+packaging-26.3       | 373 KB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+
+
+libxcb-1.17.0        | 430 KB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bzip2-1.0.8          | 262 KB    | 6          |   6% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+libffi-3.4.8         | 137 KB    | #1         |  12% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+libexpat-2.10.0      | 132 KB    | #2         |  12% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ ... (more hidden) ...[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bzip2-1.0.8          | 262 KB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+libffi-3.4.8         | 137 KB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+libexpat-2.10.0      | 132 KB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[Apython-3.12.16       | 30.3 MB   | ##7        |  27% 
+
+
+
+
+
+
+
+
+libgcc-15.2.0        | 803 KB    | ########## | 100% [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+libgcc-15.2.0        | 803 KB    | ########## | 100% [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ ... (more hidden) ...[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+pip-26.2.2           | 1.1 MB    | ########## | 100% [A[A[A[A[A[A
+
+
+
+
+
+pip-26.2.2           | 1.1 MB    | ########## | 100% [A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+ld_impl_linux-64-2.4 | 725 KB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+ld_impl_linux-64-2.4 | 725 KB    | ########## | 100% [A[A[A[A[A[A[A[A[A[Apython-3.12.16       | 30.3 MB   | ##9        |  29% python-3.12.16       | 30.3 MB   | ###1       |  31% python-3.12.16       | 30.3 MB   | ###2       |  33% 
+
+
+
+
+
+
+
+
+
+
+xz-5.8.4             | 652 KB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[Apython-3.12.16       | 30.3 MB   | ###4       |  35% python-3.12.16       | 30.3 MB   | ###6       |  37% python-3.12.16       | 30.3 MB   | ###8       |  38% 
+openssl-3.5.9        | 5.7 MB    | ########## | 100% [A
+
+
+
+
+
+
+
+
+
+
+
+
+readline-8.3         | 471 KB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+xorg-xorgproto-2025. | 555 KB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[Apython-3.12.16       | 30.3 MB   | ###9       |  40% python-3.12.16       | 30.3 MB   | ####1      |  41% 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+packaging-26.3       | 373 KB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+packaging-26.3       | 373 KB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+
+
+libxcb-1.17.0        | 430 KB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A[A[Apython-3.12.16       | 30.3 MB   | ####2      |  43% 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bzip2-1.0.8          | 262 KB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bzip2-1.0.8          | 262 KB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+libexpat-2.10.0      | 132 KB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+libexpat-2.10.0      | 132 KB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[Apython-3.12.16       | 30.3 MB   | ####3      |  44% python-3.12.16       | 30.3 MB   | ####5      |  45% python-3.12.16       | 30.3 MB   | ####7      |  47% 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+libffi-3.4.8         | 137 KB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+libffi-3.4.8         | 137 KB    | ########## | 100% [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[Apython-3.12.16       | 30.3 MB   | ####8      |  49% python-3.12.16       | 30.3 MB   | #####      |  50% 
+
+
+
+
+
+
+ncurses-6.6          | 893 KB    | ########## | 100% [A[A[A[A[A[A[A
+
+
+
+
+
+
+ncurses-6.6          | 893 KB    | ########## | 100% [A[A[A[A[A[A[Apython-3.12.16       | 30.3 MB   | #####1     |  51% 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ ... (more hidden) ...[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ ... (more hidden) ...[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[Apython-3.12.16       | 30.3 MB   | #####2     |  53% python-3.12.16       | 30.3 MB   | #####4     |  54% python-3.12.16       | 30.3 MB   | #####5     |  56% python-3.12.16       | 30.3 MB   | #####6     |  57% python-3.12.16       | 30.3 MB   | #####8     |  58% python-3.12.16       | 30.3 MB   | #####9     |  60% python-3.12.16       | 30.3 MB   | ######     |  61% python-3.12.16       | 30.3 MB   | ######1    |  62% python-3.12.16       | 30.3 MB   | ######3    |  63% python-3.12.16       | 30.3 MB   | ######4    |  64% python-3.12.16       | 30.3 MB   | ######5    |  65% python-3.12.16       | 30.3 MB   | ######6    |  66% python-3.12.16       | 30.3 MB   | ######7    |  68% python-3.12.16       | 30.3 MB   | ######8    |  69% python-3.12.16       | 30.3 MB   | ######9    |  70% python-3.12.16       | 30.3 MB   | #######    |  71% python-3.12.16       | 30.3 MB   | #######1   |  72% python-3.12.16       | 30.3 MB   | #######2   |  73% python-3.12.16       | 30.3 MB   | #######3   |  74% python-3.12.16       | 30.3 MB   | #######4   |  75% python-3.12.16       | 30.3 MB   | #######5   |  76% python-3.12.16       | 30.3 MB   | #######6   |  77% python-3.12.16       | 30.3 MB   | #######7   |  78% python-3.12.16       | 30.3 MB   | #######8   |  79% python-3.12.16       | 30.3 MB   | #######9   |  80% python-3.12.16       | 30.3 MB   | ########   |  80% python-3.12.16       | 30.3 MB   | ########1  |  81% python-3.12.16       | 30.3 MB   | ########2  |  82% python-3.12.16       | 30.3 MB   | ########3  |  83% python-3.12.16       | 30.3 MB   | ########4  |  84% python-3.12.16       | 30.3 MB   | ########4  |  85% python-3.12.16       | 30.3 MB   | ########5  |  86% python-3.12.16       | 30.3 MB   | ########6  |  87% python-3.12.16       | 30.3 MB   | ########7  |  88% python-3.12.16       | 30.3 MB   | ########8  |  88% python-3.12.16       | 30.3 MB   | ########9  |  89% python-3.12.16       | 30.3 MB   | ########9  |  90% python-3.12.16       | 30.3 MB   | #########  |  90% python-3.12.16       | 30.3 MB   | #########  |  91% python-3.12.16       | 30.3 MB   | #########1 |  92% python-3.12.16       | 30.3 MB   | #########2 |  92% python-3.12.16       | 30.3 MB   | #########2 |  93% python-3.12.16       | 30.3 MB   | #########3 |  94% python-3.12.16       | 30.3 MB   | #########4 |  94% python-3.12.16       | 30.3 MB   | #########4 |  95% python-3.12.16       | 30.3 MB   | #########5 |  95% python-3.12.16       | 30.3 MB   | #########5 |  96% python-3.12.16       | 30.3 MB   | #########6 |  97% python-3.12.16       | 30.3 MB   | #########7 |  97% python-3.12.16       | 30.3 MB   | #########7 |  98% python-3.12.16       | 30.3 MB   | #########8 |  98% python-3.12.16       | 30.3 MB   | #########8 |  99% python-3.12.16       | 30.3 MB   | #########9 |  99% python-3.12.16       | 30.3 MB   | #########9 | 100% python-3.12.16       | 30.3 MB   | ########## | 100% python-3.12.16       | 30.3 MB   | ########## | 100% 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                      [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A                                                     
+                                                     [A
+
+                                                     [A[A
+
+
+                                                     [A[A[A
+
+
+
+                                                     [A[A[A[A
+
+
+
+
+                                                     [A[A[A[A[A
+
+
+
+
+
+                                                     [A[A[A[A[A[A
+
+
+
+
+
+
+                                                     [A[A[A[A[A[A[A
+
+
+
+
+
+
+
+                                                     [A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+                                                     [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+                                                     [A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+                                                     [A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+                                                     [A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+
+                                                     [A[A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                     [A[A[A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                     [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                     [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                     [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                     [A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A
+[A
+
+[A[A
+
+
+[A[A[A
+
+
+
+[A[A[A[A
+
+
+
+
+[A[A[A[A[A
+
+
+
+
+
+[A[A[A[A[A[A
+
+
+
+
+
+
+[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+[A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+[A[A[A[A[A[A[A[A[A[A[A done
+Preparing transaction: / - \ done
+Verifying transaction: / - \ | / - \ | / - \ | / - \ | / done
+Executing transaction: \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / done
+#
+# To activate this environment, use
+#
+#     $ conda activate /root/rivermind-data/CacheHorizon/envs/vllm
+#
+# To deactivate an active environment, use
+#
+#     $ conda deactivate
+

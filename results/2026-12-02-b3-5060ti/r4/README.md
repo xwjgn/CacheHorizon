@@ -12,7 +12,7 @@
 
 ## Outcome
 - 32 ok, 7 oom (B3 spread:36 T=12288 C=4096/8192; native T=12288 every C). Same OOM set as r3; the new T=C=8192 points all ran.
-- CHECKS: traffic 0 mismatches; tokens 13 of 13 groups identical.
+- Traffic had 0 mismatches. Of 13 token groups, 8 matched native, 3 agreed across variants only, and 2 lacked a reference and a second successful configuration.
 - Spill: every sample taken mid-run gives SharedUsage = host_locked_bytes + 78 MiB (B3 64+78, B2 2304+78 or 1280+78, native 78). No point above 256 MiB excess. Points last 5-14 s against a 10 s sampler, so 4 points have no sample and some samples caught model load (113.5 MiB dedicated).
 - Test fit at main 83a3b35: `b3_bench.py fit` gives channel 50 us + host submit 50 us per copy; B2 streaming errors TTFT 6.6%, TPOT 5.1%.
 - Against r3 (old host code) at the same points: native TPOT within +-5% (mostly +-1%), B2 TPOT mostly 2-9% lower, B3 all-resident TPOT mostly 4-12% lower.
@@ -35,7 +35,7 @@
 - 73 ok, 17 oom, 4 error.
   - oom: B3 T=16K C=8192 r=14 (grid point; 256 MiB alloc with 9.49 GiB allocated); native every C at 16K and 32K; offloaded 32K C=8192/16384/None.
   - error: offloaded 32K C=512-4096, `torch.AcceleratorError: CUDA error: out of memory` (async CUDA OOM inside model.generate).
-- CHECKS: traffic 0 mismatches; tokens 15 of 15 groups identical.
+- Traffic had 0 mismatches. Of 18 token groups, 5 matched native (all at 8K), 10 agreed across variants only (16K and 32K), and all runs in 3 groups failed.
 - Spill: on every point with host_locked, SharedUsage - host_locked - 78 MiB <= 30 MiB (threshold 256). Failed rows have no host_locked, so the spill test does not apply; offloaded's large SharedUsage there is its own pinned pool. #87 (6 s) has no sample.
 - Fit check (114 B3 runs): mean |error| TTFT 3.9%, TPOT 5.4%, e2e 3.2%, peak 3.0% (worst TTFT +12.7%, TPOT +18.8%, e2e +12.2%, peak +10.0%). Peak is predicted high on every run (+2.3% to +10.0%). TPOT is over-predicted most for many resident layers at small/mid T (8K r=18-27, 16K r=18-24: +12% to +19%).
 

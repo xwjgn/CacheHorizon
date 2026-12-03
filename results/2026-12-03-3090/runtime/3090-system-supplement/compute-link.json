@@ -1,0 +1,206 @@
+{
+  "copy_bytes": 16777216,
+  "copies": 32,
+  "repetitions": 5,
+  "math": "600 BF16 2048x2048 GEMMs",
+  "torch": "2.9.1+cu128",
+  "device": "NVIDIA GeForce RTX 3090",
+  "method": "copy span counted from first to last event across active streams; duplex byte count includes both directions; overlap_fraction measured from CUDA events",
+  "runs": [
+    {
+      "direction": "H2D",
+      "compute": false,
+      "gbps": 26.15758927110746,
+      "copy_p95_ms": 0.6420480012893677
+    },
+    {
+      "direction": "H2D",
+      "compute": false,
+      "gbps": 26.12846301272301,
+      "copy_p95_ms": 0.6494399905204773
+    },
+    {
+      "direction": "H2D",
+      "compute": false,
+      "gbps": 26.162034885928495,
+      "copy_p95_ms": 0.6416320204734802
+    },
+    {
+      "direction": "H2D",
+      "compute": false,
+      "gbps": 26.157630272536522,
+      "copy_p95_ms": 0.6419199705123901
+    },
+    {
+      "direction": "H2D",
+      "compute": false,
+      "gbps": 26.16077155117874,
+      "copy_p95_ms": 0.641759991645813
+    },
+    {
+      "direction": "H2D",
+      "compute": true,
+      "gbps": 24.0460146411521,
+      "copy_p95_ms": 1.062399983406067,
+      "overlap_fraction": 1.0
+    },
+    {
+      "direction": "H2D",
+      "compute": true,
+      "gbps": 23.77372837132409,
+      "copy_p95_ms": 1.041632056236267,
+      "overlap_fraction": 1.0
+    },
+    {
+      "direction": "H2D",
+      "compute": true,
+      "gbps": 25.309086186192705,
+      "copy_p95_ms": 0.8470079898834229,
+      "overlap_fraction": 1.0
+    },
+    {
+      "direction": "H2D",
+      "compute": true,
+      "gbps": 24.005243988361155,
+      "copy_p95_ms": 1.0738879442214966,
+      "overlap_fraction": 1.0
+    },
+    {
+      "direction": "H2D",
+      "compute": true,
+      "gbps": 23.405321979480977,
+      "copy_p95_ms": 1.064031958580017,
+      "overlap_fraction": 1.0
+    },
+    {
+      "direction": "D2H",
+      "compute": false,
+      "gbps": 15.491956929735379,
+      "copy_p95_ms": 1.0900800228118896
+    },
+    {
+      "direction": "D2H",
+      "compute": false,
+      "gbps": 15.484092104977293,
+      "copy_p95_ms": 1.0908479690551758
+    },
+    {
+      "direction": "D2H",
+      "compute": false,
+      "gbps": 15.45942351561476,
+      "copy_p95_ms": 1.094912052154541
+    },
+    {
+      "direction": "D2H",
+      "compute": false,
+      "gbps": 15.484435819191324,
+      "copy_p95_ms": 1.091007947921753
+    },
+    {
+      "direction": "D2H",
+      "compute": false,
+      "gbps": 15.470928531741865,
+      "copy_p95_ms": 1.0966720581054688
+    },
+    {
+      "direction": "D2H",
+      "compute": true,
+      "gbps": 14.504317477218649,
+      "copy_p95_ms": 1.6870720386505127,
+      "overlap_fraction": 1.0
+    },
+    {
+      "direction": "D2H",
+      "compute": true,
+      "gbps": 14.524847758614479,
+      "copy_p95_ms": 1.7222399711608887,
+      "overlap_fraction": 1.0
+    },
+    {
+      "direction": "D2H",
+      "compute": true,
+      "gbps": 14.59422637946008,
+      "copy_p95_ms": 1.4560320377349854,
+      "overlap_fraction": 1.0
+    },
+    {
+      "direction": "D2H",
+      "compute": true,
+      "gbps": 14.473961096841002,
+      "copy_p95_ms": 1.7875200510025024,
+      "overlap_fraction": 1.0
+    },
+    {
+      "direction": "D2H",
+      "compute": true,
+      "gbps": 14.460861766770723,
+      "copy_p95_ms": 1.6649279594421387,
+      "overlap_fraction": 1.0
+    },
+    {
+      "direction": "duplex",
+      "compute": false,
+      "gbps": 24.363904782790488,
+      "copy_p95_ms": 1.4273279905319214
+    },
+    {
+      "direction": "duplex",
+      "compute": false,
+      "gbps": 24.675370745877515,
+      "copy_p95_ms": 1.3742400407791138
+    },
+    {
+      "direction": "duplex",
+      "compute": false,
+      "gbps": 24.44598117736557,
+      "copy_p95_ms": 1.3919039964675903
+    },
+    {
+      "direction": "duplex",
+      "compute": false,
+      "gbps": 24.685954322438825,
+      "copy_p95_ms": 1.3640639781951904
+    },
+    {
+      "direction": "duplex",
+      "compute": false,
+      "gbps": 24.52988573232206,
+      "copy_p95_ms": 1.3872959613800049
+    },
+    {
+      "direction": "duplex",
+      "compute": true,
+      "gbps": 23.64223363044752,
+      "copy_p95_ms": 1.66156804561615,
+      "overlap_fraction": 1.0
+    },
+    {
+      "direction": "duplex",
+      "compute": true,
+      "gbps": 23.725855833406925,
+      "copy_p95_ms": 1.629248023033142,
+      "overlap_fraction": 1.0
+    },
+    {
+      "direction": "duplex",
+      "compute": true,
+      "gbps": 23.534401885482705,
+      "copy_p95_ms": 1.6475199460983276,
+      "overlap_fraction": 1.0
+    },
+    {
+      "direction": "duplex",
+      "compute": true,
+      "gbps": 24.157415016971,
+      "copy_p95_ms": 1.523360013961792,
+      "overlap_fraction": 1.0
+    },
+    {
+      "direction": "duplex",
+      "compute": true,
+      "gbps": 23.64287009898894,
+      "copy_p95_ms": 1.6482880115509033,
+      "overlap_fraction": 1.0
+    }
+  ]
+}

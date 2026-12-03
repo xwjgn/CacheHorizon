@@ -1,0 +1,39 @@
+{
+  "live-fence-probe": {
+    "n_requests": 11,
+    "output_lengths": [
+      4
+    ],
+    "actual_fences": 0,
+    "example": []
+  },
+  "live-fence-single-token": {
+    "n_requests": 11,
+    "output_lengths": [
+      1
+    ],
+    "actual_fences": 35,
+    "example": [
+      {
+        "block_id": 1,
+        "ref_cnt": 0,
+        "hash": "b046557a7007fdbc4bd4e364d2d8ce59e2dbea34f06f3feb3d7a12822129108e00000000",
+        "mapped": true,
+        "in_free_queue": true,
+        "pending_job_ids": [
+          0
+        ]
+      },
+      {
+        "block_id": 2,
+        "ref_cnt": 0,
+        "hash": "7c31c3c6c40e4a9b314e8f626eab66245cab03f8c5460ea7b767ff47b30a1e9c00000000",
+        "mapped": true,
+        "in_free_queue": true,
+        "pending_job_ids": [
+          0
+        ]
+      }
+    ]
+  }
+}

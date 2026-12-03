@@ -1,0 +1,408 @@
+{
+  "ended": "2026-12-02T23:34:52.435+08:00",
+  "worker_returncodes": {
+    "math": 0,
+    "efficient": 0,
+    "flash": 0,
+    "cudnn": 0
+  },
+  "identical_input_and_reference_hashes_by_case": {
+    "initial_prefill": true,
+    "chunk_prefill": true,
+    "decode": true
+  },
+  "passes": {
+    "math": {
+      "initial_prefill": {
+        "status": "supported_pass",
+        "q": [
+          1,
+          16,
+          1792,
+          128
+        ],
+        "k": [
+          1,
+          8,
+          1792,
+          128
+        ],
+        "mask": null,
+        "enable_gqa": true,
+        "is_causal": true,
+        "error": null,
+        "temporary_min_median_max_bytes": [
+          543191552,
+          543191552,
+          543191552
+        ],
+        "agreement": {
+          "all_finite": true,
+          "violations": 0,
+          "elements": 3670016,
+          "max_abs": 0.0,
+          "mean_abs": 0.0,
+          "relative_l2": 0.0,
+          "passed": true,
+          "bitwise_equal": true
+        }
+      },
+      "chunk_prefill": {
+        "status": "supported_pass",
+        "q": [
+          1,
+          16,
+          256,
+          128
+        ],
+        "k": [
+          1,
+          16,
+          2048,
+          128
+        ],
+        "mask": [
+          1,
+          1,
+          256,
+          2048
+        ],
+        "enable_gqa": false,
+        "is_causal": false,
+        "error": null,
+        "temporary_min_median_max_bytes": [
+          113250816,
+          113250816,
+          113250816
+        ],
+        "agreement": {
+          "all_finite": true,
+          "violations": 0,
+          "elements": 524288,
+          "max_abs": 0.0,
+          "mean_abs": 0.0,
+          "relative_l2": 0.0,
+          "passed": true,
+          "bitwise_equal": true
+        }
+      },
+      "decode": {
+        "status": "supported_pass",
+        "q": [
+          1,
+          16,
+          1,
+          128
+        ],
+        "k": [
+          1,
+          8,
+          2049,
+          128
+        ],
+        "mask": null,
+        "enable_gqa": true,
+        "is_causal": false,
+        "error": null,
+        "temporary_min_median_max_bytes": [
+          67285504,
+          67285504,
+          67285504
+        ],
+        "agreement": {
+          "all_finite": true,
+          "violations": 0,
+          "elements": 2048,
+          "max_abs": 0.0,
+          "mean_abs": 0.0,
+          "relative_l2": 0.0,
+          "passed": true,
+          "bitwise_equal": true
+        }
+      }
+    },
+    "efficient": {
+      "initial_prefill": {
+        "status": "unsupported_for_call",
+        "q": [
+          1,
+          16,
+          1792,
+          128
+        ],
+        "k": [
+          1,
+          8,
+          1792,
+          128
+        ],
+        "mask": null,
+        "enable_gqa": true,
+        "is_causal": true,
+        "error": "No available kernel. Aborting execution."
+      },
+      "chunk_prefill": {
+        "status": "supported_pass",
+        "q": [
+          1,
+          16,
+          256,
+          128
+        ],
+        "k": [
+          1,
+          16,
+          2048,
+          128
+        ],
+        "mask": [
+          1,
+          1,
+          256,
+          2048
+        ],
+        "enable_gqa": false,
+        "is_causal": false,
+        "error": null,
+        "temporary_min_median_max_bytes": [
+          1048576,
+          1048576,
+          1048576
+        ],
+        "agreement": {
+          "all_finite": true,
+          "violations": 0,
+          "elements": 524288,
+          "max_abs": 0.00390625,
+          "mean_abs": 1.1200875633221585e-05,
+          "relative_l2": 0.0006561249164013407,
+          "passed": true,
+          "bitwise_equal": false
+        }
+      },
+      "decode": {
+        "status": "unsupported_for_call",
+        "q": [
+          1,
+          16,
+          1,
+          128
+        ],
+        "k": [
+          1,
+          8,
+          2049,
+          128
+        ],
+        "mask": null,
+        "enable_gqa": true,
+        "is_causal": false,
+        "error": "No available kernel. Aborting execution."
+      }
+    },
+    "flash": {
+      "initial_prefill": {
+        "status": "supported_pass",
+        "q": [
+          1,
+          16,
+          1792,
+          128
+        ],
+        "k": [
+          1,
+          8,
+          1792,
+          128
+        ],
+        "mask": null,
+        "enable_gqa": true,
+        "is_causal": true,
+        "error": null,
+        "temporary_min_median_max_bytes": [
+          115712,
+          115712,
+          115712
+        ],
+        "agreement": {
+          "all_finite": true,
+          "violations": 0,
+          "elements": 3670016,
+          "max_abs": 0.00390625,
+          "mean_abs": 1.235977379110409e-05,
+          "relative_l2": 0.0006967417959698848,
+          "passed": true,
+          "bitwise_equal": false
+        }
+      },
+      "chunk_prefill": {
+        "status": "unsupported_for_call",
+        "q": [
+          1,
+          16,
+          256,
+          128
+        ],
+        "k": [
+          1,
+          16,
+          2048,
+          128
+        ],
+        "mask": [
+          1,
+          1,
+          256,
+          2048
+        ],
+        "enable_gqa": false,
+        "is_causal": false,
+        "error": "No available kernel. Aborting execution."
+      },
+      "decode": {
+        "status": "supported_pass",
+        "q": [
+          1,
+          16,
+          1,
+          128
+        ],
+        "k": [
+          1,
+          8,
+          2049,
+          128
+        ],
+        "mask": null,
+        "enable_gqa": true,
+        "is_causal": false,
+        "error": null,
+        "temporary_min_median_max_bytes": [
+          142336,
+          142336,
+          142336
+        ],
+        "agreement": {
+          "all_finite": true,
+          "violations": 0,
+          "elements": 2048,
+          "max_abs": 0.001953125,
+          "mean_abs": 5.815676558995619e-06,
+          "relative_l2": 0.0004387700674674712,
+          "passed": true,
+          "bitwise_equal": false
+        }
+      }
+    },
+    "cudnn": {
+      "initial_prefill": {
+        "status": "supported_pass",
+        "q": [
+          1,
+          16,
+          1792,
+          128
+        ],
+        "k": [
+          1,
+          8,
+          1792,
+          128
+        ],
+        "mask": null,
+        "enable_gqa": true,
+        "is_causal": true,
+        "error": null,
+        "temporary_min_median_max_bytes": [
+          1024,
+          1024,
+          1024
+        ],
+        "agreement": {
+          "all_finite": true,
+          "violations": 0,
+          "elements": 3670016,
+          "max_abs": 0.00390625,
+          "mean_abs": 1.2083424735465087e-05,
+          "relative_l2": 0.0006819730514469518,
+          "passed": true,
+          "bitwise_equal": false
+        }
+      },
+      "chunk_prefill": {
+        "status": "supported_pass",
+        "q": [
+          1,
+          16,
+          256,
+          128
+        ],
+        "k": [
+          1,
+          16,
+          2048,
+          128
+        ],
+        "mask": [
+          1,
+          1,
+          256,
+          2048
+        ],
+        "enable_gqa": false,
+        "is_causal": false,
+        "error": null,
+        "temporary_min_median_max_bytes": [
+          1049600,
+          1049600,
+          1049600
+        ],
+        "agreement": {
+          "all_finite": true,
+          "violations": 0,
+          "elements": 524288,
+          "max_abs": 0.00390625,
+          "mean_abs": 1.1143718438688666e-05,
+          "relative_l2": 0.00064948919127411,
+          "passed": true,
+          "bitwise_equal": false
+        }
+      },
+      "decode": {
+        "status": "supported_pass",
+        "q": [
+          1,
+          16,
+          1,
+          128
+        ],
+        "k": [
+          1,
+          8,
+          2049,
+          128
+        ],
+        "mask": null,
+        "enable_gqa": true,
+        "is_causal": false,
+        "error": null,
+        "temporary_min_median_max_bytes": [
+          134656,
+          134656,
+          134656
+        ],
+        "agreement": {
+          "all_finite": true,
+          "violations": 0,
+          "elements": 2048,
+          "max_abs": 0.001953125,
+          "mean_abs": 5.815676558995619e-06,
+          "relative_l2": 0.0004387700674674712,
+          "passed": true,
+          "bitwise_equal": false
+        }
+      }
+    }
+  },
+  "method": "Four isolated workers capture real layer-0 BF16 Q/K/V at Torch SDPA entry from the same Qwen3-0.6B checkpoint and tokenized input; uses original mask, stride, is_causal and GQA and verifies lower-right causal masking in the 256-token prefill continuation. Initial prefill 1792 tokens, chunk prefill 256 with history 1792, greedy decode 1 with history 2048. Per shape, same-device forced PyTorch SDPA MATH output is the reference. Criteria fixed before runs: all finite; each abs error <= 1/256 + (1/64)*abs(math). Backend exclusively enabled, actual aten CPU dispatch event verified. Three warmups and one unmeasured profiled call, then five synchronized non-profiled calls. Temporary allocated bytes = torch peak_allocated - baseline_allocated - live output storage bytes; baseline includes captured Q/K/V, mask, math reference. This is incremental allocator-visible scratch for the isolated operator only. Driver/private/library memory and upstream QKV/mask materialization are excluded."
+}

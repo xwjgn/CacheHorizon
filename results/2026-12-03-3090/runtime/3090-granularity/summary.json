@@ -1,0 +1,539 @@
+{
+  "scope": "Real Qwen3-4B-Instruct-2507 on one RTX 3090; B2 single request, 16,384 input, C2048, 32 generated: 31 decode intervals. Within-pair profile=true, 20 GiB budget, efficient SDPA, same prompt/hash and model/tokenizer revision. Medians of three warm runs, separate process per logical block size. No physical transfer coalescing, performance checked only at the measured point.",
+  "historical": {
+    "source": "results/2026-12-02-b3-5060ti/r3/b3_granularity.jsonl",
+    "source_sha256": "d9d174edafb833793046eff3d1a971ff8daba78aeabefe212d7f74ac61a7b16e",
+    "rows": {
+      "T16384-bt16": {
+        "tpot_ms": 4901.96,
+        "copies": 36951.2,
+        "submit_ms": 4870.3,
+        "stall_ms": 4009.0899999999997,
+        "submit_plus_stall_over_tpot": 1.8113958498233362
+      },
+      "T32768-bt16": {
+        "tpot_ms": 10389.0,
+        "copies": 73815.2,
+        "submit_ms": 10354.6,
+        "stall_ms": 8593.33,
+        "submit_plus_stall_over_tpot": 1.8238454134180384
+      },
+      "T16384-bt64": {
+        "tpot_ms": 1179.08,
+        "copies": 9286.87,
+        "submit_ms": 1150.63,
+        "stall_ms": 869.1370000000001,
+        "submit_plus_stall_over_tpot": 1.7130025104318622
+      },
+      "T32768-bt64": {
+        "tpot_ms": 2438.0299999999997,
+        "copies": 18502.9,
+        "submit_ms": 2405.23,
+        "stall_ms": 1843.6,
+        "submit_plus_stall_over_tpot": 1.742730811351788
+      },
+      "T16384-bt256": {
+        "tpot_ms": 335.59,
+        "copies": 2374.87,
+        "submit_ms": 309.367,
+        "stall_ms": 180.196,
+        "submit_plus_stall_over_tpot": 1.458812837092881
+      },
+      "T32768-bt256": {
+        "tpot_ms": 655.785,
+        "copies": 4678.87,
+        "submit_ms": 626.1,
+        "stall_ms": 373.401,
+        "submit_plus_stall_over_tpot": 1.5241290971888652
+      },
+      "T16384-bt1024": {
+        "tpot_ms": 218.75,
+        "copies": 646.871,
+        "submit_ms": 99.0366,
+        "stall_ms": 64.2085,
+        "submit_plus_stall_over_tpot": 0.7462633142857144
+      },
+      "T32768-bt1024": {
+        "tpot_ms": 423.97499999999997,
+        "copies": 1222.87,
+        "submit_ms": 177.114,
+        "stall_ms": 153.63,
+        "submit_plus_stall_over_tpot": 0.7801026003891739
+      },
+      "T16384-bt4096": {
+        "tpot_ms": 208.411,
+        "copies": 214.871,
+        "submit_ms": 40.419,
+        "stall_ms": 57.2808,
+        "submit_plus_stall_over_tpot": 0.46878427722145183
+      },
+      "T32768-bt4096": {
+        "tpot_ms": 406.71000000000004,
+        "copies": 358.871,
+        "submit_ms": 63.0484,
+        "stall_ms": 147.423,
+        "submit_plus_stall_over_tpot": 0.5174974797767451
+      }
+    },
+    "historical_precommit": "docs/B3_JOINT_OPTIMIZATION.md \u00a74.9 item 5: B2, T16K/32K, C2048, 1024 logical tokens/block. If submit+stall >10% TPOT OR TPOT >120% byte/link estimate, implement physical range consolidation for contiguous blocks before evaluation.",
+    "recorded_decision": "\u00a74.10 item 1 openly records a deviation. 4096 logical block measurements reduced TPOT by about 5% versus 1024 at 16K despite the gate being triggered; team optimized host metadata instead. Official evaluation retained 1024. \u00a74.11 changed the mask-fragmentation memory margin only. No physical range coalescing implementation tested. Coarser logical blocks do not provide a mathematically strict gain ceiling for physical batching.",
+    "independent_p1": "The separate P1 recovery scheduling EDF/deadline/bandwidth-budget NO-GO was 0/4 gate points on capacity recheck. This is not the B2 block-size experiment."
+  },
+  "effective_profile": {
+    "method": "B2",
+    "model": "qwen3-4b-2507",
+    "prompt": 16384,
+    "new": 32,
+    "chunk": 2048,
+    "resident": "",
+    "dtype": "bfloat16",
+    "attn": "sdpa",
+    "sdpa_backend": "efficient",
+    "budget_bytes": 21474836480,
+    "device": "cuda",
+    "seed": 0,
+    "repeats": 3,
+    "warmup": true,
+    "layer_events": false,
+    "profile": true,
+    "label": "",
+    "checkpoint": "/root/rivermind-data/CacheHorizon/models/Qwen3-4B-Instruct-2507/cdbee75f17c01a7cc42f958dc650907174af0554",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "prompt_file": "/root/rivermind-data/CacheHorizon/runtime/3090-4b/prompt-source.txt"
+  },
+  "link_microbench": {
+    "4194304": {
+      "h2d_bytes_per_s": 25835836224.84738,
+      "d2h_bytes_per_s": 21522064597.598606,
+      "duplex_bytes_per_s": 27391542458.35705
+    },
+    "16777216": {
+      "h2d_bytes_per_s": 26210203259.86663,
+      "d2h_bytes_per_s": 21654685381.093094,
+      "duplex_bytes_per_s": 27465323409.42717
+    }
+  },
+  "results": {
+    "1024": {
+      "tpot_ms": {
+        "median": 194.8121545776244,
+        "minimum": 194.5269584896103,
+        "maximum": 195.35484152936166,
+        "all": [
+          194.8121545776244,
+          195.35484152936166,
+          194.5269584896103
+        ]
+      },
+      "submit_ms": {
+        "median": 155.5537711228094,
+        "minimum": 155.29921963330236,
+        "maximum": 156.0689869426912,
+        "all": [
+          155.5537711228094,
+          156.0689869426912,
+          155.29921963330236
+        ]
+      },
+      "stall_ms": {
+        "median": 104.22298536521777,
+        "minimum": 103.94307410957353,
+        "maximum": 104.6997459843274,
+        "all": [
+          104.22298536521777,
+          104.6997459843274,
+          103.94307410957353
+        ]
+      },
+      "e2e_seconds": {
+        "median": 10.94022424146533,
+        "minimum": 10.931903667747974,
+        "maximum": 10.95443606004119,
+        "all": [
+          10.94022424146533,
+          10.95443606004119,
+          10.931903667747974
+        ]
+      },
+      "ttft_seconds": {
+        "median": 4.901047449558973,
+        "minimum": 4.898435972630978,
+        "maximum": 4.901567954570055,
+        "all": [
+          4.901047449558973,
+          4.898435972630978,
+          4.901567954570055
+        ]
+      },
+      "allocation_peak_GiB": {
+        "median": 8.154491901397705,
+        "minimum": 8.154491901397705,
+        "maximum": 8.154491901397705,
+        "all": [
+          8.154491901397705,
+          8.154491901397705,
+          8.154491901397705
+        ]
+      },
+      "reservation_peak_GiB": {
+        "median": 8.958984375,
+        "minimum": 8.958984375,
+        "maximum": 8.958984375,
+        "all": [
+          8.958984375,
+          8.958984375,
+          8.958984375
+        ]
+      },
+      "copy_count_per_decode_step": {
+        "median": 646.8709677419355,
+        "minimum": 646.8709677419355,
+        "maximum": 646.8709677419355,
+        "all": [
+          646.8709677419355,
+          646.8709677419355,
+          646.8709677419355
+        ]
+      },
+      "h2d_copies_per_step": {
+        "median": 610.8709677419355,
+        "minimum": 610.8709677419355,
+        "maximum": 610.8709677419355,
+        "all": [
+          610.8709677419355,
+          610.8709677419355,
+          610.8709677419355
+        ]
+      },
+      "d2h_copies_per_step": {
+        "median": 36.0,
+        "minimum": 36.0,
+        "maximum": 36.0,
+        "all": [
+          36.0,
+          36.0,
+          36.0
+        ]
+      },
+      "events_per_step": {
+        "median": 1294.9354838709678,
+        "minimum": 1294.9354838709678,
+        "maximum": 1294.9354838709678,
+        "all": [
+          1294.9354838709678,
+          1294.9354838709678,
+          1294.9354838709678
+        ]
+      },
+      "mean_copy_bytes": {
+        "median": 3738431.026579564,
+        "minimum": 3738431.026579564,
+        "maximum": 3738431.026579564,
+        "all": [
+          3738431.026579564,
+          3738431.026579564,
+          3738431.026579564
+        ]
+      },
+      "submit_ratio": {
+        "median": 0.798480831240064,
+        "minimum": 0.798342917810011,
+        "maximum": 0.7989000207053182,
+        "all": [
+          0.798480831240064,
+          0.7989000207053182,
+          0.798342917810011
+        ]
+      },
+      "stall_ratio": {
+        "median": 0.5349922112980343,
+        "minimum": 0.5343376307152057,
+        "maximum": 0.5359465123294173,
+        "all": [
+          0.5349922112980343,
+          0.5359465123294173,
+          0.5343376307152057
+        ]
+      },
+      "submit_plus_stall_ratio": {
+        "median": 1.3334730425380983,
+        "minimum": 1.3326805485252167,
+        "maximum": 1.3348465330347354,
+        "all": [
+          1.3334730425380983,
+          1.3348465330347354,
+          1.3326805485252167
+        ]
+      },
+      "useful_h2d_bytes_per_step": {
+        "median": 2418130944.0,
+        "minimum": 2418130944.0,
+        "maximum": 2418130944.0,
+        "all": [
+          2418130944.0,
+          2418130944.0,
+          2418130944.0
+        ]
+      },
+      "useful_d2h_bytes_per_step": {
+        "median": 147456.0,
+        "minimum": 147456.0,
+        "maximum": 147456.0,
+        "all": [
+          147456.0,
+          147456.0,
+          147456.0
+        ]
+      },
+      "optimistic_link_ms": {
+        "median": 93.59600064635742,
+        "minimum": 93.59600064635742,
+        "maximum": 93.59600064635742,
+        "all": [
+          93.59600064635742,
+          93.59600064635742,
+          93.59600064635742
+        ]
+      },
+      "tpot_excess_over_link": {
+        "median": 1.0814153727967661,
+        "minimum": 1.0783682758477022,
+        "maximum": 1.087213558060982,
+        "all": [
+          1.0814153727967661,
+          1.087213558060982,
+          1.0783682758477022
+        ]
+      },
+      "serial_link_ms": {
+        "median": 93.60285203365493,
+        "minimum": 93.60285203365493,
+        "maximum": 93.60285203365493,
+        "all": [
+          93.60285203365493,
+          93.60285203365493,
+          93.60285203365493
+        ]
+      },
+      "hashes": [
+        "225273fcb1ece341b929c85b98488e526d368c52d2dd9279517a19c439ee190e",
+        "225273fcb1ece341b929c85b98488e526d368c52d2dd9279517a19c439ee190e",
+        "225273fcb1ece341b929c85b98488e526d368c52d2dd9279517a19c439ee190e"
+      ],
+      "weights_bytes": 8101709824
+    },
+    "4096": {
+      "tpot_ms": {
+        "median": 146.93347232476358,
+        "minimum": 146.57013286505978,
+        "maximum": 147.21863981216185,
+        "all": [
+          147.21863981216185,
+          146.57013286505978,
+          146.93347232476358
+        ]
+      },
+      "submit_ms": {
+        "median": 60.89029665435514,
+        "minimum": 60.31775198155834,
+        "maximum": 61.167546457821324,
+        "all": [
+          61.167546457821324,
+          60.89029665435514,
+          60.31775198155834
+        ]
+      },
+      "stall_ms": {
+        "median": 71.53552935152284,
+        "minimum": 71.34484238538052,
+        "maximum": 71.63619715936723,
+        "all": [
+          71.53552935152284,
+          71.34484238538052,
+          71.63619715936723
+        ]
+      },
+      "e2e_seconds": {
+        "median": 9.45132376626134,
+        "minimum": 9.43635717406869,
+        "maximum": 9.452311731874943,
+        "all": [
+          9.45132376626134,
+          9.43635717406869,
+          9.452311731874943
+        ]
+      },
+      "ttft_seconds": {
+        "median": 4.892683055251837,
+        "minimum": 4.887545932084322,
+        "maximum": 4.897374089807272,
+        "all": [
+          4.887545932084322,
+          4.892683055251837,
+          4.897374089807272
+        ]
+      },
+      "allocation_peak_GiB": {
+        "median": 8.177929401397705,
+        "minimum": 8.177929401397705,
+        "maximum": 8.177929401397705,
+        "all": [
+          8.177929401397705,
+          8.177929401397705,
+          8.177929401397705
+        ]
+      },
+      "reservation_peak_GiB": {
+        "median": 8.97265625,
+        "minimum": 8.97265625,
+        "maximum": 8.97265625,
+        "all": [
+          8.97265625,
+          8.97265625,
+          8.97265625
+        ]
+      },
+      "copy_count_per_decode_step": {
+        "median": 214.8709677419355,
+        "minimum": 214.8709677419355,
+        "maximum": 214.8709677419355,
+        "all": [
+          214.8709677419355,
+          214.8709677419355,
+          214.8709677419355
+        ]
+      },
+      "h2d_copies_per_step": {
+        "median": 178.8709677419355,
+        "minimum": 178.8709677419355,
+        "maximum": 178.8709677419355,
+        "all": [
+          178.8709677419355,
+          178.8709677419355,
+          178.8709677419355
+        ]
+      },
+      "d2h_copies_per_step": {
+        "median": 36.0,
+        "minimum": 36.0,
+        "maximum": 36.0,
+        "all": [
+          36.0,
+          36.0,
+          36.0
+        ]
+      },
+      "events_per_step": {
+        "median": 430.93548387096774,
+        "minimum": 430.93548387096774,
+        "maximum": 430.93548387096774,
+        "all": [
+          430.93548387096774,
+          430.93548387096774,
+          430.93548387096774
+        ]
+      },
+      "mean_copy_bytes": {
+        "median": 11254579.999399489,
+        "minimum": 11254579.999399489,
+        "maximum": 11254579.999399489,
+        "all": [
+          11254579.999399489,
+          11254579.999399489,
+          11254579.999399489
+        ]
+      },
+      "submit_ratio": {
+        "median": 0.41543454634385835,
+        "minimum": 0.4105106278863364,
+        "maximum": 0.4154877842633635,
+        "all": [
+          0.4154877842633635,
+          0.41543454634385835,
+          0.4105106278863364
+        ]
+      },
+      "stall_ratio": {
+        "median": 0.48676248694585245,
+        "minimum": 0.4859135327075154,
+        "maximum": 0.48754171548489256,
+        "all": [
+          0.4859135327075154,
+          0.48676248694585245,
+          0.48754171548489256
+        ]
+      },
+      "submit_plus_stall_ratio": {
+        "median": 0.9014013169708789,
+        "minimum": 0.898052343371229,
+        "maximum": 0.9021970332897108,
+        "all": [
+          0.9014013169708789,
+          0.9021970332897108,
+          0.898052343371229
+        ]
+      },
+      "useful_h2d_bytes_per_step": {
+        "median": 2418130944.0,
+        "minimum": 2418130944.0,
+        "maximum": 2418130944.0,
+        "all": [
+          2418130944.0,
+          2418130944.0,
+          2418130944.0
+        ]
+      },
+      "useful_d2h_bytes_per_step": {
+        "median": 147456.0,
+        "minimum": 147456.0,
+        "maximum": 147456.0,
+        "all": [
+          147456.0,
+          147456.0,
+          147456.0
+        ]
+      },
+      "optimistic_link_ms": {
+        "median": 92.25914503695094,
+        "minimum": 92.25914503695094,
+        "maximum": 92.25914503695094,
+        "all": [
+          92.25914503695094,
+          92.25914503695094,
+          92.25914503695094
+        ]
+      },
+      "tpot_excess_over_link": {
+        "median": 0.5926168865527086,
+        "minimum": 0.5886786378342936,
+        "maximum": 0.5957078266138163,
+        "all": [
+          0.5957078266138163,
+          0.5886786378342936,
+          0.5926168865527086
+        ]
+      },
+      "serial_link_ms": {
+        "median": 92.26595446398278,
+        "minimum": 92.26595446398278,
+        "maximum": 92.26595446398278,
+        "all": [
+          92.26595446398278,
+          92.26595446398278,
+          92.26595446398278
+        ]
+      },
+      "hashes": [
+        "225273fcb1ece341b929c85b98488e526d368c52d2dd9279517a19c439ee190e",
+        "225273fcb1ece341b929c85b98488e526d368c52d2dd9279517a19c439ee190e",
+        "225273fcb1ece341b929c85b98488e526d368c52d2dd9279517a19c439ee190e"
+      ],
+      "weights_bytes": 8101709824
+    }
+  },
+  "tpot_drop_fraction": 0.24576845503642938,
+  "throughput_inverse_tpot_relative_gain": 0.3258527923918908,
+  "original_first_gate_1024_median": true,
+  "original_second_gate_1024_median": true,
+  "link_method": "Each 4 MiB or 16 MiB full block is 4096 BF16 KV bytes per token per layer. Useful decode H2D/D2H bytes divided by 31; lower-bound proxy is max(direction bytes divided by five-run isolated median bandwidth at corresponding full-block size). Tail blocks are smaller; actual queue/backends and bandwidth saturation vary. Submit and stall may overlap. The two historical trigger criteria are alternatives, not end-to-end speed thresholds."
+}

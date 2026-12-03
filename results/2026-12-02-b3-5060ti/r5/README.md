@@ -13,7 +13,7 @@
 - probe 前读主机可用内存；T ≥ 96K 且可用 < 22 GiB 时跳过（skipped_host_memory）。**本轮没有触发**：没有任何阶梯走到 96K。
 - 运行中每 5 s 采样 GPUProcessMemory Dedicated/Shared、nvidia-smi、主机可用内存。可用内存低于 3 GiB 时杀掉子进程，记 host_memory_guard（失败）。
 - 溢出判定：ok 但 SharedUsage − 锁页 − 78 MiB > 256 MiB 记 spill（失败）。**本轮所有 ok 的 probe 超额都在 −2…0 MiB，没有溢出。**
-- 没有超时。traffic 0 处不一致；15 组 tokens 全部一致。
+- 没有超时，traffic 0 处不一致。35 个 probe 涵盖 22 个输入长度与 chunk 组合，其中 2 组与成功的原生运行匹配，3 组仅有原生结果，17 组缺少成功的原生参考（含全组运行失败的 7 组）。
 
 ## 结果
 

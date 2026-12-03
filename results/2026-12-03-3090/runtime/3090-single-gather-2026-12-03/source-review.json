@@ -1,0 +1,62 @@
+{
+  "repo_head": "4e506d2e42011c7651ffc520dcc40a9c7349fd05",
+  "timed_manifest": "04dd7ba0edf24fb505f84e752bf4a92940d342669a05b5ccafd07e12066f6e55",
+  "final_files": [
+    {
+      "file": "src/proj21_hf/bench.py",
+      "before_sha256": "10518e737a611d6041778894dab911f2f6dec67f9d553cc7f1b0607e7e0362df",
+      "after_sha256": "2a17cc7ec4917930b994f65ab4ee2f60c803863525865ebdd12ca2ca9d680b3c"
+    },
+    {
+      "file": "src/proj21_hf/cache.py",
+      "before_sha256": "df8dc7c6ac78024d74f3876750f8f0d5f67fc20be4b948ea29223d251cb4588f",
+      "after_sha256": "135257733c47653c9226d155741cdc97ecb1d589868ea1e636445ce64150ad83"
+    },
+    {
+      "file": "src/proj21_hf/residency.py",
+      "before_sha256": "4788f581faab40e90f10083b789f4d4e2c18ced38cce0787b037572ac1290942",
+      "after_sha256": "e5129fd80716210ff833619fc7ceeae7a05c3bc569cc93b3e4f0270d61981cfb"
+    },
+    {
+      "file": "src/proj21_hf/planner.py",
+      "before_sha256": "783bc9a56e6fd76a6a8c3a65d87ab25da902a1a9769172b3b3b911243a8fde45",
+      "after_sha256": "8fc1953786f3d9aa443e2526690ca3542973189d84ede08432063378b9e3af39"
+    },
+    {
+      "file": "scripts/b3_bench.py",
+      "before_sha256": "5e08e914b77d363f187aca8cfd4ffc95ae1bab41ad6bfcc7d6bf2c2dab1a42f6",
+      "after_sha256": "30847ae8cc425b52c4fe4f7b8185741691d528e8e92b86cc882bd1e3c637f378"
+    },
+    {
+      "file": "src/proj21_hf/single_gather.py",
+      "before_sha256": null,
+      "after_sha256": "d875ae506a7961fc7ebee8b7a164ffac2c013aaccd30edcebe88217d79db78f3"
+    },
+    {
+      "file": "tests/integration/hf/test_single_gather.py",
+      "before_sha256": null,
+      "after_sha256": "7b45c2e550302d5d559b58e99b775c08901e04c96e82ba8cb80e3f236d95ebe2"
+    },
+    {
+      "file": "tests/gpu/test_single_gather_cuda.py",
+      "before_sha256": null,
+      "after_sha256": "545ec48d69cd78297dc935378b3500b4480697ad325fbdac0b2a86bdde30cb77"
+    },
+    {
+      "file": "tests/unit/test_single_gather_planner.py",
+      "before_sha256": null,
+      "after_sha256": "9ddd49e2cadfcc8ae54bb12dde0cab238c8cda3259c6c3c6b91339cfe9311920"
+    },
+    {
+      "file": "docs/3090_64K_SINGLE_GATHER.md",
+      "before_sha256": null,
+      "after_sha256": "cb6f417b39b34eec36332e44a8bed942f3ecc7cb20975d30c70142deda259696"
+    }
+  ],
+  "timed_to_final_differences": {
+    "src/proj21_hf/bench.py": "2a17cc7ec4917930b994f65ab4ee2f60c803863525865ebdd12ca2ca9d680b3c",
+    "scripts/b3_bench.py": "30847ae8cc425b52c4fe4f7b8185741691d528e8e92b86cc882bd1e3c637f378"
+  },
+  "timed_to_final_review": "Only emitted planner TOML defaults and the depth direction of OOM tracebacks changed. All success-path code and model math are identical.",
+  "local_sync": false
+}

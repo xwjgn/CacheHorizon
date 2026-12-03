@@ -1,8 +1,7 @@
 """Mode B experiments: one measured generation (docs/B3_JOINT_OPTIMIZATION.md).
 
-``run_point`` builds a model with the architecture of a preset and random
-weights (nothing is downloaded: speed, memory and capacity depend on the
-shapes, not on the values), runs ``generate`` with one KV method and
+``run_point`` loads a pinned local Qwen3 checkpoint or builds the preset
+with seeded random weights. It runs ``generate`` with one KV method and
 returns what the experiment design records:
 
 * the time of every generated token (TTFT, TPOT, end to end, throughputs);
@@ -41,10 +40,12 @@ import hashlib
 import inspect
 import os
 import platform
+import re
 import sys
 import time
 import traceback
 from dataclasses import asdict, dataclass, field
+from pathlib import Path
 from typing import Any, Iterator, Mapping, Sequence
 
 import torch
@@ -62,6 +63,9 @@ GIB = 1 << 30
 
 # Architectures from the official config.json of each model (random weights).
 PRESETS: dict[str, dict[str, Any]] = {
+    # This checkpoint alternates six global and six masked-local layers (window 256).
+    "gpt-neo-125m": dict(vocab_size=50257, hidden_size=768, num_layers=12, num_heads=12,
+                         window_size=256, attention_layers=["global", "local"] * 6),
     "tiny": dict(vocab_size=97, hidden_size=32, intermediate_size=64, num_hidden_layers=3,
                  num_attention_heads=4, num_key_value_heads=2, head_dim=8),
     "qwen3-0.6b": dict(vocab_size=151936, hidden_size=1024, intermediate_size=3072, num_hidden_layers=28,
@@ -96,11 +100,35 @@ class Point:
     profile: bool = False           # tiered methods: compute stream stalls (TieredCache profile=True)
     label: str = ""                 # free text carried into the results (e.g. "grid+adaptive")
 
+    checkpoint: str | None = None   # local snapshot; its directory name is the full commit
+    revision: str | None = None     # model and tokenizer come from the same snapshot
+    prompt_file: str | None = None  # UTF-8 corpus for checkpoint inputs, tokenized without a chat template
+    coalesce_h2d: bool = False       # group physically contiguous H2D transfers on B2/B3
+
+    single_gather: bool = False      # gather slot views directly into final K and V
+
     def __post_init__(self) -> None:
+        if self.single_gather and self.method not in TIERED:
+            raise ValueError("single gather requires a tiered cache")
+        if self.coalesce_h2d and self.method not in ("B2", "B3"):
+            raise ValueError("H2D coalescing requires B2 or B3")
+        if self.checkpoint is not None:
+            if not self.revision or not re.fullmatch(r"[0-9a-f]{40}", self.revision):
+                raise ValueError("checkpoint requires a full 40-character lowercase Git revision")
+            snapshot = Path(self.checkpoint).resolve()
+            if not snapshot.is_dir() or snapshot.name != self.revision:
+                raise ValueError("checkpoint must be a local snapshot directory named for its revision")
+            object.__setattr__(self, "checkpoint", str(snapshot))
+            if self.prompt_file is not None:
+                object.__setattr__(self, "prompt_file", str(Path(self.prompt_file).resolve()))
+        elif self.revision is not None or self.prompt_file is not None:
+            raise ValueError("revision and prompt_file require a local checkpoint")
         if self.method not in METHODS:
             raise ValueError(f"method must be one of {METHODS}")
         if self.model not in PRESETS:
             raise ValueError(f"model must be one of {sorted(PRESETS)}")
+        if self.model == "gpt-neo-125m" and (self.checkpoint is None or self.attn != "eager"):
+            raise ValueError("gpt-neo-125m requires a real checkpoint and eager attention")
         if self.prompt < 1 or self.new < 1 or (self.chunk is not None and self.chunk < 1):
             raise ValueError("prompt, new and chunk must be positive")
         if self.resident and self.method != "B3":
@@ -133,19 +161,39 @@ def resident_layers(spec: str, layers: int) -> tuple[int, ...]:
     return chosen
 
 
-def geometry_of(config: Any, dtype: torch.dtype, block_tokens: int) -> Geometry:
+def geometry_of(config: Any, dtype: torch.dtype, block_tokens: int, *, single_gather: bool = False) -> Geometry:
     """KV geometry of a decoder config: keys and values of every KV head."""
     head_dim = getattr(config, "head_dim", None) or config.hidden_size // config.num_attention_heads
     kv_heads = getattr(config, "num_key_value_heads", None) or config.num_attention_heads
     element = torch.empty((), dtype=dtype).element_size()
     return Geometry(layers=config.num_hidden_layers, bytes_per_token=2 * kv_heads * head_dim * element,
-                    block_tokens=block_tokens)
+                    block_tokens=block_tokens, single_gather=single_gather)
 
 
 def build_model(point: Point) -> Any:
-    """A Qwen3 model with the preset's architecture and seeded random weights,
-    created directly on the device in the target dtype."""
-    from transformers import Qwen3Config, Qwen3ForCausalLM
+    """Load the named snapshot locally, or build the historical seeded random preset."""
+    from transformers import AutoConfig, Qwen3Config, Qwen3ForCausalLM
+
+    if point.checkpoint is not None:
+        config = AutoConfig.from_pretrained(point.checkpoint, local_files_only=True, trust_remote_code=False)
+        model_class = Qwen3ForCausalLM
+        model_type = "qwen3"
+        if point.model == "gpt-neo-125m":
+            from transformers import GPTNeoForCausalLM
+            model_class, model_type = GPTNeoForCausalLM, "gpt_neo"
+        if config.model_type != model_type or any(getattr(config, key, None) != value
+                                                  for key, value in PRESETS[point.model].items()):
+            raise ValueError(f"checkpoint geometry does not match preset {point.model}")
+        if point.prompt + point.new > config.max_position_embeddings:
+            raise ValueError("input and requested generation exceed the checkpoint context window")
+        model, loading = model_class.from_pretrained(
+            point.checkpoint, config=config, local_files_only=True, use_safetensors=True, output_loading_info=True,
+            dtype=getattr(torch, point.dtype), attn_implementation=point.attn,
+        )
+        problems = {k: loading[k] for k in ("missing_keys", "mismatched_keys", "error_msgs") if loading.get(k)}
+        if problems:
+            raise ValueError(f"incomplete or incompatible checkpoint: {problems}")
+        return model.to(point.device).eval()
 
     config = Qwen3Config(**PRESETS[point.model], max_position_embeddings=max(4096, 2 * (point.prompt + point.new)),
                          use_sliding_window=False, attention_dropout=0.0, bos_token_id=1, eos_token_id=None,
@@ -163,6 +211,48 @@ def build_model(point: Point) -> Any:
     return model.eval()
 
 
+def prepare_inputs(point: Point, model: Any) -> tuple[torch.Tensor, dict[str, Any]]:
+    """Make the exact-length batch and identify its original token IDs (little-endian int64)."""
+    if point.checkpoint is None:
+        generator = torch.Generator(device="cpu").manual_seed(point.seed + 1)
+        ids = torch.randint(3, model.config.vocab_size, (1, point.prompt), generator=generator)
+        provenance = dict(weights="random", model_revision=None, tokenizer_revision=None,
+                          input_source="seeded_random_ids")
+    else:
+        from transformers import AutoTokenizer
+
+        tokenizer = AutoTokenizer.from_pretrained(point.checkpoint, local_files_only=True, trust_remote_code=False)
+        if point.prompt_file is not None:
+            text = Path(point.prompt_file).read_text(encoding="utf-8")
+            token_ids = tokenizer.encode(text, add_special_tokens=False)
+            if len(token_ids) < point.prompt:
+                raise ValueError(f"prompt file supplies {len(token_ids)} tokens, need {point.prompt}")
+            source = "utf8_file"
+        else:
+            # Numbered records give different blocks distinguishable contents, with
+            # the same prefix across lengths. Tokenize records independently.
+            token_ids = []
+            first = 0
+            while len(token_ids) < point.prompt:
+                texts = [f"Record {i}: request {i * 17 + 3} read page {i % 97} and stored {i % 13} values.\n"
+                         for i in range(first, first + 64)]
+                batches = tokenizer(texts, add_special_tokens=False, return_attention_mask=False)["input_ids"]
+                count = len(token_ids)
+                for batch in batches:
+                    token_ids.extend(batch)
+                if len(token_ids) == count:
+                    raise ValueError("tokenizer returned no tokens for the benchmark corpus")
+                first += len(texts)
+            source = "numbered_records_v1"
+        ids = torch.tensor([token_ids[:point.prompt]], dtype=torch.int64)
+        if ids.min().item() < 0 or ids.max().item() >= model.config.vocab_size:
+            raise ValueError("tokenizer produced IDs outside the checkpoint vocabulary")
+        provenance = dict(weights="checkpoint", model_revision=point.revision, tokenizer_revision=point.revision,
+                          input_source=source)
+    provenance["input_ids_sha256"] = hashlib.sha256(ids.numpy().astype("<i8", copy=False).tobytes()).hexdigest()
+    return ids.to(point.device), provenance
+
+
 def _uses_cache_keyword(model: Any) -> bool:
     """Transformers 5 renamed ``past_key_values`` to ``cache``."""
     return "cache" in inspect.signature(model.forward).parameters
@@ -178,12 +268,13 @@ def make_kv_cache(point: Point, model: Any) -> tuple[Any, dict[str, Any], Geomet
     if point.method == "offloaded":
         return DynamicCache(config=model.config, offloading=True), {}, None
     dtype = getattr(torch, point.dtype)
-    geometry = geometry_of(model.config, dtype, point.block_tokens)
+    geometry = geometry_of(model.config, dtype, point.block_tokens, single_gather=point.single_gather)
     chunk = point.chunk or point.prompt
     slab = 64 * 1024 * 1024 if point.device != "cpu" else 2 * 1024 * 1024
     if point.method == "B3":
         plan = layout(geometry, point.prompt, point.new, chunk, resident_layers(point.resident, geometry.layers))
-        cache = make_cache(plan, geometry, device=point.device, slab_bytes=slab, profile=point.profile)
+        cache = make_cache(plan, geometry, device=point.device, slab_bytes=slab, profile=point.profile,
+                           coalesce_h2d=point.coalesce_h2d)
         streaming = geometry.layers - len(plan.resident)
         info = dict(resident=list(plan.resident), slot_bytes=plan.slot_bytes, resident_bytes=plan.resident_bytes,
                     buffer_bytes=plan.buffer_bytes, gather_bytes=plan.gather_bytes)
@@ -192,9 +283,10 @@ def make_kv_cache(point: Point, model: Any) -> tuple[Any, dict[str, Any], Geomet
         slot = cache_bytes(geometry, point.prompt, point.new, 0)[0]
         allocator = build_allocator(cpu_bytes=host_bytes(geometry, geometry.layers, slot, slab),
                                     slot_bytes=slots * slot, device=point.device, slab_bytes=slab, slots=slots,
-                                    asynchronous=slots == 2, alignment=geometry.alignment)
+                                    asynchronous=slots == 2, alignment=geometry.alignment,
+                                    coalesce_h2d=point.coalesce_h2d)
         cache = TieredCache(geometry.layers, allocator, level=point.method, block_tokens=point.block_tokens,
-                            profile=point.profile)
+                            profile=point.profile, single_gather=point.single_gather)
         plan = layout(geometry, point.prompt, point.new, chunk, ())
         streaming = geometry.layers
         info = dict(resident=[], slot_bytes=slot, resident_bytes=0, buffer_bytes=slots * slot,
@@ -211,7 +303,7 @@ class _Forwards:
 
     def __init__(self, model: Any) -> None:
         self.lengths: list[int] = []
-        self._handle = model.model.register_forward_pre_hook(self._record, with_kwargs=True)
+        self._handle = model.base_model.register_forward_pre_hook(self._record, with_kwargs=True)
 
     def _record(self, module: Any, args: Any, kwargs: Any) -> None:
         ids = kwargs.get("input_ids", args[0] if args else None)
@@ -255,8 +347,10 @@ class _LayerEvents:
         self.cuda = device.type == "cuda"
         self.history = 0
         self.calls: list[tuple[int, int, int, Any, Any]] = []  # layer, chunk, history, start, end
-        self._handles = [model.model.register_forward_pre_hook(self._forward, with_kwargs=True)]
-        for index, layer in enumerate(model.model.layers):
+        self._handles = [model.base_model.register_forward_pre_hook(self._forward, with_kwargs=True)]
+        decoder = model.base_model
+        layers = decoder.h if model.config.model_type == "gpt_neo" else decoder.layers
+        for index, layer in enumerate(layers):
             self._handles.append(layer.register_forward_pre_hook(self._pre(index)))
             self._handles.append(layer.register_forward_hook(self._post(index)))
         self._pending: dict[int, tuple[int, Any]] = {}
@@ -304,13 +398,11 @@ def _sdpa_kernel(point: Point) -> Iterator[None]:
     x chunk x positions): one 8K-token prefill of the 4B model then needs
     tens of GiB. A pinned kernel that cannot run a shape raises instead.
 
-    Transformers asks SDPA for ``enable_gqa=True`` whenever the attention
-    mask is ``None`` (the first chunk, a whole-prompt prefill, decode). Only
-    the flash kernel accepts that, and the Windows build of torch has none,
-    so those calls ended in the math kernel. With another kernel pinned,
-    Transformers' ``use_gqa_in_sdpa`` is made to answer ``False`` for the
-    generation: the KV heads are expanded with ``repeat_kv`` first, as for
-    every masked call (a transient of the expanded keys and values)."""
+    Support for native grouped-query SDPA depends on the kernel, platform
+    and input shape. For pinned non-flash kernels, let Transformers prepare
+    compatible Q/K/V instead of requesting native GQA. This can expand KV
+    heads for prefill or pack Q for single-token decode, depending on the
+    Transformers version. The temporary tensors contribute to peak memory."""
     if point.sdpa_backend == "auto" or point.attn != "sdpa":
         yield
         return
@@ -345,7 +437,10 @@ def _generate(model: Any, ids: torch.Tensor, cache: Any, point: Point, processor
                                 do_sample=False, num_beams=1, max_new_tokens=point.new,
                                 eos_token_id=None, pad_token_id=0,
                                 logits_processor=LogitsProcessorList(processors))
-    return output[0, ids.shape[-1]:]
+    tokens = output[0, ids.shape[-1]:]
+    if tokens.numel() != point.new:
+        raise ValueError(f"generation produced {tokens.numel()} tokens, expected {point.new}")
+    return tokens
 
 
 def _release(cache: Any) -> None:
@@ -408,6 +503,7 @@ def measure_once(model: Any, point: Point, ids: torch.Tensor) -> dict[str, Any]:
     times = [t - start for t in clock.times]
     ttft = times[0]
     decode = times[-1] - times[0]
+    generated = tokens.cpu().tolist()
     result: dict[str, Any] = dict(
         setup_seconds=setup, ttft_seconds=ttft, e2e_seconds=end - start, decode_seconds=decode,
         tpot_seconds=decode / (point.new - 1) if point.new > 1 else None,
@@ -415,7 +511,7 @@ def measure_once(model: Any, point: Point, ids: torch.Tensor) -> dict[str, Any]:
         prefill_tokens_per_s=point.prompt / ttft,
         decode_tokens_per_s=(point.new - 1) / decode if point.new > 1 and decode > 0 else None,
         generated_tokens_per_s=point.new / (end - start),
-        tokens_sha256=hashlib.sha256(str(tokens.cpu().tolist()).encode()).hexdigest(),
+        generated_token_ids=generated, tokens_sha256=hashlib.sha256(str(generated).encode()).hexdigest(),
         layout=info,
     )
     if cuda:
@@ -471,13 +567,18 @@ def transfer_cost(stats: LayerStats, counters: Mapping[str, int], steps: int) ->
         return None
     copies = counters["copies_h2d"] + counters["copies_d2h"]
     moved = counters["bytes_h2d"] + counters["bytes_d2h"]
-    return dict(steps=steps, copies=copies / steps, copies_h2d=counters["copies_h2d"] / steps,
+    result = dict(steps=steps, copies=copies / steps, copies_h2d=counters["copies_h2d"] / steps,
                 copies_d2h=counters["copies_d2h"] / steps, mean_copy_bytes=moved / copies if copies else None,
                 events=counters["events"] / steps, host_seconds=stats.host_seconds / steps,
                 blocked_seconds=stats.blocked_seconds / steps,
                 submit_seconds=(stats.host_seconds - stats.blocked_seconds) / steps,
                 stall_seconds=stats.stall_seconds / steps, wait_seconds=stats.wait_seconds / steps,
                 device_wait_seconds=stats.device_wait_seconds / steps)
+    if "logical_h2d" in counters:
+        result.update(logical_h2d_per_step=counters["logical_h2d"] / steps,
+                      physical_h2d_per_step=counters["copies_h2d"] / steps,
+                      h2d_copies_saved_per_step=counters["h2d_copies_saved"] / steps)
+    return result
 
 
 def layer_forwards(calls: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
@@ -551,9 +652,7 @@ def run_point(point: Point) -> dict[str, Any]:
         if cuda:
             torch.cuda.synchronize(device)
         result["weights_bytes"] = torch.cuda.memory_allocated(device) if cuda else None
-        generator = torch.Generator(device="cpu").manual_seed(point.seed + 1)
-        vocab = model.config.vocab_size
-        ids = torch.randint(3, vocab, (1, point.prompt), generator=generator).to(device)
+        ids, result["provenance"] = prepare_inputs(point, model)
         if point.warmup:  # kernels, cuBLAS handles; not measured
             small = Point(**{**asdict(point), "prompt": min(point.prompt, 64), "new": 2,
                              "chunk": min(point.chunk or 64, 32), "layer_events": False, "warmup": False,
@@ -564,8 +663,8 @@ def run_point(point: Point) -> dict[str, Any]:
             result["runs"].append(measure_once(model, point, ids))
         result["outcome"] = "ok"
     except torch.cuda.OutOfMemoryError as error:  # the CUDA caching allocator, under the budget
-        result.update(outcome="oom", error=str(error).splitlines()[0])
-    except (TieredCacheError, RuntimeError, ValueError) as error:  # host memory, tiers, anything else
+        result.update(outcome="oom", error=str(error).splitlines()[0], traceback=traceback.format_exc(limit=-24))
+    except (TieredCacheError, RuntimeError, ValueError, OSError) as error:  # host memory, tiers, anything else
         result.update(outcome="error", error=f"{type(error).__name__}: {error}"[:2000],
                       traceback=traceback.format_exc(limit=12))
     return result

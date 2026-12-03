@@ -1,0 +1,79 @@
+{
+  "source": "results/2026-12-02-b3-5060ti/r3/b3_granularity.jsonl",
+  "source_sha256": "d9d174edafb833793046eff3d1a971ff8daba78aeabefe212d7f74ac61a7b16e",
+  "rows": {
+    "T16384-bt16": {
+      "tpot_ms": 4901.96,
+      "copies": 36951.2,
+      "submit_ms": 4870.3,
+      "stall_ms": 4009.0899999999997,
+      "submit_plus_stall_over_tpot": 1.8113958498233362
+    },
+    "T32768-bt16": {
+      "tpot_ms": 10389.0,
+      "copies": 73815.2,
+      "submit_ms": 10354.6,
+      "stall_ms": 8593.33,
+      "submit_plus_stall_over_tpot": 1.8238454134180384
+    },
+    "T16384-bt64": {
+      "tpot_ms": 1179.08,
+      "copies": 9286.87,
+      "submit_ms": 1150.63,
+      "stall_ms": 869.1370000000001,
+      "submit_plus_stall_over_tpot": 1.7130025104318622
+    },
+    "T32768-bt64": {
+      "tpot_ms": 2438.0299999999997,
+      "copies": 18502.9,
+      "submit_ms": 2405.23,
+      "stall_ms": 1843.6,
+      "submit_plus_stall_over_tpot": 1.742730811351788
+    },
+    "T16384-bt256": {
+      "tpot_ms": 335.59,
+      "copies": 2374.87,
+      "submit_ms": 309.367,
+      "stall_ms": 180.196,
+      "submit_plus_stall_over_tpot": 1.458812837092881
+    },
+    "T32768-bt256": {
+      "tpot_ms": 655.785,
+      "copies": 4678.87,
+      "submit_ms": 626.1,
+      "stall_ms": 373.401,
+      "submit_plus_stall_over_tpot": 1.5241290971888652
+    },
+    "T16384-bt1024": {
+      "tpot_ms": 218.75,
+      "copies": 646.871,
+      "submit_ms": 99.0366,
+      "stall_ms": 64.2085,
+      "submit_plus_stall_over_tpot": 0.7462633142857144
+    },
+    "T32768-bt1024": {
+      "tpot_ms": 423.97499999999997,
+      "copies": 1222.87,
+      "submit_ms": 177.114,
+      "stall_ms": 153.63,
+      "submit_plus_stall_over_tpot": 0.7801026003891739
+    },
+    "T16384-bt4096": {
+      "tpot_ms": 208.411,
+      "copies": 214.871,
+      "submit_ms": 40.419,
+      "stall_ms": 57.2808,
+      "submit_plus_stall_over_tpot": 0.46878427722145183
+    },
+    "T32768-bt4096": {
+      "tpot_ms": 406.71000000000004,
+      "copies": 358.871,
+      "submit_ms": 63.0484,
+      "stall_ms": 147.423,
+      "submit_plus_stall_over_tpot": 0.5174974797767451
+    }
+  },
+  "historical_precommit": "docs/B3_JOINT_OPTIMIZATION.md \u00a74.9 item 5: B2, T16K/32K, C2048, 1024 logical tokens/block. If submit+stall >10% TPOT OR TPOT >120% byte/link estimate, implement physical range consolidation for contiguous blocks before evaluation.",
+  "recorded_decision": "\u00a74.10 item 1 openly records a deviation. 4096 logical block measurements reduced TPOT by about 5% versus 1024 at 16K despite the gate being triggered; team optimized host metadata instead. Official evaluation retained 1024. \u00a74.11 changed the mask-fragmentation memory margin only. No physical range coalescing implementation tested. Coarser logical blocks do not provide a mathematically strict gain ceiling for physical batching.",
+  "independent_p1": "The separate P1 recovery scheduling EDF/deadline/bandwidth-budget NO-GO was 0/4 gate points on capacity recheck. This is not the B2 block-size experiment."
+}

@@ -1,0 +1,13 @@
+{
+  "budget_gib": 10,
+  "prompts": [
+    65536,
+    131072
+  ],
+  "new": 32,
+  "repeats": 3,
+  "required_improvement": 0.1,
+  "goal": "B3-A must beat the better of B3-R and B3-C by >=10% E2E at both lengths and not trail official offload. Default planner grid. Rejection is final for this fit if one point is infeasible, A OOMs, or any feasible predeclared comparator disproves the bound. The reduced rejection experiment cannot establish an oracle pass.",
+  "baselines": "R: max fitting model count at C2048, tested if available; C: empty resident at every feasible candidate chunk (test A chunk first); O: official offload same chunk as A first.",
+  "lock": "/tmp/cachehorizon-project-gpu.lock"
+}

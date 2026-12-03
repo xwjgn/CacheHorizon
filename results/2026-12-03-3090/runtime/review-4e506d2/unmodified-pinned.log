@@ -1,0 +1,16 @@
+test_asynchronous_round_trip (__main__.PinnedArenaCuda.test_asynchronous_round_trip) ... ok
+test_collecting_unregisters (__main__.PinnedArenaCuda.test_collecting_unregisters) ... ok
+test_locks_exactly_its_pages (__main__.PinnedArenaCuda.test_locks_exactly_its_pages) ... FAIL
+
+======================================================================
+FAIL: test_locks_exactly_its_pages (__main__.PinnedArenaCuda.test_locks_exactly_its_pages)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/cachehorizon-review.QnRVE2FX/base/tests/gpu/test_storage_pinned_cuda.py", line 39, in test_locks_exactly_its_pages
+    self.assertTrue(arena.pinned)
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.568s
+
+FAILED (failures=1)

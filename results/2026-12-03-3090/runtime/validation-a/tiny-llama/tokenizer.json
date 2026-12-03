@@ -1,0 +1,144 @@
+{
+  "version": "1.0",
+  "truncation": null,
+  "padding": null,
+  "added_tokens": [
+    {
+      "id": 0,
+      "content": "<pad>",
+      "single_word": false,
+      "lstrip": false,
+      "rstrip": false,
+      "normalized": false,
+      "special": true
+    },
+    {
+      "id": 1,
+      "content": "<s>",
+      "single_word": false,
+      "lstrip": false,
+      "rstrip": false,
+      "normalized": false,
+      "special": true
+    },
+    {
+      "id": 2,
+      "content": "</s>",
+      "single_word": false,
+      "lstrip": false,
+      "rstrip": false,
+      "normalized": false,
+      "special": true
+    },
+    {
+      "id": 3,
+      "content": "<unk>",
+      "single_word": false,
+      "lstrip": false,
+      "rstrip": false,
+      "normalized": false,
+      "special": true
+    }
+  ],
+  "normalizer": null,
+  "pre_tokenizer": {
+    "type": "Whitespace"
+  },
+  "post_processor": {
+    "type": "TemplateProcessing",
+    "single": [
+      {
+        "Sequence": {
+          "id": "A",
+          "type_id": 0
+        }
+      }
+    ],
+    "pair": [
+      {
+        "Sequence": {
+          "id": "A",
+          "type_id": 0
+        }
+      },
+      {
+        "Sequence": {
+          "id": "B",
+          "type_id": 1
+        }
+      }
+    ],
+    "special_tokens": {}
+  },
+  "decoder": null,
+  "model": {
+    "type": "WordLevel",
+    "vocab": {
+      "<pad>": 0,
+      "<s>": 1,
+      "</s>": 2,
+      "<unk>": 3,
+      "token4": 4,
+      "token5": 5,
+      "token6": 6,
+      "token7": 7,
+      "token8": 8,
+      "token9": 9,
+      "token10": 10,
+      "token11": 11,
+      "token12": 12,
+      "token13": 13,
+      "token14": 14,
+      "token15": 15,
+      "token16": 16,
+      "token17": 17,
+      "token18": 18,
+      "token19": 19,
+      "token20": 20,
+      "token21": 21,
+      "token22": 22,
+      "token23": 23,
+      "token24": 24,
+      "token25": 25,
+      "token26": 26,
+      "token27": 27,
+      "token28": 28,
+      "token29": 29,
+      "token30": 30,
+      "token31": 31,
+      "token32": 32,
+      "token33": 33,
+      "token34": 34,
+      "token35": 35,
+      "token36": 36,
+      "token37": 37,
+      "token38": 38,
+      "token39": 39,
+      "token40": 40,
+      "token41": 41,
+      "token42": 42,
+      "token43": 43,
+      "token44": 44,
+      "token45": 45,
+      "token46": 46,
+      "token47": 47,
+      "token48": 48,
+      "token49": 49,
+      "token50": 50,
+      "token51": 51,
+      "token52": 52,
+      "token53": 53,
+      "token54": 54,
+      "token55": 55,
+      "token56": 56,
+      "token57": 57,
+      "token58": 58,
+      "token59": 59,
+      "token60": 60,
+      "token61": 61,
+      "token62": 62,
+      "token63": 63
+    },
+    "unk_token": "<unk>"
+  }
+}

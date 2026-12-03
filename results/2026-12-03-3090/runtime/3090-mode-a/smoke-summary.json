@@ -1,0 +1,129 @@
+{
+  "checkpoint": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "framework": "0.32.0",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "model": "Qwen3-0.6B",
+  "requests_per_engine": 11,
+  "matching_generated_ids": true,
+  "final_cached_tokens": [
+    0,
+    0,
+    80,
+    80
+  ],
+  "evidence": {
+    "cpu-3": {
+      "pool": {
+        "blocks": 18,
+        "free": 17,
+        "custom_retention": false
+      },
+      "final_scheduler_matches": [
+        {
+          "request": "10-a1d61745",
+          "local": 0,
+          "external": 0,
+          "asynchronous": false
+        }
+      ]
+    },
+    "tiered-3": {
+      "pool": {
+        "blocks": 18,
+        "free": 17,
+        "custom_retention": false
+      },
+      "final_scheduler_matches": [
+        {
+          "request": "10-afdf68e5",
+          "local": 0,
+          "external": null,
+          "asynchronous": false
+        },
+        {
+          "request": "10-afdf68e5",
+          "local": 0,
+          "external": 80,
+          "asynchronous": true
+        }
+      ],
+      "read_bytes": 9175040,
+      "write_bytes": 82575360,
+      "jobs_read": [
+        {
+          "job": 9,
+          "request": "10-afdf68e5",
+          "op": "read",
+          "keys": [
+            "b046557a7007fdbc4bd4e364d2d8ce59e2dbea34f06f3feb3d7a12822129108e00000000",
+            "7c31c3c6c40e4a9b314e8f626eab66245cab03f8c5460ea7b767ff47b30a1e9c00000000",
+            "610c60fa10297fa56b81fd935ed2c4f402385fe263e0c73d1ca9bb46d3739ff600000000",
+            "3932edc225dbccda8d41f3f1dccbf8d0bde1949d0980f58f9cc2090be4297dfb00000000",
+            "502f8939e96b9df4d6bbad22eee42d37a113a4937e69275297b73f81f0bfc71e00000000"
+          ],
+          "slots": [
+            4,
+            3,
+            2,
+            10,
+            11
+          ],
+          "bytes": 9175040,
+          "seconds": 0.0019643381237983704,
+          "error": null
+        }
+      ],
+      "store_jobs": 9
+    },
+    "tiered-cold": {
+      "pool": {
+        "blocks": 18,
+        "free": 17,
+        "custom_retention": false
+      },
+      "final_scheduler_matches": [
+        {
+          "request": "10-b473565e",
+          "local": 0,
+          "external": null,
+          "asynchronous": false
+        },
+        {
+          "request": "10-b473565e",
+          "local": 0,
+          "external": 80,
+          "asynchronous": true
+        }
+      ],
+      "read_bytes": 9175040,
+      "write_bytes": 82575360,
+      "jobs_read": [
+        {
+          "job": 9,
+          "request": "10-b473565e",
+          "op": "read",
+          "keys": [
+            "b046557a7007fdbc4bd4e364d2d8ce59e2dbea34f06f3feb3d7a12822129108e00000000",
+            "7c31c3c6c40e4a9b314e8f626eab66245cab03f8c5460ea7b767ff47b30a1e9c00000000",
+            "610c60fa10297fa56b81fd935ed2c4f402385fe263e0c73d1ca9bb46d3739ff600000000",
+            "3932edc225dbccda8d41f3f1dccbf8d0bde1949d0980f58f9cc2090be4297dfb00000000",
+            "502f8939e96b9df4d6bbad22eee42d37a113a4937e69275297b73f81f0bfc71e00000000"
+          ],
+          "slots": [
+            4,
+            3,
+            2,
+            10,
+            11
+          ],
+          "bytes": 9175040,
+          "seconds": 0.06187015399336815,
+          "error": null,
+          "kernel_read_bytes": 9306112
+        }
+      ],
+      "store_jobs": 9
+    }
+  },
+  "scope": "single-request pressure experiment; page-cache and cold-read trials reported separately"
+}

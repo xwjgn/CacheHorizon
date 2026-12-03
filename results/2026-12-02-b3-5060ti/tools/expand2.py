@@ -27,7 +27,8 @@ for i, row in enumerate(body):
                         value[sub] = dict(zip(keys, item))
             elif key in schema and isinstance(value, list) and len(value) == len(schema[key]):
                 run[key] = dict(zip(schema[key], value))
-    row["env"], row["manifest"] = head["env"], head["manifest"]
+    for key in ("env", "manifest"):
+        row.setdefault(key, head[key])
     if samples is not None:
         row["gpu_process_memory"] = samples[i]
     out.append(row)

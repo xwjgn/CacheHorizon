@@ -1,0 +1,57 @@
+{
+  "objective": "Observed 10 GiB boundary check of the unmodified frozen runner, supplementary to the literature review. Compare against the recorded C1024, keeping every other field equal.",
+  "change": {
+    "chunk": [
+      1024,
+      2048
+    ]
+  },
+  "reference": {
+    "method": "B3",
+    "model": "qwen3-4b-2507",
+    "prompt": 65536,
+    "new": 32,
+    "chunk": 1024,
+    "resident": "",
+    "block_tokens": 1024,
+    "dtype": "bfloat16",
+    "attn": "sdpa",
+    "sdpa_backend": "efficient",
+    "budget_bytes": 10737418240,
+    "device": "cuda",
+    "seed": 0,
+    "repeats": 3,
+    "warmup": true,
+    "layer_events": false,
+    "profile": false,
+    "label": "",
+    "checkpoint": "/root/rivermind-data/CacheHorizon/models/Qwen3-4B-Instruct-2507/cdbee75f17c01a7cc42f958dc650907174af0554",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "prompt_file": "/root/rivermind-data/CacheHorizon/runtime/3090-4b/prompt-source.txt"
+  },
+  "candidate": {
+    "method": "B3",
+    "model": "qwen3-4b-2507",
+    "prompt": 65536,
+    "new": 32,
+    "chunk": 2048,
+    "resident": "",
+    "block_tokens": 1024,
+    "dtype": "bfloat16",
+    "attn": "sdpa",
+    "sdpa_backend": "efficient",
+    "budget_bytes": 10737418240,
+    "device": "cuda",
+    "seed": 0,
+    "repeats": 3,
+    "warmup": true,
+    "layer_events": false,
+    "profile": false,
+    "label": "",
+    "checkpoint": "/root/rivermind-data/CacheHorizon/models/Qwen3-4B-Instruct-2507/cdbee75f17c01a7cc42f958dc650907174af0554",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "prompt_file": "/root/rivermind-data/CacheHorizon/runtime/3090-4b/prompt-source.txt"
+  },
+  "expected_repeats": 3,
+  "interpretation": "An allocator OOM is a capacity observation. If successful verify input, repeatability and output hashes, including any cross-chunk divergence, before timing comparisons."
+}

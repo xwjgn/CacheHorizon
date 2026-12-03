@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-03",
+  "project_checkpoint": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "supplemental_gpu_control": {
+    "reference": "runtime/3090-planner/innovation/65536-B3-1024-e3b0c442.json",
+    "candidate": "64k-10gib-original-r0-c2048.json",
+    "reference_valid": "ok",
+    "candidate_valid": "oom",
+    "shared_input": "400ef334a0f373057fe63bc1bfa16d085a7976a267c836943c2c5bf8b145a82e",
+    "observed_reason": "cuda_allocator_oom_at_requested_budget",
+    "exception": "CUDA out of memory. Tried to allocate 480.00 MiB. GPU 0 has a total capacity of 23.56 GiB of which 13.43 GiB is free. Including non-PyTorch memory, this process has 10.10 GiB memory in use. 10.00 GiB allowed; Of the allocated memory 8.93 GiB is allocated by PyTorch, and 866.68 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)",
+    "candidate_source_manifest": "c0289fe6fbfec22bd17864482799a2da83b85bae769b11a5244a2eb7c6e089fc",
+    "point_sha256": "b7dbc2248773a4d547d688a84a675d037861bab8ff2b77db0a31f0dc75006f03"
+  },
+  "baseline_at_64k": {
+    "e2e_median_s": 74.93605148792267,
+    "ttft_median_s": 54.56179368495941,
+    "tpot_median_s": 0.657234122676234,
+    "decode_intervals": 31,
+    "e2e_reduction_needed_s": 7.493605148792267,
+    "decode_only_reduction_per_step_s": 0.24172919834813764,
+    "h2d_prefill_useful_gib": 283.5,
+    "h2d_decode_useful_gib": 279.06385803222656,
+    "c2048_r0_analytic_prefill_gib": 139.5
+  },
+  "memory_sensitivity": {
+    "measured": false,
+    "assumptions": "Only the additive gather byte term changes; weights, slots, workspace extrapolation, margin and candidate grid remain those of the frozen 3090 fit. No predicted speed or verified runs for the modified layouts.",
+    "conditions": {
+      "65536": {
+        "original_gather_mib": 512.2421875,
+        "two_slot_mib": 520.0,
+        "max_resident_layers_by_chunk": {
+          "2": {
+            "512": 1,
+            "1024": 0
+          },
+          "1": {
+            "512": 2,
+            "1024": 1,
+            "2048": 0
+          },
+          "0": {
+            "512": 3,
+            "1024": 2,
+            "2048": 1,
+            "4096": 0
+          }
+        }
+      },
+      "131072": {
+        "original_gather_mib": 1024.2421875,
+        "two_slot_mib": 1032.0,
+        "max_resident_layers_by_chunk": {
+          "2": {},
+          "1": {},
+          "0": {}
+        },
+        "no_gather_c512_deficit_mib": 532.9742450714111
+      }
+    }
+  },
+  "mode_a": {
+    "original_http_disk": {
+      "read_bytes": 0,
+      "write_bytes": 805568512
+    },
+    "http_batch_invariant_outputs_match": true
+  },
+  "numerical": {
+    "bfloat16/efficient": {
+      "max_abs": 0.734375,
+      "mean_abs": 0.03930954076349735
+    },
+    "bfloat16/math": {
+      "max_abs": 1.40625,
+      "mean_abs": 0.04146842542104423
+    },
+    "float32/math": {
+      "max_abs": 7.534027099609375e-05,
+      "mean_abs": 3.4820779930555545e-06
+    }
+  }
+}

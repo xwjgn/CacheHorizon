@@ -1,0 +1,51 @@
+{
+  "states": {
+    "65536": {
+      "tests": {
+        "A": {
+          "file": "65536-B3-1024-e3b0c442.json",
+          "method": "B3",
+          "chunk": 1024,
+          "resident": "",
+          "e2e": 74.93605148792267,
+          "outcome": "ok",
+          "input_sha256": "400ef334a0f373057fe63bc1bfa16d085a7976a267c836943c2c5bf8b145a82e",
+          "tokens_sha256": [
+            "84ff5cb0b30f48faa224d136d7c96c98381d8e2536905b85ce734d0c3fb85458"
+          ]
+        },
+        "C-at-A": {
+          "file": "65536-B3-1024-e3b0c442.json",
+          "method": "B3",
+          "chunk": 1024,
+          "resident": "",
+          "e2e": 74.93605148792267,
+          "outcome": "ok",
+          "input_sha256": "400ef334a0f373057fe63bc1bfa16d085a7976a267c836943c2c5bf8b145a82e",
+          "tokens_sha256": [
+            "84ff5cb0b30f48faa224d136d7c96c98381d8e2536905b85ce734d0c3fb85458"
+          ]
+        }
+      },
+      "decision": "rejected_by_comparator",
+      "comparator": "C-at-A",
+      "identical_configuration": true,
+      "e2e_ratio": 1.0
+    }
+  },
+  "requirement": {
+    "budget_gib": 10,
+    "prompts": [
+      65536,
+      131072
+    ],
+    "new": 32,
+    "repeats": 3,
+    "required_improvement": 0.1,
+    "goal": "B3-A must beat the better of B3-R and B3-C by >=10% E2E at both lengths and not trail official offload. Default planner grid. Rejection is final for this fit if one point is infeasible, A OOMs, or any feasible predeclared comparator disproves the bound. The reduced rejection experiment cannot establish an oracle pass.",
+    "baselines": "R: max fitting model count at C2048, tested if available; C: empty resident at every feasible candidate chunk (test A chunk first); O: official offload same chunk as A first.",
+    "lock": "/tmp/cachehorizon-project-gpu.lock"
+  },
+  "global_oracle_measured": false,
+  "measured_at": "2026-12-02T17:10:56.582038+00:00"
+}

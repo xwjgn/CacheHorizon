@@ -1,0 +1,4595 @@
+{
+  "point": {
+    "method": "B3",
+    "model": "qwen3-4b-2507",
+    "prompt": 2053,
+    "new": 32,
+    "chunk": 2048,
+    "resident": "",
+    "block_tokens": 1024,
+    "dtype": "bfloat16",
+    "attn": "sdpa",
+    "sdpa_backend": "efficient",
+    "budget_bytes": 10737418240,
+    "device": "cuda",
+    "seed": 0,
+    "repeats": 1,
+    "warmup": true,
+    "layer_events": false,
+    "profile": false,
+    "label": "",
+    "checkpoint": "/root/rivermind-data/CacheHorizon/models/Qwen3-4B-Instruct-2507/cdbee75f17c01a7cc42f958dc650907174af0554",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "prompt_file": "/root/rivermind-data/CacheHorizon/runtime/3090-4b/prompt-source.txt"
+  },
+  "provenance": {
+    "weights": "checkpoint",
+    "model_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "input_source": "utf8_file",
+    "input_ids_sha256": "55db70fbd4be92ce3a4d03f01d556c4cb204cfe5a3c914fb89f90dfa1ca04996"
+  },
+  "source_manifest_sha256": "04dd7ba0edf24fb505f84e752bf4a92940d342669a05b5ccafd07e12066f6e55",
+  "modes": {
+    "native": {
+      "tokens": [
+        58364,
+        11622,
+        271,
+        14374,
+        220,
+        19,
+        13,
+        16,
+        4891,
+        231,
+        235,
+        103630,
+        58364,
+        11622,
+        100674,
+        271,
+        12,
+        4891,
+        231,
+        235,
+        103630,
+        99922,
+        18493,
+        22670,
+        64118,
+        104465,
+        3837,
+        104275,
+        34859,
+        80565,
+        57191,
+        99250
+      ],
+      "same_tokens": true,
+      "logits": {
+        "steps": [
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          }
+        ],
+        "bit_exact": true,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "kv": [
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "a563edfa8566da69f4b116f65e4ff1e4a3369d4380acd7d443451f829df4d25f"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "5157c22bd5b14e8fbd5a12b1095b9ae9b813bc06dde1687fe32666343fb3cd6f"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "db675acfeec7a55e1afbdc06501d1a40455b78fb3d4fb193adc8085fb6ed7957"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "1061ad37df5c5223e3645e03a4fe0478f78322ca1e4482318ff4d7e8f3dabb09"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "3cf0683d87ac52c1d5d10939aa76e69612add16aad32139fc0066af4d4cd8b3c"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "acb1ac9f37bfbf08bafb673c35cf99a767717b2f607143e7f7eb1b20450ba90b"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "6eb3f534379d45793f28b01770887064191a093860de3a39fb17412abf13e0a0"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "db3e90fc5c3665b344f074cb071063658e11d9fa061969dd1900f144aef600a3"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "6b87452624fa14e62b09c11ad358b08d4a690286624406422782d9b01e76e642"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "b2cc76228af6ee1cda3f47809ea0a08018f976da09d68024acef5913e5d904bf"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "d37a3b46c6fc543c9ea5dee0a7b2e890b5c8b8e8f91d29396b8dd5540cdaa6a4"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "3037bfb6108b6d5df3eaf0ddffc6549888845c27bf857559a34deaafaa46c9aa"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "7207afce06381fbf6afcefefdcfc7be3afe235928a33cc64a1e49237f2c35ab2"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "bf0eddb40e30638760fdbeb8e86f7c822d226467844881367aee201dc29a02a9"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "7f4953d5f3f24a3feaa639cc334609dcf90c510d1642b9be6af7032ecf5f4c31"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "329cfd924f52194ece96de933b7acde080530ed238904f7aea8802f52b270c56"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "1abd6f5dc48aac9ddcef8e03cf94fdac086f17f112bd1e64ca0519396b0c65b4"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "12e723e89e79a9138fec02c5fc0f95b68f73a55a6b576ca8adcfd43e339aa7c7"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "9537b490cb8259e5581e7128e5edf8f6e3923419a2afcc7897b312afa75ba72c"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "eeaac9fbfd15f09f3c8c97765723ca1504bd0f2dda47586254a2f8ebd1f1a87e"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "e9f08e4ab2cd17d3594ae287fb00420cd34387ab603a9e4bb46c3a307f7aca51"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "c7dd6907b6eb450f64973309a95157be51abd072ab2bed9b9824ed068b9f065d"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "5e4bafe6d6aa734cca2ef70502f26a29296204563040f1bc996c8bbcffebc181"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "17e248cf7594a04eb79187e574f4793b939551cec73ce10683ea0292bdf37dba"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "20857b5eac65240f04d5da1c3b60ea467a4f5be57fddcc593f84a3a4a87c9a0f"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "d59ff4b82c3f417aa8243f6f180c2f18b30a4346f2b214eca43181361ff80772"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "e031cbcc8aab7bc0e6189123a4ba9cf564760b7e5aff998047ef2327061f463c"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "0bae775195ef9b07ef3ddbf0e605bb40d0f1560272464c4268a07da63b429e74"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "efaa8ab042b601a230fa10e525bd1678981c0f73e3596d7a28c16a3fcf4b90bb"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "7cc2cc710f921e48501a4fb8b2345e375a0eade61ccc500dd9be0cb656802400"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "967226788e677fcd87ec8d702fe66270a2b801003cd3e3f3cb2d38430e7b9403"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "a2b69f8c086a1393914c10f6746e446b23bba1cdff924ebe2bead214d50c4a03"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "1e9bb8ce04ff4b6b5e502d27d68eb2f2f9651216bb1658ff59e03a312a1e78f1"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "f465400d7e362ab8c442eedfc5971e6ae0151c91ea93d0643364a74cd6878049"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "c2444630db85ce23c86f536bc1a423cb01d70b8ad8e5ce4065b9e3c191c099d9"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "2e7964e5d74a43b86827dd526b939d7b8b9185bec2fe3d24839310ffd44b5c25"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "584ef75a03e0f9ae0f6bfd452c5207632f4f864af61d61a759278968bf1d9934"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "768da08a44cc2e24bf5606f5e1d0da6a88bed6ea6e92c22b84f1c43f1a7f052d"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "de8841d4980b94e4082079f021c13024310ca651be119276c8326e5d76d43551"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "fe82a1f43d042764032b6ac2beb08f338039899a3929291f280851ed2c146d5b"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "16bf93e0231df2dd9bb6f790ab5b298726594238f36cfd093af4ae9e52e54016"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "4938c19d87f0d7a14eb8ae8ae9620f6f728c8c14a6dd9e58bd2a1d4ac585fad2"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "764bd11fde8713d3b4c2cf974f38927448eb433000e0414e423aa0ffa4386390"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "9e06c3f07e8de40e3025747811bc3c026712c3f201d82b76c6e09cda17013d95"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "ae5312e7608c647a4979104e02b514bdad8c7f49fae46d676e1630b1e6ccf5b0"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "249e05c731be742d049fb8b4e4d05597af62645ecb841e0748383fac9d6e1829"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "1d053d2277eaca6335a1baf06df9571fca3000ca697653f93fe4986e43877f8c"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "b1e9ceb1fcb9cb4145c55dc08972ff0c1f7f9f1edc071b8aa9f194b707fdc473"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "01c46cfb876015dc672ec417ed497df0f4789b44926bdaa43e327ef8f2a5ecf8"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "f0f51fe1b47788ae5a18053c54fbcaaea354862f88cf399bf6a146367238b95f"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "449fc4fb9e100566e15f91ee147449d62c5e1d3650a2b50c4ac593dc243fe40b"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "f1fb72fabbef40c67a22b85df6efe6c7e2af30ca0d87e6c8a2cc5372980745cc"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "460614befc41f25e8aa5a1beee492f43c039733e3dad2215537aefeeab1a9f50"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "2a91ae278e21461bc2934ac607ec8f16ca44bcd202e695898eade546ed3637e5"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "08f81873c4a8d31926771964822681b6b3ee8087a698edeca0e51b92968d47ee"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "9faa46c8e74e8d2e3464f0a64fffb2758245de1cda28f1c465ce08a44ec80810"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "e35103a1ff1660f6e3d90bf12d9d8b2316f2fc05a983eb67141d0d7bd836e8eb"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "4b1079b9a40eb8b7361fb2fa7db1f3511318a0611b860d4cf0939c0581fbccd5"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "b3a1aa00a5ed70e7f382f294c573009447302d1c96bf6e8422018e5be382a4ca"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "354695e90b234470e980786ca3743799971938604c0390c06c7bb61e29b40ce4"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "0e5ef9c2b9a8e9659b24b71ac8af3aedf99f5ba0e56509df25a8d294fd9f7cb3"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "53ca5dc937850eb3e0eaa6d6b4569987ccc0818ffd69cfe726d1223ff6d3129c"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "6d90dafba9b427c681c24a47ad3e0c39c9085f0a4785ef92df6d47b6a8cb24ec"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "181cbc696df3b05d0375c75bceeeac5ed42d935405667f138eac6837621754e2"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "61f63ca9269123cb2c1ab4601eb4ecf885a959921fef2d1f5cd3b6821672d731"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "2f4cf82f6bb70ab3174b2f9c54d6bba6c413293dea104af0c863ba72459d1369"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "25e1e9f711c3f5033f33e01875b50439e92b70ae5eaea7c739322389ca52d8aa"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "9b2c027ff8378065a194d987b3090879c84e363fd427179beec6e74634e3e870"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "8bc6fcfbecc8ea1f4102aa211e63d170cff620a5e384b45ac05d36ba036ebdb7"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "dec95f5e2da7605daab5995673b8627e009f0a37fec555afdb5c212316500e9d"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "58468cef1c4e4e5e5ab1a1f738490165e77ef483a3553a6178bb9c504d8159b9"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "51cdcd46d6dca9eeb338c6dd2be6bc74dac69a68c0a8d9459727cb2aac6cac94"
+          }
+        ]
+      ],
+      "same_kv": true,
+      "incoming_copy_exact": null
+    },
+    "native_repeat": {
+      "tokens": [
+        58364,
+        11622,
+        271,
+        14374,
+        220,
+        19,
+        13,
+        16,
+        4891,
+        231,
+        235,
+        103630,
+        58364,
+        11622,
+        100674,
+        271,
+        12,
+        4891,
+        231,
+        235,
+        103630,
+        99922,
+        18493,
+        22670,
+        64118,
+        104465,
+        3837,
+        104275,
+        34859,
+        80565,
+        57191,
+        99250
+      ],
+      "same_tokens": true,
+      "logits": {
+        "steps": [
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          }
+        ],
+        "bit_exact": true,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "kv": [
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "a563edfa8566da69f4b116f65e4ff1e4a3369d4380acd7d443451f829df4d25f"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "5157c22bd5b14e8fbd5a12b1095b9ae9b813bc06dde1687fe32666343fb3cd6f"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "db675acfeec7a55e1afbdc06501d1a40455b78fb3d4fb193adc8085fb6ed7957"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "1061ad37df5c5223e3645e03a4fe0478f78322ca1e4482318ff4d7e8f3dabb09"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "3cf0683d87ac52c1d5d10939aa76e69612add16aad32139fc0066af4d4cd8b3c"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "acb1ac9f37bfbf08bafb673c35cf99a767717b2f607143e7f7eb1b20450ba90b"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "6eb3f534379d45793f28b01770887064191a093860de3a39fb17412abf13e0a0"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "db3e90fc5c3665b344f074cb071063658e11d9fa061969dd1900f144aef600a3"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "6b87452624fa14e62b09c11ad358b08d4a690286624406422782d9b01e76e642"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "b2cc76228af6ee1cda3f47809ea0a08018f976da09d68024acef5913e5d904bf"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "d37a3b46c6fc543c9ea5dee0a7b2e890b5c8b8e8f91d29396b8dd5540cdaa6a4"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "3037bfb6108b6d5df3eaf0ddffc6549888845c27bf857559a34deaafaa46c9aa"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "7207afce06381fbf6afcefefdcfc7be3afe235928a33cc64a1e49237f2c35ab2"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "bf0eddb40e30638760fdbeb8e86f7c822d226467844881367aee201dc29a02a9"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "7f4953d5f3f24a3feaa639cc334609dcf90c510d1642b9be6af7032ecf5f4c31"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "329cfd924f52194ece96de933b7acde080530ed238904f7aea8802f52b270c56"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "1abd6f5dc48aac9ddcef8e03cf94fdac086f17f112bd1e64ca0519396b0c65b4"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "12e723e89e79a9138fec02c5fc0f95b68f73a55a6b576ca8adcfd43e339aa7c7"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "9537b490cb8259e5581e7128e5edf8f6e3923419a2afcc7897b312afa75ba72c"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "eeaac9fbfd15f09f3c8c97765723ca1504bd0f2dda47586254a2f8ebd1f1a87e"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "e9f08e4ab2cd17d3594ae287fb00420cd34387ab603a9e4bb46c3a307f7aca51"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "c7dd6907b6eb450f64973309a95157be51abd072ab2bed9b9824ed068b9f065d"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "5e4bafe6d6aa734cca2ef70502f26a29296204563040f1bc996c8bbcffebc181"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "17e248cf7594a04eb79187e574f4793b939551cec73ce10683ea0292bdf37dba"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "20857b5eac65240f04d5da1c3b60ea467a4f5be57fddcc593f84a3a4a87c9a0f"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "d59ff4b82c3f417aa8243f6f180c2f18b30a4346f2b214eca43181361ff80772"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "e031cbcc8aab7bc0e6189123a4ba9cf564760b7e5aff998047ef2327061f463c"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "0bae775195ef9b07ef3ddbf0e605bb40d0f1560272464c4268a07da63b429e74"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "efaa8ab042b601a230fa10e525bd1678981c0f73e3596d7a28c16a3fcf4b90bb"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "7cc2cc710f921e48501a4fb8b2345e375a0eade61ccc500dd9be0cb656802400"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "967226788e677fcd87ec8d702fe66270a2b801003cd3e3f3cb2d38430e7b9403"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "a2b69f8c086a1393914c10f6746e446b23bba1cdff924ebe2bead214d50c4a03"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "1e9bb8ce04ff4b6b5e502d27d68eb2f2f9651216bb1658ff59e03a312a1e78f1"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "f465400d7e362ab8c442eedfc5971e6ae0151c91ea93d0643364a74cd6878049"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "c2444630db85ce23c86f536bc1a423cb01d70b8ad8e5ce4065b9e3c191c099d9"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "2e7964e5d74a43b86827dd526b939d7b8b9185bec2fe3d24839310ffd44b5c25"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "584ef75a03e0f9ae0f6bfd452c5207632f4f864af61d61a759278968bf1d9934"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "768da08a44cc2e24bf5606f5e1d0da6a88bed6ea6e92c22b84f1c43f1a7f052d"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "de8841d4980b94e4082079f021c13024310ca651be119276c8326e5d76d43551"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "fe82a1f43d042764032b6ac2beb08f338039899a3929291f280851ed2c146d5b"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "16bf93e0231df2dd9bb6f790ab5b298726594238f36cfd093af4ae9e52e54016"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "4938c19d87f0d7a14eb8ae8ae9620f6f728c8c14a6dd9e58bd2a1d4ac585fad2"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "764bd11fde8713d3b4c2cf974f38927448eb433000e0414e423aa0ffa4386390"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "9e06c3f07e8de40e3025747811bc3c026712c3f201d82b76c6e09cda17013d95"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "ae5312e7608c647a4979104e02b514bdad8c7f49fae46d676e1630b1e6ccf5b0"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "249e05c731be742d049fb8b4e4d05597af62645ecb841e0748383fac9d6e1829"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "1d053d2277eaca6335a1baf06df9571fca3000ca697653f93fe4986e43877f8c"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "b1e9ceb1fcb9cb4145c55dc08972ff0c1f7f9f1edc071b8aa9f194b707fdc473"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "01c46cfb876015dc672ec417ed497df0f4789b44926bdaa43e327ef8f2a5ecf8"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "f0f51fe1b47788ae5a18053c54fbcaaea354862f88cf399bf6a146367238b95f"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "449fc4fb9e100566e15f91ee147449d62c5e1d3650a2b50c4ac593dc243fe40b"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "f1fb72fabbef40c67a22b85df6efe6c7e2af30ca0d87e6c8a2cc5372980745cc"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "460614befc41f25e8aa5a1beee492f43c039733e3dad2215537aefeeab1a9f50"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "2a91ae278e21461bc2934ac607ec8f16ca44bcd202e695898eade546ed3637e5"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "08f81873c4a8d31926771964822681b6b3ee8087a698edeca0e51b92968d47ee"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "9faa46c8e74e8d2e3464f0a64fffb2758245de1cda28f1c465ce08a44ec80810"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "e35103a1ff1660f6e3d90bf12d9d8b2316f2fc05a983eb67141d0d7bd836e8eb"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "4b1079b9a40eb8b7361fb2fa7db1f3511318a0611b860d4cf0939c0581fbccd5"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "b3a1aa00a5ed70e7f382f294c573009447302d1c96bf6e8422018e5be382a4ca"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "354695e90b234470e980786ca3743799971938604c0390c06c7bb61e29b40ce4"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "0e5ef9c2b9a8e9659b24b71ac8af3aedf99f5ba0e56509df25a8d294fd9f7cb3"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "53ca5dc937850eb3e0eaa6d6b4569987ccc0818ffd69cfe726d1223ff6d3129c"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "6d90dafba9b427c681c24a47ad3e0c39c9085f0a4785ef92df6d47b6a8cb24ec"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "181cbc696df3b05d0375c75bceeeac5ed42d935405667f138eac6837621754e2"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "61f63ca9269123cb2c1ab4601eb4ecf885a959921fef2d1f5cd3b6821672d731"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "2f4cf82f6bb70ab3174b2f9c54d6bba6c413293dea104af0c863ba72459d1369"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "25e1e9f711c3f5033f33e01875b50439e92b70ae5eaea7c739322389ca52d8aa"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "9b2c027ff8378065a194d987b3090879c84e363fd427179beec6e74634e3e870"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "8bc6fcfbecc8ea1f4102aa211e63d170cff620a5e384b45ac05d36ba036ebdb7"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "dec95f5e2da7605daab5995673b8627e009f0a37fec555afdb5c212316500e9d"
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "58468cef1c4e4e5e5ab1a1f738490165e77ef483a3553a6178bb9c504d8159b9"
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "51cdcd46d6dca9eeb338c6dd2be6bc74dac69a68c0a8d9459727cb2aac6cac94"
+          }
+        ]
+      ],
+      "same_kv": true,
+      "incoming_copy_exact": null
+    },
+    "legacy": {
+      "tokens": [
+        58364,
+        11622,
+        271,
+        14374,
+        220,
+        19,
+        13,
+        16,
+        4891,
+        231,
+        235,
+        103630,
+        58364,
+        11622,
+        100674,
+        271,
+        12,
+        4891,
+        231,
+        235,
+        103630,
+        99922,
+        18493,
+        22670,
+        64118,
+        104465,
+        3837,
+        104275,
+        34859,
+        80565,
+        57191,
+        99250
+      ],
+      "same_tokens": true,
+      "logits": {
+        "steps": [
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          }
+        ],
+        "bit_exact": true,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "kv": [
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "a563edfa8566da69f4b116f65e4ff1e4a3369d4380acd7d443451f829df4d25f",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "5157c22bd5b14e8fbd5a12b1095b9ae9b813bc06dde1687fe32666343fb3cd6f",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "db675acfeec7a55e1afbdc06501d1a40455b78fb3d4fb193adc8085fb6ed7957",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "1061ad37df5c5223e3645e03a4fe0478f78322ca1e4482318ff4d7e8f3dabb09",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "3cf0683d87ac52c1d5d10939aa76e69612add16aad32139fc0066af4d4cd8b3c",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "acb1ac9f37bfbf08bafb673c35cf99a767717b2f607143e7f7eb1b20450ba90b",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "6eb3f534379d45793f28b01770887064191a093860de3a39fb17412abf13e0a0",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "db3e90fc5c3665b344f074cb071063658e11d9fa061969dd1900f144aef600a3",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "6b87452624fa14e62b09c11ad358b08d4a690286624406422782d9b01e76e642",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "b2cc76228af6ee1cda3f47809ea0a08018f976da09d68024acef5913e5d904bf",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "d37a3b46c6fc543c9ea5dee0a7b2e890b5c8b8e8f91d29396b8dd5540cdaa6a4",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "3037bfb6108b6d5df3eaf0ddffc6549888845c27bf857559a34deaafaa46c9aa",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "7207afce06381fbf6afcefefdcfc7be3afe235928a33cc64a1e49237f2c35ab2",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "bf0eddb40e30638760fdbeb8e86f7c822d226467844881367aee201dc29a02a9",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "7f4953d5f3f24a3feaa639cc334609dcf90c510d1642b9be6af7032ecf5f4c31",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "329cfd924f52194ece96de933b7acde080530ed238904f7aea8802f52b270c56",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "1abd6f5dc48aac9ddcef8e03cf94fdac086f17f112bd1e64ca0519396b0c65b4",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "12e723e89e79a9138fec02c5fc0f95b68f73a55a6b576ca8adcfd43e339aa7c7",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "9537b490cb8259e5581e7128e5edf8f6e3923419a2afcc7897b312afa75ba72c",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "eeaac9fbfd15f09f3c8c97765723ca1504bd0f2dda47586254a2f8ebd1f1a87e",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "e9f08e4ab2cd17d3594ae287fb00420cd34387ab603a9e4bb46c3a307f7aca51",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "c7dd6907b6eb450f64973309a95157be51abd072ab2bed9b9824ed068b9f065d",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "5e4bafe6d6aa734cca2ef70502f26a29296204563040f1bc996c8bbcffebc181",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "17e248cf7594a04eb79187e574f4793b939551cec73ce10683ea0292bdf37dba",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "20857b5eac65240f04d5da1c3b60ea467a4f5be57fddcc593f84a3a4a87c9a0f",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "d59ff4b82c3f417aa8243f6f180c2f18b30a4346f2b214eca43181361ff80772",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "e031cbcc8aab7bc0e6189123a4ba9cf564760b7e5aff998047ef2327061f463c",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "0bae775195ef9b07ef3ddbf0e605bb40d0f1560272464c4268a07da63b429e74",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "efaa8ab042b601a230fa10e525bd1678981c0f73e3596d7a28c16a3fcf4b90bb",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "7cc2cc710f921e48501a4fb8b2345e375a0eade61ccc500dd9be0cb656802400",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "967226788e677fcd87ec8d702fe66270a2b801003cd3e3f3cb2d38430e7b9403",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "a2b69f8c086a1393914c10f6746e446b23bba1cdff924ebe2bead214d50c4a03",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "1e9bb8ce04ff4b6b5e502d27d68eb2f2f9651216bb1658ff59e03a312a1e78f1",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "f465400d7e362ab8c442eedfc5971e6ae0151c91ea93d0643364a74cd6878049",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "c2444630db85ce23c86f536bc1a423cb01d70b8ad8e5ce4065b9e3c191c099d9",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "2e7964e5d74a43b86827dd526b939d7b8b9185bec2fe3d24839310ffd44b5c25",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "584ef75a03e0f9ae0f6bfd452c5207632f4f864af61d61a759278968bf1d9934",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "768da08a44cc2e24bf5606f5e1d0da6a88bed6ea6e92c22b84f1c43f1a7f052d",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "de8841d4980b94e4082079f021c13024310ca651be119276c8326e5d76d43551",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "fe82a1f43d042764032b6ac2beb08f338039899a3929291f280851ed2c146d5b",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "16bf93e0231df2dd9bb6f790ab5b298726594238f36cfd093af4ae9e52e54016",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "4938c19d87f0d7a14eb8ae8ae9620f6f728c8c14a6dd9e58bd2a1d4ac585fad2",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "764bd11fde8713d3b4c2cf974f38927448eb433000e0414e423aa0ffa4386390",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "9e06c3f07e8de40e3025747811bc3c026712c3f201d82b76c6e09cda17013d95",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "ae5312e7608c647a4979104e02b514bdad8c7f49fae46d676e1630b1e6ccf5b0",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "249e05c731be742d049fb8b4e4d05597af62645ecb841e0748383fac9d6e1829",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "1d053d2277eaca6335a1baf06df9571fca3000ca697653f93fe4986e43877f8c",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "b1e9ceb1fcb9cb4145c55dc08972ff0c1f7f9f1edc071b8aa9f194b707fdc473",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "01c46cfb876015dc672ec417ed497df0f4789b44926bdaa43e327ef8f2a5ecf8",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "f0f51fe1b47788ae5a18053c54fbcaaea354862f88cf399bf6a146367238b95f",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "449fc4fb9e100566e15f91ee147449d62c5e1d3650a2b50c4ac593dc243fe40b",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "f1fb72fabbef40c67a22b85df6efe6c7e2af30ca0d87e6c8a2cc5372980745cc",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "460614befc41f25e8aa5a1beee492f43c039733e3dad2215537aefeeab1a9f50",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "2a91ae278e21461bc2934ac607ec8f16ca44bcd202e695898eade546ed3637e5",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "08f81873c4a8d31926771964822681b6b3ee8087a698edeca0e51b92968d47ee",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "9faa46c8e74e8d2e3464f0a64fffb2758245de1cda28f1c465ce08a44ec80810",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "e35103a1ff1660f6e3d90bf12d9d8b2316f2fc05a983eb67141d0d7bd836e8eb",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "4b1079b9a40eb8b7361fb2fa7db1f3511318a0611b860d4cf0939c0581fbccd5",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "b3a1aa00a5ed70e7f382f294c573009447302d1c96bf6e8422018e5be382a4ca",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "354695e90b234470e980786ca3743799971938604c0390c06c7bb61e29b40ce4",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "0e5ef9c2b9a8e9659b24b71ac8af3aedf99f5ba0e56509df25a8d294fd9f7cb3",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "53ca5dc937850eb3e0eaa6d6b4569987ccc0818ffd69cfe726d1223ff6d3129c",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "6d90dafba9b427c681c24a47ad3e0c39c9085f0a4785ef92df6d47b6a8cb24ec",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "181cbc696df3b05d0375c75bceeeac5ed42d935405667f138eac6837621754e2",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "61f63ca9269123cb2c1ab4601eb4ecf885a959921fef2d1f5cd3b6821672d731",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "2f4cf82f6bb70ab3174b2f9c54d6bba6c413293dea104af0c863ba72459d1369",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "25e1e9f711c3f5033f33e01875b50439e92b70ae5eaea7c739322389ca52d8aa",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "9b2c027ff8378065a194d987b3090879c84e363fd427179beec6e74634e3e870",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "8bc6fcfbecc8ea1f4102aa211e63d170cff620a5e384b45ac05d36ba036ebdb7",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "dec95f5e2da7605daab5995673b8627e009f0a37fec555afdb5c212316500e9d",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "58468cef1c4e4e5e5ab1a1f738490165e77ef483a3553a6178bb9c504d8159b9",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "51cdcd46d6dca9eeb338c6dd2be6bc74dac69a68c0a8d9459727cb2aac6cac94",
+            "copy_exact": true
+          }
+        ]
+      ],
+      "same_kv": true,
+      "incoming_copy_exact": true
+    },
+    "direct": {
+      "tokens": [
+        58364,
+        11622,
+        271,
+        14374,
+        220,
+        19,
+        13,
+        16,
+        4891,
+        231,
+        235,
+        103630,
+        58364,
+        11622,
+        100674,
+        271,
+        12,
+        4891,
+        231,
+        235,
+        103630,
+        99922,
+        18493,
+        22670,
+        64118,
+        104465,
+        3837,
+        104275,
+        34859,
+        80565,
+        57191,
+        99250
+      ],
+      "same_tokens": true,
+      "logits": {
+        "steps": [
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          }
+        ],
+        "bit_exact": true,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "kv": [
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "a563edfa8566da69f4b116f65e4ff1e4a3369d4380acd7d443451f829df4d25f",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "5157c22bd5b14e8fbd5a12b1095b9ae9b813bc06dde1687fe32666343fb3cd6f",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "db675acfeec7a55e1afbdc06501d1a40455b78fb3d4fb193adc8085fb6ed7957",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "1061ad37df5c5223e3645e03a4fe0478f78322ca1e4482318ff4d7e8f3dabb09",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "3cf0683d87ac52c1d5d10939aa76e69612add16aad32139fc0066af4d4cd8b3c",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "acb1ac9f37bfbf08bafb673c35cf99a767717b2f607143e7f7eb1b20450ba90b",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "6eb3f534379d45793f28b01770887064191a093860de3a39fb17412abf13e0a0",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "db3e90fc5c3665b344f074cb071063658e11d9fa061969dd1900f144aef600a3",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "6b87452624fa14e62b09c11ad358b08d4a690286624406422782d9b01e76e642",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "b2cc76228af6ee1cda3f47809ea0a08018f976da09d68024acef5913e5d904bf",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "d37a3b46c6fc543c9ea5dee0a7b2e890b5c8b8e8f91d29396b8dd5540cdaa6a4",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "3037bfb6108b6d5df3eaf0ddffc6549888845c27bf857559a34deaafaa46c9aa",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "7207afce06381fbf6afcefefdcfc7be3afe235928a33cc64a1e49237f2c35ab2",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "bf0eddb40e30638760fdbeb8e86f7c822d226467844881367aee201dc29a02a9",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "7f4953d5f3f24a3feaa639cc334609dcf90c510d1642b9be6af7032ecf5f4c31",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "329cfd924f52194ece96de933b7acde080530ed238904f7aea8802f52b270c56",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "1abd6f5dc48aac9ddcef8e03cf94fdac086f17f112bd1e64ca0519396b0c65b4",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "12e723e89e79a9138fec02c5fc0f95b68f73a55a6b576ca8adcfd43e339aa7c7",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "9537b490cb8259e5581e7128e5edf8f6e3923419a2afcc7897b312afa75ba72c",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "eeaac9fbfd15f09f3c8c97765723ca1504bd0f2dda47586254a2f8ebd1f1a87e",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "e9f08e4ab2cd17d3594ae287fb00420cd34387ab603a9e4bb46c3a307f7aca51",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "c7dd6907b6eb450f64973309a95157be51abd072ab2bed9b9824ed068b9f065d",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "5e4bafe6d6aa734cca2ef70502f26a29296204563040f1bc996c8bbcffebc181",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "17e248cf7594a04eb79187e574f4793b939551cec73ce10683ea0292bdf37dba",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "20857b5eac65240f04d5da1c3b60ea467a4f5be57fddcc593f84a3a4a87c9a0f",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "d59ff4b82c3f417aa8243f6f180c2f18b30a4346f2b214eca43181361ff80772",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "e031cbcc8aab7bc0e6189123a4ba9cf564760b7e5aff998047ef2327061f463c",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "0bae775195ef9b07ef3ddbf0e605bb40d0f1560272464c4268a07da63b429e74",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "efaa8ab042b601a230fa10e525bd1678981c0f73e3596d7a28c16a3fcf4b90bb",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "7cc2cc710f921e48501a4fb8b2345e375a0eade61ccc500dd9be0cb656802400",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "967226788e677fcd87ec8d702fe66270a2b801003cd3e3f3cb2d38430e7b9403",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "a2b69f8c086a1393914c10f6746e446b23bba1cdff924ebe2bead214d50c4a03",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "1e9bb8ce04ff4b6b5e502d27d68eb2f2f9651216bb1658ff59e03a312a1e78f1",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "f465400d7e362ab8c442eedfc5971e6ae0151c91ea93d0643364a74cd6878049",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "c2444630db85ce23c86f536bc1a423cb01d70b8ad8e5ce4065b9e3c191c099d9",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "2e7964e5d74a43b86827dd526b939d7b8b9185bec2fe3d24839310ffd44b5c25",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "584ef75a03e0f9ae0f6bfd452c5207632f4f864af61d61a759278968bf1d9934",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "768da08a44cc2e24bf5606f5e1d0da6a88bed6ea6e92c22b84f1c43f1a7f052d",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "de8841d4980b94e4082079f021c13024310ca651be119276c8326e5d76d43551",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "fe82a1f43d042764032b6ac2beb08f338039899a3929291f280851ed2c146d5b",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "16bf93e0231df2dd9bb6f790ab5b298726594238f36cfd093af4ae9e52e54016",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "4938c19d87f0d7a14eb8ae8ae9620f6f728c8c14a6dd9e58bd2a1d4ac585fad2",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "764bd11fde8713d3b4c2cf974f38927448eb433000e0414e423aa0ffa4386390",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "9e06c3f07e8de40e3025747811bc3c026712c3f201d82b76c6e09cda17013d95",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "ae5312e7608c647a4979104e02b514bdad8c7f49fae46d676e1630b1e6ccf5b0",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "249e05c731be742d049fb8b4e4d05597af62645ecb841e0748383fac9d6e1829",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "1d053d2277eaca6335a1baf06df9571fca3000ca697653f93fe4986e43877f8c",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "b1e9ceb1fcb9cb4145c55dc08972ff0c1f7f9f1edc071b8aa9f194b707fdc473",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "01c46cfb876015dc672ec417ed497df0f4789b44926bdaa43e327ef8f2a5ecf8",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "f0f51fe1b47788ae5a18053c54fbcaaea354862f88cf399bf6a146367238b95f",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "449fc4fb9e100566e15f91ee147449d62c5e1d3650a2b50c4ac593dc243fe40b",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "f1fb72fabbef40c67a22b85df6efe6c7e2af30ca0d87e6c8a2cc5372980745cc",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "460614befc41f25e8aa5a1beee492f43c039733e3dad2215537aefeeab1a9f50",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "2a91ae278e21461bc2934ac607ec8f16ca44bcd202e695898eade546ed3637e5",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "08f81873c4a8d31926771964822681b6b3ee8087a698edeca0e51b92968d47ee",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "9faa46c8e74e8d2e3464f0a64fffb2758245de1cda28f1c465ce08a44ec80810",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "e35103a1ff1660f6e3d90bf12d9d8b2316f2fc05a983eb67141d0d7bd836e8eb",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "4b1079b9a40eb8b7361fb2fa7db1f3511318a0611b860d4cf0939c0581fbccd5",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "b3a1aa00a5ed70e7f382f294c573009447302d1c96bf6e8422018e5be382a4ca",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "354695e90b234470e980786ca3743799971938604c0390c06c7bb61e29b40ce4",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "0e5ef9c2b9a8e9659b24b71ac8af3aedf99f5ba0e56509df25a8d294fd9f7cb3",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "53ca5dc937850eb3e0eaa6d6b4569987ccc0818ffd69cfe726d1223ff6d3129c",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "6d90dafba9b427c681c24a47ad3e0c39c9085f0a4785ef92df6d47b6a8cb24ec",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "181cbc696df3b05d0375c75bceeeac5ed42d935405667f138eac6837621754e2",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "61f63ca9269123cb2c1ab4601eb4ecf885a959921fef2d1f5cd3b6821672d731",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "2f4cf82f6bb70ab3174b2f9c54d6bba6c413293dea104af0c863ba72459d1369",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "25e1e9f711c3f5033f33e01875b50439e92b70ae5eaea7c739322389ca52d8aa",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "9b2c027ff8378065a194d987b3090879c84e363fd427179beec6e74634e3e870",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "8bc6fcfbecc8ea1f4102aa211e63d170cff620a5e384b45ac05d36ba036ebdb7",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "dec95f5e2da7605daab5995673b8627e009f0a37fec555afdb5c212316500e9d",
+            "copy_exact": true
+          }
+        ],
+        [
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "58468cef1c4e4e5e5ab1a1f738490165e77ef483a3553a6178bb9c504d8159b9",
+            "copy_exact": true
+          },
+          {
+            "shape": [
+              1,
+              8,
+              2084,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "bytes": 4268032,
+            "sha256": "51cdcd46d6dca9eeb338c6dd2be6bc74dac69a68c0a8d9459727cb2aac6cac94",
+            "copy_exact": true
+          }
+        ]
+      ],
+      "same_kv": true,
+      "incoming_copy_exact": true
+    }
+  }
+}

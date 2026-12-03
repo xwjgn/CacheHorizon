@@ -1,0 +1,175 @@
+{
+  "size_bytes": 16777216,
+  "same_digest": "51b71a6eef6c9b60b89f1f85a7026fafb43b10d697edcfbc4137ee5e0ab03524",
+  "same_bytes": true,
+  "source": "dedicated disposable extent file on same ext4 data mount as model; 16 MiB independent of inference, buffered I/O followed by file-scoped sync/DONTNEED, no global cache drop; dm/cgroup are logical device counters, physical medium not directly identified",
+  "pages": 4096,
+  "page_bytes": 4096,
+  "pages_after_fdatasync": 4096,
+  "pages_after_file_dontneed": 0,
+  "pages_after_read": 4096,
+  "write": {
+    "process": {
+      "rchar": 688,
+      "wchar": 16777216,
+      "syscr": 6,
+      "syscw": 1,
+      "read_bytes": 0,
+      "write_bytes": 16777216,
+      "cancelled_write_bytes": 0
+    },
+    "cgroup_device": {
+      "rbytes": 0,
+      "wbytes": 16777216,
+      "rios": 0,
+      "wios": 10,
+      "dbytes": 0,
+      "dios": 0
+    },
+    "device_stat": {
+      "rbytes": 0,
+      "wbytes": 16842752,
+      "rios": 0,
+      "wios": 26
+    }
+  },
+  "read": {
+    "process": {
+      "rchar": 16777912,
+      "wchar": 0,
+      "syscr": 7,
+      "syscw": 0,
+      "read_bytes": 16777216,
+      "write_bytes": 0,
+      "cancelled_write_bytes": 0
+    },
+    "cgroup_device": {
+      "rbytes": 16777216,
+      "wbytes": 0,
+      "rios": 128,
+      "wios": 0,
+      "dbytes": 0,
+      "dios": 0
+    },
+    "device_stat": {
+      "rbytes": 16777216,
+      "wbytes": 0,
+      "rios": 128,
+      "wios": 0
+    }
+  },
+  "observations": {
+    "before_write": {
+      "process": {
+        "rchar": 3496943,
+        "wchar": 4438,
+        "syscr": 345,
+        "syscw": 2,
+        "read_bytes": 0,
+        "write_bytes": 8192,
+        "cancelled_write_bytes": 0
+      },
+      "dev": "253:89",
+      "cgroup_device": {
+        "rbytes": 3686506496,
+        "wbytes": 37563547648,
+        "rios": 22073,
+        "wios": 197518,
+        "dbytes": 0,
+        "dios": 0
+      },
+      "device_stat": {
+        "rbytes": 3688244224,
+        "wbytes": 39169941504,
+        "rios": 22224,
+        "wios": 320410
+      }
+    },
+    "after_fdatasync": {
+      "process": {
+        "rchar": 3497631,
+        "wchar": 16781654,
+        "syscr": 351,
+        "syscw": 3,
+        "read_bytes": 0,
+        "write_bytes": 16785408,
+        "cancelled_write_bytes": 0
+      },
+      "dev": "253:89",
+      "cgroup_device": {
+        "rbytes": 3686506496,
+        "wbytes": 37580324864,
+        "rios": 22073,
+        "wios": 197528,
+        "dbytes": 0,
+        "dios": 0
+      },
+      "device_stat": {
+        "rbytes": 3688244224,
+        "wbytes": 39186784256,
+        "rios": 22224,
+        "wios": 320436
+      }
+    },
+    "before_read": {
+      "process": {
+        "rchar": 3498327,
+        "wchar": 16781654,
+        "syscr": 357,
+        "syscw": 3,
+        "read_bytes": 0,
+        "write_bytes": 16785408,
+        "cancelled_write_bytes": 0
+      },
+      "dev": "253:89",
+      "cgroup_device": {
+        "rbytes": 3686506496,
+        "wbytes": 37580324864,
+        "rios": 22073,
+        "wios": 197528,
+        "dbytes": 0,
+        "dios": 0
+      },
+      "device_stat": {
+        "rbytes": 3688244224,
+        "wbytes": 39186784256,
+        "rios": 22224,
+        "wios": 320436
+      }
+    },
+    "after_read": {
+      "process": {
+        "rchar": 20276239,
+        "wchar": 16781654,
+        "syscr": 364,
+        "syscw": 3,
+        "read_bytes": 16777216,
+        "write_bytes": 16785408,
+        "cancelled_write_bytes": 0
+      },
+      "dev": "253:89",
+      "cgroup_device": {
+        "rbytes": 3703283712,
+        "wbytes": 37580324864,
+        "rios": 22201,
+        "wios": 197528,
+        "dbytes": 0,
+        "dios": 0
+      },
+      "device_stat": {
+        "rbytes": 3705021440,
+        "wbytes": 39186784256,
+        "rios": 22352,
+        "wios": 320436
+      }
+    }
+  },
+  "submit_wall_ns": 46819,
+  "poll_while_worker_gated": {
+    "samples": 500,
+    "median_ns": 590.0,
+    "max_ns": 4650,
+    "all_returned_without_completion": true
+  },
+  "cold_read_confirmed": true
+}

@@ -1,0 +1,17 @@
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 125.43it/s]
+Loading weights:   0%|          | 0/36 [00:00<?, ?it/s]Loading weights: 100%|██████████| 36/36 [00:00<00:00, 7683.83it/s]
+Loading weights:   0%|          | 0/36 [00:00<?, ?it/s]Loading weights: 100%|██████████| 36/36 [00:00<00:00, 9460.24it/s]
+Loading weights:   0%|          | 0/36 [00:00<?, ?it/s]Loading weights: 100%|██████████| 36/36 [00:00<00:00, 8424.18it/s]
+Loading weights:   0%|          | 0/36 [00:00<?, ?it/s]Loading weights: 100%|██████████| 36/36 [00:00<00:00, 8181.79it/s]
+Loading weights:   0%|          | 0/35 [00:00<?, ?it/s]Loading weights: 100%|██████████| 35/35 [00:00<00:00, 8740.21it/s]
+[transformers] [1mQwen3ForCausalLM LOAD REPORT[0m from: /tmp/tmpz30tj34w/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+Key                                    | Status  | 
+---------------------------------------+---------+-
+model.layers.0.self_attn.q_proj.weight | MISSING | 
+
+Notes:
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+----------------------------------------------------------------------
+Ran 12 tests in 53.369s
+
+OK

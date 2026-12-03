@@ -1,0 +1,8 @@
+192k-B3.json oom [] CUDA out of memory. Tried to allocate 1.20 GiB. GPU 0 has a total capacity of 23.56 GiB of which 4.19 GiB is free. Including non-PyTorch memory, this process has 19.32 GiB memory in use. 20.00 GiB allowed; Of the allocated memory 17.99 GiB 
+128k-offloaded.json host_working_set_guard [] 
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 398/398 [00:00<00:00, 8167.03it/s]
+
+192k-B3-c2048-r3.json ok [(387.77, 1.8192)] 
+192k-B3-c2048-r3.json ok [(387.676, 1.7454)] 
+{"b3_192": {"fixed_9": {"file": "points/192k-B3.json", "outcome": "oom"}, "variant_3": {"file": "capacity-layout/192k-B3-c2048-r3.json", "outcome": "ok"}, "variant_confirmation": {"file": "capacity-layout-confirmation/192k-B3-c2048-r3.json", "outcome": "ok", "input_and_output_match": true}}, "official_offloaded_128": {"retry": {"file": "working-set-retry/128k-offloaded.json", "outcome": "host_working_set_guard"}}, "complete": true}

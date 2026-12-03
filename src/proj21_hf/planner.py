@@ -572,7 +572,8 @@ def forward_times(run: Mapping[str, Any]) -> list[tuple[int, int, int, float]]:
     return [(f["chunk"], f["history"], f["layers"], f["seconds"]) for f in run.get("layer_forwards") or []]
 
 
-def calibrate(rows: Iterable[Mapping[str, Any]], link: Link, *, transfer_costs: Sequence[float] = (
+def calibrate(rows: Iterable[Mapping[str, Any]], link: Link, *, fragmentation: float | None = None,
+              transfer_costs: Sequence[float] = (
         0.0, 5e-6, 1e-5, 2e-5, 5e-5, 1e-4, 1.5e-4, 2e-4, 3e-4, 5e-4), submit_costs: Sequence[float] = (
         0.0, 1e-5, 2e-5, 5e-5, 1e-4, 1.5e-4, 2e-4, 3e-4, 5e-4)) -> Calibration:
     """Fit the models to calibration results of one model, device and
@@ -583,13 +584,38 @@ def calibrate(rows: Iterable[Mapping[str, Any]], link: Link, *, transfer_costs: 
     while host cost shows in decode, where each step re-submits every
     streamed block)."""
     rows = expand_rows(rows)
+    conditions = set()
+    for row in rows:
+        point = row["point"]
+        if row.get("outcome") != "ok" or point["method"] not in ("B2", "B3"):
+            continue
+        env = row.get("env") or {}
+        conditions.add((env.get("gpu"), env.get("torch"), env.get("transformers"), env.get("cuda"),
+                        point.get("model"), point.get("revision"), point.get("dtype", "bfloat16"),
+                        point.get("attn", "sdpa"), point.get("sdpa_backend", "auto"), point.get("block_tokens"),
+                        point.get("single_gather", False)))
+    if len(conditions) > 1:
+        raise ValueError("cannot fit different devices, software stacks, models, dtypes, kernels, block sizes or gather modes together")
+    fields = ("gpu", "torch", "transformers", "cuda", "model", "revision", "dtype", "attn", "sdpa_backend", "block_tokens", "single_gather")
+    measured = dict(zip(fields, next(iter(conditions), ())))
+    if fragmentation is None:
+        # Preserve historical 5060 Ti fits (older fixtures have no device metadata).
+        gpu = measured.get("gpu")
+        legacy = gpu is None or gpu == "NVIDIA GeForce RTX 5060 Ti"
+        fragmentation = FRAGMENTATION if legacy else 0.0
+        fragmentation_source = "legacy_r4" if legacy else "no_device_measurement"
+    else:
+        if not math.isfinite(fragmentation) or fragmentation < 0:
+            raise ValueError("fragmentation must be finite and nonnegative")
+        fragmentation_source = "explicit"
     allres = [(p, r) for p, r in _ok_runs(rows, lambda p: p["method"] == "B3")
               if r["layout"]["streaming_layers"] == 0]
     if not allres:
         raise ValueError("calibration needs B3 runs with every layer resident")
     first = allres[0][1]["layout"]
     layers = len(first["resident"])
-    geometry = Geometry(layers, first["bytes_per_token"], allres[0][0]["block_tokens"])
+    geometry = Geometry(layers, first["bytes_per_token"], allres[0][0]["block_tokens"],
+                        single_gather=allres[0][0].get("single_gather", False))
     last_token_apart = False  # which schedule generate ran: Transformers 4.5x or 5
     for point, run in allres:
         observed = (list(run["layout"]["forwards"]), run["layout"]["prefill_forwards"])
@@ -631,7 +657,7 @@ def calibrate(rows: Iterable[Mapping[str, Any]], link: Link, *, transfer_costs: 
     dtypes = {point.get("dtype", "bfloat16") for point, _ in allres}
     if len(dtypes) != 1 or next(iter(dtypes)) not in DTYPE_BYTES:
         raise ValueError(f"calibration runs need one known dtype, got {sorted(map(str, dtypes))}")
-    workspace = replace(fit_workspace(space), mask_bytes=DTYPE_BYTES[dtypes.pop()], fragmentation=FRAGMENTATION)
+    workspace = replace(fit_workspace(space), mask_bytes=DTYPE_BYTES[dtypes.pop()], fragmentation=fragmentation)
     layer_points = [(c, s, statistics.median(v)) for (c, s), v in times.items()]
     compute = fit_compute(layer_points,
                           prefill_overhead=max(0.0, statistics.median(prefill_over)) if prefill_over else 0.0,
@@ -658,7 +684,8 @@ def calibrate(rows: Iterable[Mapping[str, Any]], link: Link, *, transfer_costs: 
         streaming_errors = {name: sum(abs(e) for e in values) / len(values)
                             for name, values in errors(fitted).items() if values}
     return Calibration(geometry, weights, slack, workspace, compute, fitted,
-                       last_token_apart, dict(resident_runs=len(allres), streaming_runs=len(streamed),
+                       last_token_apart, dict(conditions=measured, fragmentation_source=fragmentation_source,
+                                              resident_runs=len(allres), streaming_runs=len(streamed),
                                               workspace_points=len(space), compute_points=len(times),
                                               streaming_errors=streaming_errors, cached_bytes_max=cached,
                                               compute_errors=relative_errors(compute.layer, layer_points),
@@ -685,12 +712,12 @@ def bytes_choice(calibration: Calibration, prompt: int, new: int, budget_bytes: 
 
 
 def evaluation_points(calibration: Calibration, prompt: int, new: int, budget_bytes: int, *,
-                      chunk_sizes: Sequence[int | None] | None = None) -> list[dict[str, Any]]:
+                      chunk_sizes: Sequence[int | None] | None = None, objective: str = "e2e") -> list[dict[str, Any]]:
     """The measurement points of docs/B3_JOINT_OPTIMIZATION.md section 4.4 for
     one (prompt, budget): the oracle grid, B3 at every chunk size that fits
     with ``{0, L/4, L/2, 3L/4}`` resident layers (those that fit) and the
     most that fit (which contains B3-C's and B3-R's options), labelled with
-    the adaptive choice and the bytes-only choice (a point of its own when it
+    the adaptive choice for ``objective`` and the bytes-only choice (a point of its own when it
     is off the grid); the placement ablation (the adaptive ``r`` and ``C``
     with the first and the last ``r`` layers); and native and HF offloaded
     with every chunk size."""
@@ -699,7 +726,8 @@ def evaluation_points(calibration: Calibration, prompt: int, new: int, budget_by
     model = calibration.geometry
     layers = model.layers
     best, candidates = decide(model, prompt, new, memory, calibration.workspace, calibration.compute,
-                              calibration.link, chunk_sizes=sizes, last_token_apart=calibration.last_token_apart)
+                              calibration.link, chunk_sizes=sizes, objective=objective,
+                              last_token_apart=calibration.last_token_apart)
     try:
         frugal: Plan | None = bytes_choice(calibration, prompt, new, budget_bytes, sizes)
     except ValueError:
@@ -711,7 +739,7 @@ def evaluation_points(calibration: Calibration, prompt: int, new: int, budget_by
             labels.append("bytes")
         predicted = evaluate(model, prompt, new, chunk, resident, memory, calibration.workspace,
                              calibration.compute, calibration.link, last_token_apart=calibration.last_token_apart)
-        points.append(dict(method="B3", prompt=prompt, new=new, chunk=chunk,
+        points.append(dict(method="B3", prompt=prompt, new=new, chunk=chunk, single_gather=model.single_gather,
                            resident=",".join(map(str, resident)), budget_bytes=budget_bytes,
                            label="+".join(labels), predicted_e2e=predicted.timeline.e2e,
                            predicted_ttft=predicted.timeline.ttft, predicted_tpot=predicted.timeline.tpot,

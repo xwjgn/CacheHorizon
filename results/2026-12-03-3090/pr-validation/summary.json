@@ -1,0 +1,252 @@
+{
+  "candidate_tree": "2e2acfd90c471aa16fe0c93b140b1042e768124f",
+  "candidate_tar_sha256": "dbf7c93e7aef33b953797a8bfe331b609c440c780daa119b3a8d844558295541",
+  "checks": {
+    "archive-integrity": {
+      "returncode": 0,
+      "command": [
+        "/opt/cachehorizon/envs/hf/bin/python",
+        "scripts/verify_3090_archive.py"
+      ]
+    },
+    "model-integrity": {
+      "returncode": 0,
+      "command": [
+        "/opt/cachehorizon/envs/hf/bin/python",
+        "scripts/prepare_3090_models.py",
+        "--destination",
+        "/root/rivermind-data/CacheHorizon/models",
+        "--verify-only"
+      ]
+    },
+    "hf-pip-check": {
+      "returncode": 0,
+      "command": [
+        "/opt/cachehorizon/envs/hf/bin/python",
+        "-m",
+        "pip",
+        "check"
+      ]
+    },
+    "vllm-pip-check": {
+      "returncode": 0,
+      "command": [
+        "/opt/cachehorizon/envs/vllm/bin/python",
+        "-m",
+        "pip",
+        "check"
+      ]
+    },
+    "build-wheel": {
+      "returncode": 0,
+      "command": [
+        "/opt/cachehorizon/envs/hf/bin/python",
+        "-m",
+        "pip",
+        "wheel",
+        "--no-deps",
+        "--no-build-isolation",
+        "--wheel-dir",
+        "/tmp/cachehorizon-pr-validation-20261203/wheels",
+        "/tmp/cachehorizon-pr-candidate-20261203"
+      ]
+    },
+    "install-wheel": {
+      "returncode": 0,
+      "command": [
+        "/opt/cachehorizon/envs/hf/bin/python",
+        "-m",
+        "pip",
+        "install",
+        "--no-deps",
+        "--no-compile",
+        "--target",
+        "/tmp/cachehorizon-pr-validation-20261203/installed",
+        "/tmp/cachehorizon-pr-validation-20261203/wheels/proj21-0.1.0-py3-none-any.whl"
+      ]
+    },
+    "installed-hf-imports": {
+      "returncode": 0,
+      "command": [
+        "/opt/cachehorizon/envs/hf/bin/python",
+        "-c",
+        "import proj21_core, proj21_storage.aio, proj21_hf.single_gather; from pathlib import Path; assert Path(proj21_hf.single_gather.__file__).is_relative_to(Path('/tmp/cachehorizon-pr-validation-20261203/installed'))"
+      ]
+    },
+    "installed-vllm-imports": {
+      "returncode": 0,
+      "command": [
+        "/opt/cachehorizon/envs/vllm/bin/python",
+        "-c",
+        "import proj21_vllm.ssd, proj21_vllm.policy; from pathlib import Path; assert Path(proj21_vllm.ssd.__file__).is_relative_to(Path('/tmp/cachehorizon-pr-validation-20261203/installed'))"
+      ]
+    },
+    "hf-cuda-suite": {
+      "returncode": 0,
+      "command": [
+        "flock",
+        "/tmp/cachehorizon-project-gpu.lock",
+        "/opt/cachehorizon/envs/hf/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-t",
+        ".",
+        "-v"
+      ]
+    },
+    "vllm-suite": {
+      "returncode": 0,
+      "command": [
+        "flock",
+        "/tmp/cachehorizon-project-gpu.lock",
+        "/opt/cachehorizon/envs/vllm/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/integration/vllm",
+        "-t",
+        ".",
+        "-v"
+      ]
+    },
+    "no-torch-fallback": {
+      "returncode": 0,
+      "command": [
+        "/opt/cachehorizon/envs/hf/bin/python",
+        "-S",
+        "-m",
+        "unittest",
+        "tests.unit.test_cpu_pool.Backends.test_auto_falls_back_without_torch"
+      ]
+    },
+    "checkpoint-native": {
+      "returncode": 0,
+      "command": [
+        "flock",
+        "/tmp/cachehorizon-project-gpu.lock",
+        "/opt/cachehorizon/envs/hf/bin/python",
+        "scripts/b3_bench.py",
+        "point",
+        "--method",
+        "native",
+        "--model",
+        "qwen3-0.6b",
+        "--checkpoint",
+        "/root/rivermind-data/CacheHorizon/models/Qwen3-0.6B/c1899de289a04d12100db370d81485cdf75e47ca",
+        "--revision",
+        "c1899de289a04d12100db370d81485cdf75e47ca",
+        "--prompt-file",
+        "results/2026-12-03-3090/runtime/3090-4b/prompt-source.txt",
+        "--prompt",
+        "512",
+        "--new",
+        "8",
+        "--chunk",
+        "128",
+        "--block-tokens",
+        "256",
+        "--dtype",
+        "bfloat16",
+        "--sdpa-backend",
+        "efficient",
+        "--budget-gib",
+        "10",
+        "--output",
+        "/tmp/cachehorizon-pr-validation-20261203/checkpoint-native.json"
+      ]
+    },
+    "checkpoint-B3": {
+      "returncode": 0,
+      "command": [
+        "flock",
+        "/tmp/cachehorizon-project-gpu.lock",
+        "/opt/cachehorizon/envs/hf/bin/python",
+        "scripts/b3_bench.py",
+        "point",
+        "--method",
+        "B3",
+        "--model",
+        "qwen3-0.6b",
+        "--checkpoint",
+        "/root/rivermind-data/CacheHorizon/models/Qwen3-0.6B/c1899de289a04d12100db370d81485cdf75e47ca",
+        "--revision",
+        "c1899de289a04d12100db370d81485cdf75e47ca",
+        "--prompt-file",
+        "results/2026-12-03-3090/runtime/3090-4b/prompt-source.txt",
+        "--prompt",
+        "512",
+        "--new",
+        "8",
+        "--chunk",
+        "128",
+        "--block-tokens",
+        "256",
+        "--dtype",
+        "bfloat16",
+        "--sdpa-backend",
+        "efficient",
+        "--budget-gib",
+        "10",
+        "--output",
+        "/tmp/cachehorizon-pr-validation-20261203/checkpoint-B3.json"
+      ]
+    },
+    "checkpoint-B3-single-gather": {
+      "returncode": 0,
+      "command": [
+        "flock",
+        "/tmp/cachehorizon-project-gpu.lock",
+        "/opt/cachehorizon/envs/hf/bin/python",
+        "scripts/b3_bench.py",
+        "point",
+        "--method",
+        "B3",
+        "--model",
+        "qwen3-0.6b",
+        "--checkpoint",
+        "/root/rivermind-data/CacheHorizon/models/Qwen3-0.6B/c1899de289a04d12100db370d81485cdf75e47ca",
+        "--revision",
+        "c1899de289a04d12100db370d81485cdf75e47ca",
+        "--prompt-file",
+        "results/2026-12-03-3090/runtime/3090-4b/prompt-source.txt",
+        "--prompt",
+        "512",
+        "--new",
+        "8",
+        "--chunk",
+        "128",
+        "--block-tokens",
+        "256",
+        "--dtype",
+        "bfloat16",
+        "--sdpa-backend",
+        "efficient",
+        "--budget-gib",
+        "10",
+        "--output",
+        "/tmp/cachehorizon-pr-validation-20261203/checkpoint-B3-single-gather.json",
+        "--single-gather"
+      ]
+    }
+  },
+  "checkpoint_smoke": {
+    "outcomes": [
+      "ok",
+      "ok",
+      "ok"
+    ],
+    "matching_output_sha256": "0f67ebe4adfef032a3334bb9e07a78699e35726a706a27a0d4324579a14b1981",
+    "prompt_tokens": 512,
+    "generated_tokens": 8,
+    "methods": [
+      "native",
+      "B3",
+      "B3-single-gather"
+    ]
+  },
+  "all_passed": true
+}

@@ -43,7 +43,7 @@ from .identity import CoreError
 
 __all__ = [
     "Tier", "Owner", "Reservation", "IoKind", "IoStatus", "Completion", "TierUsage",
-    "TierBackend", "AddressableTier", "TierError", "StaleReservationError", "default_clock",
+    "TierBackend", "AddressableTier", "TierError", "UncertainSubmissionError", "StaleReservationError", "default_clock",
 ]
 
 #: The default clock of the block table and of every tier backend. They must
@@ -106,6 +106,15 @@ _OWNER_TIERS = {
 
 class TierError(CoreError):
     """A backend refused an operation (double release, busy, bad range...)."""
+
+
+class UncertainSubmissionError(TierError):
+    """Work may have reached the device; retain both replicas until proven complete."""
+
+    def __init__(self, tier: Tier, op_id: int, reason: str) -> None:
+        super().__init__(reason)
+        self.tier = tier
+        self.op_id = op_id
 
 
 class StaleReservationError(TierError):

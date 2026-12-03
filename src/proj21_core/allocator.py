@@ -54,7 +54,7 @@ from .identity import BlockHandle, CoreError, Namespace
 from .lifecycle import (BlockTable, BusyError, LifecycleError, OwnershipError, ReadLease, TierAccount,
                         Transfer, TransferState)
 from .metadata import BlockInfo, BlockMeta, Replica, ReplicaInfo, ReplicaState
-from .tiers import AddressableTier, Completion, Owner, Reservation, Tier, TierBackend, default_clock
+from .tiers import AddressableTier, Completion, Owner, Reservation, Tier, TierBackend, UncertainSubmissionError, default_clock
 
 __all__ = ["Allocator", "AllocatorError", "Placement"]
 
@@ -539,10 +539,18 @@ class Allocator:
         started = self.clock()
         try:
             placement = self._submit(self.table.transfer(tid), source_buffer)
+        except UncertainSubmissionError as error:
+            # Unlike a refused submission, DMA might still read or write these
+            # reservations. Keep the logical source lease and target in flight.
+            self._track_submission(tid, Placement(error.tier, error.op_id), started)
+            raise
         except BaseException:
             self.table.cancel(tid, "submit_refused")
             self._settle()
             raise
+        self._track_submission(tid, placement, started)
+
+    def _track_submission(self, tid: int, placement: Placement, started: float) -> None:
         self.table.submitted(tid, placement.op_id, at=started)
         self._ops[placement] = tid
         self._placements[tid] = placement

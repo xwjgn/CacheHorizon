@@ -1,0 +1,18 @@
+{
+  "prompt": 32768,
+  "new": 32,
+  "budget_gib": 16,
+  "chunks": [
+    512,
+    1024,
+    2048,
+    4096
+  ],
+  "repeats": 3,
+  "grid": "spread {0,L/4,L/2,3L/4,r_max}, only predicted feasible points",
+  "placement": "measure first-r and last-r at the chosen C, keep separate from the spread-grid oracle",
+  "order": "adaptive, resident-free at each C, other spread points, placement pairs",
+  "early_rejection": "if adaptive OOM, or adaptive/any feasible candidate >1.25, the local gate is disproved; record lower bound, not full oracle",
+  "provenance": "frozen 4B; require same input and within-config stable output plus exact scheduled bytes; report cross-chunk token divergence separately",
+  "scope": "one preregistered 3090 validation budget and length. Other evaluation points do not inherit this regret."
+}

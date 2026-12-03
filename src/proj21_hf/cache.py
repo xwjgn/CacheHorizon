@@ -91,9 +91,11 @@ from proj21_core.identity import BlockHandle, Namespace
 from proj21_core.tiers import Tier, default_clock
 
 from .layer_slots import LayerSlotBackend
+from .single_gather import gather_kv
 from .transfer import LayerStats, TieredCacheError, TransferEngine, TransferRecord
 
 if TYPE_CHECKING:
+    from .demand import DemandMeter
     from .tiering import HotnessTiering
 
 __all__ = ["LEVELS", "LayerStats", "TieredCache", "TieredCacheError", "TieredLayer", "TransferRecord",
@@ -145,10 +147,20 @@ class TieredLayer(CacheLayerMixin):
         cache = self.cache
         begin, blocked = time.perf_counter(), cache.engine.blocked
         tiering = cache.tiering
-        if tiering is not None:
-            result = tiering.update(self, key_states, value_states)
-        else:
-            result = self._update(cache, key_states, value_states)
+        meter = cache.demand_meter
+        if meter is not None:
+            meter.begin(self, int(key_states.shape[-2]))
+        try:
+            if tiering is not None:
+                result = tiering.update(self, key_states, value_states)
+            else:
+                result = self._update(cache, key_states, value_states)
+        except BaseException:
+            if meter is not None:
+                meter.abort()
+            raise
+        if meter is not None:
+            meter.finish(cache.allocator.clock())
         self.stats.host_seconds += time.perf_counter() - begin
         self.stats.blocked_seconds += cache.engine.blocked - blocked
         return result
@@ -348,13 +360,13 @@ class TieredLayer(CacheLayerMixin):
             bytes_per_token=self.bytes_per_token, token_start=self.length, parent=parent))
 
     def _gather(self) -> tuple[torch.Tensor, torch.Tensor]:
-        """The layer's whole KV as contiguous copies for attention. Transient
-        GPU memory up to twice the layer's KV (the concatenation, then the key
-        and value copies); ``residency.gather_bytes`` budgets it."""
+        """Gather independent, contiguous K and V for attention on the current stream."""
         parts = []
         for handle in self.blocks:
             slot, start, end = self._slot_tokens(handle)
             parts.append(slot[: end - start])
+        if self.cache.single_gather and parts:
+            return gather_kv(parts)
         return self._to_hf(parts, self.cache.slots.device)
 
 
@@ -375,7 +387,8 @@ class TieredCache(Cache):
     def __init__(self, num_layers: int, allocator: Allocator, *, level: str = "B0",
                  block_tokens: int = 16, resident: Iterable[int] = (), record: bool = False,
                  profile: bool = False, model: str = "unknown", weights_revision: str = "unknown",
-                 tokenizer: str = "unknown", tiering: HotnessTiering | None = None) -> None:
+                 tokenizer: str = "unknown", tiering: HotnessTiering | None = None,
+                 demand_meter: DemandMeter | None = None, single_gather: bool = False) -> None:
         if level not in LEVELS:
             raise ValueError(f"level must be one of {LEVELS}")
         if block_tokens <= 0:
@@ -397,6 +410,7 @@ class TieredCache(Cache):
         self.slots = slots
         self.level = level
         self.block_tokens = block_tokens
+        self.single_gather = single_gather
         self.identity = (model, weights_revision, tokenizer)
         self.profile = profile and slots.device.type == "cuda"
         self._stalls: list[tuple[int, Any, Any]] = []  # layer, start event, end event
@@ -405,6 +419,9 @@ class TieredCache(Cache):
         # the cache frees the GPU slots and the pinned pool at once, without gc
         self.engine = TransferEngine(allocator, slots, [layer.stats for layer in layers],
                                      lambda i: layers[i].blocks, record=record)
+        self.demand_meter = demand_meter
+        if demand_meter is not None:
+            self.engine.on_used_load = demand_meter.used_load
         self.tiering = tiering
         if tiering is not None:
             if level == "B0":
@@ -487,7 +504,8 @@ def build_allocator(*, cpu_bytes: int, slot_bytes: int, device: str | torch.devi
                     slab_bytes: int = 2 * 1024 * 1024, pinned: bool | None = None, slots: int = 1,
                     resident_bytes: int = 0, asynchronous: bool = False, run_on_poll: bool = False,
                     alignment: int = 256, ssd_path: Any = None, ssd_bytes: int = 0,
-                    ssd_options: dict[str, Any] | None = None,
+                    ssd_options: dict[str, Any] | None = None, ssd_workers: int = 0,
+                    ssd_max_inflight_bytes: int | None = None, coalesce_h2d: bool = False,
                     clock: Callable[[], float] = default_clock) -> Allocator:
     """An allocator with a CPU page pool (the master copy) and GPU layer slots.
 
@@ -498,8 +516,13 @@ def build_allocator(*, cpu_bytes: int, slot_bytes: int, device: str | torch.devi
     resident region. ``ssd_path`` and ``ssd_bytes`` add an SSD tier (a
     preallocated file of that size, ``proj21_storage.ssd_backend``) for cold
     blocks; see ``tiering.py``; ``ssd_options`` go to ``SsdExtentStore``
-    (for example ``delete_on_close=True``). All parts share ``clock``.
+    (for example ``delete_on_close=True``). Positive ``ssd_workers`` runs file I/O on
+    background workers bounded by ``ssd_max_inflight_bytes``. All parts share ``clock``.
     """
+    if ssd_workers < 0 or (ssd_workers and ssd_path is None):
+        raise ValueError("SSD workers require a file path and a nonnegative worker count")
+    if ssd_max_inflight_bytes is not None and (not ssd_workers or ssd_max_inflight_bytes < 1):
+        raise ValueError("an SSD active-byte budget requires workers and a positive size")
     from proj21_storage.cpu_backend import CpuPoolBackend
 
     device = torch.device(device)
@@ -509,12 +532,20 @@ def build_allocator(*, cpu_bytes: int, slot_bytes: int, device: str | torch.devi
                                 slab_bytes=slab_bytes, min_class=256, clock=clock)
     gpu = LayerSlotBackend(slot_bytes, device=device, slots=slots, resident_bytes=resident_bytes,
                            asynchronous=asynchronous, run_on_poll=run_on_poll, alignment=alignment,
-                           clock=clock)
+                           coalesce_h2d=coalesce_h2d, clock=clock)
     backends: dict[Tier, Any] = {Tier.CPU: cpu, Tier.GPU: gpu}
     if ssd_path is not None:
         from proj21_storage.ssd_backend import SsdBackend
 
         if ssd_bytes <= 0:
             raise ValueError("an SSD tier needs ssd_bytes > 0")
-        backends[Tier.SSD] = SsdBackend.create(ssd_path, ssd_bytes, clock=clock, **(ssd_options or {}))
+        options = dict(ssd_options or {})
+        if ssd_workers:
+            from proj21_storage.aio import AsyncSsdBackend
+
+            backends[Tier.SSD] = AsyncSsdBackend.create(ssd_path, ssd_bytes, workers=ssd_workers,
+                                                        max_inflight_bytes=ssd_max_inflight_bytes,
+                                                        clock=clock, **options)
+        else:
+            backends[Tier.SSD] = SsdBackend.create(ssd_path, ssd_bytes, clock=clock, **options)
     return Allocator(backends, clock=clock)

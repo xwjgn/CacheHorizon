@@ -1,0 +1,13 @@
+Loading out-of-tree cache policy. This API is experimental and subject to change in the future as we iterate the design.
+Loading out-of-tree secondary tier. This API is experimental and subject to change in the future as we iterate the design.
+{
+  "kind": "installed-vLLM official factory import/constructor probe",
+  "vllm": "0.32.0+cu129",
+  "transformers": "5.19.0",
+  "policy_class": "probe_plugins.ProbeCachePolicy",
+  "tier_class": "probe_plugins.ProbeSecondaryTier",
+  "wrong_key_rejected": true,
+  "builtin_fs_precedence": "FileSystemTierManager",
+  "gpu_executed": false,
+  "ssd_exercised": false
+}

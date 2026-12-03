@@ -338,6 +338,21 @@ class Calibrating(unittest.TestCase):
         with self.assertRaises(ValueError):
             calibrate([r for r in rows if r["point"]["method"] == "B2"], link)
 
+    def test_device_specific_calibration_and_fragmentation(self):
+        workspace, compute, link = models()
+        rows = fake_rows(Geometry(6, 4096, 256), workspace, compute, link, weights=3 * GIB)
+        for row in rows:
+            row["env"] = {"gpu": "NVIDIA GeForce RTX 3090"}
+        fit = calibrate(rows, link)
+        self.assertEqual(fit.workspace.fragmentation, 0)
+        self.assertEqual(fit.sources["fragmentation_source"], "no_device_measurement")
+        self.assertEqual(calibrate(rows, link, fragmentation=0.75).workspace.fragmentation, 0.75)
+        with self.assertRaises(ValueError):
+            calibrate(rows, link, fragmentation=float("nan"))
+        rows[0]["env"]["gpu"] = "NVIDIA GeForce RTX 5060 Ti"
+        with self.assertRaisesRegex(ValueError, "different"):
+            calibrate(rows, link)
+
     def test_host_submission_cost(self):
         """A host cost per copy shows in TPOT (each decode step re-submits every
         streamed block); the fit finds it with the channel cost."""
@@ -437,6 +452,27 @@ class Script(unittest.TestCase):
                               capture_output=True, text=True, timeout=300)
         self.assertEqual(done.returncode, 0, done.stderr[-3000:])
         return done.stdout
+
+    def test_plan_emits_the_choice_printed_for_each_objective(self):
+        from scripts.b3_bench import expand
+
+        # For this measured fit, optimizing the first token and the whole request picks different plans.
+        fit = self.ROOT / "results/r4/b3_fit.json"
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "plan.toml"
+            config = Path(folder) / "source.toml"
+            config.write_text("[defaults]\nchunk = 777\n", encoding="utf-8")
+            for options, chunk, layers in [((), 2048, 23), (("--objective", "ttft"), None, 3)]:
+                with self.subTest(options=options):
+                    output = self.run_script("plan", "--fit", str(fit), "--budget-gib", "10",
+                                             "--prompt", "16384", *options, "--config", str(config), "--emit", str(target))
+                    emitted = tomllib.loads(target.read_text(encoding="utf-8"))
+                    points = expand(emitted["phases"]["evaluation"], emitted["defaults"])
+                    [adaptive] = [p for p in points if "adaptive" in p["label"].split("+")]
+                    resident = list(spread(36, layers))
+                    self.assertIn(f"choose C={chunk} r={layers} {resident}", output)
+                    self.assertEqual(adaptive.get("chunk"), chunk)
+                    self.assertEqual(adaptive["resident"], ",".join(map(str, resident)))
 
     def test_fit_plan_check(self):
         geometry = Geometry(6, 4096, 256)

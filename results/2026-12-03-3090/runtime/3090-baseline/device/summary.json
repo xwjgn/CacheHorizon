@@ -1,0 +1,413 @@
+{
+  "start": "2026-12-02T23:29:16.740+08:00",
+  "end": "2026-12-02T23:29:42.544+08:00",
+  "method": "Five separate processes each run the unchanged project command scripts/b3_bench.py link in environment B. Sizes 64 KiB, 1, 16, 64 MiB. Each size uses two pinned host buffers, two device buffers, and separate H2D/D2H streams. Per upstream implementation H2D warms for 20 copies; each timed phase issues 20 copies (20 pairs for duplex), synchronizing before and after the whole batch and timing host wall time. Duplex counts both directions (2 x bytes per pair) and is not a per-direction number. Five raw rows per size; all bandwidths in decimal GB/s. The independent sustained-duplex PCIe sampler is separate from the five link runs.",
+  "runs": [
+    {
+      "trial": 1,
+      "start": "2026-12-02T23:29:21.825+08:00",
+      "end": "2026-12-02T23:29:25.733+08:00",
+      "file": "link-1.json",
+      "rows": [
+        {
+          "bytes": 65536,
+          "h2d_bytes_per_s": 3185576337.3893833,
+          "d2h_bytes_per_s": 3229939052.6963606,
+          "duplex_bytes_per_s": 3253414096.57611
+        },
+        {
+          "bytes": 1048576,
+          "h2d_bytes_per_s": 21119467030.11806,
+          "d2h_bytes_per_s": 14522231654.606176,
+          "duplex_bytes_per_s": 25343037177.05292
+        },
+        {
+          "bytes": 16777216,
+          "h2d_bytes_per_s": 26209196540.88449,
+          "d2h_bytes_per_s": 19803140982.495026,
+          "duplex_bytes_per_s": 26065993673.45994
+        },
+        {
+          "bytes": 67108864,
+          "h2d_bytes_per_s": 20560665214.777653,
+          "d2h_bytes_per_s": 18750771299.653454,
+          "duplex_bytes_per_s": 24996257560.63276
+        }
+      ]
+    },
+    {
+      "trial": 2,
+      "start": "2026-12-02T23:29:25.734+08:00",
+      "end": "2026-12-02T23:29:29.399+08:00",
+      "file": "link-2.json",
+      "rows": [
+        {
+          "bytes": 65536,
+          "h2d_bytes_per_s": 3231422281.8126044,
+          "d2h_bytes_per_s": 3239007989.618787,
+          "duplex_bytes_per_s": 3252496807.4241633
+        },
+        {
+          "bytes": 1048576,
+          "h2d_bytes_per_s": 18536810312.43104,
+          "d2h_bytes_per_s": 12574660664.423548,
+          "duplex_bytes_per_s": 24968341206.14072
+        },
+        {
+          "bytes": 16777216,
+          "h2d_bytes_per_s": 26166322723.064613,
+          "d2h_bytes_per_s": 19916957950.964706,
+          "duplex_bytes_per_s": 26093861819.852314
+        },
+        {
+          "bytes": 67108864,
+          "h2d_bytes_per_s": 20617893059.643536,
+          "d2h_bytes_per_s": 18765232035.421673,
+          "duplex_bytes_per_s": 25061907007.665573
+        }
+      ]
+    },
+    {
+      "trial": 3,
+      "start": "2026-12-02T23:29:29.399+08:00",
+      "end": "2026-12-02T23:29:33.022+08:00",
+      "file": "link-3.json",
+      "rows": [
+        {
+          "bytes": 65536,
+          "h2d_bytes_per_s": 3194803603.8165803,
+          "d2h_bytes_per_s": 3227361477.250021,
+          "duplex_bytes_per_s": 3161844397.7095203
+        },
+        {
+          "bytes": 1048576,
+          "h2d_bytes_per_s": 16253459679.501556,
+          "d2h_bytes_per_s": 16694145362.3311,
+          "duplex_bytes_per_s": 21052413330.440533
+        },
+        {
+          "bytes": 16777216,
+          "h2d_bytes_per_s": 26180704938.44602,
+          "d2h_bytes_per_s": 19742529216.392124,
+          "duplex_bytes_per_s": 25906366260.92139
+        },
+        {
+          "bytes": 67108864,
+          "h2d_bytes_per_s": 20872705797.797016,
+          "d2h_bytes_per_s": 18830219659.240547,
+          "duplex_bytes_per_s": 25146380319.396194
+        }
+      ]
+    },
+    {
+      "trial": 4,
+      "start": "2026-12-02T23:29:33.023+08:00",
+      "end": "2026-12-02T23:29:36.679+08:00",
+      "file": "link-4.json",
+      "rows": [
+        {
+          "bytes": 65536,
+          "h2d_bytes_per_s": 3167508898.0664215,
+          "d2h_bytes_per_s": 3214535063.9384584,
+          "duplex_bytes_per_s": 3318513370.8559813
+        },
+        {
+          "bytes": 1048576,
+          "h2d_bytes_per_s": 20555146123.250996,
+          "d2h_bytes_per_s": 16662570805.093102,
+          "duplex_bytes_per_s": 21514435766.106667
+        },
+        {
+          "bytes": 16777216,
+          "h2d_bytes_per_s": 26066774423.75816,
+          "d2h_bytes_per_s": 19353697608.42191,
+          "duplex_bytes_per_s": 26031645522.959457
+        },
+        {
+          "bytes": 67108864,
+          "h2d_bytes_per_s": 20842083590.11119,
+          "d2h_bytes_per_s": 18751742332.862278,
+          "duplex_bytes_per_s": 25069432587.686344
+        }
+      ]
+    },
+    {
+      "trial": 5,
+      "start": "2026-12-02T23:29:36.679+08:00",
+      "end": "2026-12-02T23:29:40.277+08:00",
+      "file": "link-5.json",
+      "rows": [
+        {
+          "bytes": 65536,
+          "h2d_bytes_per_s": 3145309180.768619,
+          "d2h_bytes_per_s": 3196574157.0135098,
+          "duplex_bytes_per_s": 3278607099.551041
+        },
+        {
+          "bytes": 1048576,
+          "h2d_bytes_per_s": 18227942501.475266,
+          "d2h_bytes_per_s": 13726067544.62739,
+          "duplex_bytes_per_s": 22431904487.429726
+        },
+        {
+          "bytes": 16777216,
+          "h2d_bytes_per_s": 26211698227.704086,
+          "d2h_bytes_per_s": 19888469060.59256,
+          "duplex_bytes_per_s": 26095328424.594925
+        },
+        {
+          "bytes": 67108864,
+          "h2d_bytes_per_s": 20855278474.12986,
+          "d2h_bytes_per_s": 18664803449.36047,
+          "duplex_bytes_per_s": 24976324917.8036
+        }
+      ]
+    }
+  ],
+  "bandwidth": [
+    {
+      "bytes": 65536,
+      "h2d_decimal_GBps": {
+        "min": 3.145309180768619,
+        "median": 3.1855763373893833,
+        "max": 3.2314222818126046,
+        "all_runs": [
+          3.1855763373893833,
+          3.2314222818126046,
+          3.19480360381658,
+          3.1675088980664214,
+          3.145309180768619
+        ]
+      },
+      "d2h_decimal_GBps": {
+        "min": 3.1965741570135098,
+        "median": 3.227361477250021,
+        "max": 3.239007989618787,
+        "all_runs": [
+          3.2299390526963605,
+          3.239007989618787,
+          3.227361477250021,
+          3.2145350639384582,
+          3.1965741570135098
+        ]
+      },
+      "duplex_decimal_GBps": {
+        "min": 3.1618443977095203,
+        "median": 3.25341409657611,
+        "max": 3.3185133708559813,
+        "all_runs": [
+          3.25341409657611,
+          3.2524968074241634,
+          3.1618443977095203,
+          3.3185133708559813,
+          3.2786070995510412
+        ]
+      }
+    },
+    {
+      "bytes": 1048576,
+      "h2d_decimal_GBps": {
+        "min": 16.253459679501557,
+        "median": 18.53681031243104,
+        "max": 21.11946703011806,
+        "all_runs": [
+          21.11946703011806,
+          18.53681031243104,
+          16.253459679501557,
+          20.555146123250996,
+          18.227942501475265
+        ]
+      },
+      "d2h_decimal_GBps": {
+        "min": 12.574660664423547,
+        "median": 14.522231654606177,
+        "max": 16.6941453623311,
+        "all_runs": [
+          14.522231654606177,
+          12.574660664423547,
+          16.6941453623311,
+          16.6625708050931,
+          13.72606754462739
+        ]
+      },
+      "duplex_decimal_GBps": {
+        "min": 21.052413330440533,
+        "median": 22.431904487429726,
+        "max": 25.34303717705292,
+        "all_runs": [
+          25.34303717705292,
+          24.96834120614072,
+          21.052413330440533,
+          21.514435766106665,
+          22.431904487429726
+        ]
+      }
+    },
+    {
+      "bytes": 16777216,
+      "h2d_decimal_GBps": {
+        "min": 26.066774423758158,
+        "median": 26.18070493844602,
+        "max": 26.211698227704087,
+        "all_runs": [
+          26.20919654088449,
+          26.166322723064614,
+          26.18070493844602,
+          26.066774423758158,
+          26.211698227704087
+        ]
+      },
+      "d2h_decimal_GBps": {
+        "min": 19.35369760842191,
+        "median": 19.803140982495027,
+        "max": 19.916957950964708,
+        "all_runs": [
+          19.803140982495027,
+          19.916957950964708,
+          19.742529216392125,
+          19.35369760842191,
+          19.88846906059256
+        ]
+      },
+      "duplex_decimal_GBps": {
+        "min": 25.90636626092139,
+        "median": 26.065993673459943,
+        "max": 26.095328424594925,
+        "all_runs": [
+          26.065993673459943,
+          26.093861819852314,
+          25.90636626092139,
+          26.031645522959458,
+          26.095328424594925
+        ]
+      }
+    },
+    {
+      "bytes": 67108864,
+      "h2d_decimal_GBps": {
+        "min": 20.560665214777654,
+        "median": 20.84208359011119,
+        "max": 20.872705797797018,
+        "all_runs": [
+          20.560665214777654,
+          20.617893059643535,
+          20.872705797797018,
+          20.84208359011119,
+          20.85527847412986
+        ]
+      },
+      "d2h_decimal_GBps": {
+        "min": 18.66480344936047,
+        "median": 18.75174233286228,
+        "max": 18.830219659240548,
+        "all_runs": [
+          18.750771299653454,
+          18.765232035421672,
+          18.830219659240548,
+          18.75174233286228,
+          18.66480344936047
+        ]
+      },
+      "duplex_decimal_GBps": {
+        "min": 24.976324917803602,
+        "median": 25.061907007665575,
+        "max": 25.146380319396194,
+        "all_runs": [
+          24.99625756063276,
+          25.061907007665575,
+          25.146380319396194,
+          25.069432587686343,
+          24.976324917803602
+        ]
+      }
+    }
+  ],
+  "loaded_link_states": [
+    "16.0 GT/s PCIe x16"
+  ],
+  "gpu_idle": {
+    "name": "NVIDIA GeForce RTX 3090",
+    "uuid": "GPU-db6995d6-b1d3-60d7-1554-d3e1e176298c",
+    "pci.bus_id": "00000000:61:00.0",
+    "driver_version": "580.119.02",
+    "pcie.link.gen.current": "4",
+    "pcie.link.width.current": "16",
+    "pcie.link.gen.max": "4",
+    "pcie.link.width.max": "16",
+    "memory.total": "24576",
+    "memory.used": "0",
+    "temperature.gpu": "48",
+    "power.draw": "149.09",
+    "pstate": "P2",
+    "utilization.gpu": "0"
+  },
+  "host_baseline_memory": {
+    "time": "2026-12-02T23:29:16.740+08:00",
+    "host_meminfo_bytes": {
+      "MemTotal": 2151630843904,
+      "MemAvailable": 2082259394560,
+      "Unevictable": 30687232,
+      "Mlocked": 30687232
+    },
+    "self_status_bytes": {
+      "VmLck": 0,
+      "VmPin": 0,
+      "VmRSS": 21864448
+    },
+    "rlimit_memlock_soft_hard_bytes": [
+      65536,
+      65536
+    ],
+    "cgroupv2": {
+      "current_bytes": 21026836480,
+      "max_bytes": 107374182400,
+      "headroom_to_limit_bytes": 86347345920,
+      "high": "max",
+      "swap_current": "0",
+      "swap_max": "0",
+      "stat_bytes": {
+        "anon": 215236608,
+        "file": 19886309376,
+        "inactive_file": 17762594816,
+        "active_file": 2123554816,
+        "unevictable": 0
+      }
+    }
+  },
+  "host_end_memory": {
+    "time": "2026-12-02T23:29:42.547+08:00",
+    "host_meminfo_bytes": {
+      "MemTotal": 2151630843904,
+      "MemAvailable": 2081721757696,
+      "Unevictable": 30687232,
+      "Mlocked": 30687232
+    },
+    "self_status_bytes": {
+      "VmLck": 0,
+      "VmPin": 0,
+      "VmRSS": 800608256
+    },
+    "rlimit_memlock_soft_hard_bytes": [
+      65536,
+      65536
+    ],
+    "cgroupv2": {
+      "current_bytes": 22159552512,
+      "max_bytes": 107374182400,
+      "headroom_to_limit_bytes": 85214629888,
+      "high": "max",
+      "swap_current": "0",
+      "swap_max": "0",
+      "stat_bytes": {
+        "anon": 522727424,
+        "file": 20667625472,
+        "inactive_file": 18397163520,
+        "active_file": 2123575296,
+        "unevictable": 0
+      }
+    }
+  },
+  "project_locked_bytes": 67112960,
+  "gpu_sm": "8.6",
+  "output_dir": "/root/rivermind-data/CacheHorizon/runtime/3090-baseline/device"
+}
