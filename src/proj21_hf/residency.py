@@ -22,8 +22,8 @@ tokens): ``cache_bytes`` gives the two slots and the resident region,
 rounded to blocks and the slot alignment (the buffers ``LayerSlotBackend``
 allocates); ``gather_bytes`` gives the transient of every ``update``, which
 hands attention a contiguous copy of the layer's whole KV: the concatenated
-token rows and the key and value copies made from them, twice the layer's
-KV at the peak. Only one layer's copies are alive at a time (attention drops
+token rows and the key and value copies made from them by default, or only
+one layer of KV when gathering directly into the final key and value tensors. Only one layer's copies are alive at a time (attention drops
 them before the next layer), but at long contexts they are as big as a slot
 each, so leaving them out underestimates the peak by two layers' KV.
 
@@ -72,6 +72,7 @@ class Geometry:
     bytes_per_token: int   # one layer, keys and values, all KV heads
     block_tokens: int
     alignment: int = 256   # LayerSlotBackend extent alignment
+    single_gather: bool = False
 
     def __post_init__(self) -> None:
         if min(self.layers, self.bytes_per_token, self.block_tokens, self.alignment) <= 0:
@@ -186,10 +187,11 @@ def cache_bytes(geometry: Geometry, prompt: int, new: int, resident: int) -> tup
 
 def gather_bytes(geometry: Geometry, prompt: int, new: int) -> int:
     """Peak transient bytes of one ``update`` at the request's longest layer:
-    ``_gather`` concatenates the layer's token rows (one KV copy) and clones
-    the keys and the values out of them (another), so twice the layer's KV.
-    Exact bytes; the caching allocator's rounding is not included."""
-    return 2 * (prompt + new - 1) * geometry.bytes_per_token
+    The direct path allocates only the final K and V. The legacy estimate
+    reserves space for concatenated token rows as well (conservative for one
+    block). Both estimates exclude allocator rounding."""
+    copies = 1 if geometry.single_gather else 2
+    return copies * (prompt + new - 1) * geometry.bytes_per_token
 
 
 def spread(layers: int, count: int) -> tuple[int, ...]:
@@ -288,11 +290,11 @@ def make_cache(plan: Plan, geometry: Geometry, *, device: Any, cpu_bytes: int | 
 
     if cpu_bytes is None:
         cpu_bytes = host_bytes(geometry, geometry.layers - len(plan.resident), plan.slot_bytes, slab_bytes)
-    cache_keys = {"record", "profile", "model", "weights_revision", "tokenizer"}
+    cache_keys = {"record", "profile", "model", "weights_revision", "tokenizer", "demand_meter", "tiering"}
     cache_options = {k: v for k, v in options.items() if k in cache_keys}
     alloc_options = {k: v for k, v in options.items() if k not in cache_keys}
     allocator = build_allocator(cpu_bytes=cpu_bytes, slot_bytes=2 * plan.slot_bytes, device=device,
                                 slab_bytes=slab_bytes, slots=2, resident_bytes=plan.resident_bytes,
                                 asynchronous=True, alignment=geometry.alignment, **alloc_options)
     return TieredCache(geometry.layers, allocator, level="B3", block_tokens=geometry.block_tokens,
-                       resident=plan.resident, **cache_options)
+                       resident=plan.resident, single_gather=geometry.single_gather, **cache_options)

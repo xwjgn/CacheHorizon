@@ -52,6 +52,96 @@ class Bench(unittest.TestCase):
         self.assertEqual(row["outcome"], "ok", row.get("traceback"))
         return row
 
+    def test_pinned_local_checkpoint_and_tokenizer(self):
+        import hashlib
+        import struct
+
+        from tokenizers import Tokenizer
+        from tokenizers.models import WordLevel
+        from tokenizers.pre_tokenizers import Whitespace
+        from transformers import PreTrainedTokenizerFast
+        from proj21_hf.bench import build_model, prepare_inputs
+
+        revision = "a" * 40
+        with tempfile.TemporaryDirectory() as folder:
+            snapshot = Path(folder) / revision
+            original = build_model(tiny("native"))
+            with torch.no_grad():
+                next(original.parameters()).fill_(0.125)
+            original.save_pretrained(snapshot)
+            raw = Tokenizer(WordLevel({"[UNK]": 0, "left": 5, "right": 7}, unk_token="[UNK]"))
+            raw.pre_tokenizer = Whitespace()
+            PreTrainedTokenizerFast(tokenizer_object=raw, unk_token="[UNK]").save_pretrained(snapshot)
+            corpus = Path(folder) / "prompt.txt"
+            corpus.write_text("left right " * 24, encoding="utf-8")
+            kwargs = dict(checkpoint=str(snapshot), revision=revision, prompt_file=str(corpus), warmup=False)
+            point = tiny("native", **kwargs)
+            model = build_model(point)
+            self.assertTrue(torch.equal(next(model.parameters()), next(original.parameters())))
+            ids, source = prepare_inputs(point, model)
+            self.assertEqual(ids.tolist(), [[5, 7] * (PROMPT // 2)])
+            digest = hashlib.sha256(struct.pack("<" + "q" * PROMPT, *ids[0].tolist())).hexdigest()
+            self.assertEqual(source["input_ids_sha256"], digest)
+            self.assertEqual((source["weights"], source["model_revision"], source["tokenizer_revision"]),
+                             ("checkpoint", revision, revision))
+            self.assertEqual(self.run_ok(point)["provenance"], source)
+            generated = self.run_ok(tiny("B3", **kwargs))
+            self.assertEqual(generated["provenance"], source)
+            self.assertEqual(len(generated["runs"][0]["token_seconds"]), NEW)
+            cli_output = Path(folder) / "row.json"
+            subprocess.run([sys.executable, str(ROOT / "scripts/b3_bench.py"), "point", "--method", "native",
+                            "--model", "tiny", "--device", "cpu", "--attn", "eager", "--dtype", "float32",
+                            "--prompt", str(PROMPT), "--new", str(NEW), "--chunk", str(CHUNK), "--checkpoint",
+                            str(snapshot), "--revision", revision, "--prompt-file", str(corpus),
+                            "--output", str(cli_output)], cwd=ROOT, check=True, capture_output=True)
+            cli_row = json.loads(cli_output.read_text())
+            self.assertEqual(cli_row["outcome"], "ok", cli_row.get("error"))
+            self.assertEqual(cli_row["provenance"], source)
+            with self.assertRaisesRegex(ValueError, "revision"):
+                tiny("native", checkpoint=str(snapshot), revision="b" * 40)
+            corpus.write_text("left", encoding="utf-8")
+            self.assertEqual(run_point(point)["outcome"], "error")
+            default_ids, default_source = prepare_inputs(tiny("native", checkpoint=str(snapshot), revision=revision),
+                                                        model)
+            self.assertEqual(tuple(default_ids.shape), (1, PROMPT))
+            self.assertEqual(default_source["input_source"], "numbered_records_v1")
+
+            from safetensors.torch import load_file, save_file
+            weights = snapshot / "model.safetensors"
+            tensors = load_file(str(weights))
+            del tensors["model.layers.0.self_attn.q_proj.weight"]
+            save_file(tensors, str(weights), metadata={"format": "pt"})
+            with self.assertRaisesRegex(ValueError, "incomplete or incompatible checkpoint"):
+                build_model(point)
+
+    def test_gpt_neo_mixed_local_layers_use_the_real_checkpoint_entry(self):
+        from dataclasses import replace
+        from unittest.mock import patch
+        from transformers import GPTNeoConfig, GPTNeoForCausalLM
+        from proj21_hf import bench
+
+        with self.assertRaisesRegex(ValueError, "real checkpoint"):
+            Point(method="native", model="gpt-neo-125m", prompt=12, new=3, attn="eager")
+        criteria = dict(vocab_size=32, hidden_size=16, num_layers=2, num_heads=2,
+                        window_size=4, attention_layers=["global", "local"])
+        config = GPTNeoConfig(vocab_size=32, hidden_size=16, num_layers=2, num_heads=2,
+                              window_size=4, max_position_embeddings=32, attention_types=[[["global", "local"], 1]],
+                              bos_token_id=1, eos_token_id=None, pad_token_id=0)
+        with tempfile.TemporaryDirectory() as folder, patch.dict(bench.PRESETS, {"gpt-neo-125m": criteria}):
+            path = Path(folder) / ("b" * 40)
+            GPTNeoForCausalLM(config).save_pretrained(path)
+            point = Point(method="native", model="gpt-neo-125m", checkpoint=str(path), revision=path.name,
+                          prompt=12, new=3, chunk=5, block_tokens=4, attn="eager", device="cpu", dtype="float32",
+                          layer_events=True)
+            with self.assertRaisesRegex(ValueError, "eager attention"):
+                replace(point, attn="sdpa")
+            model = bench.build_model(point)
+            ids = torch.arange(2, 14).view(1, -1)
+            native = bench.measure_once(model, point, ids)
+            layered = bench.measure_once(model, replace(point, method="B2"), ids)
+            self.assertEqual(native["tokens_sha256"], layered["tokens_sha256"])
+            self.assertTrue(layered["layer_calls"])
+
     def test_every_method_generates_the_same_tokens(self):
         rows = {m: self.run_ok(tiny(m)) for m in ("native", "B0", "B1", "B2")}
         rows["B3"] = self.run_ok(tiny("B3", resident="spread:1"))

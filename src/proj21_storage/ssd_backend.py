@@ -65,6 +65,7 @@ class _Op:
     start: int
     buffer: memoryview
     submit_time: float
+    priority: int = 0
 
 
 class SsdBackend:
@@ -123,11 +124,11 @@ class SsdBackend:
             self.store.free(extent)
             del self._live[extent.offset]
 
-    def submit_write(self, reservation: Reservation, src: Any, offset: int = 0) -> int:
-        return self._submit(IoKind.WRITE, reservation, as_bytes(src), offset)
+    def submit_write(self, reservation: Reservation, src: Any, offset: int = 0, *, priority: int = 0) -> int:
+        return self._submit(IoKind.WRITE, reservation, as_bytes(src), offset, priority)
 
     def submit_read(
-        self, reservation: Reservation, dst: Any, offset: int = 0, nbytes: int | None = None
+        self, reservation: Reservation, dst: Any, offset: int = 0, nbytes: int | None = None, *, priority: int = 0
     ) -> int:
         target = as_bytes(dst)
         if target.readonly:
@@ -136,7 +137,7 @@ class SsdBackend:
             nbytes = target.nbytes
         if not 0 <= nbytes <= target.nbytes:
             raise ValueError(f"destination holds {target.nbytes} bytes, {nbytes} requested")
-        return self._submit(IoKind.READ, reservation, target[:nbytes], offset)
+        return self._submit(IoKind.READ, reservation, target[:nbytes], offset, priority)
 
     def poll_completions(self, max_items: int | None = None) -> list[Completion]:
         """Report finished operations, running queued I/O as needed, oldest first."""
@@ -175,13 +176,16 @@ class SsdBackend:
 
     def cancel(self, op_id: int) -> bool:
         with self._lock:
-            op = self._pending.pop(op_id, None)
-            if op is None:
-                return False
-            self._settle(op)
-            self._ready.append(Completion(op.op_id, op.kind, IoStatus.CANCELLED, op.buffer.nbytes,
-                                          op.submit_time, self._clock(), "cancelled"))
-            return True
+            return self._cancel_locked(op_id, "cancelled")
+
+    def _cancel_locked(self, op_id: int, reason: str) -> bool:
+        op = self._pending.pop(op_id, None)
+        if op is None:
+            return False
+        self._settle(op)
+        self._ready.append(Completion(op.op_id, op.kind, IoStatus.CANCELLED, op.buffer.nbytes,
+                                      op.submit_time, self._clock(), reason))
+        return True
 
     def usage(self) -> TierUsage:
         stats = self.store.allocator.stats()
@@ -205,18 +209,14 @@ class SsdBackend:
                 return
             self._closed = True
             for op_id in list(self._pending):
-                op = self._pending.pop(op_id)
-                self._settle(op)
-                self._ready.append(Completion(op.op_id, op.kind, IoStatus.CANCELLED,
-                                              op.buffer.nbytes, op.submit_time, self._clock(),
-                                              "backend closed"))
+                self._cancel_locked(op_id, "backend closed")
             self._order.clear()
         if self.close_store:
             self.store.close()
 
     # ------------------------------------------------------------- internal
 
-    def _submit(self, kind: IoKind, reservation: Reservation, buffer: memoryview, offset: int) -> int:
+    def _submit(self, kind: IoKind, reservation: Reservation, buffer: memoryview, offset: int, priority: int) -> int:
         with self._lock:
             self._require_open()
             extent = self._extent(reservation, f"submit a {kind.value} to")
@@ -226,10 +226,14 @@ class SsdBackend:
                     f"[0, {extent.length})"
                 )
             op_id = next(self._op_ids)
-            self._pending[op_id] = _Op(op_id, kind, extent, offset, buffer, self._clock())
-            self._order.append(op_id)
+            op = _Op(op_id, kind, extent, offset, buffer, self._clock(), priority)
+            self._enqueue_locked(op)
+            self._pending[op_id] = op
             self._in_flight[extent.offset] = self._in_flight.get(extent.offset, 0) + 1
             return op_id
+
+    def _enqueue_locked(self, op: _Op) -> None:
+        self._order.append(op.op_id)  # this polling backend always uses submission order
 
     def _next_pending(self) -> _Op | None:
         while self._order:

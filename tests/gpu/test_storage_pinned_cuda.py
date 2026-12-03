@@ -41,6 +41,18 @@ class PinnedArenaCuda(unittest.TestCase):
         if before is not None:
             self.assertEqual(host_allocated(), before)  # the caching host allocator is not involved
 
+    def test_views_use_the_registered_storage_base(self):
+        arena = HostArena(3 * MIB + 1, "pinned")
+        self.assertEqual(arena.pin_method, "register")
+        self.assertEqual(arena.tensor.untyped_storage().data_ptr(), arena.tensor.data_ptr())
+        view = arena.tensor_view(1, 16)
+        view.fill_(17)
+        self.assertTrue(view.is_pinned())
+        del arena
+        gc.collect()
+        self.assertFalse(view.is_pinned())
+        self.assertEqual(view.tolist(), [17] * 16)
+
     def test_asynchronous_round_trip(self):
         source = HostArena(64 * MIB + 5, "pinned")
         target = HostArena(64 * MIB + 5, "pinned")

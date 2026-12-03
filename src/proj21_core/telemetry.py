@@ -13,6 +13,8 @@ Event kinds (``Kind``):
 * ``TOUCH`` -- a refresh made only to keep something alive (vLLM's
   ``touch`` for GPU retention, section 4.2). Recorded and counted on its
   own, never as an access, so a policy cannot heat what it refreshes itself.
+* ``FORGET`` -- the ranged blocks of one ``(layer, head)`` stream were freed.
+  Its next ranged access starts a new heat history.
 * ``TRANSFER`` -- a copy between tiers. ``cause`` says why (``load``,
   ``prefetch``, ``writeback``, ``stage``, ``spill``, ``promote``...); the
   four instants ``demand``, ``submit``, ``done``, ``ready`` follow
@@ -69,6 +71,7 @@ class Kind(str, Enum):
     READ = "read"
     WRITE = "write"
     TOUCH = "touch"
+    FORGET = "forget"
     TRANSFER = "transfer"
     DECISION = "decision"
     STEP = "step"

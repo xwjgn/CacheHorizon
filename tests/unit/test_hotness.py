@@ -148,6 +148,27 @@ class RangedHeat(unittest.TestCase):
 
 
 class Replay(unittest.TestCase):
+    def test_reusing_a_forgotten_stream_starts_new_heat(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "log.jsonl"
+            with Telemetry("debug", path=path) as telemetry:
+                online = HotnessMonitor(telemetry=telemetry)
+                for _ in range(3):
+                    online.access_range(4, 0, 2, head=1)
+                online.access_range(4, 0, 1, head=2)
+                online.access("key", layer=4, head=1)
+                online.touch(layer=4, head=1, lo=0, hi=2)
+                online.forget(4, 1)
+                online.advance(10)
+                online.access_range(4, 0, 1, op=Kind.WRITE, head=1)
+            replayed = HotnessMonitor.replay(read_events(path))
+        current = online.heat(0, layer=4, head=1)
+        self.assertEqual((current.reads, current.writes, current.first, current.rate), (0, 1, 10, 1.0))
+        self.assertEqual(replayed.stream_heats(4, 1), [current])
+        self.assertEqual(replayed.profile(), online.profile())
+        self.assertEqual(replayed.heat(0, layer=4, head=2).reads, 1)
+        self.assertEqual(replayed.heat("key", layer=4, head=1).reads, 1)
+
     def test_debug_log_replays_to_the_same_heat(self):
         rng = random.Random(3)
         with tempfile.TemporaryDirectory() as directory:

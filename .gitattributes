@@ -3,3 +3,8 @@
 * text=auto eol=lf
 *.pdf binary
 *.zip binary
+
+# Preserve the server evidence bytes covered by its SHA-256 manifest.
+results/2026-12-03-3090/runtime/** -text -whitespace
+results/2026-12-03-3090/baselines/** -text -whitespace
+results/2026-12-03-3090/pr-validation/** -text -whitespace

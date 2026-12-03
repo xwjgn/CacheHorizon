@@ -4,7 +4,7 @@ Read-only runs in the existing cws env (torch 2.8.0+cu128, Transformers 4.57.1, 
 
 - `b3_link.json`: env + pinned copy bandwidth (PCIe Gen4 x8, ~14.3 GB/s; both directions at once also total ~14.3 GB/s).
 - `probe.json`: SDPA backends (no flash on Windows wheel), pinned allocator rounding (3 MiB+1 -> 4 MiB), WDDM idle usage.
-- `b3_smoke.jsonl`: smoke phase, 8/8 ok, all tokens identical, B1–B3 traffic matches prediction byte for byte.
+- `b3_smoke.jsonl`: smoke phase, 8/8 ok. The archive retains the first 16 hex characters of each token SHA-256, which agree across all 8 points. B1–B3 traffic matches prediction byte for byte.
   `b3_smoke.compact.txt` is the CRC-verified relay it was expanded from.
 
 The device can only relay text, so results are compacted there: floats to 6 significant digits, tokens_sha256 to
