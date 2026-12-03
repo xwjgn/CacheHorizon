@@ -1,0 +1,82 @@
+{
+  "case": "native-B2-32",
+  "started": "2026-12-02T23:50:58.694+08:00",
+  "model": "/root/rivermind-data/CacheHorizon/models/Qwen3-0.6B/c1899de289a04d12100db370d81485cdf75e47ca",
+  "seed_text": "CacheHorizon records when a real block leaves the CPU memory pool and when file-backed keys and values are read for attention. ",
+  "input_sha256": "463e60be1e46ee84c0b86e1f4068f5a927a1c07ba75497ba928ef58caf8027f3",
+  "prompt": 32,
+  "new": 6,
+  "chunk": 32,
+  "block_tokens": 16,
+  "dtype": "bf16",
+  "backend": "repo _sdpa_kernel efficient",
+  "gpu_total_allocator_limit_bytes": 4294967296,
+  "outcome": "ok",
+  "generated_ids": [
+    1931,
+    2504,
+    374,
+    24758,
+    323,
+    979
+  ],
+  "logits_sha256": "a676b93769a993415e8a334cd21d921f2877d18fa9b2c2535357abac1405c7fd",
+  "gpu_peak_allocated_bytes": 1208836096,
+  "io_before": {
+    "at": "2026-12-02T23:50:58.695+08:00",
+    "process_io": {
+      "rchar": 140249439,
+      "wchar": 2655,
+      "syscr": 12832,
+      "syscw": 19,
+      "read_bytes": 0,
+      "write_bytes": 12288,
+      "cancelled_write_bytes": 4096
+    },
+    "mount_majmin": "253:89",
+    "mount_device_stat": {
+      "read_ios": 22224,
+      "read_512b_sectors": 7203602,
+      "write_ios": 314528,
+      "written_512b_sectors": 65295224
+    },
+    "cgroup_iostat": "253:7 253:8 253:35 253:51 253:96 253:93 253:74 253:75 253:6 253:10 259:1 rbytes=0 wbytes=40448 rios=0 wios=2 dbytes=0 dios=0\n253:89 rbytes=3686506496 wbytes=31829209088 rios=22073 wios=192722 dbytes=0 dios=0\n259:0 rbytes=3688595456 wbytes=51333259264 rios=44150 wios=691359 dbytes=0 dios=0\n253:85 rbytes=2088960 wbytes=19504050176 rios=510 wios=135422 dbytes=0 dios=0\n8:0 rbytes=31084544 wbytes=0 rios=1130 wios=0 dbytes=0 dios=0"
+  },
+  "io_after_generation": {
+    "at": "2026-12-02T23:50:59.346+08:00",
+    "process_io": {
+      "rchar": 140251481,
+      "wchar": 3650782,
+      "syscr": 12845,
+      "syscw": 22,
+      "read_bytes": 0,
+      "write_bytes": 3661824,
+      "cancelled_write_bytes": 4096
+    },
+    "mount_majmin": "253:89",
+    "mount_device_stat": {
+      "read_ios": 22224,
+      "read_512b_sectors": 7203602,
+      "write_ios": 314528,
+      "written_512b_sectors": 65295224
+    },
+    "cgroup_iostat": "253:7 253:8 253:35 253:51 253:96 253:93 253:74 253:75 253:6 253:10 259:1 rbytes=0 wbytes=40448 rios=0 wios=2 dbytes=0 dios=0\n253:89 rbytes=3686506496 wbytes=31829209088 rios=22073 wios=192722 dbytes=0 dios=0\n259:0 rbytes=3688595456 wbytes=51333259264 rios=44150 wios=691359 dbytes=0 dios=0\n253:85 rbytes=2088960 wbytes=19504050176 rios=510 wios=135422 dbytes=0 dios=0\n8:0 rbytes=31084544 wbytes=0 rios=1130 wios=0 dbytes=0 dios=0"
+  },
+  "process_io_during_generation": {
+    "rchar": 2042,
+    "wchar": 3648127,
+    "syscr": 13,
+    "syscw": 3,
+    "read_bytes": 0,
+    "write_bytes": 3649536,
+    "cancelled_write_bytes": 0
+  },
+  "mount_io_during_generation": {
+    "read_ios": 0,
+    "read_512b_sectors": 0,
+    "write_ios": 0,
+    "written_512b_sectors": 0
+  },
+  "ended": "2026-12-02T23:50:59.346+08:00",
+  "mount": "/dev/mapper/lvmdata-pvc--c7ba6e44--ee42--4079--8aef--02473630d7e7 ext4   253:89  rw,relatime"
+}

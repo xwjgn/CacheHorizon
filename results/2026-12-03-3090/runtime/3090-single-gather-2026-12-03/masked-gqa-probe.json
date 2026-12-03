@@ -1,0 +1,48 @@
+{
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "torch": "2.9.1+cu128",
+  "shapes": [
+    {
+      "query_tokens": 128,
+      "history_tokens": 256,
+      "query_heads": 32,
+      "kv_heads": 8,
+      "head_dim": 128,
+      "dtype": "bfloat16",
+      "mask": "explicit bottom-right additive causal mask",
+      "backend": "EFFICIENT_ATTENTION only",
+      "expanded_reference": "ok",
+      "direct_status": "kernel_error",
+      "error": "No available kernel. Aborting execution.",
+      "warnings": [
+        "Memory efficient kernel not used because: (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:915.)",
+        "For dense input, both fused kernels require query, key and value to have the same num_heads. Query.sizes(): [1, 32, 128, 128], Key sizes(): [1, 8, 384, 128], Value sizes(): [1, 8, 384, 128] instead. To broadcast dense inputs, try using unsqueeze and expand_to before passing them into the kernel. (Triggered internally at /pytorch/aten/src/ATen/native/transformers/sdp_utils_cpp.h:418.)",
+        "Flash attention kernel not used because: (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:917.)",
+        "Flash attention has been runtime disabled. (Triggered internally at /pytorch/aten/src/ATen/native/transformers/sdp_utils_cpp.h:540.)",
+        "cuDNN attention kernel not used because: (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:919.)",
+        "cuDNN attention has been runtime disabled. (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:635.)"
+      ]
+    },
+    {
+      "query_tokens": 2048,
+      "history_tokens": 4096,
+      "query_heads": 32,
+      "kv_heads": 8,
+      "head_dim": 128,
+      "dtype": "bfloat16",
+      "mask": "explicit bottom-right additive causal mask",
+      "backend": "EFFICIENT_ATTENTION only",
+      "expanded_reference": "ok",
+      "direct_status": "kernel_error",
+      "error": "No available kernel. Aborting execution.",
+      "warnings": [
+        "Memory efficient kernel not used because: (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:915.)",
+        "For dense input, both fused kernels require query, key and value to have the same num_heads. Query.sizes(): [1, 32, 2048, 128], Key sizes(): [1, 8, 6144, 128], Value sizes(): [1, 8, 6144, 128] instead. To broadcast dense inputs, try using unsqueeze and expand_to before passing them into the kernel. (Triggered internally at /pytorch/aten/src/ATen/native/transformers/sdp_utils_cpp.h:418.)",
+        "Flash attention kernel not used because: (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:917.)",
+        "Flash attention has been runtime disabled. (Triggered internally at /pytorch/aten/src/ATen/native/transformers/sdp_utils_cpp.h:540.)",
+        "cuDNN attention kernel not used because: (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:919.)",
+        "cuDNN attention has been runtime disabled. (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:635.)"
+      ]
+    }
+  ]
+}

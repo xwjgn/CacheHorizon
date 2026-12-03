@@ -1,0 +1,174 @@
+{
+  "case": "two-B2-32",
+  "started": "2026-12-02T23:53:22.283+08:00",
+  "model": "/root/rivermind-data/CacheHorizon/models/Qwen3-0.6B/c1899de289a04d12100db370d81485cdf75e47ca",
+  "seed_text": "CacheHorizon records when a real block leaves the CPU memory pool and when file-backed keys and values are read for attention. ",
+  "input_sha256": "463e60be1e46ee84c0b86e1f4068f5a927a1c07ba75497ba928ef58caf8027f3",
+  "prompt": 32,
+  "new": 6,
+  "chunk": 32,
+  "block_tokens": 16,
+  "dtype": "bf16",
+  "backend": "repo _sdpa_kernel efficient",
+  "gpu_total_allocator_limit_bytes": 4294967296,
+  "allocation_config": {
+    "cpu_bytes": 10485760,
+    "slot_bytes": 4194304,
+    "slots": 2,
+    "resident_bytes": 0,
+    "asynchronous": true,
+    "device": "cuda",
+    "slab_bytes": 65536,
+    "policy_cpu_limit_bytes": 10485760,
+    "resident_layers": [],
+    "cpu_pool_capacity_bytes": 10485760,
+    "host_arena_locked_bytes": 10485760,
+    "host_arena_is_pinned": true,
+    "ssd_capacity_bytes": 0
+  },
+  "outcome": "ok",
+  "native_comparison": {
+    "tokens_match": true,
+    "all_logits_bitwise_equal": true,
+    "per_step_logits_equal": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "max_abs": 0.0,
+    "num_values": 911616,
+    "reference": "/root/rivermind-data/CacheHorizon/runtime/3090-tiering/native-32.pt"
+  },
+  "generated_ids": [
+    1931,
+    2504,
+    374,
+    24758,
+    323,
+    979
+  ],
+  "logits_sha256": "a676b93769a993415e8a334cd21d921f2877d18fa9b2c2535357abac1405c7fd",
+  "gpu_peak_allocated_bytes": 1208786944,
+  "io_before": {
+    "at": "2026-12-02T23:53:22.299+08:00",
+    "process_io": {
+      "rchar": 140267363,
+      "wchar": 2663,
+      "syscr": 12835,
+      "syscw": 20,
+      "read_bytes": 0,
+      "write_bytes": 12288,
+      "cancelled_write_bytes": 4096
+    },
+    "mount_majmin": "253:89",
+    "mount_device_stat": {
+      "read_ios": 22224,
+      "read_512b_sectors": 7203602,
+      "write_ios": 315434,
+      "written_512b_sectors": 66236352
+    },
+    "cgroup_iostat": "253:7 253:8 253:35 253:51 253:96 253:93 253:74 253:75 253:6 253:10 259:1 rbytes=0 wbytes=40448 rios=0 wios=2 dbytes=0 dios=0\n253:89 rbytes=3686506496 wbytes=32309559296 rios=22073 wios=193260 dbytes=0 dios=0\n259:0 rbytes=3688595456 wbytes=51816898560 rios=44150 wios=695899 dbytes=0 dios=0\n253:85 rbytes=2088960 wbytes=19507339264 rios=510 wios=135826 dbytes=0 dios=0\n8:0 rbytes=31117312 wbytes=0 rios=1132 wios=0 dbytes=0 dios=0"
+  },
+  "io_after_generation": {
+    "at": "2026-12-02T23:53:23.129+08:00",
+    "process_io": {
+      "rchar": 143935362,
+      "wchar": 2663,
+      "syscr": 12859,
+      "syscw": 20,
+      "read_bytes": 0,
+      "write_bytes": 12288,
+      "cancelled_write_bytes": 4096
+    },
+    "mount_majmin": "253:89",
+    "mount_device_stat": {
+      "read_ios": 22224,
+      "read_512b_sectors": 7203602,
+      "write_ios": 315434,
+      "written_512b_sectors": 66236352
+    },
+    "cgroup_iostat": "253:7 253:8 253:35 253:51 253:96 253:93 253:74 253:75 253:6 253:10 259:1 rbytes=0 wbytes=40448 rios=0 wios=2 dbytes=0 dios=0\n253:89 rbytes=3686506496 wbytes=32309559296 rios=22073 wios=193260 dbytes=0 dios=0\n259:0 rbytes=3688595456 wbytes=51816898560 rios=44150 wios=695899 dbytes=0 dios=0\n253:85 rbytes=2088960 wbytes=19507339264 rios=510 wios=135826 dbytes=0 dios=0\n8:0 rbytes=31117312 wbytes=0 rios=1132 wios=0 dbytes=0 dios=0"
+  },
+  "process_io_during_generation": {
+    "rchar": 3667999,
+    "wchar": 0,
+    "syscr": 24,
+    "syscw": 0,
+    "read_bytes": 0,
+    "write_bytes": 0,
+    "cancelled_write_bytes": 0
+  },
+  "mount_io_during_generation": {
+    "read_ios": 0,
+    "read_512b_sectors": 0,
+    "write_ios": 0,
+    "written_512b_sectors": 0
+  },
+  "cache_stats": {
+    "loads": 392,
+    "load_bytes": 19496960,
+    "prefetches": 392,
+    "prefetch_bytes": 19496960,
+    "wasted_prefetches": 3,
+    "wasted_prefetch_bytes": 151552,
+    "writebacks": 196,
+    "writeback_bytes": 4243456,
+    "demands": 168,
+    "wait_seconds": 0.013051621615886688,
+    "device_wait_seconds": 0.0,
+    "host_seconds": 0.19952113181352615,
+    "blocked_seconds": 0.0,
+    "stall_seconds": 0.0,
+    "stages": 0,
+    "stage_bytes": 0,
+    "stage_wait_seconds": 0.0,
+    "spills": 0,
+    "spill_bytes": 0,
+    "promotions": 0,
+    "promotion_bytes": 0
+  },
+  "policy": {},
+  "telemetry": {
+    "events": {
+      "read": 168,
+      "step": 5,
+      "transfer:prefetch": 395,
+      "transfer:writeback": 196,
+      "write": 168
+    },
+    "nbytes": {
+      "read": 23740416,
+      "transfer:prefetch": 19648512,
+      "transfer:writeback": 4243456,
+      "write": 4243456
+    },
+    "tokens": {
+      "read": 5796,
+      "write": 1036
+    },
+    "wait_histogram": {
+      "transfer:prefetch:le0.000256": 254,
+      "transfer:prefetch:le6.4e-05": 138,
+      "transfer:writeback:le0.00102": 142,
+      "transfer:writeback:le0.0041": 52,
+      "transfer:writeback:le0.0655": 2
+    },
+    "wait_seconds": {
+      "transfer:prefetch": 0.029528685,
+      "transfer:writeback": 0.198929287
+    },
+    "last_step": 5
+  },
+  "cpu_physical_reservations": {
+    "live": 5505024,
+    "peak": 5505024,
+    "failed_reservations": 0
+  },
+  "cpu_at_finish_backend_bytes": 5505024,
+  "cpu_after_release_bytes": 0,
+  "ended": "2026-12-02T23:53:23.132+08:00",
+  "mount": "/dev/mapper/lvmdata-pvc--c7ba6e44--ee42--4079--8aef--02473630d7e7 ext4   253:89  rw,relatime"
+}

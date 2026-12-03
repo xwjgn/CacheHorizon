@@ -1,0 +1,32 @@
+{
+  "direct-2048-b4096": {
+    "chunk": 2048,
+    "single_gather": true,
+    "block_tokens": 4096
+  },
+  "legacy-1024-b4096": {
+    "chunk": 1024,
+    "single_gather": false,
+    "block_tokens": 4096
+  },
+  "legacy-2048-b4096": {
+    "chunk": 2048,
+    "single_gather": false,
+    "block_tokens": 4096
+  },
+  "direct-1024-r1": {
+    "chunk": 1024,
+    "single_gather": true,
+    "resident": "spread:1"
+  },
+  "direct-2048-r1": {
+    "chunk": 2048,
+    "single_gather": true,
+    "resident": "spread:1"
+  },
+  "direct-128k-512": {
+    "chunk": 512,
+    "single_gather": true,
+    "prompt": 131072
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "settings": {
+    "model": "/root/rivermind-data/CacheHorizon/models/Qwen3-0.6B/c1899de289a04d12100db370d81485cdf75e47ca",
+    "dtype": "bfloat16",
+    "enforce_eager": true,
+    "max_model_len": 128,
+    "block_size": 16,
+    "num_gpu_blocks_override": 18,
+    "enable_prefix_caching": true,
+    "max_num_seqs": 1,
+    "max_num_batched_tokens": 128,
+    "gpu_memory_utilization": 0.25,
+    "seed": 42
+  },
+  "extra": {
+    "spec_name": "TieringOffloadingSpec",
+    "cpu_bytes_to_use": 25165824,
+    "blocks_per_chunk": 1,
+    "trace_scheduler": true,
+    "eviction_policy": "ReuseFirstLRU",
+    "cache_policy_module_path": "proj21_vllm.policy",
+    "secondary_tiers": [
+      {
+        "type": "ExtentDiskTier",
+        "module_path": "proj21_vllm.ssd",
+        "directory": "/root/rivermind-data/CacheHorizon/runtime/3090-mode-a/tiered-cold-timed",
+        "capacity_bytes": 167772160,
+        "cold_readback": true,
+        "events_path": "/root/rivermind-data/CacheHorizon/runtime/3090-mode-a/tiered-cold-timed/disk-events.jsonl"
+      }
+    ]
+  },
+  "vllm": "0.32.0",
+  "torch": "2.13.0+cu129",
+  "cuda": "12.9",
+  "device": "NVIDIA GeForce RTX 3090",
+  "checkpoint_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "natural_input": null
+}

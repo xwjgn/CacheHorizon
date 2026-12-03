@@ -1,0 +1,24 @@
+{
+  "b3_192": {
+    "fixed_9": {
+      "file": "points/192k-B3.json",
+      "outcome": "oom"
+    },
+    "variant_3": {
+      "file": "capacity-layout/192k-B3-c2048-r3.json",
+      "outcome": "ok"
+    },
+    "variant_confirmation": {
+      "file": "capacity-layout-confirmation/192k-B3-c2048-r3.json",
+      "outcome": "ok",
+      "input_and_output_match": true
+    }
+  },
+  "official_offloaded_128": {
+    "retry": {
+      "file": "working-set-retry/128k-offloaded.json",
+      "outcome": "host_working_set_guard"
+    }
+  },
+  "complete": true
+}

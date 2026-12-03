@@ -1,0 +1,39 @@
+{
+  "model": "Qwen/Qwen3-4B-Instruct-2507",
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "same_length_grid": [
+    32768,
+    65536
+  ],
+  "methods": [
+    "native",
+    "offloaded",
+    "B2",
+    "B3"
+  ],
+  "fixed": {
+    "budget_gib": 20,
+    "chunk": 2048,
+    "block_tokens": 1024,
+    "new": 32,
+    "seed": 0,
+    "dtype": "bfloat16",
+    "batch": 1,
+    "sdpa_backend": "efficient",
+    "warmup": true
+  },
+  "performance_repeats": 3,
+  "capacity_repeats": 1,
+  "capacity_lengths": [
+    73728,
+    81920,
+    90112,
+    98304,
+    131072
+  ],
+  "capacity_methods": "native grid to locate tested boundary, then B3 at 96K and 128K. Matched within-length times only. GPU+CPU capability, no SSD claim.",
+  "B3": "spread:9 fixed across all examination points; untuned",
+  "cgroup_headroom_guard_gib": 5,
+  "point_timeout_seconds": 3600,
+  "locking": "each point holds its own flock, waits in queue between points"
+}

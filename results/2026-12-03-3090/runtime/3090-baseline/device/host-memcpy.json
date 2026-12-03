@@ -1,0 +1,38 @@
+{
+  "start": "2026-12-02T23:30:25.380+08:00",
+  "end": "2026-12-02T23:30:26.351+08:00",
+  "effective_cpu": 0,
+  "chosen_from_gpu_numa_node": true,
+  "gpu_numa_node": 0,
+  "buffer_bytes": 268435456,
+  "repeats_per_trial": 8,
+  "cgroup_headroom_before_bytes": 85074354176,
+  "runs": [
+    {
+      "seconds": 0.1332821138203144,
+      "decimal_GBps": 16.11231684766908
+    },
+    {
+      "seconds": 0.12765661254525185,
+      "decimal_GBps": 16.82234555016692
+    },
+    {
+      "seconds": 0.127595204859972,
+      "decimal_GBps": 16.830441632636063
+    },
+    {
+      "seconds": 0.12751232460141182,
+      "decimal_GBps": 16.841381056402003
+    },
+    {
+      "seconds": 0.12862886488437653,
+      "decimal_GBps": 16.695192404367063
+    }
+  ],
+  "decimal_GBps": {
+    "min": 16.11231684766908,
+    "median": 16.82234555016692,
+    "max": 16.841381056402003
+  },
+  "method": "One userspace thread pinned to one permitted CPU of GPU NUMA node when available. Two 256 MiB anonymous host buffers, first touched and one copy warmed before measurement; five timed trials of eight glibc memmove calls. Counts destination payload, not summed read+write traffic, total machine DRAM bandwidth or memory allocation from a CUDA pinned pool."
+}

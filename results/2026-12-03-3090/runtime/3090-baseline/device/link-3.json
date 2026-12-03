@@ -1,0 +1,47 @@
+{
+ "env": {
+  "python": "3.12.16",
+  "platform": "Linux-5.15.0-161-generic-x86_64-with-glibc2.35",
+  "torch": "2.9.1+cu128",
+  "transformers": "5.24.1",
+  "cuda": "12.8",
+  "cuda_available": true,
+  "host_memory_bytes": 2151630843904,
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "gpu_total_bytes": 25296044032,
+  "capability": "8.6",
+  "multiprocessors": 82
+ },
+ "link": [
+  {
+   "bytes": 65536,
+   "h2d_bytes_per_s": 3194803603.8165803,
+   "d2h_bytes_per_s": 3227361477.250021,
+   "duplex_bytes_per_s": 3161844397.7095203
+  },
+  {
+   "bytes": 1048576,
+   "h2d_bytes_per_s": 16253459679.501556,
+   "d2h_bytes_per_s": 16694145362.3311,
+   "duplex_bytes_per_s": 21052413330.440533
+  },
+  {
+   "bytes": 16777216,
+   "h2d_bytes_per_s": 26180704938.44602,
+   "d2h_bytes_per_s": 19742529216.392124,
+   "duplex_bytes_per_s": 25906366260.92139
+  },
+  {
+   "bytes": 67108864,
+   "h2d_bytes_per_s": 20872705797.797016,
+   "d2h_bytes_per_s": 18830219659.240547,
+   "duplex_bytes_per_s": 25146380319.396194
+  }
+ ],
+ "manifest": {
+  "commit": "4e506d2e42011c7651ffc520dcc40a9c7349fd05",
+  "worktree_dirty": true,
+  "command": "b3_bench.py link --output /root/rivermind-data/CacheHorizon/runtime/3090-baseline/device/link-3.json",
+  "time_utc": "2026-12-02T15:29:32Z"
+ }
+}

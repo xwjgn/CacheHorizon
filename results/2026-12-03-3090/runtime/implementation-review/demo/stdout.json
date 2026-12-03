@@ -1,0 +1,102 @@
+[
+  [
+    0.034,
+    ""
+  ],
+  [
+    0.034,
+    "1. Live device query"
+  ],
+  [
+    0.072,
+    "NVIDIA GeForce RTX 3090, 580.119.02, 24576 MiB"
+  ],
+  [
+    0.077,
+    ""
+  ],
+  [
+    0.077,
+    "2. Live GPU test across a 256-token attention window"
+  ],
+  [
+    0.077,
+    "GPT-Neo-125M | 309 input tokens | chunks of 73 | 8 generated tokens"
+  ],
+  [
+    10.966,
+    "native   same-path logits and final KV match"
+  ],
+  [
+    10.966,
+    "B1       same-path logits and final KV match"
+  ],
+  [
+    10.966,
+    "B2       same-path logits and final KV match"
+  ],
+  [
+    10.966,
+    "B3       same-path logits and final KV match"
+  ],
+  [
+    10.966,
+    "All six local layers assign zero attention outside the window."
+  ],
+  [
+    10.966,
+    ""
+  ],
+  [
+    10.966,
+    "3. Recheck archived vLLM cache-pressure requests"
+  ],
+  [
+    11.004,
+    "11 requests per engine; all four configurations returned identical token IDs."
+  ],
+  [
+    11.004,
+    "Final cached tokens (native / CPU / tiered / cold): [0, 0, 80, 80]"
+  ],
+  [
+    11.004,
+    "File payload 9,175,040 bytes; worker kernel reads 9,306,112 bytes."
+  ],
+  [
+    11.004,
+    ""
+  ],
+  [
+    11.004,
+    "4. Review archived Qwen3-4B results"
+  ],
+  [
+    11.006,
+    "Same 512-token chunks: True; B3 final KV audited: 307,298,304 B."
+  ],
+  [
+    11.006,
+    "Whole-vs-chunk BF16 passed original tolerance: False."
+  ],
+  [
+    11.006,
+    "32K  native      median E2E  17.590 s  (3 runs, 32 output tokens)"
+  ],
+  [
+    11.006,
+    "32K  offloaded   median E2E  34.460 s  (3 runs, 32 output tokens)"
+  ],
+  [
+    11.006,
+    "32K  B2          median E2E  25.321 s  (3 runs, 32 output tokens)"
+  ],
+  [
+    11.006,
+    "32K  B3          median E2E  23.344 s  (3 runs, 32 output tokens)"
+  ],
+  [
+    11.006,
+    "Evidence paths and reproduction commands are in the accompanying report."
+  ]
+]

@@ -1,0 +1,68 @@
+test_atomic_batch_failure_and_space_reuse (tests.integration.vllm.test_extent_disk.DiskTier.test_atomic_batch_failure_and_space_reuse) ... Loading out-of-tree secondary tier. This API is experimental and subject to change in the future as we iterate the design.
+Disk KV job 1 failed
+Traceback (most recent call last):
+  File "/tmp/cachehorizon-pr-candidate-20261203/src/proj21_vllm/ssd.py", line 186, in _run
+    self._transfer(load, pairs)
+  File "/tmp/cachehorizon-pr-candidate-20261203/src/proj21_vllm/ssd.py", line 138, in _transfer
+    self.store.write(extent, self._slot(slot))
+  File "/tmp/cachehorizon-pr-candidate-20261203/src/proj21_storage/ssd_file.py", line 393, in write
+    self.file.write_extent(extent, data, start)
+  File "/tmp/cachehorizon-pr-candidate-20261203/src/proj21_storage/ssd_file.py", line 211, in write_extent
+    self.write_at(extent.offset + start, view)
+  File "/tmp/cachehorizon-pr-candidate-20261203/src/proj21_storage/ssd_file.py", line 168, in write_at
+    written = self._write_once(view[done:], offset + done)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/cachehorizon-pr-candidate-20261203/src/proj21_storage/ssd_file.py", line 311, in _write_once
+    allowed = self._inject("write", view.nbytes)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/cachehorizon-pr-candidate-20261203/src/proj21_storage/ssd_file.py", line 305, in _inject
+    raise OSError(errno.ENOSPC, "injected: no space left on device")
+OSError: [Errno 28] injected: no space left on device
+ok
+test_cancelled_request_and_close_wait_for_issued_jobs (tests.integration.vllm.test_extent_disk.DiskTier.test_cancelled_request_and_close_wait_for_issued_jobs) ... ok
+test_cpu_policy_reuse_priority_pins_and_atomic_eviction (tests.integration.vllm.test_extent_disk.DiskTier.test_cpu_policy_reuse_priority_pins_and_atomic_eviction) ... Loading out-of-tree cache policy. This API is experimental and subject to change in the future as we iterate the design.
+ok
+test_failed_read_never_reports_a_valid_promotion (tests.integration.vllm.test_extent_disk.DiskTier.test_failed_read_never_reports_a_valid_promotion) ... Disk KV job 2 failed
+Traceback (most recent call last):
+  File "/tmp/cachehorizon-pr-candidate-20261203/src/proj21_vllm/ssd.py", line 186, in _run
+    self._transfer(load, pairs)
+  File "/tmp/cachehorizon-pr-candidate-20261203/src/proj21_vllm/ssd.py", line 117, in _transfer
+    self.store.readinto(extent, self._slot(slot))
+  File "/tmp/cachehorizon-pr-candidate-20261203/src/proj21_storage/ssd_file.py", line 397, in readinto
+    self.file.readinto_extent(extent, buffer, start)
+  File "/tmp/cachehorizon-pr-candidate-20261203/src/proj21_storage/ssd_file.py", line 216, in readinto_extent
+    self.readinto_at(extent.offset + start, view)
+  File "/tmp/cachehorizon-pr-candidate-20261203/src/proj21_storage/ssd_file.py", line 191, in readinto_at
+    raise ShortIOError(
+proj21_storage.errors.ShortIOError: [Errno 5] end of file at 0 while reading /tmp/tmp6ddffx_7/kv-e2f1294009294dad88a387202c404fa8.cache
+Disk KV job 4 failed
+Traceback (most recent call last):
+  File "/tmp/cachehorizon-pr-candidate-20261203/src/proj21_vllm/ssd.py", line 186, in _run
+    self._transfer(load, pairs)
+  File "/tmp/cachehorizon-pr-candidate-20261203/src/proj21_vllm/ssd.py", line 117, in _transfer
+    self.store.readinto(extent, self._slot(slot))
+  File "/tmp/cachehorizon-pr-candidate-20261203/src/proj21_storage/ssd_file.py", line 397, in readinto
+    self.file.readinto_extent(extent, buffer, start)
+  File "/tmp/cachehorizon-pr-candidate-20261203/src/proj21_storage/ssd_file.py", line 216, in readinto_extent
+    self.readinto_at(extent.offset + start, view)
+  File "/tmp/cachehorizon-pr-candidate-20261203/src/proj21_storage/ssd_file.py", line 189, in readinto_at
+    got = self._read_once(view[done:], offset + done)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/cachehorizon-pr-candidate-20261203/src/proj21_storage/ssd_file.py", line 322, in _read_once
+    allowed = self._inject("read", view.nbytes)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/cachehorizon-pr-candidate-20261203/src/proj21_storage/ssd_file.py", line 297, in _inject
+    raise OSError(errno.EIO, f"injected I/O error on {kind} call {call}")
+OSError: [Errno 5] injected I/O error on read call 2
+ok
+test_gpu_mutation_fails_closed (tests.integration.vllm.test_extent_disk.DiskTier.test_gpu_mutation_fails_closed) ... /opt/cachehorizon/envs/vllm/lib/python3.12/site-packages/torch/jit/_script.py:365: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+ok
+test_queued_reader_protects_extent_from_disk_eviction (tests.integration.vllm.test_extent_disk.DiskTier.test_queued_reader_protects_extent_from_disk_eviction) ... ok
+test_reset_drain_discards_prior_generation (tests.integration.vllm.test_extent_disk.DiskTier.test_reset_drain_discards_prior_generation) ... ok
+test_round_trip_and_short_io (tests.integration.vllm.test_extent_disk.DiskTier.test_round_trip_and_short_io) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 7.818s
+
+OK

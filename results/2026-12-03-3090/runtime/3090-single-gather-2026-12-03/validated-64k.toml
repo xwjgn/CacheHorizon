@@ -1,0 +1,52 @@
+# Verified 65,536-token points on the 3090. Choose a phase when running b3_bench.py sweep.
+[defaults]
+method = "B3"
+model = "qwen3-4b-2507"
+prompt = 65536
+new = 32
+resident = ""
+dtype = "bfloat16"
+attn = "sdpa"
+sdpa_backend = "efficient"
+budget_bytes = 10737418240
+device = "cuda"
+seed = 0
+repeats = 3
+warmup = true
+layer_events = false
+profile = false
+label = ""
+checkpoint = "/root/rivermind-data/CacheHorizon/models/Qwen3-4B-Instruct-2507/cdbee75f17c01a7cc42f958dc650907174af0554"
+revision = "cdbee75f17c01a7cc42f958dc650907174af0554"
+prompt_file = "/root/rivermind-data/CacheHorizon/runtime/3090-4b/prompt-source.txt"
+coalesce_h2d = false
+
+[[phases.requested.points]]
+single_gather = true
+chunk = 2048
+block_tokens = 1024
+
+[[phases.block4096.points]]
+single_gather = true
+chunk = 2048
+block_tokens = 4096
+
+[[phases.controls.points]]
+single_gather = false
+chunk = 1024
+block_tokens = 1024
+
+[[phases.controls.points]]
+single_gather = true
+chunk = 1024
+block_tokens = 1024
+
+[[phases.controls.points]]
+single_gather = false
+chunk = 1024
+block_tokens = 4096
+
+[[phases.controls.points]]
+single_gather = false
+chunk = 2048
+block_tokens = 4096

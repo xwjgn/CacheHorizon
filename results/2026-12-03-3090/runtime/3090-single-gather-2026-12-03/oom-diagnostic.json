@@ -1,0 +1,399 @@
+{
+  "point": {
+    "method": "B3",
+    "model": "qwen3-4b-2507",
+    "prompt": 65536,
+    "new": 32,
+    "chunk": 2048,
+    "resident": "",
+    "block_tokens": 1024,
+    "dtype": "bfloat16",
+    "attn": "sdpa",
+    "sdpa_backend": "efficient",
+    "budget_bytes": 10737418240,
+    "device": "cuda",
+    "seed": 0,
+    "repeats": 3,
+    "warmup": true,
+    "layer_events": false,
+    "profile": false,
+    "label": "",
+    "checkpoint": "/root/rivermind-data/CacheHorizon/models/Qwen3-4B-Instruct-2507/cdbee75f17c01a7cc42f958dc650907174af0554",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "prompt_file": "/root/rivermind-data/CacheHorizon/runtime/3090-4b/prompt-source.txt",
+    "coalesce_h2d": false,
+    "single_gather": false
+  },
+  "outcome": "oom",
+  "error": "CUDA out of memory. Tried to allocate 480.00 MiB. GPU 0 has a total capacity of 23.56 GiB of which 13.43 GiB is free. Including non-PyTorch memory, this process has 10.10 GiB memory in use. 10.00 GiB allowed; Of the allocated memory 8.93 GiB is allocated by PyTorch, and 866.68 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)",
+  "traceback": "Traceback (most recent call last):\n  File \"/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/generation/utils.py\", line 4406, in _prefill\n    outputs = model_forward(**model_inputs, return_dict=True)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1775, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1786, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/deprecation.py\", line 178, in wrapped_func\n    return func(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/generic.py\", line 1040, in wrapper\n    output = func(self, *args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py\", line 472, in forward\n    outputs: BaseModelOutputWithPast = self.model(\n                                       ^^^^^^^^^^^\n  File \"/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1775, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1881, in _call_impl\n    return inner()\n           ^^^^^^^\n  File \"/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1829, in inner\n    result = forward_call(*args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/generic.py\", line 1186, in wrapper\n    output = func(self, *args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/output_capturing.py\", line 361, in wrapper\n    outputs = func(self, *args, **kwargs)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/deprecation.py\", line 178, in wrapped_func\n    return func(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py\", line 407, in forward\n    hidden_states = decoder_layer(\n                    ^^^^^^^^^^^^^^\n  File \"/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1775, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1786, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/modeling_layers.py\", line 124, in forward_with_checkpointing\n    return forward(self, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/deprecation.py\", line 178, in wrapped_func\n    return func(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py\", line 301, in forward\n    hidden_states, _ = self.self_attn(\n                       ^^^^^^^^^^^^^^^\n  File \"/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1775, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1786, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/deprecation.py\", line 178, in wrapped_func\n    return func(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py\", line 259, in forward\n    attn_output, attn_weights = attention_interface(\n                                ^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/integrations/sdpa_attention.py\", line 127, in sdpa_attention_forward\n    value = repeat_kv(value, module.num_key_value_groups)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/integrations/sdpa_attention.py\", line 28, in repeat_kv\n    return hidden_states.reshape(batch, num_key_value_heads * n_rep, slen, head_dim)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntorch.OutOfMemoryError: CUDA out of memory. Tried to allocate 480.00 MiB. GPU 0 has a total capacity of 23.56 GiB of which 13.43 GiB is free. Including non-PyTorch memory, this process has 10.10 GiB memory in use. 10.00 GiB allowed; Of the allocated memory 8.93 GiB is allocated by PyTorch, and 866.68 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)\n",
+  "provenance": {
+    "weights": "checkpoint",
+    "model_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "input_source": "utf8_file",
+    "input_ids_sha256": "400ef334a0f373057fe63bc1bfa16d085a7976a267c836943c2c5bf8b145a82e"
+  },
+  "env": {
+    "python": "3.12.16",
+    "platform": "Linux-5.15.0-161-generic-x86_64-with-glibc2.35",
+    "torch": "2.9.1+cu128",
+    "transformers": "5.24.1",
+    "cuda": "12.8",
+    "cuda_available": true,
+    "host_memory_bytes": 2151630843904,
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpu_total_bytes": 25296044032,
+    "capability": "8.6",
+    "multiprocessors": 82
+  },
+  "initial_free": 25019023360,
+  "at_oom": [
+    {
+      "reserved_bytes": 10496245760,
+      "bytes_by_state": {
+        "inactive": 908774912,
+        "active_allocated": 9587470848
+      },
+      "largest_free_block_bytes": [
+        377487360,
+        251658240,
+        111149056,
+        92274688,
+        33554432,
+        16777216,
+        10485760,
+        8388608,
+        4063232,
+        1793024,
+        1048576,
+        65536
+      ],
+      "largest_active": [
+        {
+          "bytes": 778043392,
+          "requested": 777912320,
+          "frames": [
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1357 convert",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:957 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:930 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:930 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1371 to",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/modeling_utils.py:3789 to",
+            "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/bench.py:196 build_model",
+            "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/bench.py:651 run_point",
+            "/root/rivermind-data/CacheHorizon/repo/../runtime/3090-single-gather-2026-12-03/diagnose_oom.py:44 main",
+            "/root/rivermind-data/CacheHorizon/repo/../runtime/3090-single-gather-2026-12-03/diagnose_oom.py:56 <module>"
+          ]
+        },
+        {
+          "bytes": 545259520,
+          "requested": 545259520,
+          "frames": [
+            "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/layer_slots.py:168 __init__",
+            "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/cache.py:533 build_allocator",
+            "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/residency.py:296 make_cache",
+            "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/bench.py:276 make_kv_cache",
+            "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/bench.py:472 measure_once",
+            "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/bench.py:663 run_point",
+            "/root/rivermind-data/CacheHorizon/repo/../runtime/3090-single-gather-2026-12-03/diagnose_oom.py:44 main",
+            "/root/rivermind-data/CacheHorizon/repo/../runtime/3090-single-gather-2026-12-03/diagnose_oom.py:56 <module>"
+          ]
+        },
+        {
+          "bytes": 503316480,
+          "requested": 503316480,
+          "frames": [
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/integrations/sdpa_attention.py:28 repeat_kv",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/integrations/sdpa_attention.py:126 sdpa_attention_forward",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py:259 forward",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/deprecation.py:178 wrapped_func",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1786 _call_impl",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1775 _wrapped_call_impl",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py:301 forward",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/deprecation.py:178 wrapped_func",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/modeling_layers.py:124 forward_with_checkpointing",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1786 _call_impl",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1775 _wrapped_call_impl",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py:407 forward",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/deprecation.py:178 wrapped_func",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/output_capturing.py:361 wrapper",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/generic.py:1186 wrapper",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1829 inner"
+          ]
+        },
+        {
+          "bytes": 125829120,
+          "requested": 125829120,
+          "frames": [
+            "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/cache.py:324 _to_hf",
+            "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/cache.py:370 _gather",
+            "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/cache.py:206 _update",
+            "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/cache.py:157 update",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/cache_utils.py:1620 update",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py:253 forward",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/deprecation.py:178 wrapped_func",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1786 _call_impl",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1775 _wrapped_call_impl",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py:301 forward",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/deprecation.py:178 wrapped_func",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/modeling_layers.py:124 forward_with_checkpointing",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1786 _call_impl",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1775 _wrapped_call_impl",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py:407 forward",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/deprecation.py:178 wrapped_func"
+          ]
+        },
+        {
+          "bytes": 125829120,
+          "requested": 125829120,
+          "frames": [
+            "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/cache.py:325 _to_hf",
+            "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/cache.py:370 _gather",
+            "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/cache.py:206 _update",
+            "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/cache.py:157 update",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/cache_utils.py:1620 update",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py:253 forward",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/deprecation.py:178 wrapped_func",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1786 _call_impl",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1775 _wrapped_call_impl",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py:301 forward",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/deprecation.py:178 wrapped_func",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/modeling_layers.py:124 forward_with_checkpointing",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1786 _call_impl",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1775 _wrapped_call_impl",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py:407 forward",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/deprecation.py:178 wrapped_func"
+          ]
+        },
+        {
+          "bytes": 125829120,
+          "requested": 125829120,
+          "frames": [
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/masking_utils.py:78 causal_mask_function",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/masking_utils.py:537 sdpa_mask",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/masking_utils.py:1005 create_causal_mask",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/deprecation.py:178 wrapped_func",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py:397 forward",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/deprecation.py:178 wrapped_func",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/output_capturing.py:361 wrapper",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/generic.py:1186 wrapper",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1829 inner",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1881 _call_impl",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1775 _wrapped_call_impl",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py:472 forward",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/generic.py:1040 wrapper",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/deprecation.py:178 wrapped_func",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1786 _call_impl",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1775 _wrapped_call_impl"
+          ]
+        },
+        {
+          "bytes": 50331648,
+          "requested": 49807360,
+          "frames": [
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1357 convert",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:957 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:930 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:930 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:930 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:930 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:930 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1371 to",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/modeling_utils.py:3789 to",
+            "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/bench.py:196 build_model",
+            "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/bench.py:651 run_point",
+            "/root/rivermind-data/CacheHorizon/repo/../runtime/3090-single-gather-2026-12-03/diagnose_oom.py:44 main",
+            "/root/rivermind-data/CacheHorizon/repo/../runtime/3090-single-gather-2026-12-03/diagnose_oom.py:56 <module>"
+          ]
+        },
+        {
+          "bytes": 50331648,
+          "requested": 49807360,
+          "frames": [
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1357 convert",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:957 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:930 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:930 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:930 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:930 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:930 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1371 to",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/modeling_utils.py:3789 to",
+            "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/bench.py:196 build_model",
+            "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/bench.py:651 run_point",
+            "/root/rivermind-data/CacheHorizon/repo/../runtime/3090-single-gather-2026-12-03/diagnose_oom.py:44 main",
+            "/root/rivermind-data/CacheHorizon/repo/../runtime/3090-single-gather-2026-12-03/diagnose_oom.py:56 <module>"
+          ]
+        },
+        {
+          "bytes": 50331648,
+          "requested": 49807360,
+          "frames": [
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1357 convert",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:957 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:930 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:930 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:930 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:930 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:930 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1371 to",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/modeling_utils.py:3789 to",
+            "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/bench.py:196 build_model",
+            "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/bench.py:651 run_point",
+            "/root/rivermind-data/CacheHorizon/repo/../runtime/3090-single-gather-2026-12-03/diagnose_oom.py:44 main",
+            "/root/rivermind-data/CacheHorizon/repo/../runtime/3090-single-gather-2026-12-03/diagnose_oom.py:56 <module>"
+          ]
+        },
+        {
+          "bytes": 50331648,
+          "requested": 49807360,
+          "frames": [
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1357 convert",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:957 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:930 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:930 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:930 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:930 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:930 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1371 to",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/modeling_utils.py:3789 to",
+            "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/bench.py:196 build_model",
+            "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/bench.py:651 run_point",
+            "/root/rivermind-data/CacheHorizon/repo/../runtime/3090-single-gather-2026-12-03/diagnose_oom.py:44 main",
+            "/root/rivermind-data/CacheHorizon/repo/../runtime/3090-single-gather-2026-12-03/diagnose_oom.py:56 <module>"
+          ]
+        },
+        {
+          "bytes": 50331648,
+          "requested": 49807360,
+          "frames": [
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1357 convert",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:957 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:930 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:930 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:930 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:930 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:930 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1371 to",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/modeling_utils.py:3789 to",
+            "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/bench.py:196 build_model",
+            "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/bench.py:651 run_point",
+            "/root/rivermind-data/CacheHorizon/repo/../runtime/3090-single-gather-2026-12-03/diagnose_oom.py:44 main",
+            "/root/rivermind-data/CacheHorizon/repo/../runtime/3090-single-gather-2026-12-03/diagnose_oom.py:56 <module>"
+          ]
+        },
+        {
+          "bytes": 50331648,
+          "requested": 49807360,
+          "frames": [
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1357 convert",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:957 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:930 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:930 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:930 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:930 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:930 _apply",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1371 to",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/modeling_utils.py:3789 to",
+            "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/bench.py:196 build_model",
+            "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/bench.py:651 run_point",
+            "/root/rivermind-data/CacheHorizon/repo/../runtime/3090-single-gather-2026-12-03/diagnose_oom.py:44 main",
+            "/root/rivermind-data/CacheHorizon/repo/../runtime/3090-single-gather-2026-12-03/diagnose_oom.py:56 <module>"
+          ]
+        }
+      ],
+      "oom_events": [
+        {
+          "bytes": 503316480,
+          "device_free_bytes": 14422114304,
+          "frames": [
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/integrations/sdpa_attention.py:28 repeat_kv",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/integrations/sdpa_attention.py:127 sdpa_attention_forward",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py:259 forward",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/deprecation.py:178 wrapped_func",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1786 _call_impl",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1775 _wrapped_call_impl",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py:301 forward",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/deprecation.py:178 wrapped_func",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/modeling_layers.py:124 forward_with_checkpointing",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1786 _call_impl",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1775 _wrapped_call_impl",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py:407 forward",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/deprecation.py:178 wrapped_func",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/output_capturing.py:361 wrapper",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/generic.py:1186 wrapper",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1829 inner",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1881 _call_impl",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1775 _wrapped_call_impl",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py:472 forward",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/generic.py:1040 wrapper",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/deprecation.py:178 wrapped_func",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1786 _call_impl",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1775 _wrapped_call_impl",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/generation/utils.py:4406 _prefill",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/generation/utils.py:3208 _sample",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/generation/utils.py:3008 generate",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/utils/_contextlib.py:120 decorate_context",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/deprecation.py:178 wrapped_func",
+            "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/deprecation.py:178 wrapped_func",
+            "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/bench.py:435 _generate",
+            "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/bench.py:479 measure_once",
+            "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/bench.py:663 run_point",
+            "/root/rivermind-data/CacheHorizon/repo/../runtime/3090-single-gather-2026-12-03/diagnose_oom.py:44 main",
+            "/root/rivermind-data/CacheHorizon/repo/../runtime/3090-single-gather-2026-12-03/diagnose_oom.py:56 <module>"
+          ]
+        }
+      ],
+      "observer_args": [
+        0,
+        503316480,
+        10737418240,
+        14422114304
+      ]
+    }
+  ],
+  "oom_events_after_unwind": [
+    {
+      "bytes": 503316480,
+      "device_free_bytes": 14422114304,
+      "frames": [
+        "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/integrations/sdpa_attention.py:28 repeat_kv",
+        "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/integrations/sdpa_attention.py:127 sdpa_attention_forward",
+        "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py:259 forward",
+        "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/deprecation.py:178 wrapped_func",
+        "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1786 _call_impl",
+        "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1775 _wrapped_call_impl",
+        "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py:301 forward",
+        "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/deprecation.py:178 wrapped_func",
+        "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/modeling_layers.py:124 forward_with_checkpointing",
+        "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1786 _call_impl",
+        "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1775 _wrapped_call_impl",
+        "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py:407 forward",
+        "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/deprecation.py:178 wrapped_func",
+        "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/output_capturing.py:361 wrapper",
+        "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/generic.py:1186 wrapper",
+        "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1829 inner",
+        "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1881 _call_impl",
+        "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1775 _wrapped_call_impl",
+        "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py:472 forward",
+        "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/generic.py:1040 wrapper",
+        "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/deprecation.py:178 wrapped_func",
+        "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1786 _call_impl",
+        "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py:1775 _wrapped_call_impl",
+        "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/generation/utils.py:4406 _prefill",
+        "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/generation/utils.py:3208 _sample",
+        "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/generation/utils.py:3008 generate",
+        "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/utils/_contextlib.py:120 decorate_context",
+        "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/deprecation.py:178 wrapped_func",
+        "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/deprecation.py:178 wrapped_func",
+        "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/bench.py:435 _generate",
+        "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/bench.py:479 measure_once",
+        "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/bench.py:663 run_point",
+        "/root/rivermind-data/CacheHorizon/repo/../runtime/3090-single-gather-2026-12-03/diagnose_oom.py:44 main",
+        "/root/rivermind-data/CacheHorizon/repo/../runtime/3090-single-gather-2026-12-03/diagnose_oom.py:56 <module>"
+      ]
+    }
+  ],
+  "final_bench_sha256": "2a17cc7ec4917930b994f65ab4ee2f60c803863525865ebdd12ca2ca9d680b3c"
+}

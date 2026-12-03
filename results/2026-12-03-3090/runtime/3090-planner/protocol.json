@@ -1,0 +1,80 @@
+{
+ "model": {
+  "model": "qwen3-4b-2507",
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "checkpoint": "/root/rivermind-data/CacheHorizon/models/Qwen3-4B-Instruct-2507/cdbee75f17c01a7cc42f958dc650907174af0554",
+  "prompt_file": "/root/rivermind-data/CacheHorizon/runtime/3090-4b/prompt-source.txt",
+  "dtype": "bfloat16",
+  "device": "cuda",
+  "attn": "sdpa",
+  "sdpa_backend": "efficient",
+  "block_tokens": 1024,
+  "seed": 0,
+  "warmup": true
+ },
+ "training": [
+  [
+   4096,
+   512
+  ],
+  [
+   4096,
+   2048
+  ],
+  [
+   8192,
+   512
+  ],
+  [
+   8192,
+   2048
+  ],
+  [
+   8192,
+   4096
+  ],
+  [
+   12288,
+   1024
+  ],
+  [
+   12288,
+   4096
+  ]
+ ],
+ "training_methods": [
+  "B3-all36",
+  "B2"
+ ],
+ "training_output": 8,
+ "training_budget_gib": 20,
+ "validation": [
+  [
+   16384,
+   10
+  ],
+  [
+   32768,
+   16
+  ]
+ ],
+ "holdout_output": 32,
+ "holdout_repeats": 3,
+ "candidates": [
+  512,
+  1024,
+  2048,
+  4096
+ ],
+ "holdout_methods": [
+  "adaptive E2E",
+  "adaptive TTFT",
+  "bytes-only",
+  "B2 C2048",
+  "native C2048",
+  "offloaded C2048"
+ ],
+ "scope": "Prespecified subset of the full oracle grid; cannot establish global oracle proximity or project-wide GO.",
+ "fragmentation": "No RTX 3090 fragmentation factor measured; do not transfer RTX 5060 Ti factor.",
+ "link": "componentwise median across five RTX 3090 link runs per byte size"
+}

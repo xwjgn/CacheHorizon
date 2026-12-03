@@ -1,0 +1,564 @@
+test_one_dma_three_logical_versions_and_exact_bytes (tests.gpu.test_h2d_spans_cuda.CudaH2DSpans.test_one_dma_three_logical_versions_and_exact_bytes) ... ok
+test_profiled_copy_costs (tests.gpu.test_hf_generate_cuda.GenerateCuda.test_profiled_copy_costs) ... ok
+test_tokens_match_native (tests.gpu.test_hf_generate_cuda.GenerateCuda.test_tokens_match_native) ... ok
+test_b2_transfer_times_are_ordered (tests.gpu.test_hf_tiered_cuda.TieredCuda.test_b2_transfer_times_are_ordered)
+Every transfer's submit <= done <= ready. The printed counts are a ... ok
+test_b3_gather_peak_on_cuda (tests.gpu.test_hf_tiered_cuda.TieredCuda.test_b3_gather_peak_on_cuda)
+What one update adds to the allocated peak stays within the planner's ... ok
+test_b3_plan_bytes_on_cuda (tests.gpu.test_hf_tiered_cuda.TieredCuda.test_b3_plan_bytes_on_cuda)
+The planner's bytes are what the device moved (bf16, 4 layers). ... ok
+test_levels_return_exact_kv (tests.gpu.test_hf_tiered_cuda.TieredCuda.test_levels_return_exact_kv) ... ok
+test_asynchronous_round_trip (tests.gpu.test_storage_pinned_cuda.PinnedArenaCuda.test_asynchronous_round_trip) ... ok
+test_collecting_unregisters (tests.gpu.test_storage_pinned_cuda.PinnedArenaCuda.test_collecting_unregisters) ... ok
+test_locks_exactly_its_pages (tests.gpu.test_storage_pinned_cuda.PinnedArenaCuda.test_locks_exactly_its_pages) ... ok
+test_views_use_the_registered_storage_base (tests.gpu.test_storage_pinned_cuda.PinnedArenaCuda.test_views_use_the_registered_storage_base) ... ok
+test_a_pinned_sdpa_kernel (tests.integration.hf.test_bench.Bench.test_a_pinned_sdpa_kernel)
+``sdpa_backend`` pins one kernel for the whole generation (the CPU ... ok
+test_capacity_search (tests.integration.hf.test_bench.Bench.test_capacity_search) ... ok
+test_copy_costs_are_counted (tests.integration.hf.test_bench.Bench.test_copy_costs_are_counted)
+Copies, bytes and host time per decode step (the per-block copy ... ok
+test_errors_are_reported_not_raised (tests.integration.hf.test_bench.Bench.test_errors_are_reported_not_raised) ... ok
+test_every_method_generates_the_same_tokens (tests.integration.hf.test_bench.Bench.test_every_method_generates_the_same_tokens) ... ok
+test_gpt_neo_mixed_local_layers_use_the_real_checkpoint_entry (tests.integration.hf.test_bench.Bench.test_gpt_neo_mixed_local_layers_use_the_real_checkpoint_entry) ... 
+B2 T=16384 per decode step: 500 copies of 3.58 MiB, 1004 events, host 118.4 ms (blocked 0.6), stall 87.8 ms, tpot 156.6 ms
+
+B0 - T=4096: ttft 0.400 s, tpot 124.6 ms (native 28.2)
+
+B1 - T=4096: ttft 0.338 s, tpot 82.1 ms (native 28.2)
+
+B2 - T=4096: ttft 0.227 s, tpot 71.9 ms (native 28.2)
+
+B3 spread:7 T=4096: ttft 0.227 s, tpot 63.6 ms (native 28.2)
+
+B3 first:14 T=4096: ttft 0.219 s, tpot 55.9 ms (native 28.2)
+
+B2 - T=16384: ttft 1.796 s, tpot 147.9 ms (native 28.7)
+
+B3 spread:14 T=16384: ttft 1.782 s, tpot 100.5 ms (native 28.7)
+
+B2 bf16 (diagnostic, synchronized by the checks): 2220 prefetched loads, 2220 done before their update asked; mean wait 554.3 us; wasted 1478656 B
+
+layer 0 (streaming): update peak +8200192 B, planner gather_bytes 8200192 B
+
+layer 1 (streaming): update peak +8200192 B, planner gather_bytes 8200192 B
+
+layer 2 (resident): update peak +8200192 B, planner gather_bytes 8200192 B
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 511.56it/s]
+Loading weights:   0%|          | 0/30 [00:00<?, ?it/s]Loading weights: 100%|██████████| 30/30 [00:00<00:00, 8616.07it/s]
+ok
+test_layer_events_and_repeats (tests.integration.hf.test_bench.Bench.test_layer_events_and_repeats) ... ok
+test_mask_sizes_take_a_length_or_cache_positions (tests.integration.hf.test_bench.Bench.test_mask_sizes_take_a_length_or_cache_positions)
+Transformers 5 passes the query length, 4.5x the query's cache positions. ... ok
+test_pinned_kernel_expands_kv_heads_first (tests.integration.hf.test_bench.Bench.test_pinned_kernel_expands_kv_heads_first)
+With a kernel pinned, Transformers must not ask SDPA for GQA (only ... ok
+test_pinned_local_checkpoint_and_tokenizer (tests.integration.hf.test_bench.Bench.test_pinned_local_checkpoint_and_tokenizer) ... Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 114.45it/s]
+Loading weights:   0%|          | 0/36 [00:00<?, ?it/s]Loading weights: 100%|██████████| 36/36 [00:00<00:00, 9234.04it/s]
+Loading weights:   0%|          | 0/36 [00:00<?, ?it/s]Loading weights: 100%|██████████| 36/36 [00:00<00:00, 8307.38it/s]
+Loading weights:   0%|          | 0/36 [00:00<?, ?it/s]Loading weights: 100%|██████████| 36/36 [00:00<00:00, 9007.63it/s]
+Loading weights:   0%|          | 0/36 [00:00<?, ?it/s]Loading weights: 100%|██████████| 36/36 [00:00<00:00, 7950.87it/s]
+Loading weights:   0%|          | 0/35 [00:00<?, ?it/s]Loading weights: 100%|██████████| 35/35 [00:00<00:00, 8192.46it/s]
+[transformers] [1mQwen3ForCausalLM LOAD REPORT[0m from: /tmp/tmpshxeuqhd/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+Key                                    | Status  | 
+---------------------------------------+---------+-
+model.layers.0.self_attn.q_proj.weight | MISSING | 
+
+Notes:
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+ok
+test_resident_specs (tests.integration.hf.test_bench.Bench.test_resident_specs) ... ok
+test_tiered_bytes_match_the_prediction (tests.integration.hf.test_bench.Bench.test_tiered_bytes_match_the_prediction) ... ok
+test_sweep_and_capacity (tests.integration.hf.test_bench.Script.test_sweep_and_capacity) ... ok
+test_cuda_record_or_query_and_failed_drain_quarantine_buffers (tests.integration.hf.test_h2d_spans.H2DSpans.test_cuda_record_or_query_and_failed_drain_quarantine_buffers) ... ok
+test_different_backing_or_destination_gap_stays_separate (tests.integration.hf.test_h2d_spans.H2DSpans.test_different_backing_or_destination_gap_stays_separate) ... ok
+test_failed_immediate_submit_does_not_release_core_source (tests.integration.hf.test_h2d_spans.H2DSpans.test_failed_immediate_submit_does_not_release_core_source) ... ok
+test_group_offsets_partial_fallback_and_separate_completions (tests.integration.hf.test_h2d_spans.H2DSpans.test_group_offsets_partial_fallback_and_separate_completions) ... ok
+test_one_cancel_one_publish_or_both_fail (tests.integration.hf.test_h2d_spans.H2DSpans.test_one_cancel_one_publish_or_both_fail) ... ok
+test_query_failure_with_confirmed_drain_reports_each_member_failed (tests.integration.hf.test_h2d_spans.H2DSpans.test_query_failure_with_confirmed_drain_reports_each_member_failed) ... ok
+test_copies_through_the_allocator (tests.integration.hf.test_layer_slots.LayerSlotContract.test_copies_through_the_allocator) ... ok
+test_cuda_async_copies_and_reuse_fence (tests.integration.hf.test_layer_slots.LayerSlotContract.test_cuda_async_copies_and_reuse_fence) ... ok
+test_emulated_async_copies_run_only_when_waited (tests.integration.hf.test_layer_slots.LayerSlotContract.test_emulated_async_copies_run_only_when_waited)
+On CPU the asynchronous mode defers each copy until it is waited for. ... ok
+test_emulated_async_run_on_poll (tests.integration.hf.test_layer_slots.LayerSlotContract.test_emulated_async_run_on_poll) ... ok
+test_protocol_and_ownership (tests.integration.hf.test_layer_slots.LayerSlotContract.test_protocol_and_ownership) ... ok
+test_release_refuses_while_a_copy_is_in_flight (tests.integration.hf.test_layer_slots.LayerSlotContract.test_release_refuses_while_a_copy_is_in_flight)
+TierBackend contract: releasing a busy reservation raises instead of ... ok
+test_reserve_copy_and_release (tests.integration.hf.test_layer_slots.LayerSlotContract.test_reserve_copy_and_release) ... ok
+test_slots_split_the_buffer (tests.integration.hf.test_layer_slots.LayerSlotContract.test_slots_split_the_buffer) ... ok
+test_b0_matches_stock_hf_bit_for_bit (tests.integration.hf.test_tiered_cache.TieredCacheNumerics.test_b0_matches_stock_hf_bit_for_bit) ... ok
+test_b1_matches_b0_and_writes_back_only_new_tokens (tests.integration.hf.test_tiered_cache.TieredCacheNumerics.test_b1_matches_b0_and_writes_back_only_new_tokens) ... ok
+test_b2_matches_b0_bit_for_bit (tests.integration.hf.test_tiered_cache.TieredCacheNumerics.test_b2_matches_b0_bit_for_bit) ... ok
+test_b2_moves_what_b1_moves_and_prefetches (tests.integration.hf.test_tiered_cache.TieredCacheNumerics.test_b2_moves_what_b1_moves_and_prefetches) ... ok
+test_b3_matches_b0_bit_for_bit (tests.integration.hf.test_tiered_cache.TieredCacheNumerics.test_b3_matches_b0_bit_for_bit) ... ok
+test_b3_plan_end_to_end (tests.integration.hf.test_tiered_cache.TieredCacheNumerics.test_b3_plan_end_to_end)
+``residency.choose`` picks (resident set, chunk) for a budget; the run ... ok
+test_block_size_does_not_change_results (tests.integration.hf.test_tiered_cache.TieredCacheNumerics.test_block_size_does_not_change_results) ... ok
+test_full_cpu_tier_leaves_nothing_in_flight (tests.integration.hf.test_tiered_cache.TieredCacheNumerics.test_full_cpu_tier_leaves_nothing_in_flight)
+The write-back runs out of CPU space after submitting some copies. ... ok
+test_slot_too_small_is_reported (tests.integration.hf.test_tiered_cache.TieredCacheNumerics.test_slot_too_small_is_reported) ... ok
+test_whole_prefill_vs_chunked_within_tolerance (tests.integration.hf.test_tiered_cache.TieredCacheNumerics.test_whole_prefill_vs_chunked_within_tolerance) ... ok
+test_b1_and_b0_records (tests.integration.hf.test_tiered_direct.TieredDirect.test_b1_and_b0_records) ... ok
+test_b2_moves_what_b1_moves (tests.integration.hf.test_tiered_direct.TieredDirect.test_b2_moves_what_b1_moves) ... ok
+test_b2_needs_two_slots (tests.integration.hf.test_tiered_direct.TieredDirect.test_b2_needs_two_slots) ... ok
+test_b2_overlaps_in_the_emulation (tests.integration.hf.test_tiered_direct.TieredDirect.test_b2_overlaps_in_the_emulation)
+Prefetched loads were submitted before the update that used them. ... ok
+test_b3_needs_a_resident_region (tests.integration.hf.test_tiered_direct.TieredDirect.test_b3_needs_a_resident_region) ... ok
+test_b3_prefetch_skips_resident_layers (tests.integration.hf.test_tiered_direct.TieredDirect.test_b3_prefetch_skips_resident_layers) ... ok
+test_b3_resident_layers_move_nothing (tests.integration.hf.test_tiered_direct.TieredDirect.test_b3_resident_layers_move_nothing) ... ok
+test_device_wait_is_part_of_the_wait (tests.integration.hf.test_tiered_direct.TieredDirect.test_device_wait_is_part_of_the_wait) ... ok
+test_dropping_the_cache_frees_its_memory_without_gc (tests.integration.hf.test_tiered_direct.TieredDirect.test_dropping_the_cache_frees_its_memory_without_gc)
+No reference cycle: the slot buffer and the pinned pool go as soon as ... ok
+test_every_update_returns_the_full_history (tests.integration.hf.test_tiered_direct.TieredDirect.test_every_update_returns_the_full_history) ... ok
+test_full_cpu_tier_leaves_nothing_in_flight (tests.integration.hf.test_tiered_direct.TieredDirect.test_full_cpu_tier_leaves_nothing_in_flight) ... ok
+test_layer_too_big_for_a_slot (tests.integration.hf.test_tiered_direct.TieredDirect.test_layer_too_big_for_a_slot) ... ok
+test_one_token_layer_does_not_alias_the_slot (tests.integration.hf.test_tiered_direct.TieredDirect.test_one_token_layer_does_not_alias_the_slot) ... ok
+test_planner_bytes_match_the_cache (tests.integration.hf.test_tiered_direct.TieredDirect.test_planner_bytes_match_the_cache)
+``residency.traffic`` predicts exactly what the B3 cache moves. ... ok
+test_random_schedules (tests.integration.hf.test_tiered_direct.TieredDirect.test_random_schedules)
+Random call orders, token counts, block sizes, resets and copy timing. ... ok
+test_reset_then_reuse (tests.integration.hf.test_tiered_direct.TieredDirect.test_reset_then_reuse) ... ok
+test_resident_region_full (tests.integration.hf.test_tiered_direct.TieredDirect.test_resident_region_full) ... ok
+test_single_layer_b2 (tests.integration.hf.test_tiered_direct.TieredDirect.test_single_layer_b2) ... ok
+test_b0_and_reuse_are_refused (tests.integration.hf.test_tiering.ColdBlocksOnSsd.test_b0_and_reuse_are_refused) ... ok
+test_background_disk_workers_restore_real_blocks (tests.integration.hf.test_tiering.ColdBlocksOnSsd.test_background_disk_workers_restore_real_blocks) ... ok
+test_cold_blocks_are_the_oldest_spread_over_layers (tests.integration.hf.test_tiering.ColdBlocksOnSsd.test_cold_blocks_are_the_oldest_spread_over_layers) ... ok
+test_enough_cpu_means_no_ssd_traffic (tests.integration.hf.test_tiering.ColdBlocksOnSsd.test_enough_cpu_means_no_ssd_traffic) ... ok
+test_failed_spill_leaves_the_block_warm (tests.integration.hf.test_tiering.ColdBlocksOnSsd.test_failed_spill_leaves_the_block_warm) ... ok
+test_failed_stage_raises_and_release_still_works (tests.integration.hf.test_tiering.ColdBlocksOnSsd.test_failed_stage_raises_and_release_still_works) ... ok
+test_no_poll_for_a_layer_without_cold_blocks (tests.integration.hf.test_tiering.ColdBlocksOnSsd.test_no_poll_for_a_layer_without_cold_blocks) ... ok
+test_prefetch_only_submits_stages (tests.integration.hf.test_tiering.ColdBlocksOnSsd.test_prefetch_only_submits_stages)
+B2/B3: the next layer's cold blocks are staged without blocking the ... ok
+test_spilled_blocks_round_trip_bit_for_bit (tests.integration.hf.test_tiering.ColdBlocksOnSsd.test_spilled_blocks_round_trip_bit_for_bit) ... ok
+test_generation_matches_dynamic_cache (tests.integration.hf.test_tiering.GenerateWithColdBlocks.test_generation_matches_dynamic_cache) ... [transformers] `past_key_values`/`cache_params` are deprecated. Use `cache` instead.
+ok
+test_debug_log_replays_and_cross_checks (tests.integration.hf.test_tiering.HeatOfModeB.test_debug_log_replays_and_cross_checks) ... ok
+test_monitor_counts_every_update (tests.integration.hf.test_tiering.HeatOfModeB.test_monitor_counts_every_update)
+Without an SSD tier the tiering only monitors. Dense attention reads ... ok
+test_any_failed_copy_raises_and_releases_cleanly (tests.integration.hf.test_transfer_failures.TransferFailures.test_any_failed_copy_raises_and_releases_cleanly) ... ok
+test_no_failure_is_the_control (tests.integration.hf.test_transfer_failures.TransferFailures.test_no_failure_is_the_control) ... ok
+test_atomic_batch_failure_and_space_reuse (tests.integration.vllm.test_extent_disk.DiskTier.test_atomic_batch_failure_and_space_reuse) ... skipped 'requires vLLM 0.32.0'
+test_cancelled_request_and_close_wait_for_issued_jobs (tests.integration.vllm.test_extent_disk.DiskTier.test_cancelled_request_and_close_wait_for_issued_jobs) ... skipped 'requires vLLM 0.32.0'
+test_cpu_policy_reuse_priority_pins_and_atomic_eviction (tests.integration.vllm.test_extent_disk.DiskTier.test_cpu_policy_reuse_priority_pins_and_atomic_eviction) ... skipped 'requires vLLM 0.32.0'
+test_failed_read_never_reports_a_valid_promotion (tests.integration.vllm.test_extent_disk.DiskTier.test_failed_read_never_reports_a_valid_promotion) ... skipped 'requires vLLM 0.32.0'
+test_gpu_mutation_fails_closed (tests.integration.vllm.test_extent_disk.DiskTier.test_gpu_mutation_fails_closed) ... skipped 'requires vLLM 0.32.0'
+test_queued_reader_protects_extent_from_disk_eviction (tests.integration.vllm.test_extent_disk.DiskTier.test_queued_reader_protects_extent_from_disk_eviction) ... skipped 'requires vLLM 0.32.0'
+test_reset_drain_discards_prior_generation (tests.integration.vllm.test_extent_disk.DiskTier.test_reset_drain_discards_prior_generation) ... skipped 'requires vLLM 0.32.0'
+test_round_trip_and_short_io (tests.integration.vllm.test_extent_disk.DiskTier.test_round_trip_and_short_io) ... skipped 'requires vLLM 0.32.0'
+test_random_workloads_keep_data_and_accounting_exact (tests.stress.test_allocator_random.RandomAllocator.test_random_workloads_keep_data_and_accounting_exact) ... ok
+test_real_cpu_and_ssd_backends (tests.stress.test_allocator_random.RandomAllocator.test_real_cpu_and_ssd_backends) ... ok
+test_best_fit (tests.stress.test_allocator_stress.ExtentStress.test_best_fit) ... ok
+test_first_fit (tests.stress.test_allocator_stress.ExtentStress.test_first_fit) ... ok
+test_cpu_pages_keep_their_payload (tests.stress.test_allocator_stress.PayloadStress.test_cpu_pages_keep_their_payload) ... ok
+test_ssd_extents_keep_their_payload (tests.stress.test_allocator_stress.PayloadStress.test_ssd_extents_keep_their_payload) ... ok
+test_mixed_classes_and_large_allocations (tests.stress.test_allocator_stress.SizeClassStress.test_mixed_classes_and_large_allocations) ... ok
+test_cpu_backend (tests.stress.test_backend_stress.BackendContractStress.test_cpu_backend) ... ok
+test_ssd_backend_with_faults (tests.stress.test_backend_stress.BackendContractStress.test_ssd_backend_with_faults) ... ok
+test_random_sequences_keep_invariants (tests.stress.test_lifecycle_random.RandomLifecycle.test_random_sequences_keep_invariants) ... ok
+test_allocate_returns_none_when_the_tier_is_full (tests.unit.test_allocator.AllocatorTests.test_allocate_returns_none_when_the_tier_is_full) ... ok
+test_allocate_write_append_and_release (tests.unit.test_allocator.AllocatorTests.test_allocate_write_append_and_release) ... ok
+test_backend_refusing_a_submission_leaves_nothing_behind (tests.unit.test_allocator.AllocatorTests.test_backend_refusing_a_submission_leaves_nothing_behind) ... ok
+test_backends_must_match_their_tier_and_be_core_managed (tests.unit.test_allocator.AllocatorTests.test_backends_must_match_their_tier_and_be_core_managed) ... ok
+test_cached_blocks_are_found_and_evicted (tests.unit.test_allocator.AllocatorTests.test_cached_blocks_are_found_and_evicted) ... ok
+test_cancel_before_the_io_runs (tests.unit.test_allocator.AllocatorTests.test_cancel_before_the_io_runs) ... ok
+test_cancel_refused_by_the_backend_never_publishes (tests.unit.test_allocator.AllocatorTests.test_cancel_refused_by_the_backend_never_publishes) ... ok
+test_check_invariants_compares_backend_usage (tests.unit.test_allocator.AllocatorTests.test_check_invariants_compares_backend_usage) ... ok
+test_completion_the_allocator_did_not_submit (tests.unit.test_allocator.AllocatorTests.test_completion_the_allocator_did_not_submit) ... ok
+test_completions_not_yet_applied_survive_a_failure (tests.unit.test_allocator.AllocatorTests.test_completions_not_yet_applied_survive_a_failure) ... ok
+test_copy_keeps_the_source_and_takes_the_backend_done_time (tests.unit.test_allocator.AllocatorTests.test_copy_keeps_the_source_and_takes_the_backend_done_time) ... ok
+test_cow_gives_a_private_copy (tests.unit.test_allocator.AllocatorTests.test_cow_gives_a_private_copy) ... ok
+test_cow_of_a_last_reference_releases_the_original (tests.unit.test_allocator.AllocatorTests.test_cow_of_a_last_reference_releases_the_original) ... ok
+test_each_tier_holds_one_copy (tests.unit.test_allocator.AllocatorTests.test_each_tier_holds_one_copy) ... ok
+test_failed_io_releases_the_target (tests.unit.test_allocator.AllocatorTests.test_failed_io_releases_the_target) ... ok
+test_framework_copy_is_read_from_the_adapter_buffer (tests.unit.test_allocator.AllocatorTests.test_framework_copy_is_read_from_the_adapter_buffer) ... ok
+test_framework_dropping_the_source_discards_the_copy (tests.unit.test_allocator.AllocatorTests.test_framework_dropping_the_source_discards_the_copy) ... ok
+test_full_target_returns_none_and_changes_nothing (tests.unit.test_allocator.AllocatorTests.test_full_target_returns_none_and_changes_nothing) ... ok
+test_gpu_to_ssd_needs_a_host_addressable_side (tests.unit.test_allocator.AllocatorTests.test_gpu_to_ssd_needs_a_host_addressable_side) ... ok
+test_modify_invalidates_other_copies (tests.unit.test_allocator.AllocatorTests.test_modify_invalidates_other_copies) ... ok
+test_move_to_ssd_and_back_to_gpu (tests.unit.test_allocator.AllocatorTests.test_move_to_ssd_and_back_to_gpu) ... ok
+test_moved_source_waits_for_its_readers (tests.unit.test_allocator.AllocatorTests.test_moved_source_waits_for_its_readers) ... ok
+test_per_tier_queries_match_the_block_snapshot (tests.unit.test_allocator.AllocatorTests.test_per_tier_queries_match_the_block_snapshot) ... ok
+test_pinned_copy_cannot_move (tests.unit.test_allocator.AllocatorTests.test_pinned_copy_cannot_move) ... ok
+test_refused_cow_returns_the_reference (tests.unit.test_allocator.AllocatorTests.test_refused_cow_returns_the_reference) ... ok
+test_refused_create_releases_the_reservation (tests.unit.test_allocator.AllocatorTests.test_refused_create_releases_the_reservation) ... ok
+test_refused_replica_releases_the_reservation (tests.unit.test_allocator.AllocatorTests.test_refused_replica_releases_the_reservation) ... ok
+test_releasing_a_block_cancels_its_migrations (tests.unit.test_allocator.AllocatorTests.test_releasing_a_block_cancels_its_migrations) ... ok
+test_source_is_the_nearest_current_copy (tests.unit.test_allocator.AllocatorTests.test_source_is_the_nearest_current_copy) ... ok
+test_usage_reports_both_records (tests.unit.test_allocator.AllocatorTests.test_usage_reports_both_records) ... ok
+test_view_needs_a_host_addressable_core_managed_copy (tests.unit.test_allocator.AllocatorTests.test_view_needs_a_host_addressable_core_managed_copy) ... ok
+test_writeback_copies_only_the_missing_tokens (tests.unit.test_allocator.AllocatorTests.test_writeback_copies_only_the_missing_tokens) ... ok
+test_a_reader_keeps_the_drained_slab_until_it_is_done (tests.unit.test_allocator_backends.CpuPoolCompaction.test_a_reader_keeps_the_drained_slab_until_it_is_done) ... ok
+test_no_room_leaves_the_slab_to_undrain (tests.unit.test_allocator_backends.CpuPoolCompaction.test_no_room_leaves_the_slab_to_undrain) ... ok
+test_relocating_a_drained_slab_frees_it (tests.unit.test_allocator_backends.CpuPoolCompaction.test_relocating_a_drained_slab_frees_it) ... ok
+test_mode_b_writeback_demote_and_promote (tests.unit.test_allocator_backends.RealBackends.test_mode_b_writeback_demote_and_promote) ... ok
+test_queued_ssd_io_is_cancelled_without_touching_the_file (tests.unit.test_allocator_backends.RealBackends.test_queued_ssd_io_is_cancelled_without_touching_the_file) ... ok
+test_ssd_write_error_fails_the_copy_and_frees_the_extent (tests.unit.test_allocator_backends.RealBackends.test_ssd_write_error_fails_the_copy_and_frees_the_extent) ... ok
+test_agreement_requires_distinct_configurations (tests.unit.test_compact_checks.ReferenceChecks.test_agreement_requires_distinct_configurations) ... ok
+test_compact_expand_preserves_cross_file_reference_boundaries (tests.unit.test_compact_checks.ReferenceChecks.test_compact_expand_preserves_cross_file_reference_boundaries) ... ok
+test_dirty_clean_and_unknown_worktrees_are_separate (tests.unit.test_compact_checks.ReferenceChecks.test_dirty_clean_and_unknown_worktrees_are_separate) ... ok
+test_incompatible_comparison_conditions (tests.unit.test_compact_checks.ReferenceChecks.test_incompatible_comparison_conditions) ... ok
+test_legacy_point_defaults_match_explicit_settings (tests.unit.test_compact_checks.ReferenceChecks.test_legacy_point_defaults_match_explicit_settings) ... ok
+test_missing_native_with_one_variant_and_repeats (tests.unit.test_compact_checks.ReferenceChecks.test_missing_native_with_one_variant_and_repeats) ... ok
+test_no_comparisons_for_native_alone_or_failed_runs (tests.unit.test_compact_checks.ReferenceChecks.test_no_comparisons_for_native_alone_or_failed_runs) ... ok
+test_only_comparable_checkpoint_provenance_can_match (tests.unit.test_compact_checks.ReferenceChecks.test_only_comparable_checkpoint_provenance_can_match) ... ok
+test_partial_native_hashes_preserve_known_mismatch_without_certifying_a_match (tests.unit.test_compact_checks.ReferenceChecks.test_partial_native_hashes_preserve_known_mismatch_without_certifying_a_match) ... ok
+test_prefix_only_archives_do_not_supply_a_full_reference_hash (tests.unit.test_compact_checks.ReferenceChecks.test_prefix_only_archives_do_not_supply_a_full_reference_hash) ... ok
+test_reference_compares_full_hash_and_all_repeats (tests.unit.test_compact_checks.ReferenceChecks.test_reference_compares_full_hash_and_all_repeats) ... ok
+test_auto_falls_back_without_torch (tests.unit.test_cpu_pool.Backends.test_auto_falls_back_without_torch) ... skipped 'torch is installed'
+test_bytearray_needs_nothing (tests.unit.test_cpu_pool.Backends.test_bytearray_needs_nothing) ... ok
+test_memoryview_at_reads_and_writes_foreign_memory (tests.unit.test_cpu_pool.Backends.test_memoryview_at_reads_and_writes_foreign_memory) ... ok
+test_unknown_backend_is_rejected (tests.unit.test_cpu_pool.Backends.test_unknown_backend_is_rejected) ... ok
+test_access_is_bounded_by_the_payload_not_the_slot (tests.unit.test_cpu_pool.PageData.test_access_is_bounded_by_the_payload_not_the_slot) ... ok
+test_freed_handles_cannot_be_used (tests.unit.test_cpu_pool.PageData.test_freed_handles_cannot_be_used) ... ok
+test_pages_do_not_overlap (tests.unit.test_cpu_pool.PageData.test_pages_do_not_overlap) ... ok
+test_typed_buffers_are_written_as_bytes (tests.unit.test_cpu_pool.PageData.test_typed_buffers_are_written_as_bytes) ... ok
+test_write_read_and_zero_copy_view (tests.unit.test_cpu_pool.PageData.test_write_read_and_zero_copy_view) ... ok
+test_reallocate_moves_and_copies_the_payload (tests.unit.test_cpu_pool.PageGrowth.test_reallocate_moves_and_copies_the_payload) ... ok
+test_reallocate_without_space_leaves_the_handle (tests.unit.test_cpu_pool.PageGrowth.test_reallocate_without_space_leaves_the_handle) ... ok
+test_resize_in_place_keeps_the_data (tests.unit.test_cpu_pool.PageGrowth.test_resize_in_place_keeps_the_data) ... ok
+test_buffers_are_bounded_and_distinct (tests.unit.test_cpu_pool.Staging.test_buffers_are_bounded_and_distinct) ... ok
+test_double_release_and_stale_lease_are_rejected (tests.unit.test_cpu_pool.Staging.test_double_release_and_stale_lease_are_rejected) ... ok
+test_lease_context_manager_releases_on_error (tests.unit.test_cpu_pool.Staging.test_lease_context_manager_releases_on_error) ... ok
+test_prefetch_cannot_take_the_demand_reserve (tests.unit.test_cpu_pool.Staging.test_prefetch_cannot_take_the_demand_reserve) ... ok
+test_waiting_demand_is_served_before_waiting_prefetch (tests.unit.test_cpu_pool.Staging.test_waiting_demand_is_served_before_waiting_prefetch) ... ok
+test_auto_picks_a_torch_backend (tests.unit.test_cpu_pool.TorchBackend.test_auto_picks_a_torch_backend) ... ok
+test_tensor_and_memoryview_share_memory (tests.unit.test_cpu_pool.TorchBackend.test_tensor_and_memoryview_share_memory) ... ok
+test_missed_demand_without_publication_fails (tests.unit.test_demand_meter.DemandAccounting.test_missed_demand_without_publication_fails) ... ok
+test_partial_tail_resident_and_zero_history (tests.unit.test_demand_meter.DemandAccounting.test_partial_tail_resident_and_zero_history) ... ok
+test_unpublished_prefetch_and_unused_events_are_not_hits (tests.unit.test_demand_meter.DemandAccounting.test_unpublished_prefetch_and_unused_events_are_not_hits) ... ok
+test_base_offset_shifts_the_managed_range (tests.unit.test_extent.ExtentAllocation.test_base_offset_shifts_the_managed_range) ... ok
+test_best_fit_keeps_the_large_run (tests.unit.test_extent.ExtentAllocation.test_best_fit_keeps_the_large_run) ... ok
+test_external_fragmentation_is_reported (tests.unit.test_extent.ExtentAllocation.test_external_fragmentation_is_reported) ... ok
+test_first_fit_takes_the_lowest_address (tests.unit.test_extent.ExtentAllocation.test_first_fit_takes_the_lowest_address) ... ok
+test_free_merges_with_both_neighbours (tests.unit.test_extent.ExtentAllocation.test_free_merges_with_both_neighbours) ... ok
+test_full_device_returns_none_without_side_effects (tests.unit.test_extent.ExtentAllocation.test_full_device_returns_none_without_side_effects) ... ok
+test_invalid_sizes_are_rejected (tests.unit.test_extent.ExtentAllocation.test_invalid_sizes_are_rejected) ... ok
+test_sizes_round_up_to_the_alignment (tests.unit.test_extent.ExtentAllocation.test_sizes_round_up_to_the_alignment) ... ok
+test_corruption_is_detected (tests.unit.test_extent.ExtentInvariants.test_corruption_is_detected) ... ok
+test_double_free_is_rejected_and_changes_nothing (tests.unit.test_extent.ExtentRelease.test_double_free_is_rejected_and_changes_nothing) ... ok
+test_foreign_and_forged_extents_are_rejected (tests.unit.test_extent.ExtentRelease.test_foreign_and_forged_extents_are_rejected) ... ok
+test_stale_handle_after_reuse_cannot_free_the_new_owner (tests.unit.test_extent.ExtentRelease.test_stale_handle_after_reuse_cannot_free_the_new_owner) ... ok
+test_grow_fails_when_the_neighbour_is_taken (tests.unit.test_extent.ExtentResize.test_grow_fails_when_the_neighbour_is_taken) ... ok
+test_grow_in_place_into_the_following_free_run (tests.unit.test_extent.ExtentResize.test_grow_in_place_into_the_following_free_run) ... ok
+test_handle_from_before_a_resize_stays_stale_after_resizing_back (tests.unit.test_extent.ExtentResize.test_handle_from_before_a_resize_stays_stale_after_resizing_back) ... ok
+test_resize_of_a_dead_extent_raises (tests.unit.test_extent.ExtentResize.test_resize_of_a_dead_extent_raises) ... ok
+test_shrink_returns_the_tail (tests.unit.test_extent.ExtentResize.test_shrink_returns_the_tail) ... ok
+test_all_or_nothing (tests.unit.test_extent.ScatteredAllocation.test_all_or_nothing) ... ok
+test_prefers_one_piece (tests.unit.test_extent.ScatteredAllocation.test_prefers_one_piece) ... ok
+test_splits_across_free_runs_largest_first (tests.unit.test_extent.ScatteredAllocation.test_splits_across_free_runs_largest_first) ... ok
+test_other_backends_lock_nothing (tests.unit.test_host_register.HostRegister.test_other_backends_lock_nothing) ... ok
+test_refused_registration_falls_back_to_pin_memory (tests.unit.test_host_register.HostRegister.test_refused_registration_falls_back_to_pin_memory) ... ok
+test_registers_exactly_the_arena_pages (tests.unit.test_host_register.HostRegister.test_registers_exactly_the_arena_pages) ... ok
+test_views_keep_the_memory_but_not_the_registration (tests.unit.test_host_register.HostRegister.test_views_keep_the_memory_but_not_the_registration) ... ok
+test_every_step_access_has_rate_one_at_any_age (tests.unit.test_hotness.KeyedHeat.test_every_step_access_has_rate_one_at_any_age) ... ok
+test_formula (tests.unit.test_hotness.KeyedHeat.test_formula) ... ok
+test_layer_and_head_keys_are_separate (tests.unit.test_hotness.KeyedHeat.test_layer_and_head_keys_are_separate) ... ok
+test_touch_is_not_an_access (tests.unit.test_hotness.KeyedHeat.test_touch_is_not_an_access) ... ok
+test_bad_range (tests.unit.test_hotness.RangedHeat.test_bad_range) ... ok
+test_decode_pattern (tests.unit.test_hotness.RangedHeat.test_decode_pattern)
+Mode B's pattern: each forward reads every block of the layer and ... ok
+test_forget_drops_a_stream (tests.unit.test_hotness.RangedHeat.test_forget_drops_a_stream) ... ok
+test_long_runs_rebase_without_overflow (tests.unit.test_hotness.RangedHeat.test_long_runs_rebase_without_overflow) ... ok
+test_matches_per_block_brute_force (tests.unit.test_hotness.RangedHeat.test_matches_per_block_brute_force) ... ok
+test_debug_log_replays_to_the_same_heat (tests.unit.test_hotness.Replay.test_debug_log_replays_to_the_same_heat) ... ok
+test_replay_refuses_events_out_of_step (tests.unit.test_hotness.Replay.test_replay_refuses_events_out_of_step) ... ok
+test_reusing_a_forgotten_stream_starts_new_heat (tests.unit.test_hotness.Replay.test_reusing_a_forgotten_stream_starts_new_heat) ... ok
+test_external_slot_generations (tests.unit.test_identity.GenerationalHandles.test_external_slot_generations) ... ok
+test_namespace_is_part_of_the_handle (tests.unit.test_identity.GenerationalHandles.test_namespace_is_part_of_the_handle) ... ok
+test_reused_slot_gets_a_new_generation (tests.unit.test_identity.GenerationalHandles.test_reused_slot_gets_a_new_generation) ... ok
+test_every_field_separates_namespaces (tests.unit.test_identity.NamespaceIdentity.test_every_field_separates_namespaces) ... ok
+test_invalid_namespaces_are_rejected (tests.unit.test_identity.NamespaceIdentity.test_invalid_namespaces_are_rejected) ... ok
+test_key_is_stable_and_extras_order_free (tests.unit.test_identity.NamespaceIdentity.test_key_is_stable_and_extras_order_free) ... ok
+test_with_layer_and_from_mapping (tests.unit.test_identity.NamespaceIdentity.test_with_layer_and_from_mapping) ... ok
+test_chain_key_composes_to_prefix_keys (tests.unit.test_identity.PrefixChain.test_chain_key_composes_to_prefix_keys) ... ok
+test_moved_prefix_keys_are_bit_identical (tests.unit.test_identity.PrefixChain.test_moved_prefix_keys_are_bit_identical) ... ok
+test_namespace_object_seeds_the_chain (tests.unit.test_identity.PrefixChain.test_namespace_object_seeds_the_chain) ... ok
+test_v4_sample_replay_is_unchanged (tests.unit.test_identity.PrefixChain.test_v4_sample_replay_is_unchanged) ... ok
+test_checker_flags_violations_and_ignores_type_checking (tests.unit.test_import_boundaries.ImportBoundaries.test_checker_flags_violations_and_ignores_type_checking) ... ok
+test_core_imports_only_the_standard_library (tests.unit.test_import_boundaries.ImportBoundaries.test_core_imports_only_the_standard_library) ... ok
+test_hf_adapter_does_not_import_vllm (tests.unit.test_import_boundaries.ImportBoundaries.test_hf_adapter_does_not_import_vllm) ... ok
+test_storage_imports_torch_only_inside_functions (tests.unit.test_import_boundaries.ImportBoundaries.test_storage_imports_torch_only_inside_functions) ... ok
+test_vllm_adapter_does_not_import_hf_adapter (tests.unit.test_import_boundaries.ImportBoundaries.test_vllm_adapter_does_not_import_hf_adapter) ... ok
+test_backend_failure_and_cancellation_are_kept_apart (tests.unit.test_lifecycle.BackendCompletions.test_backend_failure_and_cancellation_are_kept_apart) ... ok
+test_done_time_is_the_backend_time (tests.unit.test_lifecycle.BackendCompletions.test_done_time_is_the_backend_time) ... ok
+test_internal_cancellations_are_reported_once (tests.unit.test_lifecycle.BackendCompletions.test_internal_cancellations_are_reported_once) ... ok
+test_usage_by_owner_separates_observed_space (tests.unit.test_lifecycle.BackendCompletions.test_usage_by_owner_separates_observed_space) ... ok
+test_accounting_is_conserved (tests.unit.test_lifecycle.Destruction.test_accounting_is_conserved) ... ok
+test_destroy_cancels_transfers_into_the_block (tests.unit.test_lifecycle.Destruction.test_destroy_cancels_transfers_into_the_block) ... ok
+test_core_only_observes_vllm_blocks (tests.unit.test_lifecycle.FrameworkOwned.test_core_only_observes_vllm_blocks) ... ok
+test_dropping_the_only_framework_copy_unindexes (tests.unit.test_lifecycle.FrameworkOwned.test_dropping_the_only_framework_copy_unindexes) ... ok
+test_framework_drop_during_a_read_is_never_published (tests.unit.test_lifecycle.FrameworkOwned.test_framework_drop_during_a_read_is_never_published) ... ok
+test_cancel_before_submit_is_immediate (tests.unit.test_lifecycle.MigrationSteps.test_cancel_before_submit_is_immediate) ... ok
+test_cancel_between_complete_and_publish (tests.unit.test_lifecycle.MigrationSteps.test_cancel_between_complete_and_publish) ... ok
+test_copy_keeps_both_replicas (tests.unit.test_lifecycle.MigrationSteps.test_copy_keeps_both_replicas) ... ok
+test_duplicate_and_out_of_order_events_are_refused (tests.unit.test_lifecycle.MigrationSteps.test_duplicate_and_out_of_order_events_are_refused) ... ok
+test_failed_transfer_never_publishes_and_frees_its_target (tests.unit.test_lifecycle.MigrationSteps.test_failed_transfer_never_publishes_and_frees_its_target) ... ok
+test_released_exactly_once (tests.unit.test_lifecycle.MigrationSteps.test_released_exactly_once) ... ok
+test_reservation_must_hold_the_data (tests.unit.test_lifecycle.MigrationSteps.test_reservation_must_hold_the_data) ... ok
+test_six_steps_of_a_move (tests.unit.test_lifecycle.MigrationSteps.test_six_steps_of_a_move) ... ok
+test_stale_version_is_discarded (tests.unit.test_lifecycle.MigrationSteps.test_stale_version_is_discarded) ... ok
+test_staleness_rechecked_at_publish (tests.unit.test_lifecycle.MigrationSteps.test_staleness_rechecked_at_publish) ... ok
+test_submitted_io_is_not_assumed_cancellable (tests.unit.test_lifecycle.MigrationSteps.test_submitted_io_is_not_assumed_cancellable) ... ok
+test_transition_table_has_no_way_back (tests.unit.test_lifecycle.MigrationSteps.test_transition_table_has_no_way_back) ... ok
+test_cached_block_can_be_reused_after_release (tests.unit.test_lifecycle.PrefixIndex.test_cached_block_can_be_reused_after_release) ... ok
+test_lookup_stops_at_the_first_miss (tests.unit.test_lifecycle.PrefixIndex.test_lookup_stops_at_the_first_miss) ... ok
+test_seal_rules (tests.unit.test_lifecycle.PrefixIndex.test_seal_rules) ... ok
+test_last_current_copy_of_a_referenced_block_is_kept (tests.unit.test_lifecycle.Protection.test_last_current_copy_of_a_referenced_block_is_kept) ... ok
+test_moving_replica_cannot_be_pinned_written_or_retired (tests.unit.test_lifecycle.Protection.test_moving_replica_cannot_be_pinned_written_or_retired) ... ok
+test_pins (tests.unit.test_lifecycle.Protection.test_pins) ... ok
+test_readers_delay_reclaim (tests.unit.test_lifecycle.Protection.test_readers_delay_reclaim) ... ok
+test_create_validates_parent_chain (tests.unit.test_lifecycle.ReferencesAndHandles.test_create_validates_parent_chain) ... ok
+test_dying_block_cannot_be_revived (tests.unit.test_lifecycle.ReferencesAndHandles.test_dying_block_cannot_be_revived) ... ok
+test_refcount_and_destruction_make_the_handle_stale (tests.unit.test_lifecycle.ReferencesAndHandles.test_refcount_and_destruction_make_the_handle_stale) ... ok
+test_references_never_go_negative (tests.unit.test_lifecycle.ReferencesAndHandles.test_references_never_go_negative) ... ok
+test_evolve_matches_dataclasses_replace (tests.unit.test_lifecycle.TransferUpdates.test_evolve_matches_dataclasses_replace) ... ok
+test_append_limits (tests.unit.test_lifecycle.WritingAndSharing.test_append_limits) ... ok
+test_append_makes_other_replicas_lag (tests.unit.test_lifecycle.WritingAndSharing.test_append_makes_other_replicas_lag) ... ok
+test_cow_of_a_sealed_block_and_last_reference (tests.unit.test_lifecycle.WritingAndSharing.test_cow_of_a_sealed_block_and_last_reference) ... ok
+test_extend_discarded_when_data_changes (tests.unit.test_lifecycle.WritingAndSharing.test_extend_discarded_when_data_changes) ... ok
+test_failed_extend_keeps_the_old_prefix (tests.unit.test_lifecycle.WritingAndSharing.test_failed_extend_keeps_the_old_prefix) ... ok
+test_incremental_write_back_copies_only_new_tokens (tests.unit.test_lifecycle.WritingAndSharing.test_incremental_write_back_copies_only_new_tokens) ... ok
+test_shared_block_needs_copy_on_write (tests.unit.test_lifecycle.WritingAndSharing.test_shared_block_needs_copy_on_write) ... ok
+test_unshared_block_is_written_in_place (tests.unit.test_lifecycle.WritingAndSharing.test_unshared_block_is_written_in_place) ... ok
+test_cancel_before_due_never_touches_memory (tests.unit.test_memory_backend.MemoryBackendTests.test_cancel_before_due_never_touches_memory) ... ok
+test_cancel_refused_after_due_or_by_policy (tests.unit.test_memory_backend.MemoryBackendTests.test_cancel_refused_after_due_or_by_policy) ... ok
+test_close_finishes_in_flight_work_and_refuses_new_work (tests.unit.test_memory_backend.MemoryBackendTests.test_close_finishes_in_flight_work_and_refuses_new_work) ... ok
+test_completions_arrive_in_due_order_and_respect_max_items (tests.unit.test_memory_backend.MemoryBackendTests.test_completions_arrive_in_due_order_and_respect_max_items) ... ok
+test_failed_transfers_poison_the_destination (tests.unit.test_memory_backend.MemoryBackendTests.test_failed_transfers_poison_the_destination) ... ok
+test_out_of_range_io_is_rejected (tests.unit.test_memory_backend.MemoryBackendTests.test_out_of_range_io_is_rejected) ... ok
+test_release_rules (tests.unit.test_memory_backend.MemoryBackendTests.test_release_rules) ... ok
+test_reserve_until_full_then_none (tests.unit.test_memory_backend.MemoryBackendTests.test_reserve_until_full_then_none) ... ok
+test_satisfies_the_core_protocols (tests.unit.test_memory_backend.MemoryBackendTests.test_satisfies_the_core_protocols) ... ok
+test_source_is_read_at_completion_like_real_dma (tests.unit.test_memory_backend.MemoryBackendTests.test_source_is_read_at_completion_like_real_dma) ... ok
+test_write_then_read_after_latency (tests.unit.test_memory_backend.MemoryBackendTests.test_write_then_read_after_latency) ... ok
+test_bytes_and_replica_classification (tests.unit.test_metadata.BlockMetadata.test_bytes_and_replica_classification) ... ok
+test_check_rejects_corrupt_records (tests.unit.test_metadata.BlockMetadata.test_check_rejects_corrupt_records) ... ok
+test_framework_replica_may_be_stale_until_dropped (tests.unit.test_metadata.BlockMetadata.test_framework_replica_may_be_stale_until_dropped) ... ok
+test_heat_drives_hot_warm_cold (tests.unit.test_migration.Driver.test_heat_drives_hot_warm_cold) ... ok
+test_no_room_is_a_skip (tests.unit.test_migration.Driver.test_no_room_is_a_skip) ... ok
+test_refused_moves_are_skipped_with_a_reason (tests.unit.test_migration.Driver.test_refused_moves_are_skipped_with_a_reason) ... ok
+test_touch_does_not_keep_a_block_hot (tests.unit.test_migration.Driver.test_touch_does_not_keep_a_block_hot)
+GPU-retention refreshes (vLLM touch) must not heat what they refresh. ... ok
+test_deterministic_injective_blocks_and_private_first_block (tests.unit.test_mode_a_trace.TraceInputs.test_deterministic_injective_blocks_and_private_first_block) ... ok
+test_measured_wait_breaks_equal_heat (tests.unit.test_placement.LayerRanking.test_measured_wait_breaks_equal_heat) ... ok
+test_deferred_demotion_defers_the_promotion_it_makes_room_for (tests.unit.test_placement.Ranking.test_deferred_demotion_defers_the_promotion_it_makes_room_for)
+CPU is full: the hot SSD unit may move in only after the cold CPU ... ok
+test_hottest_fill_the_fastest_tier (tests.unit.test_placement.Ranking.test_hottest_fill_the_fastest_tier) ... ok
+test_hysteresis_keeps_near_equal_units_in_place (tests.unit.test_placement.Ranking.test_hysteresis_keeps_near_equal_units_in_place) ... ok
+test_move_budget_defers_what_does_not_fit (tests.unit.test_placement.Ranking.test_move_budget_defers_what_does_not_fit) ... ok
+test_optimal_for_equal_sizes (tests.unit.test_placement.Ranking.test_optimal_for_equal_sizes)
+Equal-size units: the greedy assignment has the least expected cost ... ok
+test_overflow_stays_put (tests.unit.test_placement.Ranking.test_overflow_stays_put) ... ok
+test_single_tier_units_are_placed_first (tests.unit.test_placement.Ranking.test_single_tier_units_are_placed_first) ... ok
+test_threshold_adapts_to_geometry_and_length (tests.unit.test_placement.Ranking.test_threshold_adapts_to_geometry_and_length)
+The same heat with bigger blocks (more layers/heads) or a longer ... ok
+test_ties_follow_order (tests.unit.test_placement.Ranking.test_ties_follow_order) ... ok
+test_validation (tests.unit.test_placement.Ranking.test_validation) ... ok
+test_compact_relay_rows (tests.unit.test_planner.Calibrating.test_compact_relay_rows)
+Rows relayed from the device in compact form (forwards run-length ... ok
+test_device_specific_calibration_and_fragmentation (tests.unit.test_planner.Calibrating.test_device_specific_calibration_and_fragmentation) ... ok
+test_gather_and_slots_are_counted_once (tests.unit.test_planner.Calibrating.test_gather_and_slots_are_counted_once) ... ok
+test_half_duplex_calibration (tests.unit.test_planner.Calibrating.test_half_duplex_calibration) ... ok
+test_host_submission_cost (tests.unit.test_planner.Calibrating.test_host_submission_cost)
+A host cost per copy shows in TPOT (each decode step re-submits every ... ok
+test_page_locked_memory_is_not_a_spill (tests.unit.test_planner.Calibrating.test_page_locked_memory_is_not_a_spill)
+WDDM counts page-locked host memory as shared: only the excess is a spill. ... ok
+test_per_forward_sums_and_spilled_runs (tests.unit.test_planner.Calibrating.test_per_forward_sums_and_spilled_runs)
+Rows sent back with ``layer_forwards`` instead of every call fit the ... ok
+test_recovers_the_models_it_was_given (tests.unit.test_planner.Calibrating.test_recovers_the_models_it_was_given) ... ok
+test_candidate_chunks (tests.unit.test_planner.Decision.test_candidate_chunks) ... ok
+test_each_candidate_fills_its_room (tests.unit.test_planner.Decision.test_each_candidate_fills_its_room) ... ok
+test_evaluate_matches_decide (tests.unit.test_planner.Decision.test_evaluate_matches_decide) ... ok
+test_it_adapts_to_memory_length_and_heads (tests.unit.test_planner.Decision.test_it_adapts_to_memory_length_and_heads) ... ok
+test_nothing_fits (tests.unit.test_planner.Decision.test_nothing_fits) ... ok
+test_objectives_and_limits (tests.unit.test_planner.Decision.test_objectives_and_limits) ... ok
+test_the_trade_off_is_real (tests.unit.test_planner.Decision.test_the_trade_off_is_real)
+The fastest candidate is neither the largest chunk (fewest re-reads) nor ... ok
+test_least_squares_recovers_coefficients (tests.unit.test_planner.Fitting.test_least_squares_recovers_coefficients) ... ok
+test_workspace_and_compute_fits (tests.unit.test_planner.Fitting.test_workspace_and_compute_fits) ... ok
+test_room_for_the_largest_mask (tests.unit.test_planner.Fragmentation.test_room_for_the_largest_mask) ... ok
+test_the_r4_false_fit_is_refused (tests.unit.test_planner.Fragmentation.test_the_r4_false_fit_is_refused)
+r4: 16K, C = 8192 with 14 resident layers ran out of memory; 12 ... ok
+test_duplex_is_read_from_the_concurrent_measurement (tests.unit.test_planner.Links.test_duplex_is_read_from_the_concurrent_measurement) ... ok
+test_versions (tests.unit.test_planner.Schedule.test_versions) ... ok
+test_fit_plan_check (tests.unit.test_planner.Script.test_fit_plan_check) ... ok
+test_plan_emits_the_choice_printed_for_each_objective (tests.unit.test_planner.Script.test_plan_emits_the_choice_printed_for_each_objective) ... ok
+test_a_half_duplex_link_is_one_channel (tests.unit.test_planner.Simulation.test_a_half_duplex_link_is_one_channel)
+Without compute, loads and write-backs take turns on the channel: ... ok
+test_all_resident_is_compute_only (tests.unit.test_planner.Simulation.test_all_resident_is_compute_only) ... ok
+test_bytes_are_the_exact_traffic (tests.unit.test_planner.Simulation.test_bytes_are_the_exact_traffic) ... ok
+test_compute_hides_the_loads (tests.unit.test_planner.Simulation.test_compute_hides_the_loads)
+Loads shorter than a layer's compute wait only for the first one of the run. ... ok
+test_host_submission_delays_the_compute (tests.unit.test_planner.Simulation.test_host_submission_delays_the_compute)
+With an instant link and no compute, the host's submission of ... ok
+test_more_resident_layers_never_slow_it_down (tests.unit.test_planner.Simulation.test_more_resident_layers_never_slow_it_down) ... ok
+test_without_compute_the_link_is_the_time (tests.unit.test_planner.Simulation.test_without_compute_the_link_is_the_time)
+Loads run back to back: the H2D stream never idles. ... ok
+test_ghost_hit_in_b1_grows_t1_target (tests.unit.test_policy.ARCBehaviour.test_ghost_hit_in_b1_grows_t1_target) ... ok
+test_hit_moves_to_t2_and_survives_a_scan (tests.unit.test_policy.ARCBehaviour.test_hit_moves_to_t2_and_survives_a_scan) ... ok
+test_lists_stay_within_bounds (tests.unit.test_policy.ARCBehaviour.test_lists_stay_within_bounds) ... ok
+test_errors_and_zero_capacity (tests.unit.test_policy.CommonContract.test_errors_and_zero_capacity) ... ok
+test_random_operations_keep_the_contract (tests.unit.test_policy.CommonContract.test_random_operations_keep_the_contract) ... ok
+test_counts_reset_after_leaving (tests.unit.test_policy.LFUOrder.test_counts_reset_after_leaving) ... ok
+test_lowest_count_then_least_recent (tests.unit.test_policy.LFUOrder.test_lowest_count_then_least_recent) ... ok
+test_evicts_least_recent_and_touch_refreshes (tests.unit.test_policy.LRUOrder.test_evicts_least_recent_and_touch_refreshes) ... ok
+test_remove_is_not_an_eviction (tests.unit.test_policy.LRUOrder.test_remove_is_not_an_eviction) ... ok
+test_bigger_chunks_can_lose_their_resident_layers (tests.unit.test_residency.Choice.test_bigger_chunks_can_lose_their_resident_layers)
+The joint trade-off: a bigger chunk re-reads less history but its ... ok
+test_bytes_objective_is_the_minimum (tests.unit.test_residency.Choice.test_bytes_objective_is_the_minimum) ... ok
+test_gather_copies_are_counted (tests.unit.test_residency.Choice.test_gather_copies_are_counted) ... ok
+test_link_and_step_limit (tests.unit.test_residency.Choice.test_link_and_step_limit) ... ok
+test_nothing_fits (tests.unit.test_residency.Choice.test_nothing_fits) ... ok
+test_against_a_replay (tests.unit.test_residency.Formulas.test_against_a_replay) ... ok
+test_cache_bytes (tests.unit.test_residency.Formulas.test_cache_bytes) ... ok
+test_chunks (tests.unit.test_residency.Formulas.test_chunks) ... ok
+test_execution_plan_table (tests.unit.test_residency.Formulas.test_execution_plan_table)
+EXECUTION_PLAN section 4: Qwen3-4B, 36 layers, 144 KiB/token, C = 8192. ... ok
+test_explicit_schedules (tests.unit.test_residency.Formulas.test_explicit_schedules)
+Transformers 4.5x: chunks of all but the last prompt token, then that token alone. ... ok
+test_spread (tests.unit.test_residency.Formulas.test_spread) ... ok
+test_describe (tests.unit.test_scheduling.BandwidthBudget.test_describe) ... ok
+test_prefetch_uses_only_the_bandwidth_and_staging_left (tests.unit.test_scheduling.BandwidthBudget.test_prefetch_uses_only_the_bandwidth_and_staging_left) ... ok
+test_write_back_yields_to_demand_until_an_overflow_is_announced (tests.unit.test_scheduling.BandwidthBudget.test_write_back_yields_to_demand_until_an_overflow_is_announced) ... ok
+test_demand_first_never_prefetches (tests.unit.test_scheduling.Baselines.test_demand_first_never_prefetches) ... ok
+test_edf_orders_by_due_only (tests.unit.test_scheduling.Baselines.test_edf_orders_by_due_only) ... ok
+test_fixed_window_prefetches_only_inside_the_window (tests.unit.test_scheduling.Baselines.test_fixed_window_prefetches_only_inside_the_window) ... ok
+test_demand_before_prefetch (tests.unit.test_scheduling.Deadline.test_demand_before_prefetch) ... ok
+test_hopeless_requests_go_last_in_fifo_order (tests.unit.test_scheduling.Deadline.test_hopeless_requests_go_last_in_fifo_order) ... ok
+test_least_slack_counts_remaining_cost (tests.unit.test_scheduling.Deadline.test_least_slack_counts_remaining_cost) ... ok
+test_prefetch_uses_predicted_dispatch_and_horizon (tests.unit.test_scheduling.Deadline.test_prefetch_uses_predicted_dispatch_and_horizon) ... ok
+test_without_history_prefetch_follows_queue_order (tests.unit.test_scheduling.Deadline.test_without_history_prefetch_follows_queue_order) ... ok
+test_factory (tests.unit.test_scheduling.Views.test_factory) ... ok
+test_views_hold_no_future_information (tests.unit.test_scheduling.Views.test_views_hold_no_future_information) ... ok
+test_reads_first_is_the_round_one_rule (tests.unit.test_scheduling.WritePolicies.test_reads_first_is_the_round_one_rule) ... ok
+test_share_gives_writes_their_fraction_of_ssd_time (tests.unit.test_scheduling.WritePolicies.test_share_gives_writes_their_fraction_of_ssd_time) ... ok
+test_share_ignores_time_a_class_had_the_ssd_alone (tests.unit.test_scheduling.WritePolicies.test_share_ignores_time_a_class_had_the_ssd_alone) ... ok
+test_watermark_writes_first_above_its_level (tests.unit.test_scheduling.WritePolicies.test_watermark_writes_first_above_its_level) ... ok
+test_a_scheduler_must_pick_a_candidate (tests.unit.test_sim.Accounting.test_a_scheduler_must_pick_a_candidate) ... ok
+test_a_scheduler_that_never_loads_is_reported (tests.unit.test_sim.Accounting.test_a_scheduler_that_never_loads_is_reported) ... ok
+test_bytes_and_completion_are_conserved (tests.unit.test_sim.Accounting.test_bytes_and_completion_are_conserved) ... ok
+test_deterministic (tests.unit.test_sim.Accounting.test_deterministic) ... ok
+test_kv_capacity_gates_dispatch (tests.unit.test_sim.Accounting.test_kv_capacity_gates_dispatch) ... ok
+test_oversized_request_still_runs_alone (tests.unit.test_sim.Accounting.test_oversized_request_still_runs_alone) ... ok
+test_decode_growth_preempts_instead_of_overrunning (tests.unit.test_sim.KvCapacity.test_decode_growth_preempts_instead_of_overrunning) ... ok
+test_preempted_request_reloads_its_prefix_and_resumes (tests.unit.test_sim.KvCapacity.test_preempted_request_reloads_its_prefix_and_resumes) ... ok
+test_the_last_running_request_overruns_and_is_counted (tests.unit.test_sim.KvCapacity.test_the_last_running_request_overruns_and_is_counted) ... ok
+test_h2d_candidates_are_dispatched (tests.unit.test_sim.LinksSeeOnlyEligibleRequests.test_h2d_candidates_are_dispatched) ... ok
+test_percentiles (tests.unit.test_sim.Metrics.test_percentiles) ... ok
+test_profile_validation (tests.unit.test_sim.Metrics.test_profile_validation) ... ok
+test_summary_window_and_slo (tests.unit.test_sim.Metrics.test_summary_window_and_slo) ... ok
+test_throughput_counts_tokens_produced_in_the_window (tests.unit.test_sim.Metrics.test_throughput_counts_tokens_produced_in_the_window) ... ok
+test_queued_ssd_reads_hide_behind_the_queue (tests.unit.test_sim.Prefetch.test_queued_ssd_reads_hide_behind_the_queue) ... ok
+test_staging_limits_hold (tests.unit.test_sim.Prefetch.test_staging_limits_hold) ... ok
+test_cpu_and_ssd_recovery_times (tests.unit.test_sim.SingleRequest.test_cpu_and_ssd_recovery_times) ... ok
+test_full_hit_still_computes_one_token (tests.unit.test_sim.SingleRequest.test_full_hit_still_computes_one_token) ... ok
+test_gpu_hits_are_ready_at_dispatch (tests.unit.test_sim.SingleRequest.test_gpu_hits_are_ready_at_dispatch) ... ok
+test_no_reuse_timeline (tests.unit.test_sim.SingleRequest.test_no_reuse_timeline) ... ok
+test_a_write_needs_a_backlog (tests.unit.test_sim.WriteBack.test_a_write_needs_a_backlog) ... ok
+test_announced_write_back_reaches_the_scheduler (tests.unit.test_sim.WriteBack.test_announced_write_back_reaches_the_scheduler) ... ok
+test_deadline_bw_with_its_mechanisms_off_is_round_one_deadline (tests.unit.test_sim.WriteBack.test_deadline_bw_with_its_mechanisms_off_is_round_one_deadline) ... ok
+test_forced_writes_count_only_when_a_read_could_start (tests.unit.test_sim.WriteBack.test_forced_writes_count_only_when_a_read_could_start) ... ok
+test_full_buffer_forces_writes_for_every_scheduler (tests.unit.test_sim.WriteBack.test_full_buffer_forces_writes_for_every_scheduler) ... ok
+test_watermark_drains_before_reading (tests.unit.test_sim.WriteBack.test_watermark_drains_before_reading) ... ok
+test_every_configuration_builds (tests.unit.test_sim_config.Configs.test_every_configuration_builds) ... ok
+test_grid_is_a_cartesian_product (tests.unit.test_sim_config.Configs.test_grid_is_a_cartesian_product) ... ok
+test_manifest_names_configs_outside_the_repository (tests.unit.test_sim_config.Configs.test_manifest_names_configs_outside_the_repository) ... ok
+test_round_two_keeps_round_one_conditions (tests.unit.test_sim_config.Configs.test_round_two_keeps_round_one_conditions) ... ok
+test_default_classes_are_powers_of_two_up_to_the_slab (tests.unit.test_size_class.ClassSelection.test_default_classes_are_powers_of_two_up_to_the_slab) ... ok
+test_exact_kv_page_classes_waste_nothing (tests.unit.test_size_class.ClassSelection.test_exact_kv_page_classes_waste_nothing) ... ok
+test_invalid_configuration_is_rejected (tests.unit.test_size_class.ClassSelection.test_invalid_configuration_is_rejected) ... ok
+test_drain_is_idempotent_and_undrain_restores_service (tests.unit.test_size_class.Draining.test_drain_is_idempotent_and_undrain_restores_service) ... ok
+test_drain_needs_a_slab_with_live_slots (tests.unit.test_size_class.Draining.test_drain_needs_a_slab_with_live_slots) ... ok
+test_drained_slab_gets_no_new_slots_and_frees_itself (tests.unit.test_size_class.Draining.test_drained_slab_gets_no_new_slots_and_frees_itself) ... ok
+test_full_slab_can_drain (tests.unit.test_size_class.Draining.test_full_slab_can_drain) ... ok
+test_without_drain_relocation_returns_to_the_sparse_slab (tests.unit.test_size_class.Draining.test_without_drain_relocation_returns_to_the_sparse_slab) ... ok
+test_large_and_small_share_the_slab_pool (tests.unit.test_size_class.LargeAllocation.test_large_and_small_share_the_slab_pool) ... ok
+test_large_requests_take_contiguous_slabs (tests.unit.test_size_class.LargeAllocation.test_large_requests_take_contiguous_slabs) ... ok
+test_resize_large_in_place (tests.unit.test_size_class.LargeAllocation.test_resize_large_in_place) ... ok
+test_cached_empty_slabs_are_reclaimed_for_another_class (tests.unit.test_size_class.Rebalancing.test_cached_empty_slabs_are_reclaimed_for_another_class) ... ok
+test_compaction_candidates_and_handles (tests.unit.test_size_class.Rebalancing.test_compaction_candidates_and_handles) ... ok
+test_empty_slabs_return_to_the_shared_pool (tests.unit.test_size_class.Rebalancing.test_empty_slabs_return_to_the_shared_pool) ... ok
+test_hysteresis_keeps_one_empty_slab_per_class (tests.unit.test_size_class.Rebalancing.test_hysteresis_keeps_one_empty_slab_per_class) ... ok
+test_largest_free_counts_cached_empty_slabs_that_merge_with_free_runs (tests.unit.test_size_class.Rebalancing.test_largest_free_counts_cached_empty_slabs_that_merge_with_free_runs) ... ok
+test_double_free_and_stale_handles_are_rejected (tests.unit.test_size_class.SlotAllocation.test_double_free_and_stale_handles_are_rejected) ... ok
+test_exhaustion_returns_none_without_side_effects (tests.unit.test_size_class.SlotAllocation.test_exhaustion_returns_none_without_side_effects) ... ok
+test_partial_slabs_are_preferred_lowest_address_first (tests.unit.test_size_class.SlotAllocation.test_partial_slabs_are_preferred_lowest_address_first) ... ok
+test_slots_pack_into_one_slab_and_are_reused (tests.unit.test_size_class.SlotAllocation.test_slots_pack_into_one_slab_and_are_reused) ... ok
+test_handle_from_before_a_resize_stays_stale_after_resizing_back (tests.unit.test_size_class.SlotResize.test_handle_from_before_a_resize_stays_stale_after_resizing_back) ... ok
+test_resize_within_the_slot (tests.unit.test_size_class.SlotResize.test_resize_within_the_slot) ... ok
+test_failure_and_close_never_publish_or_reuse_early (tests.unit.test_ssd_aio.BackgroundSSD.test_failure_and_close_never_publish_or_reuse_early) ... ok
+test_poll_returns_while_io_blocked_and_queued_cancel_is_final (tests.unit.test_ssd_aio.BackgroundSSD.test_poll_returns_while_io_blocked_and_queued_cancel_is_final) ... ok
+test_priority_budget_and_per_extent_order (tests.unit.test_ssd_aio.BackgroundSSD.test_priority_budget_and_per_extent_order) ... ok
+test_unrelated_extents_can_run_concurrently (tests.unit.test_ssd_aio.BackgroundSSD.test_unrelated_extents_can_run_concurrently) ... ok
+test_extents_hold_independent_payloads (tests.unit.test_ssd_file.ExtentStore.test_extents_hold_independent_payloads) ... ok
+test_failed_write_keeps_the_extent_for_the_caller_to_free (tests.unit.test_ssd_file.ExtentStore.test_failed_write_keeps_the_extent_for_the_caller_to_free) ... ok
+test_freed_extent_cannot_be_used (tests.unit.test_ssd_file.ExtentStore.test_freed_extent_cannot_be_used) ... ok
+test_io_is_bounded_by_the_payload (tests.unit.test_ssd_file.ExtentStore.test_io_is_bounded_by_the_payload) ... ok
+test_scattered_extents_round_trip (tests.unit.test_ssd_file.ExtentStore.test_scattered_extents_round_trip) ... ok
+test_disk_full_mid_write (tests.unit.test_ssd_file.FaultInjection.test_disk_full_mid_write) ... ok
+test_invalid_plans_are_rejected (tests.unit.test_ssd_file.FaultInjection.test_invalid_plans_are_rejected) ... ok
+test_io_error_propagates (tests.unit.test_ssd_file.FaultInjection.test_io_error_propagates) ... ok
+test_premature_end_of_file (tests.unit.test_ssd_file.FaultInjection.test_premature_end_of_file) ... ok
+test_random_errors_are_reproducible (tests.unit.test_ssd_file.FaultInjection.test_random_errors_are_reproducible) ... ok
+test_short_transfers_are_completed_by_retrying (tests.unit.test_ssd_file.FaultInjection.test_short_transfers_are_completed_by_retrying) ... ok
+test_delete_on_close_and_idempotent_close (tests.unit.test_ssd_file.FileLifecycle.test_delete_on_close_and_idempotent_close) ... ok
+test_preallocates_to_capacity (tests.unit.test_ssd_file.FileLifecycle.test_preallocates_to_capacity) ... ok
+test_refuses_an_existing_path_unless_asked (tests.unit.test_ssd_file.FileLifecycle.test_refuses_an_existing_path_unless_asked) ... ok
+test_concurrent_writers_do_not_interfere (tests.unit.test_ssd_file.PositionedIO.test_concurrent_writers_do_not_interfere) ... ok
+test_out_of_range_io_is_rejected (tests.unit.test_ssd_file.PositionedIO.test_out_of_range_io_is_rejected) ... ok
+test_round_trip_on_every_available_path (tests.unit.test_ssd_file.PositionedIO.test_round_trip_on_every_available_path) ... ok
+test_defaults_are_omitted_from_json (tests.unit.test_telemetry.EventTests.test_defaults_are_omitted_from_json) ... ok
+test_json_round_trip_keeps_every_field (tests.unit.test_telemetry.EventTests.test_json_round_trip_keeps_every_field) ... ok
+test_range_and_block_rules (tests.unit.test_telemetry.EventTests.test_range_and_block_rules) ... ok
+test_wait_is_ready_minus_demand_never_negative (tests.unit.test_telemetry.EventTests.test_wait_is_ready_minus_demand_never_negative) ... ok
+test_benchmark_counts_without_writing (tests.unit.test_telemetry.LevelTests.test_benchmark_counts_without_writing) ... ok
+test_debug_log_recomputes_the_benchmark_counters (tests.unit.test_telemetry.LevelTests.test_debug_log_recomputes_the_benchmark_counters)
+The cross-check of ARCHITECTURE section 5: a debug log replays to ... ok
+test_debug_needs_a_path (tests.unit.test_telemetry.LevelTests.test_debug_needs_a_path) ... ok
+test_off_records_nothing (tests.unit.test_telemetry.LevelTests.test_off_records_nothing) ... ok
+test_capacity_must_be_whole_slabs (tests.unit.test_tier_backends.CpuBackend.test_capacity_must_be_whole_slabs) ... ok
+test_close_refuses_new_work_but_allows_cleanup (tests.unit.test_tier_backends.CpuBackend.test_close_refuses_new_work_but_allows_cleanup) ... ok
+test_copies_complete_at_submit_and_report_once (tests.unit.test_tier_backends.CpuBackend.test_copies_complete_at_submit_and_report_once) ... ok
+test_readonly_destination_is_rejected (tests.unit.test_tier_backends.CpuBackend.test_readonly_destination_is_rejected) ... ok
+test_release_rules (tests.unit.test_tier_backends.CpuBackend.test_release_rules) ... ok
+test_reservation_covers_the_whole_slot (tests.unit.test_tier_backends.CpuBackend.test_reservation_covers_the_whole_slot) ... ok
+test_satisfies_the_addressable_protocol (tests.unit.test_tier_backends.CpuBackend.test_satisfies_the_addressable_protocol) ... ok
+test_usage_and_largest_free (tests.unit.test_tier_backends.CpuBackend.test_usage_and_largest_free) ... ok
+test_zero_length_io_completes (tests.unit.test_tier_backends.CpuBackend.test_zero_length_io_completes) ... ok
+test_move_publish_and_reclaim (tests.unit.test_tier_backends.LifecycleOverRealBackends.test_move_publish_and_reclaim) ... ok
+test_cancel_after_completion_is_refused (tests.unit.test_tier_backends.SsdBackendTests.test_cancel_after_completion_is_refused) ... ok
+test_cancel_before_poll_never_touches_the_file (tests.unit.test_tier_backends.SsdBackendTests.test_cancel_before_poll_never_touches_the_file) ... ok
+test_close_cancels_queued_work (tests.unit.test_tier_backends.SsdBackendTests.test_close_cancels_queued_work) ... ok
+test_io_errors_become_failed_completions (tests.unit.test_tier_backends.SsdBackendTests.test_io_errors_become_failed_completions) ... ok
+test_io_runs_at_poll_in_submission_order (tests.unit.test_tier_backends.SsdBackendTests.test_io_runs_at_poll_in_submission_order) ... ok
+test_premature_end_of_file_fails_the_read (tests.unit.test_tier_backends.SsdBackendTests.test_premature_end_of_file_fails_the_read) ... ok
+test_release_rules_and_usage (tests.unit.test_tier_backends.SsdBackendTests.test_release_rules_and_usage) ... ok
+test_satisfies_the_protocol_but_is_not_addressable (tests.unit.test_tier_backends.SsdBackendTests.test_satisfies_the_protocol_but_is_not_addressable) ... ok
+test_unexpected_exception_still_settles_the_operation (tests.unit.test_tier_backends.SsdBackendTests.test_unexpected_exception_still_settles_the_operation) ... ok
+test_windows_seek_path (tests.unit.test_tier_backends.SsdBackendTests.test_windows_seek_path) ... ok
+test_zero_length_io_completes (tests.unit.test_tier_backends.SsdBackendTests.test_zero_length_io_completes) ... ok
+test_fake_backend_satisfies_the_protocols (tests.unit.test_tiers.BackendProtocol.test_fake_backend_satisfies_the_protocols) ... ok
+test_records_and_errors (tests.unit.test_tiers.BackendProtocol.test_records_and_errors) ... ok
+test_round_trip_and_contract (tests.unit.test_tiers.BackendProtocol.test_round_trip_and_contract) ... ok
+test_enum_hashes_agree_with_equality (tests.unit.test_tiers.Ownership.test_enum_hashes_agree_with_equality) ... ok
+test_only_vllm_resources_are_framework_owned (tests.unit.test_tiers.Ownership.test_only_vllm_resources_are_framework_owned) ... ok
+test_owners_match_the_ownership_table (tests.unit.test_tiers.Ownership.test_owners_match_the_ownership_table) ... ok
+test_tiers_are_ordered_fastest_first (tests.unit.test_tiers.Ownership.test_tiers_are_ordered_fastest_first) ... ok
+test_argument_checks (tests.unit.test_trace.PolicyReplay.test_argument_checks) ... ok
+test_every_policy_keeps_tiers_exclusive (tests.unit.test_trace.PolicyReplay.test_every_policy_keeps_tiers_exclusive) ... ok
+test_hook_reports_sources_and_ssd_writes (tests.unit.test_trace.PolicyReplay.test_hook_reports_sources_and_ssd_writes) ... ok
+test_lru_replay_reproduces_v4 (tests.unit.test_trace.PolicyReplay.test_lru_replay_reproduces_v4) ... ok
+test_ssd_writes_follow_zero_capacity_tiers (tests.unit.test_trace.PolicyReplay.test_ssd_writes_follow_zero_capacity_tiers) ... ok
+test_suffix_first_keeps_ancestors (tests.unit.test_trace.PolicyReplay.test_suffix_first_keeps_ancestors) ... ok
+test_interned_ids_follow_prefix_identity (tests.unit.test_trace.StreamingAndInterning.test_interned_ids_follow_prefix_identity) ... ok
+test_iter_trace_matches_load_trace_on_the_sample (tests.unit.test_trace.StreamingAndInterning.test_iter_trace_matches_load_trace_on_the_sample) ... ok
+test_iter_trace_refuses_unsorted_files (tests.unit.test_trace.StreamingAndInterning.test_iter_trace_refuses_unsorted_files) ... ok
+test_iter_workload_carries_output_length_separately (tests.unit.test_trace.StreamingAndInterning.test_iter_workload_carries_output_length_separately) ... ok
+test_a_missing_first_block_stops_prefix_reuse (tests.unit.test_trace.TraceSemantics.test_a_missing_first_block_stops_prefix_reuse) ... ok
+test_partial_blocks_and_future_output_do_not_enter_replay (tests.unit.test_trace.TraceSemantics.test_partial_blocks_and_future_output_do_not_enter_replay) ... ok
+test_reuse_can_cross_tiers_without_duplicate_ownership (tests.unit.test_trace.TraceSemantics.test_reuse_can_cross_tiers_without_duplicate_ownership) ... ok
+test_same_suffix_after_different_prefix_is_not_reusable (tests.unit.test_trace.TraceSemantics.test_same_suffix_after_different_prefix_is_not_reusable) ... ok
+test_zero_capacity_control_keeps_nothing (tests.unit.test_trace.TraceSemantics.test_zero_capacity_control_keeps_nothing) ... ok
+
+----------------------------------------------------------------------
+Ran 483 tests in 128.266s
+
+OK (skipped=9)

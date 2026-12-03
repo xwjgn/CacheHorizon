@@ -1,0 +1,133 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 7875.65it/s]
+Traceback (most recent call last):
+  File "/root/rivermind-data/CacheHorizon/runtime/3090-tiering/verify_three_tiers.py", line 138, in run
+    output=model.generate(input_ids=ids,attention_mask=torch.ones_like(ids),cache=cache,prefill_chunk_size=CHUNK,disable_compile=True,do_sample=False,num_beams=1,max_new_tokens=NEW,eos_token_id=None,pad_token_id=0,return_dict_in_generate=True,output_logits=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 120, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/generation/utils.py", line 3008, in generate
+    result = decoding_method(
+             ^^^^^^^^^^^^^^^^
+  File "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/generation/utils.py", line 3208, in _sample
+    outputs = self._prefill(
+              ^^^^^^^^^^^^^^
+  File "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/generation/utils.py", line 4406, in _prefill
+    outputs = model_forward(**model_inputs, return_dict=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1775, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1786, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/generic.py", line 1040, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py", line 472, in forward
+    outputs: BaseModelOutputWithPast = self.model(
+                                       ^^^^^^^^^^^
+  File "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1775, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1786, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/generic.py", line 1186, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/output_capturing.py", line 361, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py", line 407, in forward
+    hidden_states = decoder_layer(
+                    ^^^^^^^^^^^^^^
+  File "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1775, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1786, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/modeling_layers.py", line 124, in forward_with_checkpointing
+    return forward(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py", line 301, in forward
+    hidden_states, _ = self.self_attn(
+                       ^^^^^^^^^^^^^^^
+  File "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1775, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1786, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py", line 253, in forward
+    key_states, value_states = cache.update(key_states, value_states, self.layer_idx, kwargs=kwargs)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/cachehorizon/envs/hf/lib/python3.12/site-packages/transformers/cache_utils.py", line 1620, in update
+    keys, values = self.layers[layer_idx].update(key_states, value_states, *args, **kwargs)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/cache.py", line 149, in update
+    result = tiering.update(self, key_states, value_states)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/tiering.py", line 162, in update
+    out = layer.update_layer(keys, values)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/cache.py", line 159, in update_layer
+    return self._update(self.cache, key_states, value_states)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/cache.py", line 188, in _update
+    slot = engine.acquire(index, self.blocks, demand)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/transfer.py", line 290, in acquire
+    self.settle(layer)
+  File "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/transfer.py", line 228, in settle
+    self.wait(list(self._writebacks.get(layer, ())))
+  File "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/transfer.py", line 201, in wait
+    self.poll()
+  File "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/transfer.py", line 193, in poll
+    self._ended_transfer(transfer)
+  File "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/transfer.py", line 562, in _ended_transfer
+    self._other_ended(pending, transfer, published)
+  File "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/transfer.py", line 589, in _other_ended
+    self._record(pending, transfer, pending.demand)
+  File "/root/rivermind-data/CacheHorizon/runtime/3090-tiering/verify_three_tiers.py", line 116, in track_record
+    witness['ssd_only']=dict(time=time.monotonic_ns(),tid=t.tid,nbytes=t.nbytes,offset=int(ext.location),replicas=replicas(alloc,h),cpu_replica_count=len(alloc.replicas(h,Tier.CPU)),current_tiers=[r.tier.value for r in alloc.current(h)])
+                                                                                       ^^^^^^^^^^^^^^^^^
+TypeError: int() argument must be a string, a bytes-like object or a real number, not 'Reservation'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/root/rivermind-data/CacheHorizon/runtime/3090-tiering/verify_three_tiers.py", line 184, in <module>
+    ns=ap.parse_args();run(ns.mode,ns.level,ns.length)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/rivermind-data/CacheHorizon/runtime/3090-tiering/verify_three_tiers.py", line 170, in run
+    cache.release();alloc.check_invariants()
+    ^^^^^^^^^^^^^^^
+  File "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/cache.py", line 444, in release
+    self.engine.reset()
+  File "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/transfer.py", line 248, in reset
+    self.quiesce()
+  File "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/transfer.py", line 224, in quiesce
+    self.wait(list(self._pending), strict=False)
+  File "/root/rivermind-data/CacheHorizon/repo/src/proj21_hf/transfer.py", line 214, in wait
+    raise TieredCacheError(f"transfers {sorted(left)} did not complete")
+proj21_hf.transfer.TieredCacheError: transfers [174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212] did not complete

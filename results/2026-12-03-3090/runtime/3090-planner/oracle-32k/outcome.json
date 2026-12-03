@@ -1,0 +1,544 @@
+{
+  "protocol": {
+    "prompt": 32768,
+    "new": 32,
+    "budget_gib": 16,
+    "chunks": [
+      512,
+      1024,
+      2048,
+      4096
+    ],
+    "repeats": 3,
+    "grid": "spread {0,L/4,L/2,3L/4,r_max}, only predicted feasible points",
+    "placement": "measure first-r and last-r at the chosen C, keep separate from the spread-grid oracle",
+    "order": "adaptive, resident-free at each C, other spread points, placement pairs",
+    "early_rejection": "if adaptive OOM, or adaptive/any feasible candidate >1.25, the local gate is disproved; record lower bound, not full oracle",
+    "provenance": "frozen 4B; require same input and within-config stable output plus exact scheduled bytes; report cross-chunk token divergence separately",
+    "scope": "one preregistered 3090 validation budget and length. Other evaluation points do not inherit this regret."
+  },
+  "audit": {
+    "protocol": "original protocol.json retained",
+    "source_sha256": "c0289fe6fbfec22bd17864482799a2da83b85bae769b11a5244a2eb7c6e089fc",
+    "budget": "PyTorch allocator; card samples separate",
+    "references": "native at the same chunk, using separate validation points when the holdout lacks the chunk; never part of the oracle",
+    "inconclusive": "unusable records, incorrect source, or unstable output never establish a performance failure",
+    "regret": "grid-only, same input and stable full output; partial grids give a lower bound, placements kept separate"
+  },
+  "total_planned": 20,
+  "excluded_predicted_over_budget": [],
+  "completed": [
+    {
+      "label": "grid+adaptive",
+      "chunk": 2048,
+      "resident": "0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35",
+      "predicted_gpu_bytes": 14302661788,
+      "file": "3090-planner/eval-32768-16-B3-2048-5e2c02e.json",
+      "status": "ok",
+      "reason": null,
+      "source": "frozen",
+      "input_sha256": "7673314aa4ec4156738c6eaca33ba537699074e644545e3d4e86c2029812a88f",
+      "tokens_sha256": [
+        "58caf022533b9f47eadb702a3f6cd9eefd41a2c3c5efac2ed2b7dad2d4ef8d0f"
+      ],
+      "e2e": 18.21065888926387,
+      "ttft": 14.877548720687628,
+      "peak_reserved_bytes": 17018388480,
+      "peak_allocated_bytes": 14032647168,
+      "card_budget": "sampled_over",
+      "card_peak_sampled_bytes": 17378050048,
+      "same_output_as_adaptive": true,
+      "native_reference": "reference_match"
+    },
+    {
+      "label": "grid",
+      "chunk": 512,
+      "resident": "",
+      "predicted_gpu_bytes": 9396026147,
+      "file": "3090-planner/oracle-32k/eval-32768-16-B3-512-e3b0c44.json",
+      "status": "ok",
+      "reason": null,
+      "source": "frozen",
+      "input_sha256": "7673314aa4ec4156738c6eaca33ba537699074e644545e3d4e86c2029812a88f",
+      "tokens_sha256": [
+        "58caf022533b9f47eadb702a3f6cd9eefd41a2c3c5efac2ed2b7dad2d4ef8d0f"
+      ],
+      "e2e": 29.337938334792852,
+      "ttft": 18.68497373536229,
+      "peak_reserved_bytes": 17064525824,
+      "peak_allocated_bytes": 9126085120,
+      "card_budget": "sampled_over",
+      "card_peak_sampled_bytes": 17426284544,
+      "same_output_as_adaptive": true,
+      "native_reference": "reference_match"
+    },
+    {
+      "label": "grid",
+      "chunk": 1024,
+      "resident": "",
+      "predicted_gpu_bytes": 9462901494,
+      "file": "3090-planner/oracle-32k/eval-32768-16-B3-1024-e3b0c44.json",
+      "status": "ok",
+      "reason": null,
+      "source": "frozen",
+      "input_sha256": "7673314aa4ec4156738c6eaca33ba537699074e644545e3d4e86c2029812a88f",
+      "tokens_sha256": [
+        "58caf022533b9f47eadb702a3f6cd9eefd41a2c3c5efac2ed2b7dad2d4ef8d0f"
+      ],
+      "e2e": 26.296443704515696,
+      "ttft": 16.0811974927783,
+      "peak_reserved_bytes": 17060331520,
+      "peak_allocated_bytes": 9193984512,
+      "card_budget": "sampled_within",
+      "card_peak_sampled_bytes": 17159946240,
+      "same_output_as_adaptive": true,
+      "native_reference": "reference_match"
+    },
+    {
+      "label": "grid",
+      "chunk": 2048,
+      "resident": "",
+      "predicted_gpu_bytes": 9596652188,
+      "file": "3090-planner/oracle-32k/eval-32768-16-B3-2048-e3b0c44.json",
+      "status": "ok",
+      "reason": null,
+      "source": "frozen",
+      "input_sha256": "7673314aa4ec4156738c6eaca33ba537699074e644545e3d4e86c2029812a88f",
+      "tokens_sha256": [
+        "58caf022533b9f47eadb702a3f6cd9eefd41a2c3c5efac2ed2b7dad2d4ef8d0f"
+      ],
+      "e2e": 25.449744198471308,
+      "ttft": 14.820234261453152,
+      "peak_reserved_bytes": 13109297152,
+      "peak_allocated_bytes": 9326637568,
+      "card_budget": "sampled_within",
+      "card_peak_sampled_bytes": 13477347328,
+      "same_output_as_adaptive": true,
+      "native_reference": "reference_match"
+    },
+    {
+      "label": "grid",
+      "chunk": 4096,
+      "resident": "",
+      "predicted_gpu_bytes": 9864153576,
+      "file": "3090-planner/oracle-32k/eval-32768-16-B3-4096-e3b0c44.json",
+      "status": "ok",
+      "reason": null,
+      "source": "frozen",
+      "input_sha256": "7673314aa4ec4156738c6eaca33ba537699074e644545e3d4e86c2029812a88f",
+      "tokens_sha256": [
+        "58caf022533b9f47eadb702a3f6cd9eefd41a2c3c5efac2ed2b7dad2d4ef8d0f"
+      ],
+      "e2e": 25.07567150145769,
+      "ttft": 14.475830521434546,
+      "peak_reserved_bytes": 12205424640,
+      "peak_allocated_bytes": 9594040832,
+      "card_budget": "sampled_within",
+      "card_peak_sampled_bytes": 12573474816,
+      "same_output_as_adaptive": true,
+      "native_reference": "reference_match"
+    },
+    {
+      "label": "grid",
+      "chunk": 512,
+      "resident": "0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35",
+      "predicted_gpu_bytes": 14102035747,
+      "file": "3090-planner/oracle-32k/eval-32768-16-B3-512-5e2c02e.json",
+      "status": "ok",
+      "reason": null,
+      "source": "frozen",
+      "input_sha256": "7673314aa4ec4156738c6eaca33ba537699074e644545e3d4e86c2029812a88f",
+      "tokens_sha256": [
+        "58caf022533b9f47eadb702a3f6cd9eefd41a2c3c5efac2ed2b7dad2d4ef8d0f"
+      ],
+      "e2e": 21.967473790049553,
+      "ttft": 18.64075070247054,
+      "peak_reserved_bytes": 17114857472,
+      "peak_allocated_bytes": 13832094720,
+      "card_budget": "sampled_over",
+      "card_peak_sampled_bytes": 17443061760,
+      "same_output_as_adaptive": true,
+      "native_reference": "reference_match"
+    },
+    {
+      "label": "grid",
+      "chunk": 512,
+      "resident": "1,2,3,5,6,7,9,10,11,13,14,15,17,18,19,21,22,23,25,26,27,29,30,31,33,34,35",
+      "predicted_gpu_bytes": 13133151011,
+      "file": "3090-planner/oracle-32k/eval-32768-16-B3-512-8c23d52.json",
+      "status": "ok",
+      "reason": null,
+      "source": "frozen",
+      "input_sha256": "7673314aa4ec4156738c6eaca33ba537699074e644545e3d4e86c2029812a88f",
+      "tokens_sha256": [
+        "58caf022533b9f47eadb702a3f6cd9eefd41a2c3c5efac2ed2b7dad2d4ef8d0f"
+      ],
+      "e2e": 23.26810745894909,
+      "ttft": 18.665498800575733,
+      "peak_reserved_bytes": 17160994816,
+      "peak_allocated_bytes": 12863209984,
+      "card_budget": "sampled_over",
+      "card_peak_sampled_bytes": 17522753536,
+      "same_output_as_adaptive": true,
+      "native_reference": "reference_match"
+    },
+    {
+      "label": "grid",
+      "chunk": 512,
+      "resident": "1,3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35",
+      "predicted_gpu_bytes": 11887442723,
+      "file": "3090-planner/oracle-32k/eval-32768-16-B3-512-0d066dc.json",
+      "status": "ok",
+      "reason": null,
+      "source": "frozen",
+      "input_sha256": "7673314aa4ec4156738c6eaca33ba537699074e644545e3d4e86c2029812a88f",
+      "tokens_sha256": [
+        "58caf022533b9f47eadb702a3f6cd9eefd41a2c3c5efac2ed2b7dad2d4ef8d0f"
+      ],
+      "e2e": 24.92604063078761,
+      "ttft": 18.64226970076561,
+      "peak_reserved_bytes": 17083400192,
+      "peak_allocated_bytes": 11617501696,
+      "card_budget": "sampled_over",
+      "card_peak_sampled_bytes": 17447256064,
+      "same_output_as_adaptive": true,
+      "native_reference": "reference_match"
+    },
+    {
+      "label": "grid",
+      "chunk": 512,
+      "resident": "3,7,11,15,19,23,27,31,35",
+      "predicted_gpu_bytes": 10641734435,
+      "file": "3090-planner/oracle-32k/eval-32768-16-B3-512-e7aaff9.json",
+      "status": "ok",
+      "reason": null,
+      "source": "frozen",
+      "input_sha256": "7673314aa4ec4156738c6eaca33ba537699074e644545e3d4e86c2029812a88f",
+      "tokens_sha256": [
+        "58caf022533b9f47eadb702a3f6cd9eefd41a2c3c5efac2ed2b7dad2d4ef8d0f"
+      ],
+      "e2e": 27.202291257679462,
+      "ttft": 18.676499895751476,
+      "peak_reserved_bytes": 17175674880,
+      "peak_allocated_bytes": 10371793408,
+      "card_budget": "sampled_over",
+      "card_peak_sampled_bytes": 17294163968,
+      "same_output_as_adaptive": true,
+      "native_reference": "reference_match"
+    },
+    {
+      "label": "grid",
+      "chunk": 1024,
+      "resident": "0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35",
+      "predicted_gpu_bytes": 14168911094,
+      "file": "3090-planner/oracle-32k/eval-32768-16-B3-1024-5e2c02e.json",
+      "status": "ok",
+      "reason": null,
+      "source": "frozen",
+      "input_sha256": "7673314aa4ec4156738c6eaca33ba537699074e644545e3d4e86c2029812a88f",
+      "tokens_sha256": [
+        "58caf022533b9f47eadb702a3f6cd9eefd41a2c3c5efac2ed2b7dad2d4ef8d0f"
+      ],
+      "e2e": 19.408859681338072,
+      "ttft": 16.081270921975374,
+      "peak_reserved_bytes": 17054040064,
+      "peak_allocated_bytes": 13898945536,
+      "card_budget": "sampled_over",
+      "card_peak_sampled_bytes": 17413701632,
+      "same_output_as_adaptive": true,
+      "native_reference": "reference_match"
+    },
+    {
+      "label": "grid",
+      "chunk": 1024,
+      "resident": "1,2,3,5,6,7,9,10,11,13,14,15,17,18,19,21,22,23,25,26,27,29,30,31,33,34,35",
+      "predicted_gpu_bytes": 13200026358,
+      "file": "3090-planner/oracle-32k/eval-32768-16-B3-1024-8c23d52.json",
+      "status": "ok",
+      "reason": null,
+      "source": "frozen",
+      "input_sha256": "7673314aa4ec4156738c6eaca33ba537699074e644545e3d4e86c2029812a88f",
+      "tokens_sha256": [
+        "58caf022533b9f47eadb702a3f6cd9eefd41a2c3c5efac2ed2b7dad2d4ef8d0f"
+      ],
+      "e2e": 20.6932977065444,
+      "ttft": 16.068285204470158,
+      "peak_reserved_bytes": 17039360000,
+      "peak_allocated_bytes": 12931109376,
+      "card_budget": "sampled_over",
+      "card_peak_sampled_bytes": 17401118720,
+      "same_output_as_adaptive": true,
+      "native_reference": "reference_match"
+    },
+    {
+      "label": "grid",
+      "chunk": 1024,
+      "resident": "1,3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35",
+      "predicted_gpu_bytes": 11954318070,
+      "file": "3090-planner/oracle-32k/eval-32768-16-B3-1024-0d066dc.json",
+      "status": "ok",
+      "reason": null,
+      "source": "frozen",
+      "input_sha256": "7673314aa4ec4156738c6eaca33ba537699074e644545e3d4e86c2029812a88f",
+      "tokens_sha256": [
+        "58caf022533b9f47eadb702a3f6cd9eefd41a2c3c5efac2ed2b7dad2d4ef8d0f"
+      ],
+      "e2e": 22.489302709698677,
+      "ttft": 16.074089996516705,
+      "peak_reserved_bytes": 17077108736,
+      "peak_allocated_bytes": 11685401088,
+      "card_budget": "sampled_over",
+      "card_peak_sampled_bytes": 17440964608,
+      "same_output_as_adaptive": true,
+      "native_reference": "reference_match"
+    },
+    {
+      "label": "grid",
+      "chunk": 1024,
+      "resident": "3,7,11,15,19,23,27,31,35",
+      "predicted_gpu_bytes": 10708609782,
+      "file": "3090-planner/oracle-32k/eval-32768-16-B3-1024-e7aaff9.json",
+      "status": "ok",
+      "reason": null,
+      "source": "frozen",
+      "input_sha256": "7673314aa4ec4156738c6eaca33ba537699074e644545e3d4e86c2029812a88f",
+      "tokens_sha256": [
+        "58caf022533b9f47eadb702a3f6cd9eefd41a2c3c5efac2ed2b7dad2d4ef8d0f"
+      ],
+      "e2e": 24.307291995733976,
+      "ttft": 16.069221884012222,
+      "peak_reserved_bytes": 17014194176,
+      "peak_allocated_bytes": 10439692800,
+      "card_budget": "sampled_over",
+      "card_peak_sampled_bytes": 17380147200,
+      "same_output_as_adaptive": true,
+      "native_reference": "reference_match"
+    },
+    {
+      "label": "grid",
+      "chunk": 2048,
+      "resident": "1,2,3,5,6,7,9,10,11,13,14,15,17,18,19,21,22,23,25,26,27,29,30,31,33,34,35",
+      "predicted_gpu_bytes": 13333777052,
+      "file": "3090-planner/oracle-32k/eval-32768-16-B3-2048-8c23d52.json",
+      "status": "ok",
+      "reason": null,
+      "source": "frozen",
+      "input_sha256": "7673314aa4ec4156738c6eaca33ba537699074e644545e3d4e86c2029812a88f",
+      "tokens_sha256": [
+        "58caf022533b9f47eadb702a3f6cd9eefd41a2c3c5efac2ed2b7dad2d4ef8d0f"
+      ],
+      "e2e": 19.427251417189837,
+      "ttft": 14.820900164544582,
+      "peak_reserved_bytes": 16835936256,
+      "peak_allocated_bytes": 13063762432,
+      "card_budget": "sampled_over",
+      "card_peak_sampled_bytes": 17197694976,
+      "same_output_as_adaptive": true,
+      "native_reference": "reference_match"
+    },
+    {
+      "label": "grid",
+      "chunk": 2048,
+      "resident": "1,3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35",
+      "predicted_gpu_bytes": 12088068764,
+      "file": "3090-planner/oracle-32k/eval-32768-16-B3-2048-0d066dc.json",
+      "status": "ok",
+      "reason": null,
+      "source": "frozen",
+      "input_sha256": "7673314aa4ec4156738c6eaca33ba537699074e644545e3d4e86c2029812a88f",
+      "tokens_sha256": [
+        "58caf022533b9f47eadb702a3f6cd9eefd41a2c3c5efac2ed2b7dad2d4ef8d0f"
+      ],
+      "e2e": 21.22744971141219,
+      "ttft": 14.829886928200722,
+      "peak_reserved_bytes": 15590227968,
+      "peak_allocated_bytes": 11818054144,
+      "card_budget": "sampled_within",
+      "card_peak_sampled_bytes": 15954083840,
+      "same_output_as_adaptive": true,
+      "native_reference": "reference_match"
+    },
+    {
+      "label": "grid",
+      "chunk": 2048,
+      "resident": "3,7,11,15,19,23,27,31,35",
+      "predicted_gpu_bytes": 10842360476,
+      "file": "3090-planner/oracle-32k/eval-32768-16-B3-2048-e7aaff9.json",
+      "status": "ok",
+      "reason": null,
+      "source": "frozen",
+      "input_sha256": "7673314aa4ec4156738c6eaca33ba537699074e644545e3d4e86c2029812a88f",
+      "tokens_sha256": [
+        "58caf022533b9f47eadb702a3f6cd9eefd41a2c3c5efac2ed2b7dad2d4ef8d0f"
+      ],
+      "e2e": 23.085471212863922,
+      "ttft": 14.81724525615573,
+      "peak_reserved_bytes": 14344519680,
+      "peak_allocated_bytes": 10572345856,
+      "card_budget": "sampled_within",
+      "card_peak_sampled_bytes": 14710472704,
+      "same_output_as_adaptive": true,
+      "native_reference": "reference_match"
+    },
+    {
+      "label": "grid+bytes",
+      "chunk": 4096,
+      "resident": "0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35",
+      "predicted_gpu_bytes": 14570163176,
+      "file": "3090-planner/eval-32768-16-B3-4096-5e2c02e.json",
+      "status": "ok",
+      "reason": null,
+      "source": "frozen",
+      "input_sha256": "7673314aa4ec4156738c6eaca33ba537699074e644545e3d4e86c2029812a88f",
+      "tokens_sha256": [
+        "58caf022533b9f47eadb702a3f6cd9eefd41a2c3c5efac2ed2b7dad2d4ef8d0f"
+      ],
+      "e2e": 17.83431074768305,
+      "ttft": 14.503196608275175,
+      "peak_reserved_bytes": 16913530880,
+      "peak_allocated_bytes": 14300050432,
+      "card_budget": "sampled_over",
+      "card_peak_sampled_bytes": 17273192448,
+      "same_output_as_adaptive": true,
+      "native_reference": "reference_match"
+    },
+    {
+      "label": "grid",
+      "chunk": 4096,
+      "resident": "1,2,3,5,6,7,9,10,11,13,14,15,17,18,19,21,22,23,25,26,27,29,30,31,33,34,35",
+      "predicted_gpu_bytes": 13601278440,
+      "file": "3090-planner/oracle-32k/eval-32768-16-B3-4096-8c23d52.json",
+      "status": "ok",
+      "reason": null,
+      "source": "frozen",
+      "input_sha256": "7673314aa4ec4156738c6eaca33ba537699074e644545e3d4e86c2029812a88f",
+      "tokens_sha256": [
+        "58caf022533b9f47eadb702a3f6cd9eefd41a2c3c5efac2ed2b7dad2d4ef8d0f"
+      ],
+      "e2e": 19.239462196826935,
+      "ttft": 14.528382644057274,
+      "peak_reserved_bytes": 15942549504,
+      "peak_allocated_bytes": 13331165696,
+      "card_budget": "sampled_within",
+      "card_peak_sampled_bytes": 16304308224,
+      "same_output_as_adaptive": true,
+      "native_reference": "reference_match"
+    },
+    {
+      "label": "grid",
+      "chunk": 4096,
+      "resident": "1,3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35",
+      "predicted_gpu_bytes": 12355570152,
+      "file": "3090-planner/oracle-32k/eval-32768-16-B3-4096-0d066dc.json",
+      "status": "ok",
+      "reason": null,
+      "source": "frozen",
+      "input_sha256": "7673314aa4ec4156738c6eaca33ba537699074e644545e3d4e86c2029812a88f",
+      "tokens_sha256": [
+        "58caf022533b9f47eadb702a3f6cd9eefd41a2c3c5efac2ed2b7dad2d4ef8d0f"
+      ],
+      "e2e": 20.76230211928487,
+      "ttft": 14.528715059161186,
+      "peak_reserved_bytes": 14696841216,
+      "peak_allocated_bytes": 12085457408,
+      "card_budget": "sampled_within",
+      "card_peak_sampled_bytes": 15060697088,
+      "same_output_as_adaptive": true,
+      "native_reference": "reference_match"
+    },
+    {
+      "label": "grid",
+      "chunk": 4096,
+      "resident": "3,7,11,15,19,23,27,31,35",
+      "predicted_gpu_bytes": 11109861864,
+      "file": "3090-planner/oracle-32k/eval-32768-16-B3-4096-e7aaff9.json",
+      "status": "ok",
+      "reason": null,
+      "source": "frozen",
+      "input_sha256": "7673314aa4ec4156738c6eaca33ba537699074e644545e3d4e86c2029812a88f",
+      "tokens_sha256": [
+        "58caf022533b9f47eadb702a3f6cd9eefd41a2c3c5efac2ed2b7dad2d4ef8d0f"
+      ],
+      "e2e": 22.74729711189866,
+      "ttft": 14.50027446076274,
+      "peak_reserved_bytes": 13451132928,
+      "peak_allocated_bytes": 10839749120,
+      "card_budget": "sampled_within",
+      "card_peak_sampled_bytes": 13817085952,
+      "same_output_as_adaptive": true,
+      "native_reference": "reference_match"
+    }
+  ],
+  "native_references": {
+    "2048": {
+      "file": "3090-planner/eval-32768-16-native-2048-e3b0c44.json",
+      "status": "ok",
+      "reason": null,
+      "source": "frozen",
+      "input_sha256": "7673314aa4ec4156738c6eaca33ba537699074e644545e3d4e86c2029812a88f",
+      "tokens_sha256": [
+        "58caf022533b9f47eadb702a3f6cd9eefd41a2c3c5efac2ed2b7dad2d4ef8d0f"
+      ],
+      "e2e": 17.661941774189472,
+      "ttft": 14.788320258259773,
+      "peak_reserved_bytes": 17037262848,
+      "peak_allocated_bytes": 13747433984,
+      "card_budget": "sampled_over",
+      "card_peak_sampled_bytes": 17375952896
+    },
+    "512": {
+      "file": "3090-planner/oracle-32k/eval-32768-16-native-512-e3b0c44.json",
+      "status": "ok",
+      "reason": null,
+      "source": "frozen",
+      "input_sha256": "7673314aa4ec4156738c6eaca33ba537699074e644545e3d4e86c2029812a88f",
+      "tokens_sha256": [
+        "58caf022533b9f47eadb702a3f6cd9eefd41a2c3c5efac2ed2b7dad2d4ef8d0f"
+      ],
+      "e2e": 21.279326364398003,
+      "ttft": 18.40780945494771,
+      "peak_reserved_bytes": 17110663168,
+      "peak_allocated_bytes": 13548978688,
+      "card_budget": "sampled_over",
+      "card_peak_sampled_bytes": 17367564288
+    },
+    "1024": {
+      "file": "3090-planner/oracle-32k/eval-32768-16-native-1024-e3b0c44.json",
+      "status": "ok",
+      "reason": null,
+      "source": "frozen",
+      "input_sha256": "7673314aa4ec4156738c6eaca33ba537699074e644545e3d4e86c2029812a88f",
+      "tokens_sha256": [
+        "58caf022533b9f47eadb702a3f6cd9eefd41a2c3c5efac2ed2b7dad2d4ef8d0f"
+      ],
+      "e2e": 18.779902901500463,
+      "ttft": 15.909604329615831,
+      "peak_reserved_bytes": 16991125504,
+      "peak_allocated_bytes": 13614780928,
+      "card_budget": "sampled_over",
+      "card_peak_sampled_bytes": 17329815552
+    },
+    "4096": {
+      "file": "3090-planner/oracle-32k/eval-32768-16-native-4096-e3b0c44.json",
+      "status": "ok",
+      "reason": null,
+      "source": "frozen",
+      "input_sha256": "7673314aa4ec4156738c6eaca33ba537699074e644545e3d4e86c2029812a88f",
+      "tokens_sha256": [
+        "58caf022533b9f47eadb702a3f6cd9eefd41a2c3c5efac2ed2b7dad2d4ef8d0f"
+      ],
+      "e2e": 17.32490875571966,
+      "ttft": 14.451713372021914,
+      "peak_reserved_bytes": 15867052032,
+      "peak_allocated_bytes": 14014837248,
+      "card_budget": "sampled_within",
+      "card_peak_sampled_bytes": 16205742080
+    }
+  },
+  "decision": "finished_local_grid",
+  "exhausted": true,
+  "comparable_grid_complete": true,
+  "fully_native_verified": true,
+  "token_matched_grid_regret_or_lower_bound": 0.021102477516812046,
+  "interpretation": "complete matching grid"
+}

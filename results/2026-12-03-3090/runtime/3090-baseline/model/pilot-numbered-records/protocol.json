@@ -1,0 +1,24 @@
+{
+  "prompt_tokens": 2053,
+  "chunk_tokens": 512,
+  "new_tokens": 32,
+  "batch": 1,
+  "dtype": "bfloat16",
+  "allocator_limit_bytes": 21474836480,
+  "block_tokens": 256,
+  "candidate_backends": [
+    "efficient",
+    "math"
+  ],
+  "backend_probe_prompt": 257,
+  "backend_probe_chunk": 128,
+  "backend_probe_new": 4,
+  "same_path": "All raw logits and final KV bytes identical, full greedy token agreement; two native independent caches.",
+  "copy_check": "Instrumented tiered updates retain exact input K/V, then compare each layer's complete readback after decode.",
+  "cross_path": {
+    "max_absolute_logit_difference": 0.5,
+    "mean_absolute_logit_difference": 0.02
+  },
+  "memory": "Uninstrumented greedy generate; allocated and reserved are CUDA allocator high-water marks. Card used is sampled total minus free at 20 ms including initial/final samples.",
+  "model_scope": "one official dense checkpoint, synthetic fixed-length input from tokenized text, batch one"
+}

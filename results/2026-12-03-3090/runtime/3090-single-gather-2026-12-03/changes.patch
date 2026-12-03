@@ -1,0 +1,515 @@
+--- a/src/proj21_hf/bench.py
++++ b/src/proj21_hf/bench.py
+@@ -105,7 +105,11 @@
+     prompt_file: str | None = None  # UTF-8 corpus for checkpoint inputs, tokenized without a chat template
+     coalesce_h2d: bool = False       # group physically contiguous H2D transfers on B2/B3
+ 
++    single_gather: bool = False      # gather slot views directly into final K and V
++
+     def __post_init__(self) -> None:
++        if self.single_gather and self.method not in TIERED:
++            raise ValueError("single gather requires a tiered cache")
+         if self.coalesce_h2d and self.method not in ("B2", "B3"):
+             raise ValueError("H2D coalescing requires B2 or B3")
+         if self.checkpoint is not None:
+@@ -157,13 +161,13 @@
+     return chosen
+ 
+ 
+-def geometry_of(config: Any, dtype: torch.dtype, block_tokens: int) -> Geometry:
++def geometry_of(config: Any, dtype: torch.dtype, block_tokens: int, *, single_gather: bool = False) -> Geometry:
+     """KV geometry of a decoder config: keys and values of every KV head."""
+     head_dim = getattr(config, "head_dim", None) or config.hidden_size // config.num_attention_heads
+     kv_heads = getattr(config, "num_key_value_heads", None) or config.num_attention_heads
+     element = torch.empty((), dtype=dtype).element_size()
+     return Geometry(layers=config.num_hidden_layers, bytes_per_token=2 * kv_heads * head_dim * element,
+-                    block_tokens=block_tokens)
++                    block_tokens=block_tokens, single_gather=single_gather)
+ 
+ 
+ def build_model(point: Point) -> Any:
+@@ -264,7 +268,7 @@
+     if point.method == "offloaded":
+         return DynamicCache(config=model.config, offloading=True), {}, None
+     dtype = getattr(torch, point.dtype)
+-    geometry = geometry_of(model.config, dtype, point.block_tokens)
++    geometry = geometry_of(model.config, dtype, point.block_tokens, single_gather=point.single_gather)
+     chunk = point.chunk or point.prompt
+     slab = 64 * 1024 * 1024 if point.device != "cpu" else 2 * 1024 * 1024
+     if point.method == "B3":
+@@ -282,7 +286,7 @@
+                                     asynchronous=slots == 2, alignment=geometry.alignment,
+                                     coalesce_h2d=point.coalesce_h2d)
+         cache = TieredCache(geometry.layers, allocator, level=point.method, block_tokens=point.block_tokens,
+-                            profile=point.profile)
++                            profile=point.profile, single_gather=point.single_gather)
+         plan = layout(geometry, point.prompt, point.new, chunk, ())
+         streaming = geometry.layers
+         info = dict(resident=[], slot_bytes=slot, resident_bytes=0, buffer_bytes=slots * slot,
+@@ -499,6 +503,7 @@
+     times = [t - start for t in clock.times]
+     ttft = times[0]
+     decode = times[-1] - times[0]
++    generated = tokens.cpu().tolist()
+     result: dict[str, Any] = dict(
+         setup_seconds=setup, ttft_seconds=ttft, e2e_seconds=end - start, decode_seconds=decode,
+         tpot_seconds=decode / (point.new - 1) if point.new > 1 else None,
+@@ -506,7 +511,7 @@
+         prefill_tokens_per_s=point.prompt / ttft,
+         decode_tokens_per_s=(point.new - 1) / decode if point.new > 1 and decode > 0 else None,
+         generated_tokens_per_s=point.new / (end - start),
+-        tokens_sha256=hashlib.sha256(str(tokens.cpu().tolist()).encode()).hexdigest(),
++        generated_token_ids=generated, tokens_sha256=hashlib.sha256(str(generated).encode()).hexdigest(),
+         layout=info,
+     )
+     if cuda:
+@@ -658,7 +663,7 @@
+             result["runs"].append(measure_once(model, point, ids))
+         result["outcome"] = "ok"
+     except torch.cuda.OutOfMemoryError as error:  # the CUDA caching allocator, under the budget
+-        result.update(outcome="oom", error=str(error).splitlines()[0])
++        result.update(outcome="oom", error=str(error).splitlines()[0], traceback=traceback.format_exc(limit=-24))
+     except (TieredCacheError, RuntimeError, ValueError, OSError) as error:  # host memory, tiers, anything else
+         result.update(outcome="error", error=f"{type(error).__name__}: {error}"[:2000],
+                       traceback=traceback.format_exc(limit=12))
+--- a/src/proj21_hf/cache.py
++++ b/src/proj21_hf/cache.py
+@@ -91,6 +91,7 @@
+ from proj21_core.tiers import Tier, default_clock
+ 
+ from .layer_slots import LayerSlotBackend
++from .single_gather import gather_kv
+ from .transfer import LayerStats, TieredCacheError, TransferEngine, TransferRecord
+ 
+ if TYPE_CHECKING:
+@@ -359,13 +360,13 @@
+             bytes_per_token=self.bytes_per_token, token_start=self.length, parent=parent))
+ 
+     def _gather(self) -> tuple[torch.Tensor, torch.Tensor]:
+-        """The layer's whole KV as contiguous copies for attention. Transient
+-        GPU memory up to twice the layer's KV (the concatenation, then the key
+-        and value copies); ``residency.gather_bytes`` budgets it."""
++        """Gather independent, contiguous K and V for attention on the current stream."""
+         parts = []
+         for handle in self.blocks:
+             slot, start, end = self._slot_tokens(handle)
+             parts.append(slot[: end - start])
++        if self.cache.single_gather and parts:
++            return gather_kv(parts)
+         return self._to_hf(parts, self.cache.slots.device)
+ 
+ 
+@@ -387,7 +388,7 @@
+                  block_tokens: int = 16, resident: Iterable[int] = (), record: bool = False,
+                  profile: bool = False, model: str = "unknown", weights_revision: str = "unknown",
+                  tokenizer: str = "unknown", tiering: HotnessTiering | None = None,
+-                 demand_meter: DemandMeter | None = None) -> None:
++                 demand_meter: DemandMeter | None = None, single_gather: bool = False) -> None:
+         if level not in LEVELS:
+             raise ValueError(f"level must be one of {LEVELS}")
+         if block_tokens <= 0:
+@@ -409,6 +410,7 @@
+         self.slots = slots
+         self.level = level
+         self.block_tokens = block_tokens
++        self.single_gather = single_gather
+         self.identity = (model, weights_revision, tokenizer)
+         self.profile = profile and slots.device.type == "cuda"
+         self._stalls: list[tuple[int, Any, Any]] = []  # layer, start event, end event
+--- a/src/proj21_hf/residency.py
++++ b/src/proj21_hf/residency.py
+@@ -22,8 +22,8 @@
+ rounded to blocks and the slot alignment (the buffers ``LayerSlotBackend``
+ allocates); ``gather_bytes`` gives the transient of every ``update``, which
+ hands attention a contiguous copy of the layer's whole KV: the concatenated
+-token rows and the key and value copies made from them, twice the layer's
+-KV at the peak. Only one layer's copies are alive at a time (attention drops
++token rows and the key and value copies made from them by default, or only
++one layer of KV when gathering directly into the final key and value tensors. Only one layer's copies are alive at a time (attention drops
+ them before the next layer), but at long contexts they are as big as a slot
+ each, so leaving them out underestimates the peak by two layers' KV.
+ 
+@@ -72,6 +72,7 @@
+     bytes_per_token: int   # one layer, keys and values, all KV heads
+     block_tokens: int
+     alignment: int = 256   # LayerSlotBackend extent alignment
++    single_gather: bool = False
+ 
+     def __post_init__(self) -> None:
+         if min(self.layers, self.bytes_per_token, self.block_tokens, self.alignment) <= 0:
+@@ -186,10 +187,11 @@
+ 
+ def gather_bytes(geometry: Geometry, prompt: int, new: int) -> int:
+     """Peak transient bytes of one ``update`` at the request's longest layer:
+-    ``_gather`` concatenates the layer's token rows (one KV copy) and clones
+-    the keys and the values out of them (another), so twice the layer's KV.
+-    Exact bytes; the caching allocator's rounding is not included."""
+-    return 2 * (prompt + new - 1) * geometry.bytes_per_token
++    The direct path allocates only the final K and V. The legacy estimate
++    reserves space for concatenated token rows as well (conservative for one
++    block). Both estimates exclude allocator rounding."""
++    copies = 1 if geometry.single_gather else 2
++    return copies * (prompt + new - 1) * geometry.bytes_per_token
+ 
+ 
+ def spread(layers: int, count: int) -> tuple[int, ...]:
+@@ -295,4 +297,4 @@
+                                 slab_bytes=slab_bytes, slots=2, resident_bytes=plan.resident_bytes,
+                                 asynchronous=True, alignment=geometry.alignment, **alloc_options)
+     return TieredCache(geometry.layers, allocator, level="B3", block_tokens=geometry.block_tokens,
+-                       resident=plan.resident, **cache_options)
++                       resident=plan.resident, single_gather=geometry.single_gather, **cache_options)
+--- a/src/proj21_hf/planner.py
++++ b/src/proj21_hf/planner.py
+@@ -592,10 +592,11 @@
+         env = row.get("env") or {}
+         conditions.add((env.get("gpu"), env.get("torch"), env.get("transformers"), env.get("cuda"),
+                         point.get("model"), point.get("revision"), point.get("dtype", "bfloat16"),
+-                        point.get("attn", "sdpa"), point.get("sdpa_backend", "auto"), point.get("block_tokens")))
++                        point.get("attn", "sdpa"), point.get("sdpa_backend", "auto"), point.get("block_tokens"),
++                        point.get("single_gather", False)))
+     if len(conditions) > 1:
+-        raise ValueError("cannot fit different devices, software stacks, models, dtypes, kernels or block sizes together")
+-    fields = ("gpu", "torch", "transformers", "cuda", "model", "revision", "dtype", "attn", "sdpa_backend", "block_tokens")
++        raise ValueError("cannot fit different devices, software stacks, models, dtypes, kernels, block sizes or gather modes together")
++    fields = ("gpu", "torch", "transformers", "cuda", "model", "revision", "dtype", "attn", "sdpa_backend", "block_tokens", "single_gather")
+     measured = dict(zip(fields, next(iter(conditions), ())))
+     if fragmentation is None:
+         # Preserve historical 5060 Ti fits (older fixtures have no device metadata).
+@@ -613,7 +614,8 @@
+         raise ValueError("calibration needs B3 runs with every layer resident")
+     first = allres[0][1]["layout"]
+     layers = len(first["resident"])
+-    geometry = Geometry(layers, first["bytes_per_token"], allres[0][0]["block_tokens"])
++    geometry = Geometry(layers, first["bytes_per_token"], allres[0][0]["block_tokens"],
++                        single_gather=allres[0][0].get("single_gather", False))
+     last_token_apart = False  # which schedule generate ran: Transformers 4.5x or 5
+     for point, run in allres:
+         observed = (list(run["layout"]["forwards"]), run["layout"]["prefill_forwards"])
+@@ -737,7 +739,7 @@
+             labels.append("bytes")
+         predicted = evaluate(model, prompt, new, chunk, resident, memory, calibration.workspace,
+                              calibration.compute, calibration.link, last_token_apart=calibration.last_token_apart)
+-        points.append(dict(method="B3", prompt=prompt, new=new, chunk=chunk,
++        points.append(dict(method="B3", prompt=prompt, new=new, chunk=chunk, single_gather=model.single_gather,
+                            resident=",".join(map(str, resident)), budget_bytes=budget_bytes,
+                            label="+".join(labels), predicted_e2e=predicted.timeline.e2e,
+                            predicted_ttft=predicted.timeline.ttft, predicted_tpot=predicted.timeline.tpot,
+--- a/scripts/b3_bench.py
++++ b/scripts/b3_bench.py
+@@ -216,7 +216,7 @@
+         # then what the fit fixes; the budget comes with every point
+         defaults = tomllib.loads(args.config.read_text(encoding="utf-8")).get("defaults", {})
+         # TOML omits chunk for whole-prompt prefill; a calibration default would change that plan.
+-        defaults = {k: v for k, v in defaults.items() if k not in ("budget_gib", "budget_bytes", "new", "chunk")}
++        defaults = {k: v for k, v in defaults.items() if k not in ("budget_gib", "budget_bytes", "new", "chunk", "single_gather")}
+         defaults.update(model=args.model, block_tokens=calibration.geometry.block_tokens, repeats=args.repeats)
+         lines += [f"{k} = {toml_value(v)}" for k, v in defaults.items()]
+         lines += ["", "[phases.evaluation]", ""]
+@@ -243,7 +243,10 @@
+             if spilled(run):
+                 continue
+             info = run["layout"]
+-            geometry = Geometry(calibration.geometry.layers, info["bytes_per_token"], point["block_tokens"])
++            if point.get("single_gather", False) != calibration.geometry.single_gather:
++                raise ValueError("result and calibration use different gather modes")
++            geometry = Geometry(calibration.geometry.layers, info["bytes_per_token"], point["block_tokens"],
++                                single_gather=calibration.geometry.single_gather)
+             memory = calibration.memory(point.get("budget_bytes") or 0)
+             choice = evaluate(geometry, point["prompt"], point["new"], point["chunk"], info["resident"], memory,
+                               calibration.workspace, calibration.compute, calibration.link,
+@@ -323,6 +326,7 @@
+     one.add_argument("--device", default="cuda")
+     one.add_argument("--repeats", type=int, default=1)
+     one.add_argument("--layer-events", action="store_true")
++    one.add_argument("--single-gather", action="store_true", help="gather directly into the final K and V on B0-B3")
+     one.add_argument("--coalesce-h2d", action="store_true", help="group adjacent full-block copies on B2/B3")
+     one.add_argument("--profile", action="store_true", help="compute stream stalls of the tiered cache")
+     one.add_argument("--output", type=Path)
+@@ -386,7 +390,8 @@
+                                     sdpa_backend=args.sdpa_backend, seed=args.seed,
+                                     chunk=args.chunk, resident=args.resident, block_tokens=args.block_tokens,
+                                     budget_gib=args.budget_gib, device=args.device, repeats=args.repeats,
+-                                    layer_events=args.layer_events, profile=args.profile, coalesce_h2d=args.coalesce_h2d))
++                                    layer_events=args.layer_events, profile=args.profile, coalesce_h2d=args.coalesce_h2d,
++                                    single_gather=args.single_gather))
+         row = run_point(point)
+         text = json.dumps(row)
+         if args.output:
+--- /dev/null
++++ b/src/proj21_hf/single_gather.py
+@@ -0,0 +1,24 @@
++"""Gather populated token-major block views directly into attention's K and V."""
++from __future__ import annotations
++
++import torch
++
++
++def gather_kv(parts: list[torch.Tensor]) -> tuple[torch.Tensor, torch.Tensor]:
++    """Return owned contiguous [batch, heads, tokens, dim] tensors for a nonempty layer.
++
++    The slot may be recycled immediately after the current stream reads it. Both
++    outputs therefore own their storage, even for one token or one block. Only
++    the two final outputs allocate layer-sized device storage.
++    """
++    first = parts[0]
++    _, _, batch, heads, dim = first.shape
++    shape = (batch, heads, sum(part.shape[0] for part in parts), dim)
++
++    def gather_component(component: int) -> torch.Tensor:
++        output = first.new_empty(shape)
++        views = [part[:, component].permute(1, 2, 0, 3) for part in parts]
++        torch.cat(views, dim=2, out=output)
++        return output
++
++    return gather_component(0), gather_component(1)
+--- /dev/null
++++ b/tests/integration/hf/test_single_gather.py
+@@ -0,0 +1,77 @@
++"""Correctness, ownership and the byte budget of the direct attention gather."""
++from dataclasses import replace
++import importlib.util
++from types import SimpleNamespace
++import unittest
++from unittest.mock import patch
++
++HAS_HF = all(importlib.util.find_spec(m) is not None for m in ("torch", "transformers"))
++if HAS_HF:
++    import torch
++    from proj21_hf.bench import Point, make_kv_cache
++    from proj21_hf.single_gather import gather_kv
++    from tests.integration.hf.driver import check_master, drive
++
++
++@unittest.skipUnless(HAS_HF, "needs torch and transformers")
++class SingleGather(unittest.TestCase):
++    def test_views_tails_and_independent_outputs(self):
++        for dtype in (torch.float32, torch.bfloat16, torch.float16):
++            parts = []
++            for length in (1, 4, 2):
++                data = torch.arange(5 * 2 * 2 * 3 * 16).reshape(5, 2, 2, 3, 16)
++                parts.append((data + 101 * length).to(dtype)[1:1 + min(length, 4), ..., ::2])
++                with self.subTest(dtype=dtype, blocks=len(parts)):
++                    rows = torch.cat(parts)
++                    expected = [rows[:, i].permute(1, 2, 0, 3).contiguous() for i in (0, 1)]
++                    actual = gather_kv(parts)
++                    for found, want in zip(actual, expected, strict=True):
++                        self.assertTrue(found.is_contiguous())
++                        self.assertTrue(torch.equal(found.view(torch.uint8), want.view(torch.uint8)))
++                    for part in parts:
++                        self.assertTrue(all(value.untyped_storage().data_ptr() != part.untyped_storage().data_ptr()
++                                            for value in actual))
++                    actual[0].fill_(0)
++                    self.assertTrue(torch.equal(actual[1], expected[1]))
++
++    def test_tiered_update_master_and_reuse(self):
++        config = SimpleNamespace(head_dim=8, num_hidden_layers=3, num_key_value_heads=2, num_attention_heads=4)
++        point = Point("B3", "tiny", 10, 2, chunk=4, block_tokens=4, device="cpu", dtype="float32",
++                      single_gather=True)
++        for level in ("B0", "B1", "B2", "B3"):
++            with self.subTest(level=level):
++                p = replace(point, method=level, resident="1" if level == "B3" else "")
++                cache, info, _ = make_kv_cache(p, SimpleNamespace(config=config))
++                try:
++                    self.assertEqual(info["gather_bytes"], 11 * 2 * 2 * 8 * 4)
++                    with patch("proj21_hf.cache.gather_kv", wraps=gather_kv) as called:
++                        for seed in range(2):
++                            history = drive(self, cache, [(range(3), n) for n in (1, 5, 4, 1)], seed=seed)
++                            check_master(self, cache, history)
++                            cache.release()
++                            cache.allocator.check_invariants()
++                        self.assertEqual(called.call_count, 24)
++                finally:
++                    cache.release()
++
++    def test_optional_mode_defaults_and_rejects_stock_hf(self):
++        self.assertFalse(Point("native", "tiny", 3, 1).single_gather)
++        for method in ("native", "offloaded"):
++            with self.assertRaisesRegex(ValueError, "tiered"):
++                Point(method, "tiny", 3, 1, single_gather=True)
++
++    def test_benchmark_oom_records_the_failing_operation(self):
++        from proj21_hf.bench import run_point
++
++        def failed_allocation():
++            raise torch.OutOfMemoryError("test allocation")
++
++        def forward(depth):
++            return forward(depth - 1) if depth else failed_allocation()
++
++        p = Point("B3", "tiny", 8, 2, device="cpu")
++        with patch("proj21_hf.bench.build_model", side_effect=lambda _: forward(40)):
++            result = run_point(p)
++        self.assertEqual(result["outcome"], "oom")
++        self.assertEqual(result["runs"], [])
++        self.assertIn("in failed_allocation", result["traceback"])
+--- /dev/null
++++ b/tests/gpu/test_single_gather_cuda.py
+@@ -0,0 +1,35 @@
++"""Assert that the multi-block CUDA gather allocates only its final K and V."""
++import importlib.util
++import unittest
++
++HAS_TORCH = importlib.util.find_spec("torch") is not None
++if HAS_TORCH:
++    import torch
++    from proj21_hf.single_gather import gather_kv
++
++
++@unittest.skipUnless(HAS_TORCH and torch.cuda.is_available(), "needs CUDA")
++class SingleGatherCuda(unittest.TestCase):
++    def test_cuda_bytes_and_owned_output(self):
++        with torch.inference_mode():
++            parts = [torch.randn(1024, 2, 1, 8, 128, device="cuda", dtype=torch.bfloat16) for _ in range(4)]
++            for part in parts:
++                part[-1].fill_(-7)
++            # Exercise dispatch before recording the allocator peak.
++            del_warm = gather_kv(parts[:1])
++            del del_warm
++            torch.cuda.synchronize()
++            before = torch.cuda.memory_allocated()
++            torch.cuda.reset_peak_memory_stats()
++            keys, values = gather_kv(parts)
++            torch.cuda.synchronize()
++            peak = torch.cuda.max_memory_allocated() - before
++            expected = sum(x.numel() * x.element_size() for x in parts)
++            self.assertGreaterEqual(peak, expected)
++            self.assertLessEqual(peak, expected + (1 << 20))
++            rows = torch.cat(parts)
++            for part in parts:
++                part.zero_()
++            for component, found in enumerate((keys, values)):
++                self.assertTrue(found.is_contiguous())
++                self.assertTrue(torch.equal(found, rows[:, component].permute(1, 2, 0, 3)))
+--- /dev/null
++++ b/tests/unit/test_single_gather_planner.py
+@@ -0,0 +1,60 @@
++"""Direct gather planning, fit compatibility and replayable evaluation points."""
++from dataclasses import replace
++import unittest
++
++from proj21_hf.planner import Calibration, calibrate, evaluation_points
++from proj21_hf.residency import Geometry, gather_bytes
++from tests.unit.test_planner import fake_rows, models
++
++
++class SingleGatherPlanner(unittest.TestCase):
++    def test_floor_and_calibration_roundtrip(self):
++        legacy = Geometry(6, 4096, 256)
++        direct = replace(legacy, single_gather=True)
++        self.assertEqual(gather_bytes(direct, 65536, 32), (65536 + 31) * 4096)
++        self.assertEqual(gather_bytes(legacy, 65536, 32), 2 * gather_bytes(direct, 65536, 32))
++        workspace, compute, link = models()
++        rows = fake_rows(direct, workspace, compute, link, weights=3 << 30)
++        for row in rows:
++            row["point"]["single_gather"] = True
++        fit = calibrate(rows, link)
++        self.assertTrue(Calibration.from_dict(fit.to_dict()).geometry.single_gather)
++        points = evaluation_points(fit, 1024, 4, 5 << 30, chunk_sizes=[128, 512])
++        self.assertTrue(any(p["method"] == "B3" for p in points))
++        self.assertTrue(any(p["method"] == "native" for p in points))
++        for point in points:
++            self.assertEqual(point.get("single_gather", False), point["method"] == "B3")
++        del rows[0]["point"]["single_gather"]
++        with self.assertRaisesRegex(ValueError, "gather modes"):
++            calibrate(rows, link)
++        historic = fit.to_dict()
++        del historic["geometry"]["single_gather"]
++        self.assertFalse(Calibration.from_dict(historic).geometry.single_gather)
++
++    def test_emitted_toml_uses_fit_mode_and_leaves_native_controls_runnable(self):
++        import json
++        from pathlib import Path
++        import subprocess
++        import sys
++        import tempfile
++        import tomllib
++        from scripts.b3_bench import expand
++
++        root = Path(__file__).resolve().parents[2]
++        data = json.loads((root/"results/r4/b3_fit.json").read_text())
++        with tempfile.TemporaryDirectory() as folder:
++            folder = Path(folder)
++            config, fit, target = (folder/v for v in ("input.toml", "fit.json", "plan.toml"))
++            config.write_text("[defaults]\nsingle_gather = true\n")
++            for enabled in (False, True):
++                with self.subTest(direct=enabled):
++                    data["geometry"]["single_gather"] = enabled
++                    fit.write_text(json.dumps(data))
++                    subprocess.run([sys.executable, str(root/"scripts/b3_bench.py"), "plan", "--fit", str(fit),
++                                    "--budget-gib", "10", "--prompt", "16384", "--config", str(config),
++                                    "--emit", str(target)], check=True, capture_output=True, text=True)
++                    doc = tomllib.loads(target.read_text())
++                    points = expand(doc["phases"]["evaluation"], doc["defaults"])
++                    self.assertEqual({p["method"] for p in points}, {"B3", "native", "offloaded"})
++                    for p in points:
++                        self.assertEqual(p.get("single_gather", False), enabled and p["method"] == "B3")
+--- /dev/null
++++ b/docs/3090_64K_SINGLE_GATHER.md
+@@ -0,0 +1,66 @@
++# RTX 3090 上的 64K 单次 gather
++
++在 10 GiB PyTorch 分配器上限下，模式 B3 的直接 gather 用 C2048 完成了三次 65,536 输入和 32 个新 token 的请求。原版 C1024 的端到端中位数为 75.126 秒，直接 gather 的 C2048 为 70.154 秒。单请求节省 4.972 秒，耗时降低 6.62%，加速比 1.071×。三次生成的 32 个 token 逐个相同。
++
++## 运行条件
++
++单卡 RTX 3090，官方 Qwen3-4B-Instruct-2507 权重及分词器修订 cdbee75f17c01a7cc42f958dc650907174af0554。BF16，SDPA efficient，batch 1，greedy，双槽，主对照的 36 层全部流式搬运，逻辑块 1024 token，H2D 合并关闭。C 表示每次预填充的 token 数。每个配置在独立进程短预热后，使用三个新缓存顺序重复。计时截止末个输出 token，预热、模型加载和末尾 flush 单独处理。三个重复共享同一输入和 GPU。整卡显存用 nvidia-smi 每 500 ms 采样一次，分配器使用 CUDA 峰值计数器。
++
++## 单次 gather 和分块的主对照
++
++| 实现和分块 | 完成 | 首 token（秒） | 后续每 token（ms） | 端到端（秒） | 峰值 allocated（GiB） | 峰值 reserved（GiB） | 整卡采样峰值（MiB） |
++|---|---:|---:|---:|---:|---:|---:|---:|
++| 原版 C1024 | 3/3 | 54.606 | 661.9 | 75.126 | 9.531 | 9.990 | 10591 |
++| 直接 gather C1024 | 3/3 | 54.110 | 666.3 | 74.764 | 9.531 | 9.998 | 10591 |
++| 原版 C2048 | OOM | — | — | — | — | — | 10601 |
++| 直接 gather C2048 | 3/3 | 49.375 | 672.5 | 70.154 | 9.749 | 9.965 | 10549 |
++
++在固定 C1024 的对照中，端到端耗时变化 -0.48%。在直接 gather 内把 C1024 提至 C2048，耗时再变化 -6.17%。相对原版 C1024，C2048 的首 token 耗时变化 -9.58%，后续每 token 耗时变化 +1.60%。三个指标分别取中位数。
++
++预填充从 64 次 forward 减至 32 次，计数器与调度式核对后得到的有效 H2D 从 283.5 降至 139.5 GiB。后续 31 步两组均为 279.064 GiB。分配器和整卡占用分别报告，整卡采样可超过 10,240 MiB。
++
++## 输出、显存和复审
++
++64K 输入 ID 独立重算的 SHA-256 为 400ef334a0f373057fe63bc1bfa16d085a7976a267c836943c2c5bf8b145a82e。生成部分的 SHA-256 为 84ff5cb0b30f48faa224d136d7c96c98381d8e2536905b85ce734d0c3fb85458。每次运行保留完整 32 个输出 ID。项目先前 20 GiB、相同 C2048 的官方 HF offloaded 基线也有三次同一输出哈希。64K C2048 的原生 GPU DynamicCache 在既有 20 GiB 对照中显存不足。这里验证的是该长输入的生成序列。短序列采用真正的原生 DynamicCache 参考。
++
++真实 4B checkpoint 的短序列使用 2053 个输入、C2048、32 个输出及 10 GiB 上限。两次独立原生缓存生成、旧版 B3、新版 B3 的 32 步原始 logits 和所有生成 ID 一致，36 层各自完整的 K 和 V 字节匹配。两个 B3 路径的缓存读回也逐层等于传入的 K/V。
++
++复现旧版 C2048 时，实际失败点在 Transformers efficient SDPA 的 repeat_kv(value)，把 8 个 KV 头扩展至 32 个查询头时申请了 480 MiB。分配器 OOM 回调在异常展开前采集，缓存内共有 866.68 MiB 空闲块，最大单块 360 MiB，设备仍有 13.43 GiB 物理显存空闲。
++
++在这块卡上另外探测了两个带显式因果掩码的预填充形状。固定 EFFICIENT_ATTENTION，先复制 KV 头的参照均可执行。直接将 32 个查询头、8 个 KV 头交给 enable_gqa=True 的两个调用都报内核错误。这个结论适用于本次锁定的 CUDA 后端与形状。
++
++| 单层已缓存 token | 原版 gather 峰值增量（MiB） | 直接 gather 峰值增量（MiB） |
++|---:|---:|---:|
++| 65536 | 512.000 | 256.000 |
++| 65567 | 512.242 | 256.121 |
++
++上表用真实 CUDA 张量独立测量 gather，核对了输出的布局、所有权和内容。总请求的峰值还受 attention 工作区、槽位、分配器取整以及碎片影响。
++
++## 后续边界和逻辑块对照
++
++| 配置 | 完成 | 首 token（秒） | 后续每 token（ms） | 端到端（秒） | 峰值 allocated（GiB） | 峰值 reserved（GiB） | 整卡采样峰值（MiB） |
++|---|---:|---:|---:|---:|---:|---:|---:|
++| 64K，原版 C1024，4096 逻辑块 | 3/3 | 54.559 | 503.7 | 70.173 | 9.555 | 9.994 | 10595 |
++| 64K，原版 C2048，4096 逻辑块 | 3/3 | 49.595 | 503.1 | 65.184 | 9.773 | 9.994 | 10595 |
++| 64K，直接 C2048，4096 逻辑块 | 3/3 | 49.393 | 507.1 | 65.113 | 9.773 | 9.971 | 10563 |
++| 64K，直接 C1024，常驻 1 层 | OOM | — | — | — | — | — | 10593 |
++| 64K，直接 C2048，常驻 1 层 | OOM | — | — | — | — | — | 10567 |
++| 128K，直接 C512，0 常驻层 | OOM | — | — | — | — | — | 10617 |
++
++4096 逻辑块对照只改变每个缓存块可容纳的 token 数。各 C 值仍指预填充分块，两者独立。常驻层对照使用 1024 逻辑块。128K 边界试验保持 10 GiB、131,072 个输入、C512、1024 逻辑块和零常驻层。
++
++直接 C2048 从 1024 改为 4096 逻辑块，解码每步的物理 H2D 拷贝从 2338.87 降到 610.87 次。端到端从 70.154 到 65.113 秒。相同 4096 逻辑块下，对原版 C1024 的耗时变化为 -7.21%。
++
++在两组都固定 C2048、4096 逻辑块时，原版也完成三次。原版和直接 gather 的端到端中位数分别为 65.184 和 65.113 秒，直接 gather 耗时变化 -0.11%，输出 32/32 个位置相同。原版 C2048 的可行性随逻辑块大小变化。
++
++把直接 gather、C2048 和 4096 逻辑块合在一起，相对最初的原版 C1024/1024 逻辑块，端到端耗时变化 -13.33%。相对本轮成功的最快原版配置 legacy-2048-b4096，耗时变化 -0.11%。与最快原版的差距小于原方案设定的 10% 端到端门槛。本次验证范围为表列参数和同一条长输入。
++
++## 服务器文件和复现
++
++- src/proj21_hf/single_gather.py 直接从块视图构造两个连续且独立的 K/V 输出。原有路径默认开启，显式指定 --single-gather 才选择新路径。
++- cache.py、bench.py、residency.py、planner.py 和 scripts/b3_bench.py 传递执行开关、计算临时显存、保留逐个输出 ID 以及 OOM 调用栈。标定按 gather 方式区分，旧的 fit 可直接读取。CLI 导出时为 HF 参考保留可运行的配置。
++- 服务器新增三份回归文件，覆盖 CPU 多块/尾块、缓存释放复用、CUDA 峰值、规划器、旧标定和导出配置。
++
++专项测试通过 7 项。完整环境 B 套件运行 493 项，按环境跳过 9 项。这 9 项中，8 项在独立 vLLM 环境、1 项在无 Torch 的 core 环境补跑，全部通过。
++
++[可复跑的 64K TOML 配置](../../runtime/3090-single-gather-2026-12-03/validated-64k.toml) · [实验协议](../../runtime/3090-single-gather-2026-12-03/protocol.json) · [逐项校验和三次原始计时](../../runtime/3090-single-gather-2026-12-03/verified.json) · [真实短序列](../../runtime/3090-single-gather-2026-12-03/short-check.json) · [CUDA gather 探针](../../runtime/3090-single-gather-2026-12-03/gather-probe.json) · [OOM 现场](../../runtime/3090-single-gather-2026-12-03/oom-diagnostic.json) · [分组注意力探针](../../runtime/3090-single-gather-2026-12-03/masked-gqa-probe.json) · [原始点、日志和整卡采样](../../runtime/3090-single-gather-2026-12-03/raw/) · [完整测试日志](../../runtime/3090-single-gather-2026-12-03/full-final.log)

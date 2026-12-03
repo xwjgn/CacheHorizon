@@ -1,0 +1,67 @@
+{
+  "baseline": {
+    "method": "B3",
+    "model": "qwen3-4b-2507",
+    "prompt": 65536,
+    "new": 32,
+    "chunk": 1024,
+    "resident": "",
+    "block_tokens": 1024,
+    "dtype": "bfloat16",
+    "attn": "sdpa",
+    "sdpa_backend": "efficient",
+    "budget_bytes": 10737418240,
+    "device": "cuda",
+    "seed": 0,
+    "repeats": 3,
+    "warmup": true,
+    "layer_events": false,
+    "profile": false,
+    "label": "",
+    "checkpoint": "/root/rivermind-data/CacheHorizon/models/Qwen3-4B-Instruct-2507/cdbee75f17c01a7cc42f958dc650907174af0554",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "prompt_file": "/root/rivermind-data/CacheHorizon/runtime/3090-4b/prompt-source.txt"
+  },
+  "cases": {
+    "direct-2048": {
+      "chunk": 2048,
+      "single_gather": true
+    },
+    "legacy-1024": {
+      "chunk": 1024,
+      "single_gather": false
+    },
+    "direct-1024": {
+      "chunk": 1024,
+      "single_gather": true
+    },
+    "legacy-2048": {
+      "chunk": 2048,
+      "single_gather": false
+    },
+    "legacy-2048-20g": {
+      "chunk": 2048,
+      "single_gather": false,
+      "budget_bytes": 21474836480
+    },
+    "direct-2048-r1": {
+      "chunk": 2048,
+      "single_gather": true,
+      "resident": "spread:1"
+    },
+    "direct-128k-512": {
+      "chunk": 512,
+      "single_gather": true,
+      "prompt": 131072
+    }
+  },
+  "primary": [
+    "legacy-1024",
+    "direct-1024",
+    "direct-2048",
+    "legacy-2048"
+  ],
+  "timing": "Same GPU, sequential fresh processes, short warm-up, median of three requests. End at final token.",
+  "equality": "Check all 32 greedy IDs, archival digest and independent same-chunk reference where available.",
+  "budget": "10 GiB PyTorch caching allocator unless explicitly labelled otherwise; separately sample whole card every 500 ms."
+}

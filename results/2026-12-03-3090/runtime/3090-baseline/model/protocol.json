@@ -1,0 +1,27 @@
+{
+  "prompt_tokens": 2053,
+  "chunk_tokens": 512,
+  "new_tokens": 32,
+  "batch": 1,
+  "dtype": "bfloat16",
+  "allocator_limit_bytes": 21474836480,
+  "block_tokens": 256,
+  "candidate_backends": [
+    "efficient",
+    "math"
+  ],
+  "backend_probe_prompt": 257,
+  "backend_probe_chunk": 128,
+  "backend_probe_new": 4,
+  "same_path": "All raw logits and final KV bytes identical, full greedy token agreement; two native independent caches.",
+  "copy_check": "Instrumented tiered updates retain exact input K/V, then compare each layer's complete readback after decode.",
+  "cross_path": {
+    "max_absolute_logit_difference": 0.5,
+    "mean_absolute_logit_difference": 0.02
+  },
+  "memory": "Uninstrumented greedy generate; allocated and reserved are CUDA allocator high-water marks. Card used is sampled total minus free at 20 ms including initial/final samples.",
+  "model_scope": "one official dense checkpoint, first 2053 tokenizer IDs from archived UTF-8 project prose, batch one",
+  "created_utc": "2026-12-02T15:33:05Z",
+  "prompt_file": "/root/rivermind-data/CacheHorizon/runtime/3090-baseline/model/prompt-source.md",
+  "prompt_source_sha256": "d821e0dbecd04b28d77f05b53bcd5632d61f425ed6158c16c1069ad7970789f5"
+}

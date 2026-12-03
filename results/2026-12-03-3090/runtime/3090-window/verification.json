@@ -1,0 +1,524 @@
+{
+  "preset": "gpt-neo-125m",
+  "provenance": {
+    "weights": "checkpoint",
+    "model_revision": "21def0189f5705e2521767faed922f1f15e7d7db",
+    "tokenizer_revision": "21def0189f5705e2521767faed922f1f15e7d7db",
+    "input_source": "utf8_file",
+    "input_ids_sha256": "bc6a6dfd5a58cbc4f62a5c69d001d6ad3ba75f4983d2a5bfb7a68f45606e7a30"
+  },
+  "protocol": {
+    "method": "native",
+    "model": "gpt-neo-125m",
+    "prompt": 309,
+    "new": 8,
+    "chunk": 73,
+    "resident": "",
+    "block_tokens": 32,
+    "dtype": "bfloat16",
+    "attn": "eager",
+    "sdpa_backend": "auto",
+    "budget_bytes": null,
+    "device": "cuda",
+    "seed": 0,
+    "repeats": 1,
+    "warmup": false,
+    "layer_events": false,
+    "profile": false,
+    "label": "",
+    "checkpoint": "/root/rivermind-data/CacheHorizon/models/gpt-neo-125m/21def0189f5705e2521767faed922f1f15e7d7db",
+    "revision": "21def0189f5705e2521767faed922f1f15e7d7db",
+    "prompt_file": "/root/rivermind-data/CacheHorizon/runtime/3090-baseline/model/prompt-source.md"
+  },
+  "window": 256,
+  "masks": [
+    {
+      "type": "global",
+      "outside_window_entries": 636,
+      "outside_nonzero": 636
+    },
+    {
+      "type": "local",
+      "outside_window_entries": 636,
+      "outside_nonzero": 0
+    },
+    {
+      "type": "global",
+      "outside_window_entries": 636,
+      "outside_nonzero": 479
+    },
+    {
+      "type": "local",
+      "outside_window_entries": 636,
+      "outside_nonzero": 0
+    },
+    {
+      "type": "global",
+      "outside_window_entries": 636,
+      "outside_nonzero": 583
+    },
+    {
+      "type": "local",
+      "outside_window_entries": 636,
+      "outside_nonzero": 0
+    },
+    {
+      "type": "global",
+      "outside_window_entries": 636,
+      "outside_nonzero": 636
+    },
+    {
+      "type": "local",
+      "outside_window_entries": 636,
+      "outside_nonzero": 0
+    },
+    {
+      "type": "global",
+      "outside_window_entries": 636,
+      "outside_nonzero": 636
+    },
+    {
+      "type": "local",
+      "outside_window_entries": 636,
+      "outside_nonzero": 0
+    },
+    {
+      "type": "global",
+      "outside_window_entries": 636,
+      "outside_nonzero": 636
+    },
+    {
+      "type": "local",
+      "outside_window_entries": 636,
+      "outside_nonzero": 0
+    }
+  ],
+  "methods": {
+    "native": {
+      "greedy": [
+        23513,
+        162,
+        242,
+        107,
+        162,
+        234,
+        223,
+        23513
+      ],
+      "forward_lengths": [
+        73,
+        73,
+        73,
+        73,
+        17,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "memory": {
+        "wall_seconds": 0.2610623575747013,
+        "cuda_allocated_peak": 331687424,
+        "cuda_reserved_peak": 371195904,
+        "device_used_baseline": 692256768,
+        "device_used_sampled_peak": 709033984,
+        "device_samples": 12
+      },
+      "logits": {
+        "steps": [
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          }
+        ],
+        "bit_exact": true,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "kv_equal_native": true,
+      "incoming_copy_exact": null,
+      "stored_tokens_per_layer": [
+        316,
+        316,
+        316,
+        316,
+        316,
+        316,
+        316,
+        316,
+        316,
+        316,
+        316,
+        316
+      ],
+      "pass_same_path": true
+    },
+    "B1": {
+      "greedy": [
+        23513,
+        162,
+        242,
+        107,
+        162,
+        234,
+        223,
+        23513
+      ],
+      "forward_lengths": [
+        73,
+        73,
+        73,
+        73,
+        17,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "memory": {
+        "wall_seconds": 0.4585256613790989,
+        "cuda_allocated_peak": 322803200,
+        "cuda_reserved_peak": 360710144,
+        "device_used_baseline": 692256768,
+        "device_used_sampled_peak": 698548224,
+        "device_samples": 21
+      },
+      "logits": {
+        "steps": [
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          }
+        ],
+        "bit_exact": true,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "kv_equal_native": true,
+      "incoming_copy_exact": true,
+      "stored_tokens_per_layer": [
+        316,
+        316,
+        316,
+        316,
+        316,
+        316,
+        316,
+        316,
+        316,
+        316,
+        316,
+        316
+      ],
+      "pass_same_path": true
+    },
+    "B2": {
+      "greedy": [
+        23513,
+        162,
+        242,
+        107,
+        162,
+        234,
+        223,
+        23513
+      ],
+      "forward_lengths": [
+        73,
+        73,
+        73,
+        73,
+        17,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "memory": {
+        "wall_seconds": 0.5520476251840591,
+        "cuda_allocated_peak": 323786240,
+        "cuda_reserved_peak": 358612992,
+        "device_used_baseline": 692256768,
+        "device_used_sampled_peak": 717422592,
+        "device_samples": 26
+      },
+      "logits": {
+        "steps": [
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          }
+        ],
+        "bit_exact": true,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "kv_equal_native": true,
+      "incoming_copy_exact": true,
+      "stored_tokens_per_layer": [
+        316,
+        316,
+        316,
+        316,
+        316,
+        316,
+        316,
+        316,
+        316,
+        316,
+        316,
+        316
+      ],
+      "pass_same_path": true
+    },
+    "B3": {
+      "greedy": [
+        23513,
+        162,
+        242,
+        107,
+        162,
+        234,
+        223,
+        23513
+      ],
+      "forward_lengths": [
+        73,
+        73,
+        73,
+        73,
+        17,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "memory": {
+        "wall_seconds": 0.4692707136273384,
+        "cuda_allocated_peak": 326735360,
+        "cuda_reserved_peak": 358612992,
+        "device_used_baseline": 713228288,
+        "device_used_sampled_peak": 717422592,
+        "device_samples": 22
+      },
+      "logits": {
+        "steps": [
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          },
+          {
+            "bit_exact": true,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "argmax_equal": true
+          }
+        ],
+        "bit_exact": true,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "kv_equal_native": true,
+      "incoming_copy_exact": true,
+      "stored_tokens_per_layer": [
+        316,
+        316,
+        316,
+        316,
+        316,
+        316,
+        316,
+        316,
+        316,
+        316,
+        316,
+        316
+      ],
+      "pass_same_path": true
+    }
+  },
+  "passed": true,
+  "scope": "Local masks enforced by the model; the measured KV representation retains full history in both native and tiered caches."
+}

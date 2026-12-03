@@ -1,0 +1,39 @@
+test_atomic_batch_failure_and_space_reuse (tests.integration.vllm.test_extent_disk.DiskTier.test_atomic_batch_failure_and_space_reuse) ... Loading out-of-tree secondary tier. This API is experimental and subject to change in the future as we iterate the design.
+Disk KV job 1 failed
+Traceback (most recent call last):
+  File "/root/rivermind-data/CacheHorizon/repo/src/proj21_vllm/ssd.py", line 119, in _run
+    self._transfer(load, pairs)
+  File "/root/rivermind-data/CacheHorizon/repo/src/proj21_vllm/ssd.py", line 102, in _transfer
+    self.store.write(extent, self._slot(slot))
+  File "/root/rivermind-data/CacheHorizon/repo/src/proj21_storage/ssd_file.py", line 393, in write
+    self.file.write_extent(extent, data, start)
+  File "/root/rivermind-data/CacheHorizon/repo/src/proj21_storage/ssd_file.py", line 211, in write_extent
+    self.write_at(extent.offset + start, view)
+  File "/root/rivermind-data/CacheHorizon/repo/src/proj21_storage/ssd_file.py", line 168, in write_at
+    written = self._write_once(view[done:], offset + done)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/rivermind-data/CacheHorizon/repo/src/proj21_storage/ssd_file.py", line 311, in _write_once
+    allowed = self._inject("write", view.nbytes)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/rivermind-data/CacheHorizon/repo/src/proj21_storage/ssd_file.py", line 305, in _inject
+    raise OSError(errno.ENOSPC, "injected: no space left on device")
+OSError: [Errno 28] injected: no space left on device
+ok
+test_cancelled_request_and_close_wait_for_issued_jobs (tests.integration.vllm.test_extent_disk.DiskTier.test_cancelled_request_and_close_wait_for_issued_jobs) ... ok
+test_cpu_policy_reuse_priority_pins_and_atomic_eviction (tests.integration.vllm.test_extent_disk.DiskTier.test_cpu_policy_reuse_priority_pins_and_atomic_eviction) ... Loading out-of-tree cache policy. This API is experimental and subject to change in the future as we iterate the design.
+ok
+test_failed_read_never_reports_a_valid_promotion (tests.integration.vllm.test_extent_disk.DiskTier.test_failed_read_never_reports_a_valid_promotion) ... FAIL
+test_round_trip_and_short_io (tests.integration.vllm.test_extent_disk.DiskTier.test_round_trip_and_short_io) ... ok
+
+======================================================================
+FAIL: test_failed_read_never_reports_a_valid_promotion (tests.integration.vllm.test_extent_disk.DiskTier.test_failed_read_never_reports_a_valid_promotion)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/rivermind-data/CacheHorizon/repo/tests/integration/vllm/test_extent_disk.py", line 75, in test_failed_read_never_reports_a_valid_promotion
+    self.assertFalse(self.finished()[0].success)
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 5 tests in 3.997s
+
+FAILED (failures=1)

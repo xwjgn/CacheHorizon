@@ -1,0 +1,27 @@
+Loading out-of-tree secondary tier. This API is experimental and subject to change in the future as we iterate the design.
+Disk KV job 2 failed
+Traceback (most recent call last):
+  File "/root/rivermind-data/CacheHorizon/repo/src/proj21_vllm/ssd.py", line 158, in _run
+    self._transfer(load, pairs)
+  File "/root/rivermind-data/CacheHorizon/repo/src/proj21_vllm/ssd.py", line 104, in _transfer
+    self.store.readinto(extent, self._slot(slot))
+  File "/root/rivermind-data/CacheHorizon/repo/src/proj21_storage/ssd_file.py", line 397, in readinto
+    self.file.readinto_extent(extent, buffer, start)
+  File "/root/rivermind-data/CacheHorizon/repo/src/proj21_storage/ssd_file.py", line 216, in readinto_extent
+    self.readinto_at(extent.offset + start, view)
+  File "/root/rivermind-data/CacheHorizon/repo/src/proj21_storage/ssd_file.py", line 191, in readinto_at
+    raise ShortIOError(
+proj21_storage.errors.ShortIOError: [Errno 5] end of file at 0 while reading /tmp/tmp1p8_wdyd/kv-e18aaa1b3f1c428eb3faa5cd2ac79f0a.cache
+F
+======================================================================
+FAIL: test_failed_read_never_reports_a_valid_promotion (tests.integration.vllm.test_extent_disk.DiskTier.test_failed_read_never_reports_a_valid_promotion)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/rivermind-data/CacheHorizon/repo/tests/integration/vllm/test_extent_disk.py", line 87, in test_failed_read_never_reports_a_valid_promotion
+    self.assertIs(self.tier.lookup(b"a", self.request), self.hits.MISS)
+AssertionError: <LookupResult.HIT: 2> is not <LookupResult.MISS: 1>
+
+----------------------------------------------------------------------
+Ran 1 test in 4.012s
+
+FAILED (failures=1)
